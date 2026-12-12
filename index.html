@@ -1631,8 +1631,18 @@
     if (c.s === 'chua') text = `CẦN ${fmtNum(c.tg)} kg (${nm})`;
     else if (c.s === 'thieu' || c.s === 'gan') text = `THIẾU ${fmtNum(need)} kg so với ${nm}${roTxt(need)}`;
     else if (c.s === 'dat') text = `ĐẠT ${nm} — DỪNG` + (c.total - c.tg > 0.05 ? ` (+${fmtNum(c.total - c.tg)} kg)` : '');
-    else if (c.s === 'vuot') text = `VƯỢT ${nm} ${fmtNum(c.total - c.tg)} kg — rút ${kKeep} rổ`;
-    else text = `DƯ ${fmtNum(c.total - c.mx)} kg so với Max — ` + ((per > 0 && kKeep >= kMax && kKeep > 0) ? `rút ${kKeep} rổ` : `bớt ${fmtNum(c.total - c.tg)} kg`);
+    else {
+      // Chỉ rút được rổ của các pallet phiếu này (chưa lưu), ưu tiên pallet đang cân (cuối cùng)
+      const filled = scTpPallets.map((p, i) => ({ i, ro: parseInt(p.so_ro) || 0, g: parseFloat(p.can_tong) || 0 })).filter(x => x.g > 0);
+      const last = filled[filled.length - 1];
+      const roPhieu = filled.reduce((a, x) => a + x.ro, 0);
+      const head = c.s === 'vuot' ? `VƯỢT ${nm} ${fmtNum(c.total - c.tg)} kg` : `DƯ ${fmtNum(c.total - c.mx)} kg so với Max`;
+      if (c.before.ky >= c.tg - 1e-9) text = `${head} — HUB này đã đủ ${nm} từ phiếu đã lưu (${fmtNum(c.before.ky)} kg), không cần làm thêm`;
+      else if (!last || per <= 0 || kKeep <= 0) text = `${head} — bớt ${fmtNum(c.total - c.tg)} kg dưa lẻ ở pallet đang cân`;
+      else if (kKeep <= last.ro) text = `${head} — rút ${kKeep} rổ ở pallet #${last.i + 1}`;
+      else if (kKeep <= roPhieu) text = `${head} — rút ${last.ro} rổ ở pallet #${last.i + 1} và ${kKeep - last.ro} rổ ở pallet trước`;
+      else text = `${head} — số cân phiếu này quá lớn, kiểm tra lại cân tổng / số rổ`;
+    }
     el.style.display = 'block';
     el.style.background = S.bg;
     el.style.color = S.fg;
