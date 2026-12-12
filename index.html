@@ -676,7 +676,8 @@
     scDraft: {},
     poHao: 5,
     guiKho: [],
-    poNgay: ''
+    poNgay: '',
+    ncShowLots: ''
   };
   let gkLines = [];
   let gkFilter = 'open';
@@ -687,7 +688,8 @@
   let scTpPallets = [];
   let scSubRows = { TRA_NCC: [], XUONG_LOAI: [], HU_HUY: [] };
 
-  function todayStr() { return new Date().toISOString().slice(0, 10); }
+  // Ngày theo giờ máy (giờ Việt Nam), không dùng giờ quốc tế UTC
+  function todayStr() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function fmtNum(n, d = 1) { return Number(n || 0).toLocaleString('vi-VN', { minimumFractionDigits: d, maximumFractionDigits: d }); }
   function fmtMoney(n) { return Math.round(Number(n || 0)).toLocaleString('vi-VN') + ' đ'; }
 
@@ -1917,6 +1919,13 @@
   }
 
   // ===== Hàng cần lấy cho PO (theo bảng Excel) =====
+  function toggleNcLots(m) { state.ncShowLots = state.ncShowLots === m ? '' : m; renderNhuCauPO(); }
+  async function setNcTuNgay(v) {
+    if (!v) return;
+    state.poNgay = v;
+    renderNhuCauPO();
+    await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'PO_HUB_NGAY', gia_tri: v, ghi_chu: 'Tính hàng đã nhập cho PO từ ngày' });
+  }
   async function setPoHao(v) {
     state.poHao = Math.max(0, Math.min(50, parseFloat(v) || 0));
     renderNhuCauPO();
@@ -1938,13 +1947,14 @@
       // Tồn = hàng tài xế gửi kho chưa cân lại; Đã nhập = ký kho cân lại (lô nhập) từ ngày dán PO
       const ton = gkOpenLines().filter(l => l.loai_dua === m).reduce((a, l) => a + l.con, 0);
       const tuNgay = state.poNgay || todayStr();
-      const daLay = state.loNhap.filter(l => l.loai_dua === m && String(l.ngay_nhap || '') >= tuNgay).reduce((a, l) => a + Number(l.tong_ky_thuc || 0), 0);
+      const lots = state.loNhap.filter(l => l.loai_dua === m && String(l.ngay_nhap || '') >= tuNgay);
+      const daLay = lots.reduce((a, l) => a + Number(l.tong_ky_thuc || 0), 0);
       const kd = daLay * (1 - p);
       const po = gs.reduce((a, g) => a + Number(g.slpo || 0), 0);
       const mm = poMinMax(po);
       const need = t => p < 1 ? (t - kd) / (1 - p) : 0;
       const tg = state.poTarget === 'MIN' ? mm.mn : state.poTarget === 'MAX' ? mm.mx : po;
-      return { m, ton, daLay, kd, po, mn: mm.mn, mx: mm.mx, nMin: need(mm.mn), nPO: need(po), nMax: need(mm.mx), nTg: need(tg) };
+      return { m, lots, ton, daLay, kd, po, mn: mm.mn, mx: mm.mx, nMin: need(mm.mn), nPO: need(po), nMax: need(mm.mx), nTg: need(tg) };
     });
     const hdr = k => state.loaiDua.some(d => d.ten_loai === k) ? melonHeaderStyle(k) : '';
     const sec = t => `<tr><td colspan="${melons.length + 1}" style="background:var(--green-soft);font-weight:800;color:var(--green-dark);font-size:0.8rem;">${t}</td></tr>`;
@@ -1955,10 +1965,12 @@
       return `<td class="num" style="${colr}${bg}">${fmtNum(v)}</td>`;
     }).join('')}</tr>`;
     const tgKey = state.poTarget;
-    let html = `<div style="overflow-x:auto;"><table class="sc-table"><thead><tr><th style="width:40%;"></th>${col.map(c => `<th class="num" style="${hdr(c.m)}border-left:0;border-right:0;border-top:0;">${escHtml(c.m)}</th>`).join('')}</tr></thead><tbody>`;
+    const tuNgayV = state.poNgay || todayStr();
+    let html = `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;"><label for="ncTuNgay" style="margin:0;font-weight:700;">Tính "Đã nhập" từ ngày</label><input type="date" id="ncTuNgay" value="${tuNgayV}" style="width:auto;" onchange="setNcTuNgay(this.value)" /></div>`;
+    html += `<div style="overflow-x:auto;"><table class="sc-table"><thead><tr><th style="width:40%;"></th>${col.map(c => `<th class="num" style="${hdr(c.m)}border-left:0;border-right:0;border-top:0;">${escHtml(c.m)}</th>`).join('')}</tr></thead><tbody>`;
     html += sec('NGUYÊN LIỆU');
     html += row('Hàng gửi kho còn', c => c.ton);
-    html += row('Đã nhập (kho cân lại)', c => c.daLay);
+    html += `<tr><td>Đã nhập (kho cân lại)<br><small style="color:var(--muted);">bấm số để xem các lô</small></td>${col.map(c => `<td class="num"><button type="button" onclick="toggleNcLots(${JSON.stringify(c.m).replace(/"/g, '&quot;')})" style="background:none;border:0;padding:0;font:inherit;font-weight:800;color:var(--green-dark);text-decoration:underline;cursor:pointer;">${fmtNum(c.daLay)}</button><br><small style="color:var(--muted);">${c.lots.length} lô</small></td>`).join('')}</tr>`;
     html += `<tr><td>% Dạt + Trả + Hủy</td><td class="num" colspan="${melons.length}"><input type="number" step="0.5" inputmode="decimal" value="${state.poHao}" style="width:70px;height:32px;text-align:right;" onchange="setPoHao(this.value)" /> %</td></tr>`;
     html += row('Khả dụng', c => c.kd);
     html += sec('PO');
@@ -1970,6 +1982,17 @@
     html += row('Theo PO', c => c.nPO, { sign: true, bold: tgKey === 'PO', hl: tgKey === 'PO' });
     html += row('Theo Max', c => c.nMax, { sign: true, bold: tgKey === 'MAX', hl: tgKey === 'MAX' });
     html += `</tbody></table></div>`;
+    // Danh sách lô được cộng vào "Đã nhập"
+    const showC = col.find(c => c.m === state.ncShowLots);
+    if (showC) {
+      html += `<div style="margin-top:10px;border:1px solid #e5e7eb;border-radius:10px;padding:10px;">
+        <div style="display:flex;align-items:center;gap:8px;"><strong style="flex:1;">Các lô ${escHtml(showC.m)} đã nhập từ ${escHtml(tuNgayV.slice(8, 10) + '/' + tuNgayV.slice(5, 7))}</strong><button type="button" class="btn btn-outline" style="padding:4px 10px;font-size:0.8rem;" onclick="toggleNcLots('')">Đóng</button></div>
+        ${showC.lots.length ? `<table class="sc-table" style="margin-top:6px;"><thead><tr><th>Ngày</th><th>Lô</th><th>Nguồn</th><th class="num">Thùng</th><th class="num">Ký thực</th></tr></thead><tbody>${showC.lots.map(l => {
+          const mt = String(l.ghi_chu || '').match(/\[GK:([^\]]+)\]/);
+          return `<tr><td>${escHtml(String(l.ngay_nhap || '').slice(8, 10) + '/' + String(l.ngay_nhap || '').slice(5, 7))}</td><td><small>${escHtml(l.ma_lo_hien_thi || '')}</small></td><td><small>${mt ? escHtml(gkLineLabel(mt[1], true)) : 'Xe ngoài / nhập cũ'}</small></td><td class="num">${Number(l.tong_so_thung || 0)}</td><td class="num"><strong>${fmtNum(l.tong_ky_thuc)}</strong></td></tr>`;
+        }).join('')}</tbody></table>` : '<div style="font-size:0.88rem;color:var(--muted);margin-top:6px;">Chưa có lô nào.</div>'}
+      </div>`;
+    }
     // Kết luận từng loại dưa
     html += `<div style="display:flex;flex-direction:column;gap:6px;margin-top:10px;">${col.map(c => {
       let t, bg, fg;
