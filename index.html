@@ -164,11 +164,12 @@
 <nav>
   <div class="nav-inner">
     <button class="tab-btn active" onclick="switchTab('tab-ton')">1. Tồn Kho</button>
-    <button class="tab-btn" onclick="switchTab('tab-nhap')">2. Cân Nhập Kho</button>
-    <button class="tab-btn" onclick="switchTab('tab-soche')">3. Sơ Chế PO</button>
-    <button class="tab-btn" onclick="switchTab('tab-chot')">4. Chốt Phiếu PO</button>
-    <button class="tab-btn" onclick="switchTab('tab-xuat')">5. Xuất Kho</button>
-    <button class="tab-btn" onclick="switchTab('tab-quanly')">6. Lãi Lỗ & Cài Đặt</button>
+    <button class="tab-btn" onclick="switchTab('tab-guikho')">2. Hàng Gửi Kho</button>
+    <button class="tab-btn" onclick="switchTab('tab-nhap')">3. Cân Nhập Kho</button>
+    <button class="tab-btn" onclick="switchTab('tab-soche')">4. Sơ Chế PO</button>
+    <button class="tab-btn" onclick="switchTab('tab-chot')">5. Chốt Phiếu PO</button>
+    <button class="tab-btn" onclick="switchTab('tab-xuat')">6. Xuất Kho</button>
+    <button class="tab-btn" onclick="switchTab('tab-quanly')">7. Lãi Lỗ & Cài Đặt</button>
   </div>
 </nav>
 
@@ -239,6 +240,40 @@
     </div>
   </div>
 
+  <!-- TAB: HÀNG TÀI XẾ GỬI KHO -->
+  <div id="tab-guikho" class="tab-panel">
+    <div class="card">
+      <div class="card-title"><span>Thêm Phiếu Tài Xế Gửi Kho (gõ lại từ phiếu)</span></div>
+      <div class="grid-4">
+        <div><label>Ngày phiếu</label><input type="date" id="gkNgay" /></div>
+        <div><label>Tài xế</label><input type="text" id="gkTaiXe" placeholder="VD: Tiến" /></div>
+        <div><label>Vườn (nếu có)</label><input type="text" id="gkVuon" list="listNhaVuon" placeholder="VD: Tân Vũng Tàu" /></div>
+        <div><label>Ghi chú / số phiếu</label><input type="text" id="gkGhiChu" placeholder="VD: KH000290" /></div>
+      </div>
+      <div style="overflow-x:auto;margin-top:10px;">
+        <table class="sc-table" style="min-width:560px;">
+          <thead><tr><th style="width:32%;">Mặt hàng</th><th style="width:20%;">Loại</th><th class="num" style="width:18%;">Số thùng (không bắt buộc)</th><th class="num" style="width:22%;">Tổng ký thực (kg)</th><th style="width:8%;"></th></tr></thead>
+          <tbody id="gkLines"></tbody>
+        </table>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+        <button class="btn btn-outline" onclick="addGkLine()">+ Thêm dòng</button>
+        <span style="flex:1;"></span>
+        <strong id="gkTotal" style="align-self:center;">Tổng: 0,0 kg</strong>
+        <button class="btn btn-green" onclick="saveGuiKho()">💾 Lưu phiếu gửi kho</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Hàng Gửi Kho Theo Tài Xế</span>
+        <span class="pill-group"><button type="button" id="gkFilterOpen" class="pill-btn active-grade" onclick="setGkFilter('open')">Còn hàng</button><button type="button" id="gkFilterAll" class="pill-btn" onclick="setGkFilter('all')">Tất cả</button></span>
+      </div>
+      <div id="gkList"></div>
+      <div style="font-size:0.78rem;color:var(--muted);margin-top:8px;">Kho lấy hàng ở tab <b>Cân Nhập Kho</b> (chọn cột Nguồn). Khi đã lấy hết 1 dòng, bấm <b>Đã lấy hết</b> để chốt chênh lệch = ký cân lại − ký theo phiếu.</div>
+    </div>
+  </div>
+
   <!-- TAB 2: CÂN NHẬP KHO -->
   <div id="tab-nhap" class="tab-panel">
     <div class="sc-split">
@@ -273,10 +308,14 @@
         <span style="width:6px;"></span>
         <div id="nhapGradePills" class="pill-group"></div>
       </div>
+      <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <label for="nhapNguon" style="margin:0;font-weight:800;">Nguồn hàng:</label>
+        <select id="nhapNguon" style="flex:1 1 320px;max-width:520px;" onchange="setPalletNguon(nhapActive, this.value)"></select>
+      </div>
 
       <div style="overflow-x:auto;margin-top:10px;">
-        <table class="sc-table" style="min-width:640px;">
-          <thead><tr><th style="width:5%;">#</th><th style="width:14%;">Giống</th><th style="width:7%;">Hạng</th><th class="num" style="width:16%;">Cân tổng</th><th class="num" style="width:14%;">Xác pallet</th><th class="num" style="width:11%;">Thùng</th><th class="num" style="width:12%;">Vỏ</th><th class="num" style="width:13%;">Ký thực</th><th style="width:6%;"></th></tr></thead>
+        <table class="sc-table" style="min-width:700px;">
+          <thead><tr><th style="width:5%;">#</th><th style="width:20%;">Nguồn · Giống</th><th style="width:7%;">Hạng</th><th class="num" style="width:16%;">Cân tổng</th><th class="num" style="width:14%;">Xác pallet</th><th class="num" style="width:11%;">Thùng</th><th class="num" style="width:12%;">Vỏ</th><th class="num" style="width:13%;">Ký thực</th><th style="width:6%;"></th></tr></thead>
           <tbody id="nhapPalletList"></tbody>
           <tfoot><tr><td>Xe</td><td colspan="2" id="sumNhapPallet">0</td><td class="num" id="sumNhapGross">0.0 kg</td><td class="num" id="sumNhapTare" style="font-size:0.8rem;">0.0 kg</td><td class="num" id="sumNhapThung">0 thùng</td><td></td><td class="num" id="sumNhapNet">0.0 kg</td><td></td></tr></tfoot>
         </table>
@@ -293,11 +332,11 @@
 
     <div class="card" style="flex:1 1 380px;">
       <div class="card-title">
-        <span>Hàng Cần Lấy Cho PO</span>
+        <span>Hàng Cần Nhập Cho PO</span>
         <span style="display:flex;gap:4px;align-items:center;"><span style="font-size:0.8rem;color:var(--muted);">Làm theo</span><span id="ncTargetBtns" class="pill-group"></span></span>
       </div>
       <div id="ncTable"></div>
-      <div style="font-size:0.78rem;color:var(--muted);margin-top:8px;">Tồn kho = thùng giấy Anfarm gửi đang có. Đã lấy = nguyên liệu đã đưa vào các phiếu sơ chế của PO hôm nay. Cần lấy thêm = (PO − Đã lấy × (1 − %)) ÷ (1 − %).</div>
+      <div style="font-size:0.78rem;color:var(--muted);margin-top:8px;">Hàng gửi kho còn = phiếu tài xế gửi chưa cân lại (tab Hàng Gửi Kho). Đã nhập = ký kho cân lại trên pallet từ ngày dán PO. Cần nhập thêm = (PO − Đã nhập × (1 − %)) ÷ (1 − %).</div>
     </div>
     </div>
   </div>
@@ -635,8 +674,12 @@
     poTarget: 'PO',
     poMoves: [],
     scDraft: {},
-    poHao: 5
+    poHao: 5,
+    guiKho: [],
+    poNgay: ''
   };
+  let gkLines = [];
+  let gkFilter = 'open';
   let nhapActive = 0;
 
   let nhapPallets = [];
@@ -682,9 +725,10 @@
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.getElementById(id).classList.add('active');
-    const idx = ['tab-ton','tab-nhap','tab-soche','tab-chot','tab-xuat','tab-quanly'].indexOf(id);
+    const idx = ['tab-ton','tab-guikho','tab-nhap','tab-soche','tab-chot','tab-xuat','tab-quanly'].indexOf(id);
     if (idx >= 0) document.querySelectorAll('.tab-btn')[idx].classList.add('active');
     if (id === 'tab-nhap') { renderNhapPallets(); renderNhuCauPO(); }
+    if (id === 'tab-guikho') { renderGuiKhoForm(); renderGuiKhoList(); }
     if (id === 'tab-soche' || id === 'tab-chot') { renderScMelonPills(); renderScSourceLots(); recalcSoChe(); }
     if (id === 'tab-xuat') renderXuatSourceOptions();
     if (id === 'tab-quanly' && state.adminUnlocked) renderFinanceReport();
@@ -761,6 +805,10 @@
         if (row.ma_cai_dat === 'PO_HUB_CHUYEN' && row.gia_tri) {
           try { const mv = JSON.parse(row.gia_tri); if (Array.isArray(mv)) state.poMoves = mv; } catch (_) {}
         }
+        if (row.ma_cai_dat === 'GUI_KHO_PHIEU' && row.gia_tri) {
+          try { const g = JSON.parse(row.gia_tri); if (Array.isArray(g)) state.guiKho = g; } catch (_) {}
+        }
+        if (row.ma_cai_dat === 'PO_HUB_NGAY') state.poNgay = row.gia_tri || '';
         if (row.ma_cai_dat === 'PO_HAO_PHAN_TRAM') state.poHao = parseFloat(row.gia_tri) || 5;
         if (row.ma_cai_dat === 'PO_NGUONG_PHAN_TRAM') state.poTol = parseFloat(row.gia_tri) || 5;
         if (row.ma_cai_dat === 'PO_MUC_TIEU' && ['PO', 'MIN', 'MAX'].includes(row.gia_tri)) state.poTarget = row.gia_tri;
@@ -822,6 +870,7 @@
       renderPoHub();
       syncDraftRows();
       renderNhuCauPO();
+      renderGuiKhoList();
       renderXuatSourceOptions();
       renderLichSuXuat();
       if (state.adminUnlocked) renderFinanceReport();
@@ -1040,6 +1089,7 @@
       hang_dua: defaultGrade,
       ky_vo: defaultBox,
       customTare: last ? !!last.customTare : false,
+      nguon: last ? (last.nguon || '') : '',
       can_tong: '',
       can_pallet: '',
       so_thung: ''
@@ -1055,6 +1105,169 @@
     nhapPallets.splice(idx, 1);
     saveNhapDraft();
     renderNhapPallets();
+  }
+
+  // ===== HÀNG TÀI XẾ GỬI KHO =====
+  function gkFindLine(id) {
+    for (const ph of state.guiKho) { const l = (ph.dong || []).find(x => x.id === id); if (l) return { ph, l }; }
+    return null;
+  }
+  function gkLineLabel(id, short) {
+    const f = gkFindLine(id);
+    if (!f) return 'Phiếu đã xoá';
+    const d = (f.ph.ngay || '').slice(8, 10) + '/' + (f.ph.ngay || '').slice(5, 7);
+    return short ? `TX ${f.ph.tai_xe} · ${d}` : `TX ${f.ph.tai_xe} · ${d}${f.ph.vuon ? ' · ' + f.ph.vuon : ''} · ${f.l.loai_dua} L${f.l.hang}`;
+  }
+  // Ký kho đã cân lại từ 1 dòng phiếu = tổng ký thực các lô nhập có gắn [GK:id]
+  function gkCanLai(id) {
+    const tag = `[GK:${id}]`;
+    let ky = 0, thung = 0;
+    state.loNhap.forEach(l => { if (String(l.ghi_chu || '').includes(tag)) { ky += Number(l.tong_ky_thuc || 0); thung += Number(l.tong_so_thung || 0); } });
+    return { ky: r1(ky), thung };
+  }
+  function gkOpenLines() {
+    const out = [];
+    state.guiKho.forEach(ph => (ph.dong || []).forEach(l => {
+      if (l.xong) return;
+      const c = gkCanLai(l.id);
+      out.push({ id: l.id, con: r1(Math.max(0, Number(l.ky || 0) - c.ky)), loai_dua: l.loai_dua });
+    }));
+    return out;
+  }
+  function setPalletNguon(idx, id) {
+    const p = nhapPallets[idx];
+    if (!p) return;
+    p.nguon = id || '';
+    const f = id ? gkFindLine(id) : null;
+    if (f) {
+      if (state.loaiDua.some(d => d.ten_loai === f.l.loai_dua)) p.loai_dua = f.l.loai_dua;
+      if (state.hangDuaList.includes(f.l.hang)) p.hang_dua = f.l.hang;
+      const tv = document.getElementById('nhapTenVuon');
+      if (!tv.value.trim()) tv.value = f.ph.vuon || ('TX ' + f.ph.tai_xe);
+    }
+    saveNhapDraft();
+    renderNhapPallets();
+  }
+  function newGkLine() {
+    return { loai_dua: state.loaiDua[0] ? state.loaiDua[0].ten_loai : '', hang: state.hangDuaList[0] || '1', thung: '', ky: '' };
+  }
+  function renderGuiKhoForm() {
+    if (!document.getElementById('gkNgay').value) document.getElementById('gkNgay').value = todayStr();
+    if (!gkLines.length) gkLines = [newGkLine()];
+    document.getElementById('gkLines').innerHTML = gkLines.map((l, i) => `<tr>
+      <td><select onchange="gkLines[${i}].loai_dua=this.value">${state.loaiDua.map(d => `<option ${d.ten_loai === l.loai_dua ? 'selected' : ''}>${escHtml(d.ten_loai)}</option>`).join('')}</select></td>
+      <td><select onchange="gkLines[${i}].hang=this.value">${state.hangDuaList.map(h => `<option value="${h}" ${h === l.hang ? 'selected' : ''}>Loại ${h}</option>`).join('')}</select></td>
+      <td><input type="number" inputmode="numeric" value="${l.thung}" oninput="gkLines[${i}].thung=this.value" placeholder="—" /></td>
+      <td><input type="number" step="0.1" inputmode="decimal" class="num-big" value="${l.ky}" oninput="gkLines[${i}].ky=this.value;gkSum()" placeholder="0" onkeydown="if(event.key==='Enter'){event.preventDefault();addGkLine();}" /></td>
+      <td class="num">${gkLines.length > 1 ? `<button class="btn btn-red" onclick="gkLines.splice(${i},1);renderGuiKhoForm()">✕</button>` : ''}</td>
+    </tr>`).join('');
+    gkSum();
+  }
+  function gkSum() {
+    const t = gkLines.reduce((a, l) => a + (parseFloat(l.ky) || 0), 0);
+    document.getElementById('gkTotal').textContent = `Tổng: ${fmtNum(t)} kg`;
+  }
+  function addGkLine() {
+    const last = gkLines[gkLines.length - 1];
+    gkLines.push({ ...newGkLine(), loai_dua: last ? last.loai_dua : newGkLine().loai_dua });
+    renderGuiKhoForm();
+    const ins = document.querySelectorAll('#gkLines input.num-big');
+    if (ins.length) ins[ins.length - 1].focus();
+  }
+  async function fetchGuiKhoLatest() {
+    const { data, error } = await db.from('kho_cai_dat').select('*').eq('ma_cai_dat', 'GUI_KHO_PHIEU');
+    if (error) throw error;
+    const row = (data || []).find(r => r.ma_cai_dat === 'GUI_KHO_PHIEU');
+    try { const a = row && row.gia_tri ? JSON.parse(row.gia_tri) : []; return Array.isArray(a) ? a : []; } catch (_) { return []; }
+  }
+  async function writeGuiKho(list) {
+    const { error } = await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'GUI_KHO_PHIEU', gia_tri: JSON.stringify(list), ghi_chu: 'Phiếu tài xế gửi kho (gõ lại từ phiếu)' });
+    if (error) throw error;
+    state.guiKho = list;
+  }
+  async function saveGuiKho() {
+    const ngay = document.getElementById('gkNgay').value || todayStr();
+    const taiXe = document.getElementById('gkTaiXe').value.trim();
+    const vuon = document.getElementById('gkVuon').value.trim();
+    const ghiChu = document.getElementById('gkGhiChu').value.trim();
+    if (!taiXe) return showMsg('Nhập tên tài xế', true);
+    const id0 = Date.now().toString(36);
+    const dong = gkLines.filter(l => (parseFloat(l.ky) || 0) > 0).map((l, i) => ({
+      id: `${id0}_${i}`, loai_dua: l.loai_dua, hang: l.hang, thung: parseInt(l.thung) || 0, ky: r1(parseFloat(l.ky)), xong: false
+    }));
+    if (!dong.length) return showMsg('Nhập tổng ký ít nhất 1 dòng', true);
+    try {
+      const list = await fetchGuiKhoLatest();
+      list.unshift({ id: id0, ngay, tai_xe: taiXe, vuon, ghi_chu: ghiChu, dong, tao_luc: new Date().toISOString() });
+      await writeGuiKho(list);
+    } catch (e) { return showMsg('Lỗi lưu phiếu gửi kho: ' + (e.message || ''), true); }
+    gkLines = [];
+    ['gkTaiXe', 'gkVuon', 'gkGhiChu'].forEach(id => document.getElementById(id).value = '');
+    renderGuiKhoForm(); renderGuiKhoList(); renderNhuCauPO();
+    showMsg(`Đã lưu phiếu gửi kho của ${taiXe}: ${fmtNum(dong.reduce((a, l) => a + l.ky, 0))} kg`);
+  }
+  function setGkFilter(f) {
+    gkFilter = f;
+    document.getElementById('gkFilterOpen').classList.toggle('active-grade', f === 'open');
+    document.getElementById('gkFilterAll').classList.toggle('active-grade', f === 'all');
+    renderGuiKhoList();
+  }
+  function renderGuiKhoList() {
+    const box = document.getElementById('gkList');
+    if (!box) return;
+    const rows = [];
+    let sumPhieu = 0, sumCan = 0, sumCon = 0;
+    state.guiKho.forEach(ph => (ph.dong || []).forEach(l => {
+      const c = gkCanLai(l.id);
+      const con = l.xong ? 0 : Math.max(0, Number(l.ky) - c.ky);
+      if (gkFilter === 'open' && l.xong) return;
+      sumPhieu += Number(l.ky); sumCan += c.ky; sumCon += con;
+      const ch = c.ky - Number(l.ky);
+      const pct = Number(l.ky) > 0 ? ch / Number(l.ky) * 100 : 0;
+      const chTxt = l.xong
+        ? `<span class="tag" style="background:${ch < -0.05 ? '#fee2e2' : '#dcfce7'};color:${ch < -0.05 ? '#991b1b' : '#166534'};">${ch >= 0 ? '+' : ''}${fmtNum(ch)} kg (${ch >= 0 ? '+' : ''}${fmtNum(pct)}%)</span>`
+        : (c.ky > 0 ? `<small style="color:var(--muted);">đang lấy</small>` : '');
+      rows.push(`<tr>
+        <td>${escHtml((ph.ngay || '').slice(8, 10) + '/' + (ph.ngay || '').slice(5, 7))}</td>
+        <td><strong>${escHtml(ph.tai_xe)}</strong>${ph.vuon ? `<br><small style="color:var(--muted);">${escHtml(ph.vuon)}</small>` : ''}</td>
+        <td>${escHtml(l.loai_dua)} · L${escHtml(l.hang)}${l.thung ? ` <small style="color:var(--muted);">· ${l.thung} th</small>` : ''}</td>
+        <td class="num">${fmtNum(l.ky)}</td>
+        <td class="num">${fmtNum(c.ky)}</td>
+        <td class="num"><strong>${l.xong ? '—' : fmtNum(con)}</strong></td>
+        <td class="num">${chTxt}</td>
+        <td class="num" style="white-space:nowrap;">${l.xong
+          ? `<button class="btn btn-outline" style="padding:6px 10px;font-size:0.8rem;" onclick="gkSetXong('${l.id}', false)">Mở lại</button>`
+          : `<button class="btn btn-amber" style="padding:6px 10px;font-size:0.8rem;" onclick="gkSetXong('${l.id}', true)">Đã lấy hết</button>`}
+          ${c.ky <= 0 ? ` <button class="btn btn-red" onclick="gkXoaDong('${l.id}')">✕</button>` : ''}</td>
+      </tr>`);
+    }));
+    if (!rows.length) { box.innerHTML = '<div class="pallet-row">Chưa có hàng gửi kho.</div>'; return; }
+    box.innerHTML = `<div style="overflow-x:auto;"><table class="sc-table" style="min-width:760px;">
+      <thead><tr><th>Ngày</th><th>Tài xế</th><th>Hàng</th><th class="num">Ký phiếu</th><th class="num">Kho cân lại</th><th class="num">Còn gửi</th><th class="num">Chênh lệch</th><th></th></tr></thead>
+      <tbody>${rows.join('')}</tbody>
+      <tfoot><tr><td colspan="3">Tổng</td><td class="num">${fmtNum(sumPhieu)}</td><td class="num">${fmtNum(sumCan)}</td><td class="num">${fmtNum(sumCon)}</td><td></td><td></td></tr></tfoot>
+    </table></div>`;
+  }
+  async function gkSetXong(id, xong) {
+    if (xong) {
+      const f = gkFindLine(id); const c = gkCanLai(id);
+      if (f && !confirm(`Chốt dòng ${gkLineLabel(id)}?\nPhiếu ${fmtNum(f.l.ky)} kg — kho cân lại ${fmtNum(c.ky)} kg → chênh ${fmtNum(c.ky - f.l.ky)} kg.`)) return;
+    }
+    try {
+      const list = await fetchGuiKhoLatest();
+      list.forEach(ph => (ph.dong || []).forEach(l => { if (l.id === id) l.xong = xong; }));
+      await writeGuiKho(list);
+    } catch (e) { return showMsg('Lỗi cập nhật: ' + (e.message || ''), true); }
+    renderGuiKhoList(); renderNhuCauPO();
+  }
+  async function gkXoaDong(id) {
+    if (!confirm('Xoá dòng hàng gửi kho này?')) return;
+    try {
+      const list = await fetchGuiKhoLatest();
+      list.forEach(ph => { ph.dong = (ph.dong || []).filter(l => l.id !== id); });
+      await writeGuiKho(list.filter(ph => ph.dong.length));
+    } catch (e) { return showMsg('Lỗi xoá: ' + (e.message || ''), true); }
+    renderGuiKhoList(); renderNhuCauPO();
   }
 
   function setPalletMelon(idx, tenLoai) {
@@ -1079,7 +1292,7 @@
       const act = i === nhapActive;
       return `<tr style="${act ? 'background:var(--green-soft);' : ''}" onclick="focusNhapRow(${i})">
         <td style="font-weight:800;">#${i + 1}</td>
-        <td style="font-size:0.88rem;">${escHtml(p.loai_dua)}</td>
+        <td style="font-size:0.85rem;">${p.nguon ? `<b>${escHtml(gkLineLabel(p.nguon, true))}</b><br>` : '<small style="color:var(--muted);">Xe ngoài</small><br>'}${escHtml(p.loai_dua)}</td>
         <td><span class="tag ${gradeTagClass(p.hang_dua)}">${escHtml(p.hang_dua)}</span></td>
         <td><input type="number" step="0.01" inputmode="decimal" class="num-big" id="nhapTong_${i}" value="${p.can_tong}" oninput="updateNhapCell(${i},'can_tong',this.value)" onfocus="focusNhapRow(${i})" placeholder="0.0" /></td>
         <td><input type="number" step="0.01" inputmode="decimal" value="${p.can_pallet}" oninput="updateNhapCell(${i},'can_pallet',this.value)" onfocus="focusNhapRow(${i})" placeholder="0.0" /></td>
@@ -1107,6 +1320,13 @@
       }).join('');
       document.getElementById('nhapGradePills').innerHTML = state.hangDuaList.map(h =>
         `<button type="button" class="pill-btn ${ap.hang_dua === h ? 'active-grade' : ''}" onclick="setPalletGrade(${nhapActive}, '${h}')">${h}</button>`).join('');
+      const sel = document.getElementById('nhapNguon');
+      if (sel) {
+        const open = gkOpenLines();
+        sel.innerHTML = `<option value="">Xe ngoài / không theo phiếu gửi kho</option>` + open.map(l =>
+          `<option value="${l.id}" ${ap.nguon === l.id ? 'selected' : ''}>${escHtml(gkLineLabel(l.id))} — còn ${fmtNum(l.con)} kg</option>`).join('')
+          + (ap.nguon && !open.some(l => l.id === ap.nguon) ? `<option value="${ap.nguon}" selected>${escHtml(gkLineLabel(ap.nguon))} (đã đóng)</option>` : '');
+      }
     }
   }
 
@@ -1167,7 +1387,7 @@
     const defaultVo = parseFloat(document.getElementById('nhapKyVoThung').value) || 0;
     const ghiChu = document.getElementById('nhapGhiChu').value.trim();
 
-    if (!tenVuon) return showMsg('Vui lòng nhập Tên Nhà Vườn / Chủ Hàng ở mục 1!', true);
+    if (!tenVuon) return showMsg('Vui lòng nhập Tên Nhà Vườn / Chủ Hàng!', true);
     const validRows = nhapPallets.filter(p => (parseFloat(p.can_tong) || 0) > 0);
     if (!validRows.length) return showMsg('Vui lòng nhập số cân ít nhất 1 pallet!', true);
 
@@ -1175,8 +1395,8 @@
 
     const grouped = {};
     validRows.forEach(p => {
-      const key = `${p.loai_dua}||${p.hang_dua}`;
-      if (!grouped[key]) grouped[key] = { loai_dua: p.loai_dua, hang_dua: p.hang_dua, rows: [] };
+      const key = `${p.loai_dua}||${p.hang_dua}||${p.nguon || ''}`;
+      if (!grouped[key]) grouped[key] = { loai_dua: p.loai_dua, hang_dua: p.hang_dua, nguon: p.nguon || '', rows: [] };
       grouped[key].rows.push(p);
     });
 
@@ -1206,7 +1426,7 @@
         loai_dua: grp.loai_dua, hang_dua: grp.hang_dua, ky_vo_thung: kyVoRep,
         tong_so_pallet: detailRows.length, tong_so_thung: sumThung,
         tong_can_tong: sumGross, tong_can_pallet: sumPal, tong_bi_thung: sumBi, tong_ky_thuc: sumNet,
-        ton_so_thung: sumThung, ton_ky_thuc: sumNet, ghi_chu: ghiChu
+        ton_so_thung: sumThung, ton_ky_thuc: sumNet, ghi_chu: (ghiChu + (grp.nguon ? ` [GK:${grp.nguon}]` : '')).trim()
       }).select().single();
 
       if (loErr) return showMsg('Lỗi lưu phiếu nhập: ' + loErr.message, true);
@@ -1222,8 +1442,8 @@
     document.getElementById('nhapTenVuon').value = '';
     document.getElementById('nhapGhiChu').value = '';
     await loadAllData();
-    showMsg(`Đã lưu chuyến xe "${tenVuon}" — Tự tách thành ${totalSavedLots} lô riêng theo giống & hạng (Tổng ${fmtNum(grandNet)} kg)!`);
-    switchTab('tab-ton');
+    showMsg(`Đã lưu nhập kho "${tenVuon}" — ${totalSavedLots} lô (Tổng ${fmtNum(grandNet)} kg)!`);
+    switchTab('tab-nhap');
   }
 
   // ================= TAB 3: SƠ CHẾ THEO PO =================
@@ -1709,15 +1929,16 @@
     if (tb) tb.innerHTML = [['PO', 'PO'], ['MIN', 'Min'], ['MAX', 'Max']].map(([v, l]) =>
       `<button type="button" class="pill-btn ${state.poTarget === v ? 'active-grade' : ''}" style="padding:4px 9px;font-size:0.8rem;" onclick="setPoTarget('${v}')">${l}</button>`).join('');
     const groups = poGroups();
-    const melons = state.loaiDua.map(d => d.ten_loai).filter(m => groups.some(g => g.melonApp === m) || state.loNhap.some(l => l.loai_dua === m && Number(l.ton_ky_thuc) > 0.05));
+    const melons = state.loaiDua.map(d => d.ten_loai).filter(m => groups.some(g => g.melonApp === m) || gkOpenLines().some(l => l.loai_dua === m));
     if (!melons.length) { box.innerHTML = '<div class="pallet-row">Chưa có PO và chưa có tồn kho.</div>'; return; }
     const p = state.poHao / 100;
     const col = melons.map(m => {
       const gs = groups.filter(g => g.melonApp === m);
       const codes = gs.flatMap(g => g.codes);
-      const ton = state.loNhap.filter(l => l.loai_dua === m).reduce((a, l) => a + Number(l.ton_ky_thuc || 0), 0);
-      const scIds = state.phieuSoChe.filter(x => codes.some(c => String(x.ma_po || '').includes(c))).map(x => x.id);
-      const daLay = state.soCheDauVao.filter(dv => scIds.includes(dv.phieu_so_che_id)).reduce((a, dv) => a + Number(dv.so_ky_lay || 0), 0);
+      // Tồn = hàng tài xế gửi kho chưa cân lại; Đã nhập = ký kho cân lại (lô nhập) từ ngày dán PO
+      const ton = gkOpenLines().filter(l => l.loai_dua === m).reduce((a, l) => a + l.con, 0);
+      const tuNgay = state.poNgay || todayStr();
+      const daLay = state.loNhap.filter(l => l.loai_dua === m && String(l.ngay_nhap || '') >= tuNgay).reduce((a, l) => a + Number(l.tong_ky_thuc || 0), 0);
       const kd = daLay * (1 - p);
       const po = gs.reduce((a, g) => a + Number(g.slpo || 0), 0);
       const mm = poMinMax(po);
@@ -1736,15 +1957,15 @@
     const tgKey = state.poTarget;
     let html = `<div style="overflow-x:auto;"><table class="sc-table"><thead><tr><th style="width:40%;"></th>${col.map(c => `<th class="num" style="${hdr(c.m)}border-left:0;border-right:0;border-top:0;">${escHtml(c.m)}</th>`).join('')}</tr></thead><tbody>`;
     html += sec('NGUYÊN LIỆU');
-    html += row('Tồn kho (Anfarm gửi)', c => c.ton);
-    html += row('Đã lấy làm PO', c => c.daLay);
+    html += row('Hàng gửi kho còn', c => c.ton);
+    html += row('Đã nhập (kho cân lại)', c => c.daLay);
     html += `<tr><td>% Dạt + Trả + Hủy</td><td class="num" colspan="${melons.length}"><input type="number" step="0.5" inputmode="decimal" value="${state.poHao}" style="width:70px;height:32px;text-align:right;" onchange="setPoHao(this.value)" /> %</td></tr>`;
     html += row('Khả dụng', c => c.kd);
     html += sec('PO');
     html += row('PO', c => c.po, { bold: tgKey === 'PO' });
     html += row('PO Min', c => c.mn, { bold: tgKey === 'MIN' });
     html += row('PO Max', c => c.mx, { bold: tgKey === 'MAX' });
-    html += sec('CẦN LẤY THÊM');
+    html += sec('CẦN NHẬP THÊM');
     html += row('Theo Min', c => c.nMin, { sign: true, bold: tgKey === 'MIN', hl: tgKey === 'MIN' });
     html += row('Theo PO', c => c.nPO, { sign: true, bold: tgKey === 'PO', hl: tgKey === 'PO' });
     html += row('Theo Max', c => c.nMax, { sign: true, bold: tgKey === 'MAX', hl: tgKey === 'MAX' });
@@ -1752,11 +1973,11 @@
     // Kết luận từng loại dưa
     html += `<div style="display:flex;flex-direction:column;gap:6px;margin-top:10px;">${col.map(c => {
       let t, bg, fg;
-      if (c.po <= 0) { t = `Chưa có PO — tồn ${fmtNum(c.ton)} kg có thể bán`; bg = '#f3f4f6'; fg = '#374151'; }
-      else if (c.nTg > 0.05 && c.nTg <= c.ton + 1e-9) { t = `Lấy thêm ${fmtNum(c.nTg)} kg từ kho → tồn còn ${fmtNum(c.ton - c.nTg)} kg có thể bán`; bg = '#dcfce7'; fg = '#166534'; }
-      else if (c.nTg > 0.05) { t = `Kho thiếu ${fmtNum(c.nTg - c.ton)} kg → cần Anfarm gửi thêm`; bg = '#fee2e2'; fg = '#991b1b'; }
-      else if (c.nTg < -0.05) { t = `Đã lấy dư ${fmtNum(-c.nTg)} kg → trả lại kho hoặc bán · tồn ${fmtNum(c.ton)} kg có thể bán`; bg = '#fef3c7'; fg = '#92400e'; }
-      else { t = `Đã lấy đủ · tồn ${fmtNum(c.ton)} kg có thể bán`; bg = '#dcfce7'; fg = '#166534'; }
+      if (c.po <= 0) { t = `Chưa có PO — hàng gửi kho ${fmtNum(c.ton)} kg có thể bán`; bg = '#f3f4f6'; fg = '#374151'; }
+      else if (c.nTg > 0.05 && c.nTg <= c.ton + 1e-9) { t = `Nhập thêm ${fmtNum(c.nTg)} kg từ hàng gửi kho → còn ${fmtNum(c.ton - c.nTg)} kg có thể bán`; bg = '#dcfce7'; fg = '#166534'; }
+      else if (c.nTg > 0.05) { t = `Cần nhập thêm ${fmtNum(c.nTg)} kg — hàng gửi kho chỉ còn ${fmtNum(c.ton)} kg, thiếu ${fmtNum(c.nTg - c.ton)} kg → cần Anfarm gửi thêm`; bg = '#fee2e2'; fg = '#991b1b'; }
+      else if (c.nTg < -0.05) { t = `Đã nhập dư ${fmtNum(-c.nTg)} kg · hàng gửi kho ${fmtNum(c.ton)} kg có thể bán`; bg = '#fef3c7'; fg = '#92400e'; }
+      else { t = `Đã nhập đủ · hàng gửi kho ${fmtNum(c.ton)} kg có thể bán`; bg = '#dcfce7'; fg = '#166534'; }
       return `<div style="background:${bg};color:${fg};border-radius:8px;padding:8px 10px;font-weight:800;font-size:0.9rem;">${escHtml(c.m)}: ${t}</div>`;
     }).join('')}</div>`;
     box.innerHTML = html;
@@ -1814,6 +2035,8 @@
     const { error } = await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'PO_HUB_DANH_SACH', gia_tri: JSON.stringify(out), ghi_chu: 'Danh sách PO theo HUB (dán từ Excel)' });
     if (error) { msg.style.color = 'var(--red)'; msg.textContent = 'Lỗi lưu PO: ' + error.message; return; }
     state.poHub = out;
+    state.poNgay = todayStr();
+    await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'PO_HUB_NGAY', gia_tri: state.poNgay, ghi_chu: 'Ngày dán danh sách PO' });
     msg.style.color = 'var(--green-dark)';
     msg.textContent = `Đã đọc và lưu ${out.length} PO.`;
     document.getElementById('poPaste').value = '';
