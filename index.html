@@ -333,7 +333,7 @@
           <tfoot><tr><td>Phiếu này</td><td></td><td></td><td class="num" id="scTpFootRo">0</td><td class="num" id="scThanhPhamNetTxt">0.0 kg</td><td class="num" id="scTpFootAcc"></td><td></td></tr></tfoot>
         </table>
       </div>
-      <div style="font-size:0.8rem;color:var(--muted);margin-top:6px;">Thành phẩm = Cân tổng − Xác pallet − Số rổ × Ký rổ. Cộng dồn = đã làm trước của HUB + các pallet phiếu này.</div>
+      <div style="font-size:0.8rem;color:var(--muted);margin-top:6px;">Thành phẩm = Cân tổng − Xác pallet − Số rổ × Ký rổ. Cân xong pallet nào bấm <b>Lưu</b> (hoặc Enter ở ô Số rổ) — pallet được lưu ngay, máy khác cũng thấy. Cuối cùng chọn lô ở Bước 2 rồi Chốt phiếu.</div>
       <div id="scPoWarn" style="display:none;margin-top:10px;border-radius:10px;padding:12px 14px;font-weight:900;font-size:1.15rem;"></div>
       <div id="scPoSaved" style="margin-top:14px;"></div>
     </div>
@@ -617,7 +617,8 @@
     poHub: [],
     poTol: 5,
     poTarget: 'PO',
-    poMoves: []
+    poMoves: [],
+    scDraft: {}
   };
 
   let nhapPallets = [];
@@ -736,6 +737,9 @@
         if (row.ma_cai_dat === 'PO_HUB_DANH_SACH' && row.gia_tri) {
           try { const ds = JSON.parse(row.gia_tri); if (Array.isArray(ds)) state.poHub = ds; } catch (_) {}
         }
+        if (row.ma_cai_dat === 'SC_PALLET_DA_CAN' && row.gia_tri) {
+          try { const dr = JSON.parse(row.gia_tri); if (dr && typeof dr === 'object') state.scDraft = dr; } catch (_) {}
+        }
         if (row.ma_cai_dat === 'PO_HUB_CHUYEN' && row.gia_tri) {
           try { const mv = JSON.parse(row.gia_tri); if (Array.isArray(mv)) state.poMoves = mv; } catch (_) {}
         }
@@ -797,6 +801,7 @@
       renderScMelonPills();
       renderScSourceLots();
       renderPoHub();
+      syncDraftRows();
       renderXuatSourceOptions();
       renderLichSuXuat();
       if (state.adminUnlocked) renderFinanceReport();
@@ -1310,18 +1315,103 @@
   }
 
   function renderScTpPallets() {
-    document.getElementById('scTpPalletList').innerHTML = scTpPallets.map((p, i) => `
-      <tr>
-        <td style="font-weight:800;">#${i + 1}</td>
-        <td><input type="number" step="0.01" inputmode="decimal" class="num-big" aria-label="Cân tổng pallet ${i + 1}" value="${p.can_tong}" oninput="scTpPallets[${i}].can_tong=this.value;recalcSoChe();" /></td>
-        <td><input type="number" step="0.01" inputmode="decimal" aria-label="Xác pallet ${i + 1}" value="${p.can_pallet}" oninput="scTpPallets[${i}].can_pallet=this.value;recalcSoChe();" /></td>
-        <td><input type="number" inputmode="numeric" aria-label="Số rổ pallet ${i + 1}" value="${p.so_ro}" oninput="scTpPallets[${i}].so_ro=this.value;recalcSoChe();" /></td>
+    document.getElementById('scTpPalletList').innerHTML = scTpPallets.map((p, i) => p.saved ? `
+      <tr style="background:#f0fdf4;">
+        <td style="font-weight:800;">#${i + 1}<br><small style="color:var(--green-dark);font-weight:700;">✓ ${escHtml(p.gio || '')}</small></td>
+        <td class="num" style="font-weight:800;">${fmtNum(p.can_tong)}</td>
+        <td class="num">${fmtNum(p.can_pallet)}</td>
+        <td class="num">${Number(p.so_ro || 0)}</td>
         <td class="num" id="scTpNet_${i}" style="font-weight:900;color:var(--green-dark);">0.0 kg</td>
         <td class="num" id="scTpAcc_${i}" style="color:var(--muted);font-weight:700;">—</td>
-        <td class="num">${scTpPallets.length > 1 ? `<button class="btn btn-red" aria-label="Xoá pallet ${i + 1}" onclick="scTpPallets.splice(${i},1);renderScTpPallets();">✕</button>` : ''}</td>
-      </tr>
-    `).join('');
+        <td class="num"><button class="btn btn-red" aria-label="Xoá pallet đã lưu ${i + 1}" onclick="xoaPalletDaCan('${p.id}')">✕</button></td>
+      </tr>` : `
+      <tr>
+        <td style="font-weight:800;">#${i + 1}</td>
+        <td><input type="number" step="0.01" inputmode="decimal" class="num-big" id="scTpTong_${i}" aria-label="Cân tổng pallet ${i + 1}" value="${p.can_tong}" oninput="scTpPallets[${i}].can_tong=this.value;recalcSoChe();" /></td>
+        <td><input type="number" step="0.01" inputmode="decimal" aria-label="Xác pallet ${i + 1}" value="${p.can_pallet}" oninput="scTpPallets[${i}].can_pallet=this.value;recalcSoChe();" /></td>
+        <td><input type="number" inputmode="numeric" aria-label="Số rổ pallet ${i + 1}" value="${p.so_ro}" oninput="scTpPallets[${i}].so_ro=this.value;recalcSoChe();" onkeydown="if(event.key==='Enter'){event.preventDefault();luuPallet(${i});}" /></td>
+        <td class="num" id="scTpNet_${i}" style="font-weight:900;color:var(--green-dark);">0.0 kg</td>
+        <td class="num" id="scTpAcc_${i}" style="color:var(--muted);font-weight:700;">—</td>
+        <td class="num" style="white-space:nowrap;"><button class="btn btn-green" style="padding:8px 12px;" onclick="luuPallet(${i})">Lưu</button>${scTpPallets.length > 1 ? ` <button class="btn btn-red" aria-label="Xoá dòng ${i + 1}" onclick="scTpPallets.splice(${i},1);renderScTpPallets();">✕</button>` : ''}</td>
+      </tr>`).join('');
     recalcSoChe();
+  }
+
+  // ===== Lưu từng pallet ngay khi cân xong (dùng chung mọi máy, chờ chốt phiếu) =====
+  function poDraftSum(maPo) {
+    let ky = 0, ro = 0;
+    const kyRo = parseFloat(document.getElementById('scKyRo').value) || state.kyRoMacDinh || 1.6;
+    (state.scDraft[maPo] || []).forEach(p => {
+      ky += Math.max(0, (parseFloat(p.can_tong) || 0) - (parseFloat(p.can_pallet) || 0) - (parseInt(p.so_ro) || 0) * kyRo);
+      ro += parseInt(p.so_ro) || 0;
+    });
+    return { ky: r1(ky), ro };
+  }
+  async function fetchDraftLatest() {
+    const { data, error } = await db.from('kho_cai_dat').select('*').eq('ma_cai_dat', 'SC_PALLET_DA_CAN');
+    if (error) throw error;
+    const row = (data || []).find(r => r.ma_cai_dat === 'SC_PALLET_DA_CAN');
+    try { const o = row && row.gia_tri ? JSON.parse(row.gia_tri) : {}; return o && typeof o === 'object' ? o : {}; } catch (_) { return {}; }
+  }
+  async function writeDraft(obj) {
+    const { error } = await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'SC_PALLET_DA_CAN', gia_tri: JSON.stringify(obj), ghi_chu: 'Pallet thành phẩm đã cân, chờ chốt phiếu' });
+    if (error) throw error;
+    state.scDraft = obj;
+  }
+  // Đưa pallet đã lưu của HUB đang chọn vào bảng, giữ dòng đang gõ dở
+  function syncDraftRows() {
+    const g = poGroupFor(document.getElementById('scMaPO').value);
+    const editing = scTpPallets.filter(p => !p.saved && (String(p.can_tong) !== '' || String(p.so_ro) !== ''));
+    const saved = g ? (state.scDraft[g.maPo] || []).map(p => ({ ...p, saved: true })) : [];
+    const lastXac = (editing[editing.length - 1] || saved[saved.length - 1] || {}).can_pallet ?? '';
+    scTpPallets = [...saved, ...editing];
+    if (!editing.length) scTpPallets.push({ can_tong: '', can_pallet: lastXac, so_ro: '' });
+    renderScTpPallets();
+  }
+  async function luuPallet(i) {
+    const p = scTpPallets[i];
+    const g = poGroupFor(document.getElementById('scMaPO').value);
+    if (!g) return showMsg('Chạm chọn 1 HUB bên trái trước khi lưu pallet', true);
+    const tong = parseFloat(p.can_tong) || 0, xac = parseFloat(p.can_pallet) || 0, ro = parseInt(p.so_ro) || 0;
+    if (tong <= 0) return showMsg('Nhập cân tổng của pallet', true);
+    if (ro <= 0) return showMsg('Nhập số rổ của pallet', true);
+    const kyRo = parseFloat(document.getElementById('scKyRo').value) || 1.6;
+    if (tong - xac - ro * kyRo <= 0) return showMsg('Số cân chưa hợp lý: ký thành phẩm ≤ 0', true);
+    try {
+      const latest = await fetchDraftLatest();
+      const list = latest[g.maPo] || [];
+      const now = new Date();
+      list.push({ id: String(Date.now()) + Math.random().toString(36).slice(2, 6), can_tong: tong, can_pallet: xac, so_ro: ro, gio: now.toTimeString().slice(0, 5) });
+      latest[g.maPo] = list;
+      await writeDraft(latest);
+    } catch (e) { return showMsg('Lỗi lưu pallet: ' + (e.message || ''), true); }
+    scTpPallets.splice(i, 1);
+    syncDraftRows();
+    renderPoHub();
+    showMsg(`Đã lưu pallet ${fmtNum(tong - xac - ro * kyRo)} kg cho ${g.hub}`);
+    const last = scTpPallets.length - 1;
+    const el = document.getElementById(`scTpTong_${last}`);
+    if (el) el.focus();
+  }
+  async function xoaPalletDaCan(id) {
+    const g = poGroupFor(document.getElementById('scMaPO').value);
+    if (!g || !confirm('Xoá pallet đã lưu này?')) return;
+    try {
+      const latest = await fetchDraftLatest();
+      latest[g.maPo] = (latest[g.maPo] || []).filter(p => p.id !== id);
+      if (!latest[g.maPo].length) delete latest[g.maPo];
+      await writeDraft(latest);
+    } catch (e) { return showMsg('Lỗi xoá pallet: ' + (e.message || ''), true); }
+    syncDraftRows();
+    renderPoHub();
+  }
+  async function clearDraftFor(maPoText) {
+    const g = poGroupFor(maPoText);
+    if (!g) return;
+    try {
+      const latest = await fetchDraftLatest();
+      if (latest[g.maPo]) { delete latest[g.maPo]; await writeDraft(latest); }
+    } catch (_) {}
   }
 
   function addScSubRow(group) {
@@ -1536,7 +1626,8 @@
     const curG = poGroupFor(document.getElementById('scMaPO').value);
     const rows = poGroups().map((p, i) => {
       const { mn, mx } = poMinMax(p.slpo);
-      const d = poDone(p.codes);
+      const d0 = poDone(p.codes), dr = poDraftSum(p.maPo);
+      const d = { ky: r1(d0.ky + dr.ky), ro: d0.ro + dr.ro };
       const tg = poTargetKg(p.slpo, mn, mx);
       const s = poStatus(d.ky, mn, mx, tg, d.ro > 0 ? d.ky / d.ro : 0), S = PO_STY[s];
       const diff = (s === 'thieu' || s === 'gan' || s === 'chua') ? ' −' + fmtNum(tg - d.ky) : s === 'du' ? ' +' + fmtNum(d.ky - mx) : (d.ky - tg > 0.05 ? ' +' + fmtNum(d.ky - tg) : '');
@@ -1560,8 +1651,9 @@
     if (!p) return;
     document.getElementById('scMaPO').value = p.maPo;
     document.getElementById('scKhachPO').value = p.hub;
+    scTpPallets = scTpPallets.filter(p => !p.saved);
     renderPoHub();
-    recalcSoChe();
+    syncDraftRows();
     renderPoSaved();
     if (window.innerWidth < 960) document.getElementById('scTpCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -1671,7 +1763,8 @@
     const moves = state.poMoves.map((mv, i) => ({ ...mv, i })).filter(mv => g.codes.some(c => String(mv.tu || '').includes(c) || String(mv.den || '').includes(c)));
     const { mn, mx } = poMinMax(g.slpo);
     const tg = poTargetKg(g.slpo, mn, mx);
-    const d = poDone(g.codes);
+    const d0 = poDone(g.codes), dr = poDraftSum(g.maPo);
+    const d = { ky: r1(d0.ky + dr.ky), ro: d0.ro + dr.ro };
     const per = d.ro > 0 ? d.ky / d.ro : 0;
     const du = r1(d.ky - tg);
 
@@ -1833,6 +1926,7 @@
     pushSub('HU_HUY', 'HU_HUY');
     if (phuPhamInserts.length) await db.from('kho_so_che_phu_pham').insert(phuPhamInserts);
 
+    await clearDraftFor(maPO);
     scSelectedLots = {};
     scTpPallets = [{ can_tong: '', can_pallet: '', so_ro: '' }];
     scSubRows = { TRA_NCC: [], XUONG_LOAI: [], HU_HUY: [] };
