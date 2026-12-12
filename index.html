@@ -1488,11 +1488,13 @@
   // Mục tiêu làm hàng: PO / Min / Max (Max luôn là mức chặn dư)
   function poTargetKg(slpo, mn, mx) { return state.poTarget === 'MIN' ? mn : state.poTarget === 'MAX' ? mx : r1(slpo); }
   function poTargetName() { return state.poTarget === 'MIN' ? 'Min' : state.poTarget === 'MAX' ? 'Max' : 'PO'; }
-  function poStatus(d, mn, mx, tg) {
+  // per = ký trung bình 1 rổ: vượt mục tiêu ít hơn 1 rổ vẫn tính Đạt; vượt từ 1 rổ trở lên báo "Vượt"
+  function poStatus(d, mn, mx, tg, per) {
     if (d <= 0) return 'chua';
     if (d > mx + 1e-9) return 'du';
     if (d < mn - 1e-9) return 'thieu';
     if (tg !== undefined && d < tg - 1e-9) return 'gan';
+    if (tg !== undefined && per > 0 && d - tg >= per - 1e-9) return 'vuot';
     return 'dat';
   }
   async function setPoTarget(v) {
@@ -1505,6 +1507,7 @@
     chua: { label: 'Chưa làm', bg: '#f3f4f6', fg: '#374151' },
     thieu: { label: 'Thiếu', bg: '#fef3c7', fg: '#92400e' },
     gan: { label: 'Đủ Min, chưa tới', bg: '#ecfccb', fg: '#3f6212' },
+    vuot: { label: 'Vượt', bg: '#ffedd5', fg: '#9a3412' },
     dat: { label: 'Đạt', bg: '#dcfce7', fg: '#166534' },
     du: { label: 'Dư', bg: '#fee2e2', fg: '#991b1b' }
   };
@@ -1525,15 +1528,15 @@
       const { mn, mx } = poMinMax(p.slpo);
       const d = poDone(p.codes);
       const tg = poTargetKg(p.slpo, mn, mx);
-      const s = poStatus(d.ky, mn, mx, tg), S = PO_STY[s];
-      const diff = (s === 'thieu' || s === 'gan' || s === 'chua') ? ' −' + fmtNum(tg - d.ky) : s === 'du' ? ' +' + fmtNum(d.ky - mx) : '';
+      const s = poStatus(d.ky, mn, mx, tg, d.ro > 0 ? d.ky / d.ro : 0), S = PO_STY[s];
+      const diff = (s === 'thieu' || s === 'gan' || s === 'chua') ? ' −' + fmtNum(tg - d.ky) : s === 'du' ? ' +' + fmtNum(d.ky - mx) : (d.ky - tg > 0.05 ? ' +' + fmtNum(d.ky - tg) : '');
       const act = !!curG && curG.maPo === p.maPo;
       const poTxt = p.items.length > 1 ? `${p.items.length} PO gộp` : escHtml(p.items[0].po);
       return `<tr class="po-row ${act ? 'act' : ''}" onclick="pickPoHub(${i})">
         <td><button type="button" class="sc-hub-btn" onclick="event.stopPropagation();pickPoHub(${i})"><strong>${escHtml(p.hub)}</strong></button><br><small style="color:var(--muted);">${poTxt} · ${escHtml(p.time || '')}</small></td>
         <td class="num">${fmtNum(p.slpo)}<br><small style="color:var(--muted);">làm ${poTargetName()} ${fmtNum(tg)}</small></td>
         <td class="num"><strong>${fmtNum(d.ky)}</strong><br><small style="color:var(--muted);">${d.ro} rổ</small></td>
-        <td class="num"><span class="tag" style="background:${S.bg};color:${S.fg};white-space:nowrap;">${s === 'gan' ? 'Chưa tới' : S.label}${diff}</span></td>
+        <td class="num"><span class="tag" style="background:${S.bg};color:${S.fg};white-space:nowrap;">${s === 'gan' ? 'Chưa tới' : s === 'vuot' ? 'Vượt ' + poTargetName() : S.label}${diff}</span></td>
       </tr>`;
     }).join('');
     box.innerHTML = `<div style="overflow-x:auto;"><table class="sc-table">
@@ -1597,40 +1600,51 @@
   }
 
   // Kiểm tra PO đang làm: đã làm trước đó + thành phẩm phiếu này so với Min/Max
-  function poCheck(sumKyTp) {
+  function poCheck(sumKyTp, sumRoTp) {
     const po = poGroupFor(document.getElementById('scMaPO')?.value);
     if (!po) return null;
     const { mn, mx } = poMinMax(po.slpo);
     const before = poDone(po.codes);
     const total = r1(before.ky + Number(sumKyTp || 0));
     const tg = poTargetKg(po.slpo, mn, mx);
-    return { po, mn, mx, tg, before, total, s: poStatus(total, mn, mx, tg) };
+    const ro = Number(sumRoTp || 0), ky = Number(sumKyTp || 0), roAll = before.ro + ro;
+    const per = ro > 0 && ky > 0 ? ky / ro : (roAll > 0 ? total / roAll : 0);
+    return { po, mn, mx, tg, per, before, total, s: poStatus(total, mn, mx, tg, per) };
   }
 
   function renderPoWarn(sumKyTp, sumRoTp) {
     const el = document.getElementById('scPoWarn');
     if (!el) return;
-    const c = poCheck(sumKyTp);
+    const c = poCheck(sumKyTp, sumRoTp);
     const head = document.getElementById('scTpHubHead');
     if (head) head.textContent = c ? `${c.po.hub} · PO ${fmtNum(c.po.slpo)} · Min ${fmtNum(c.mn)} · Max ${fmtNum(c.mx)}` : 'Chạm 1 HUB bên trái để làm hàng';
     if (!c) { el.style.display = 'none'; return; }
     const S = PO_STY[c.s];
-    const roAll = c.before.ro + Number(sumRoTp || 0);
-    const per = sumRoTp > 0 && sumKyTp > 0 ? sumKyTp / sumRoTp : (roAll > 0 ? c.total / roAll : 0);
+    const per = c.per;
+    const nm = poTargetName();
+    // Rút tối đa bao nhiêu rổ mà vẫn ≥ mục tiêu (và ≤ Max)
+    const kKeep = per > 0 ? Math.floor((c.total - c.tg) / per + 1e-9) : 0;
+    const kMax = per > 0 ? Math.ceil((c.total - c.mx) / per - 1e-9) : 0;
     let text = `${escHtml(c.po.hub)} — ${c.po.items.length > 1 ? c.po.items.length + ' PO gộp, tổng ' : 'PO '}${fmtNum(c.po.slpo)} kg (Min ${fmtNum(c.mn)} – Max ${fmtNum(c.mx)}) · Làm theo ${poTargetName()}: ${fmtNum(c.tg)} kg. Đã làm trước: ${fmtNum(c.before.ky)} kg · Phiếu này: ${fmtNum(sumKyTp)} kg → Tổng ${fmtNum(c.total)} kg. `;
     const need = c.tg - c.total;
     const roNeed = per > 0 ? ` — khoảng ${Math.ceil(need / per - 1e-9)} rổ nữa.` : '';
     if (c.s === 'chua') text += `Chưa có thành phẩm — cần ${fmtNum(c.tg)} kg.`;
     else if (c.s === 'thieu') text += `<br><span style="font-size:1.1rem;">CÒN THIẾU ${fmtNum(need)} kg tới ${poTargetName()}</span>` + roNeed + (state.poTarget !== 'MIN' ? ` (thiếu ${fmtNum(c.mn - c.total)} kg mới đạt Min)` : '');
     else if (c.s === 'gan') text += `<br><span style="font-size:1.1rem;">ĐÃ ĐỦ MIN — còn ${fmtNum(need)} kg tới ${poTargetName()}</span>` + roNeed;
-    else if (c.s === 'dat') text += `<br><span style="font-size:1.1rem;">ĐẠT ${poTargetName()} — đủ hàng, dừng được</span> (còn được thêm tối đa ${fmtNum(c.mx - c.total)} kg trước khi dư).`;
+    else if (c.s === 'dat') {
+      const ov = c.total - c.tg;
+      text += `<br><span style="font-size:1.1rem;">ĐẠT ${nm} — đủ hàng, DỪNG</span>` + (ov > 0.05 ? ` (hơn ${nm} ${fmtNum(ov)} kg, chưa tới 1 rổ — chấp nhận được).` : '.');
+    }
+    else if (c.s === 'vuot') {
+      const ov = c.total - c.tg;
+      text += `<br><span style="font-size:1.1rem;">VƯỢT ${nm} ${fmtNum(ov)} kg</span> — rút ${kKeep} rổ ra (≈ ${fmtNum(per)} kg/rổ) để sát ${nm}, vẫn đủ ${fmtNum(c.tg)} kg. (Chưa tới Max ${fmtNum(c.mx)}.)`;
+    }
     else {
       const over = c.total - c.mx;
-      const k = per > 0 ? Math.ceil(over / per - 1e-9) : 0;
-      text += `<br><span style="font-size:1.1rem;">DƯ ${fmtNum(over)} kg</span> — `;
-      text += (per > 0 && c.total - k * per >= c.mn - 1e-9)
-        ? `rút ${k} rổ ra (≈ ${fmtNum(per)} kg/rổ) rồi cân lại pallet.`
-        : `bớt khoảng ${fmtNum(over)} kg dưa lẻ trong rổ rồi cân lại.`;
+      text += `<br><span style="font-size:1.1rem;">DƯ ${fmtNum(over)} kg so với MAX</span> — `;
+      text += (per > 0 && kKeep >= kMax && kKeep > 0)
+        ? `rút ${kKeep} rổ ra (≈ ${fmtNum(per)} kg/rổ) để về sát ${nm} rồi cân lại pallet.`
+        : `bớt khoảng ${fmtNum(c.total - c.tg)} kg dưa lẻ trong rổ để về ${nm} rồi cân lại.`;
     }
     el.style.display = 'block';
     el.style.background = S.bg;
@@ -1640,7 +1654,7 @@
 
   async function savePhieuSoChe() {
     const calc = recalcSoChe();
-    const poChk = poCheck(calc.sumKyTp);
+    const poChk = poCheck(calc.sumKyTp, calc.sumRoTp);
     if (poChk && poChk.s === 'du') {
       const ok = confirm(`${poChk.po.hub} (PO ${poChk.po.maPo}) đang DƯ ${fmtNum(poChk.total - poChk.mx)} kg so với Max ${fmtNum(poChk.mx)} kg.\n\nNên rút bớt rổ rồi cân lại.\nBấm OK chỉ khi HUB đồng ý nhận dư.`);
       if (!ok) return;
