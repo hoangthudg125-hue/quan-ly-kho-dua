@@ -315,6 +315,21 @@
     </div>
     </div>
 
+    <div class="card">
+      <div class="card-title"><span>Hao Hụt — Đối Soát Nguyên Liệu</span><small id="hhTuNgay" style="color:var(--muted);font-weight:600;"></small></div>
+      <div id="hhTable"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:12px;background:#f9fafb;border-radius:10px;padding:10px;">
+        <div style="flex:1 1 170px;"><label for="hhMelon">Loại dưa</label><select id="hhMelon"></select></div>
+        <div style="flex:1 1 170px;"><label for="hhMuc">Mục</label><select id="hhMuc">
+          <option value="tra">Trả NCC</option><option value="ton">Tồn (chưa làm)</option><option value="dat">Dạt (size không đạt)</option><option value="test">Test HUB</option><option value="huy">Hủy (hư, cuống, lá...)</option>
+        </select></div>
+        <div style="flex:0 0 8rem;"><label for="hhTong">Cân tổng (kg)</label><input type="number" step="0.01" inputmode="decimal" id="hhTong" class="num-big" oninput="hhCalc()" /></div>
+        <div style="flex:0 0 6rem;"><label for="hhRo">Số rổ</label><input type="number" inputmode="numeric" id="hhRo" oninput="hhCalc()" onkeydown="if(event.key==='Enter'){event.preventDefault();hhAdd();}" /></div>
+        <div style="flex:0 0 8rem;"><label>Ký thực</label><div id="hhNet" style="padding:10px;background:#dcfce7;border-radius:8px;font-weight:900;color:var(--green-dark);">0,0 kg</div></div>
+        <button class="btn btn-green" onclick="hhAdd()">+ Thêm</button>
+      </div>
+      <div id="hhEntries" style="margin-top:10px;"></div>
+    </div>
   </div>
 
   <!-- CHỐT PHIẾU SƠ CHẾ PO: đang ẩn (không có nút tab), giữ lại vì tab Sơ Chế dùng các ô Mã PO / Giống / Ký rổ bên trong -->
@@ -553,7 +568,8 @@
     poHao: 5,
     guiKho: [],
     poNgay: '',
-    ncShowLots: ''
+    ncShowLots: '',
+    doiSoat: {}
   };
   let gkLines = [];
   let gkFilter = 'open';
@@ -611,7 +627,7 @@
     if (idx >= 0) document.querySelectorAll('.tab-btn')[idx].classList.add('active');
     if (id === 'tab-nhap') { renderNhapPallets(); renderNhuCauPO(); }
     if (id === 'tab-guikho') { renderGuiKhoForm(); renderGuiKhoList(); }
-    if (id === 'tab-soche' || id === 'tab-chot') { renderScMelonPills(); renderScSourceLots(); recalcSoChe(); }
+    if (id === 'tab-soche' || id === 'tab-chot') { renderScMelonPills(); renderScSourceLots(); recalcSoChe(); renderHaoHut(); }
     if (id === 'tab-quanly' && state.adminUnlocked) renderFinanceReport();
   }
 
@@ -690,6 +706,9 @@
           try { const g = JSON.parse(row.gia_tri); if (Array.isArray(g)) state.guiKho = g; } catch (_) {}
         }
         if (row.ma_cai_dat === 'PO_HUB_NGAY') state.poNgay = row.gia_tri || '';
+        if (row.ma_cai_dat === 'DOI_SOAT_HAO_HUT' && row.gia_tri) {
+          try { const o = JSON.parse(row.gia_tri); if (o && typeof o === 'object') state.doiSoat = o; } catch (_) {}
+        }
         if (row.ma_cai_dat === 'PO_HAO_PHAN_TRAM') state.poHao = parseFloat(row.gia_tri) || 5;
         if (row.ma_cai_dat === 'PO_NGUONG_PHAN_TRAM') state.poTol = parseFloat(row.gia_tri) || 5;
         if (row.ma_cai_dat === 'PO_MUC_TIEU' && ['PO', 'MIN', 'MAX'].includes(row.gia_tri)) state.poTarget = row.gia_tri;
@@ -753,6 +772,7 @@
       renderNhuCauPO();
       renderGuiKhoList();
       renderGuiKhoForm();
+      renderHaoHut();
       if (document.getElementById('tab-xuat')) { renderXuatSourceOptions(); renderLichSuXuat(); }
       if (state.adminUnlocked) renderFinanceReport();
     } catch (err) {
@@ -1497,6 +1517,7 @@
     scTpPallets.splice(i, 1);
     syncDraftRows();
     renderPoHub();
+    renderHaoHut();
     showMsg(`Đã lưu pallet ${fmtNum(tong - xac - ro * kyRo)} kg cho ${g.hub}`);
     const last = scTpPallets.length - 1;
     const el = document.getElementById(`scTpTong_${last}`);
@@ -1513,6 +1534,7 @@
     } catch (e) { return showMsg('Lỗi xoá pallet: ' + (e.message || ''), true); }
     syncDraftRows();
     renderPoHub();
+    renderHaoHut();
   }
   async function clearDraftFor(maPoText) {
     const g = poGroupFor(maPoText);
@@ -1803,11 +1825,112 @@
   }
 
   // ===== Hàng cần lấy cho PO (theo bảng Excel) =====
+  // ===== HAO HỤT — đối soát nguyên liệu (theo bảng Excel) =====
+  const HH_MUC = { tra: 'Trả NCC', ton: 'Tồn (chưa làm)', dat: 'Dạt (size không đạt)', test: 'Test HUB', huy: 'Hủy (hư, cuống, lá...)' };
+  function hhKey() { return state.poNgay || todayStr(); }
+  function hhCalc() {
+    const kyRo = parseFloat(document.getElementById('scKyRo').value) || state.kyRoMacDinh || 1.6;
+    const net = Math.max(0, (parseFloat(document.getElementById('hhTong').value) || 0) - (parseInt(document.getElementById('hhRo').value) || 0) * kyRo);
+    document.getElementById('hhNet').textContent = fmtNum(net) + ' kg';
+    return r1(net);
+  }
+  async function fetchDoiSoat() {
+    const { data, error } = await db.from('kho_cai_dat').select('*').eq('ma_cai_dat', 'DOI_SOAT_HAO_HUT');
+    if (error) throw error;
+    const row = (data || []).find(r => r.ma_cai_dat === 'DOI_SOAT_HAO_HUT');
+    try { const o = row && row.gia_tri ? JSON.parse(row.gia_tri) : {}; return o && typeof o === 'object' ? o : {}; } catch (_) { return {}; }
+  }
+  async function writeDoiSoat(o) {
+    const { error } = await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'DOI_SOAT_HAO_HUT', gia_tri: JSON.stringify(o), ghi_chu: 'Trả NCC / Tồn / Dạt / Test / Hủy theo đợt PO' });
+    if (error) throw error;
+    state.doiSoat = o;
+  }
+  async function hhAdd() {
+    const m = document.getElementById('hhMelon').value, muc = document.getElementById('hhMuc').value;
+    const tong = parseFloat(document.getElementById('hhTong').value) || 0, ro = parseInt(document.getElementById('hhRo').value) || 0;
+    const net = hhCalc();
+    if (!m) return showMsg('Chọn loại dưa', true);
+    if (net <= 0) return showMsg('Nhập cân tổng (và số rổ nếu có)', true);
+    try {
+      const o = await fetchDoiSoat(); const k = hhKey();
+      o[k] = o[k] || {}; o[k][m] = o[k][m] || []; 
+      o[k][m].push({ id: Date.now().toString(36), muc, tong, ro, ky: net, gio: new Date().toTimeString().slice(0, 5) });
+      await writeDoiSoat(o);
+    } catch (e) { return showMsg('Lỗi lưu: ' + (e.message || ''), true); }
+    document.getElementById('hhTong').value = ''; document.getElementById('hhRo').value = ''; hhCalc();
+    renderHaoHut();
+    showMsg(`Đã thêm ${HH_MUC[muc]} ${fmtNum(net)} kg (${m})`);
+    document.getElementById('hhTong').focus();
+  }
+  async function hhDel(m, id) {
+    if (!confirm('Xoá dòng này?')) return;
+    try {
+      const o = await fetchDoiSoat(); const k = hhKey();
+      if (o[k] && o[k][m]) o[k][m] = o[k][m].filter(x => x.id !== id);
+      await writeDoiSoat(o);
+    } catch (e) { return showMsg('Lỗi xoá: ' + (e.message || ''), true); }
+    renderHaoHut();
+  }
+  function renderHaoHut() {
+    const box = document.getElementById('hhTable');
+    if (!box) return;
+    const k = hhKey();
+    document.getElementById('hhTuNgay').textContent = `Tính từ ngày ${k.slice(8, 10)}/${k.slice(5, 7)}/${k.slice(0, 4)} (đổi ở tab Cân Nhập Kho)`;
+    const groups = poGroups();
+    const entries = (state.doiSoat[k] || {});
+    const melons = state.loaiDua.map(d => d.ten_loai).filter(m =>
+      groups.some(g => g.melonApp === m) || state.loNhap.some(l => l.loai_dua === m && String(l.ngay_nhap || '') >= k) || (entries[m] || []).length);
+    const sel = document.getElementById('hhMelon');
+    if (sel) { const cur = sel.value; sel.innerHTML = state.loaiDua.map(d => `<option ${d.ten_loai === cur ? 'selected' : ''}>${escHtml(d.ten_loai)}</option>`).join(''); }
+    if (!melons.length) { box.innerHTML = '<div class="pallet-row">Chưa có nguyên liệu nhập hoặc PO.</div>'; document.getElementById('hhEntries').innerHTML = ''; return; }
+    const col = melons.map(m => {
+      const nhap = state.loNhap.filter(l => l.loai_dua === m && String(l.ngay_nhap || '') >= k).reduce((a, l) => a + Number(l.tong_ky_thuc || 0), 0);
+      // Sơ chế = thành phẩm đã cân của mọi HUB cùng loại (kể cả phần đã chuyển về kho thành phẩm)
+      let soChe = 0;
+      groups.filter(g => g.melonApp === m).forEach(g => {
+        soChe += poDone(g.codes).ky + poDraftSum(g.maPo).ky;
+        state.poMoves.forEach(mv => { if (mv.den === 'KHO' && g.codes.some(c => String(mv.tu || '').includes(c))) soChe += Number(mv.ky || 0); });
+      });
+      const sum = key => (entries[m] || []).filter(x => x.muc === key).reduce((a, x) => a + Number(x.ky || 0), 0);
+      const v = { nhap, soChe, tra: sum('tra'), ton: sum('ton'), dat: sum('dat'), test: sum('test'), huy: sum('huy') };
+      const daXuLy = v.soChe + v.tra + v.ton + v.dat + v.test + v.huy;
+      v.hao = daXuLy > 0 ? v.nhap - daXuLy : 0;
+      v.tyLe = v.nhap > 0 && daXuLy > 0 ? v.hao / v.nhap * 100 : 0;
+      v.chua = daXuLy <= 0;
+      return { m, v };
+    });
+    const hdr = m => state.loaiDua.some(d => d.ten_loai === m) ? melonHeaderStyle(m) : '';
+    const line = (n, label, f, st = '') => `<tr${st ? ` style="${st}"` : ''}><td style="width:2.2rem;color:var(--muted);">${n}</td><td>${label}</td>${col.map(c => `<td class="num">${f(c)}</td>`).join('')}</tr>`;
+    let html = `<div style="overflow-x:auto;"><table class="sc-table"><thead><tr><th></th><th style="width:40%;">Hao hụt</th>${col.map(c => `<th class="num" style="${hdr(c.m)}border-left:0;border-right:0;border-top:0;">${escHtml(c.m)}</th>`).join('')}</tr></thead><tbody>`;
+    html += line(1, 'Sản lượng nhập (kho cân lại)', c => fmtNum(c.v.nhap), 'font-weight:800;');
+    html += line(2, 'Sản lượng sơ chế (thành phẩm)', c => fmtNum(c.v.soChe));
+    html += line(3, 'Sản lượng trả NCC', c => fmtNum(c.v.tra));
+    html += line(4, 'Sản lượng tồn (chưa làm)', c => fmtNum(c.v.ton));
+    html += line(5, 'Sản lượng dạt', c => fmtNum(c.v.dat));
+    html += line(6, 'Sản lượng test', c => fmtNum(c.v.test));
+    html += line(7, 'Sản lượng hủy (hư, cuống, lá...)', c => fmtNum(c.v.huy));
+    html += line(8, 'Sản lượng hao hụt', c => c.v.chua ? '<small style="color:var(--muted);">chưa làm</small>' : `<strong style="color:${c.v.hao < -0.05 ? 'var(--red)' : 'inherit'};">${fmtNum(c.v.hao)}</strong>`, 'font-weight:800;');
+    html += line(9, 'Tỷ lệ hao hụt', c => c.v.chua ? '' : `<span style="font-size:1.2rem;font-weight:900;color:${c.v.hao < -0.05 || c.v.tyLe > state.poHao ? 'var(--red)' : 'var(--green-dark)'};">${fmtNum(c.v.tyLe, 2)}%</span>`);
+    html += `</tbody></table></div>`;
+    // Cảnh báo
+    const warns = col.filter(c => !c.v.chua && (c.v.hao < -0.05 || c.v.tyLe > state.poHao)).map(c => c.v.hao < -0.05
+      ? `<div style="background:#fee2e2;color:#991b1b;border-radius:8px;padding:8px 10px;font-weight:800;">${escHtml(c.m)}: vượt nguyên liệu nhập ${fmtNum(-c.v.hao)} kg — kiểm tra cân nhập / số cân thành phẩm</div>`
+      : `<div style="background:#fef3c7;color:#92400e;border-radius:8px;padding:8px 10px;font-weight:800;">${escHtml(c.m)}: hao hụt ${fmtNum(c.v.tyLe, 2)}% cao hơn mức dự kiến ${fmtNum(state.poHao, 1)}%</div>`).join('');
+    if (warns) html += `<div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">${warns}</div>`;
+    box.innerHTML = html;
+    // Danh sách các lần cân trả / tồn / dạt / test / hủy
+    const list = [];
+    Object.keys(entries).forEach(m => (entries[m] || []).forEach(x => list.push({ m, ...x })));
+    document.getElementById('hhEntries').innerHTML = list.length ? `<div style="overflow-x:auto;"><table class="sc-table"><thead><tr><th>Giờ</th><th>Loại dưa</th><th>Mục</th><th class="num">Cân tổng</th><th class="num">Rổ</th><th class="num">Ký thực</th><th></th></tr></thead><tbody>${list.map(x =>
+      `<tr><td>${escHtml(x.gio || '')}</td><td>${escHtml(x.m)}</td><td>${escHtml(HH_MUC[x.muc] || x.muc)}</td><td class="num">${fmtNum(x.tong)}</td><td class="num">${Number(x.ro || 0)}</td><td class="num"><strong>${fmtNum(x.ky)}</strong></td><td class="num"><button class="btn btn-red" onclick="hhDel(${JSON.stringify(x.m).replace(/"/g, '&quot;')}, '${x.id}')">✕</button></td></tr>`).join('')}</tbody></table></div>` : '';
+  }
+
   function toggleNcLots(m) { state.ncShowLots = state.ncShowLots === m ? '' : m; renderNhuCauPO(); }
   async function setNcTuNgay(v) {
     if (!v) return;
     state.poNgay = v;
     renderNhuCauPO();
+    renderHaoHut();
     await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'PO_HUB_NGAY', gia_tri: v, ghi_chu: 'Tính hàng đã nhập cho PO từ ngày' });
   }
   async function setPoHao(v) {
@@ -1991,7 +2114,7 @@
       const roPhieu = filled.reduce((a, x) => a + x.ro, 0);
       const head = c.s === 'vuot' ? `VƯỢT ${nm} ${fmtNum(c.total - c.tg)} kg` : `DƯ ${fmtNum(c.total - c.mx)} kg so với Max`;
       if (c.before.ky >= c.tg - 1e-9) text = `${head} — HUB này đã đủ ${nm} từ phiếu đã lưu (${fmtNum(c.before.ky)} kg), không cần làm thêm`;
-      else if (!last || per <= 0 || kKeep <= 0) text = `${head} — bớt ${fmtNum(c.total - c.tg)} kg dưa lẻ ở pallet đang cân`;
+      else if (!last || per <= 0 || kKeep <= 0 || (c.s === 'du' && kKeep < kMax)) text = `${head} — bớt ${fmtNum(c.total - c.tg)} kg dưa ở pallet đang cân`;
       else if (kKeep <= last.ro) text = `${head} — rút ${kKeep} rổ ở pallet #${last.i + 1}`;
       else if (kKeep <= roPhieu) text = `${head} — rút ${last.ro} rổ ở pallet #${last.i + 1} và ${kKeep - last.ro} rổ ở pallet trước`;
       else text = `${head} — số cân phiếu này quá lớn, kiểm tra lại cân tổng / số rổ`;
