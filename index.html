@@ -111,6 +111,36 @@
     .sc-table tbody tr.po-row.act td { background: var(--green-soft); }
     .sc-table tfoot td { border-top: 2px solid #e5e7eb; border-bottom: 0; font-weight: 800; background: #f9fafb; }
     .sc-hub-btn { background: none; border: 0; padding: 0; font: inherit; text-align: left; cursor: pointer; color: inherit; }
+    /* ===== Điện thoại (mẫu 4): tab dưới đáy + khung cân kéo lên ===== */
+    #mNav, #sheetBackdrop, .m-only { display: none; }
+    @media (max-width: 760px) {
+      nav { display: none; }
+      body { padding-bottom: 92px; }
+      #mNav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
+        background: #fff; border-top: 1px solid var(--border); padding: 4px 0 calc(10px + env(safe-area-inset-bottom)); }
+      .m-tab { border: 0; background: none; padding: 8px 2px; font: inherit; font-size: 0.78rem; font-weight: 600; color: var(--muted);
+        display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
+      .m-tab.active { color: var(--green-main); font-weight: 900; }
+      .m-tab svg { width: 24px; height: 24px; }
+      .m-only { display: inline-flex; }
+      /* Khung cân: ẩn khi chưa chọn HUB, chọn HUB thì kéo lên từ dưới */
+      #scTpCard { display: none; }
+      body.sheet-open #scTpCard { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 80; margin: 0;
+        max-height: 88vh; overflow-y: auto; border-radius: 20px 20px 0 0; box-shadow: 0 -8px 24px rgba(0,0,0,0.22);
+        padding-top: 6px; padding-bottom: calc(16px + env(safe-area-inset-bottom)); animation: sheetUp .22s ease-out; }
+      body.sheet-open #sheetBackdrop { display: block; position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 75; }
+      body.sheet-open { overflow: hidden; }
+      #scTpCard .sc-table { min-width: 0 !important; }
+      #scTpCard .sc-table th:nth-child(6), #scTpCard .sc-table td:nth-child(6) { display: none; }
+      #scTpCard .sc-table th, #scTpCard .sc-table td { padding: 6px 3px; }
+      #scTpCard .sc-table input { padding: 0 4px; }
+      #scTpCard .sc-table .btn { padding: 8px 9px; }
+      #scTpCard { padding-left: 12px; padding-right: 12px; }
+      .hdr-sub { display: none; }
+    }
+    @keyframes sheetUp { from { transform: translateY(40%); opacity: .4; } to { transform: none; opacity: 1; } }
+    .sheet-handle { display: none; width: 46px; height: 5px; border-radius: 3px; background: #d1d5db; margin: 4px auto 8px; }
+    @media (max-width: 760px) { .sheet-handle { display: block; } }
     .stat-box { background: var(--green-soft); border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px; }
     .stat-label { font-size: 0.8rem; color: var(--muted); font-weight: 700; }
     .stat-val { font-size: 1.3rem; font-weight: 900; color: var(--green-dark); margin-top: 4px; }
@@ -157,7 +187,7 @@
 
 <header>
   <div class="header-top">
-    <div class="header-title">🍈 QUẢN LÝ KHO DƯA (NHẬP • SƠ CHẾ PO • XUẤT)</div>
+    <div class="header-title">🍈 QUẢN LÝ KHO DƯA <span class="hdr-sub">(GỬI KHO • NHẬP • SƠ CHẾ PO)</span></div>
     <div id="connStatus" class="status-badge">Đang kết nối kho dữ liệu...</div>
   </div>
 </header>
@@ -170,6 +200,14 @@
     <button class="tab-btn" onclick="switchTab('tab-quanly')">4. Lãi Lỗ & Cài Đặt</button>
   </div>
 </nav>
+
+<div id="sheetBackdrop" onclick="closeScSheet()"></div>
+<div id="mNav" role="navigation" aria-label="Tab chính">
+  <button type="button" class="m-tab active" data-tab="tab-guikho" onclick="switchTab('tab-guikho')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18M5 7v12h14V7M9 11h6"/></svg>Gửi kho</button>
+  <button type="button" class="m-tab" data-tab="tab-nhap" onclick="switchTab('tab-nhap')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M7 16l5-10 5 10"/></svg>Cân nhập</button>
+  <button type="button" class="m-tab" data-tab="tab-soche" onclick="switchTab('tab-soche')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>Sơ chế</button>
+  <button type="button" class="m-tab" data-tab="tab-quanly" onclick="switchTab('tab-quanly')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18l6-6 4 4 6-8"/></svg>Cài đặt</button>
+</div>
 
 <div class="container">
   <div id="msgBox"></div>
@@ -297,9 +335,10 @@
     </div>
 
     <div class="card sc-right" id="scTpCard">
+      <div class="sheet-handle" aria-hidden="true"></div>
       <div class="card-title">
         <span>Cân Thành Phẩm (Đóng Rổ) <small id="scTpHubHead" style="display:block;font-weight:600;color:var(--muted);font-size:0.82rem;margin-top:2px;">Chạm 1 HUB bên trái để làm hàng</small></span>
-        <button class="btn btn-outline" onclick="addScTpPallet()">+ Thêm Pallet</button>
+        <span style="display:flex;gap:6px;"><button class="btn btn-outline" onclick="addScTpPallet()">+ Thêm Pallet</button><button type="button" class="btn m-only" style="background:#e5e7eb;" onclick="closeScSheet()">Xong</button></span>
       </div>
       <div style="overflow-x:auto;">
         <table class="sc-table" style="min-width:520px;">
@@ -629,6 +668,9 @@
     document.getElementById(id).classList.add('active');
     const idx = ['tab-guikho','tab-nhap','tab-soche','tab-quanly'].indexOf(id);
     if (idx >= 0) document.querySelectorAll('.tab-btn')[idx].classList.add('active');
+    document.querySelectorAll('.m-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    closeScSheet();
+    window.scrollTo(0, 0);
     if (id === 'tab-nhap') { renderNhapPallets(); renderNhuCauPO(); }
     if (id === 'tab-guikho') { renderGuiKhoForm(); renderGuiKhoList(); }
     if (id === 'tab-soche' || id === 'tab-chot') { renderScMelonPills(); renderScSourceLots(); recalcSoChe(); renderHaoHut(); }
@@ -2060,6 +2102,10 @@
     box.innerHTML = html;
   }
 
+  // Điện thoại: mở / đóng khung cân kéo lên
+  function openScSheet() { document.body.classList.add('sheet-open'); const c = document.getElementById('scTpCard'); if (c) c.scrollTop = 0; }
+  function closeScSheet() { document.body.classList.remove('sheet-open'); }
+
   function setPoTab(k) { state.poTab = k; renderPoHub(); }
 
   function pickPoHub(i) {
@@ -2072,7 +2118,8 @@
     renderPoHub();
     syncDraftRows();
     renderPoSaved();
-    if (window.innerWidth < 960) document.getElementById('scTpCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (window.matchMedia('(max-width: 760px)').matches) openScSheet();
+    else if (window.innerWidth < 960) document.getElementById('scTpCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function togglePoImport() {
