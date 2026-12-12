@@ -1,1 +1,1484 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Quản Lý Kho Dưa — Nhập • Sơ Chế PO • Xuất</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --green-dark: #14532d;
+      --green-main: #15803d;
+      --green-light: #dcfce7;
+      --green-soft: #f0fdf4;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --border: #d1d5db;
+      --text: #111827;
+      --muted: #4b5563;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: #f3f4f6; color: var(--text); padding-bottom: 80px; }
+    header {
+      background: linear-gradient(135deg, var(--green-dark), var(--green-main));
+      color: #fff; padding: 14px 18px; position: sticky; top: 0; z-index: 50;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; max-width: 1280px; margin: 0 auto; gap: 10px; flex-wrap: wrap; }
+    .header-title { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.2px; }
+    .status-badge { font-size: 0.82rem; background: rgba(255,255,255,0.18); padding: 5px 10px; border-radius: 99px; font-weight: 600; }
+    nav {
+      background: #fff; border-bottom: 1px solid var(--border);
+      position: sticky; top: 54px; z-index: 40; overflow-x: auto;
+    }
+    .nav-inner { display: flex; max-width: 1280px; margin: 0 auto; }
+    .tab-btn {
+      flex: 1; min-width: 115px; border: none; background: none; padding: 13px 10px;
+      font-size: 0.93rem; font-weight: 700; color: var(--muted); cursor: pointer;
+      border-bottom: 3px solid transparent; white-space: nowrap;
+    }
+    .tab-btn.active { color: var(--green-main); border-bottom-color: var(--green-main); background: var(--green-soft); }
+    .container { max-width: 1280px; margin: 16px auto; padding: 0 12px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .card {
+      background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07); border: 1px solid #e5e7eb;
+    }
+    .card-title { font-size: 1.05rem; font-weight: 800; color: var(--green-dark); margin: 0 0 12px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+    label { display: block; font-size: 0.85rem; font-weight: 700; color: #374151; margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%; padding: 11px 12px; font-size: 1rem; border: 1.5px solid var(--border);
+      border-radius: 8px; background: #fff; color: var(--text); font-weight: 600;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--green-main); background: #fcfffd; }
+    .num-big { font-size: 1.12rem; font-weight: 800; color: var(--green-dark); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 12px 18px; border-radius: 9px; border: none; font-size: 0.96rem;
+      font-weight: 800; cursor: pointer; transition: 0.15s;
+    }
+    .btn-green { background: var(--green-main); color: #fff; }
+    .btn-green:hover { background: var(--green-dark); }
+    .btn-outline { background: #fff; color: var(--green-main); border: 2px solid var(--green-main); }
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-red { background: var(--red-bg); color: var(--red); padding: 8px 12px; font-size: 0.85rem; }
+    .btn-block { width: 100%; padding: 14px; font-size: 1.05rem; }
+    .stat-box { background: var(--green-soft); border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px; }
+    .stat-label { font-size: 0.82rem; color: var(--muted); font-weight: 700; }
+    .stat-val { font-size: 1.35rem; font-weight: 900; color: var(--green-dark); margin-top: 4px; }
+    .pallet-row {
+      background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px;
+      padding: 12px; margin-bottom: 10px;
+    }
+    .pallet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 800; color: var(--green-dark); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid #e5e7eb; text-align: left; }
+    th { background: #f3f4f6; font-weight: 800; color: #374151; white-space: nowrap; }
+    .right { text-align: right; }
+    .tag { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; }
+    .tag-green { background: var(--green-light); color: var(--green-dark); }
+    .tag-amber { background: var(--amber-bg); color: var(--amber); }
+    .tag-red { background: var(--red-bg); color: var(--red); }
+    .alert { padding: 12px 14px; border-radius: 10px; margin-bottom: 14px; font-weight: 700; font-size: 0.92rem; }
+    .alert-err { background: var(--red-bg); color: var(--red); border: 1px solid #fca5a5; }
+    .alert-ok { background: var(--green-light); color: var(--green-dark); border: 1px solid #86efac; }
+    .lot-check-item {
+      border: 1.5px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px;
+      background: #fff;
+    }
+    .lot-check-item.selected { border-color: var(--green-main); background: var(--green-soft); }
+    .summary-bar {
+      background: var(--green-dark); color: #fff; border-radius: 10px; padding: 14px;
+      margin: 14px 0; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    .summary-item span { display: block; font-size: 0.8rem; opacity: 0.85; }
+    .summary-item strong { font-size: 1.25rem; }
+  </style>
+</head>
+<body>
 
+<header>
+  <div class="header-top">
+    <div class="header-title">🍈 QUẢN LÝ KHO DƯA (NHẬP • SƠ CHẾ PO • XUẤT)</div>
+    <div id="connStatus" class="status-badge">Đang kết nối kho dữ liệu...</div>
+  </div>
+</header>
+
+<nav>
+  <div class="nav-inner">
+    <button class="tab-btn active" onclick="switchTab('tab-ton')">1. Tồn Kho</button>
+    <button class="tab-btn" onclick="switchTab('tab-nhap')">2. Cân Nhập Kho</button>
+    <button class="tab-btn" onclick="switchTab('tab-soche')">3. Sơ Chế PO</button>
+    <button class="tab-btn" onclick="switchTab('tab-xuat')">4. Xuất Kho</button>
+    <button class="tab-btn" onclick="switchTab('tab-quanly')">5. Lãi Lỗ & Cài Đặt</button>
+  </div>
+</nav>
+
+<div class="container">
+  <div id="msgBox"></div>
+
+  <!-- TAB 1: TỒN KHO HIỆN TẠI -->
+  <div id="tab-ton" class="tab-panel active">
+    <div class="card">
+      <div class="card-title">
+        <span>Tổng Hợp Tồn Kho Theo Giống Dưa</span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline" onclick="exportInventoryExcel()">📥 Xuất Excel Số Ký (Kho)</button>
+          <button class="btn btn-green" onclick="loadAllData()">🔄 Làm mới</button>
+        </div>
+      </div>
+      <div id="summaryByMelon" class="grid-2"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Ngăn 1: Tồn Thùng Giấy Chưa Làm (Tách theo từng Lô Nhà Vườn)</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Mã Lô / Ngày</th>
+              <th>Nhà Vườn</th>
+              <th>Giống Dưa</th>
+              <th>Hạng</th>
+              <th class="right">Nhập Ban Đầu</th>
+              <th class="right">Tồn Hiện Tại</th>
+            </tr>
+          </thead>
+          <tbody id="tblTonLoThung"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Ngăn 2: Tồn Thành Phẩm Rổ (Đã Sơ Chế Theo PO - Chờ Giao)</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Mã PO / Ngày</th>
+              <th>Khách PO</th>
+              <th>Giống Dưa</th>
+              <th class="right">Rổ Tồn</th>
+              <th class="right">Ký Thành Phẩm Tồn</th>
+            </tr>
+          </thead>
+          <tbody id="tblTonThanhPham"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Ngăn 3: Hàng Phụ Sau Sơ Chế (Hàng Xuống Loại Lưu Kho & Chờ Trả NCC)</div>
+      <div class="grid-2">
+        <div>
+          <label>Hàng Xuống Loại Kho Giữ Bán Kênh Khác</label>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Mã PO</th><th>Giống Dưa</th><th class="right">Ký Tồn</th></tr></thead>
+              <tbody id="tblTonXuongLoai"></tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <label>Hàng Chờ Trả Lại Nhà Cung Cấp</label>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Lô Gốc / PO</th><th>Nhóm</th><th class="right">Số Ký</th><th>Thao tác</th></tr></thead>
+              <tbody id="tblChoTraNCC"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: CÂN NHẬP KHO -->
+  <div id="tab-nhap" class="tab-panel">
+    <div class="card">
+      <div class="card-title">1. Thông Tin Chuyến Xe Giao Hàng (Nhập 1 lần cho cả xe)</div>
+      <div class="grid-3">
+        <div>
+          <label>Ngày nhập kho</label>
+          <input type="date" id="nhapNgay" />
+        </div>
+        <div>
+          <label>Tên Nhà Vườn / Chủ Hàng</label>
+          <input type="text" id="nhapTenVuon" list="listNhaVuon" placeholder="Gõ hoặc chọn tên vườn..." onchange="autoFillTareBox()" />
+          <datalist id="listNhaVuon"></datalist>
+        </div>
+        <div>
+          <label>Giống Dưa</label>
+          <select id="nhapLoaiDua"></select>
+        </div>
+        <div>
+          <label>Hạng Dưa Lúc Nhập</label>
+          <select id="nhapHangDua">
+            <option value="Loại 1">Loại 1</option>
+            <option value="Loại 2">Loại 2</option>
+            <option value="Loại 3">Loại 3</option>
+            <option value="Hàng Xô">Hàng Xô</option>
+          </select>
+        </div>
+        <div>
+          <label>Cân nặng 1 VỎ THÙNG GIẤY (kg)</label>
+          <input type="number" step="0.01" inputmode="decimal" id="nhapKyVoThung" class="num-big" value="0.9" oninput="recalcNhapPallets()" />
+        </div>
+        <div>
+          <label>Ghi chú chuyến xe (nếu có)</label>
+          <input type="text" id="nhapGhiChu" placeholder="Biển số xe, tài xế..." />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>2. Danh Sách Pallet Của Xe (Mỗi pallet dưới 20 thùng)</span>
+        <button class="btn btn-outline" onclick="addNhapPalletRow()">+ Thêm Pallet</button>
+      </div>
+      <div id="nhapPalletList"></div>
+
+      <div class="summary-bar">
+        <div class="summary-item"><span>Tổng số Pallet</span><strong id="sumNhapPallet">0</strong></div>
+        <div class="summary-item"><span>Tổng số Thùng</span><strong id="sumNhapThung">0 thùng</strong></div>
+        <div class="summary-item"><span>Tổng Cân Sàn</span><strong id="sumNhapGross">0.0 kg</strong></div>
+        <div class="summary-item"><span>Trừ Pallet + Vỏ Thùng</span><strong id="sumNhapTare">0.0 kg</strong></div>
+        <div class="summary-item"><span>KÝ DƯA THỰC NHẬP</span><strong id="sumNhapNet" style="color:#86efac;font-size:1.45rem;">0.0 kg</strong></div>
+      </div>
+
+      <button class="btn btn-green btn-block" onclick="savePhieuNhap()">💾 LƯU PHIẾU CÂN NHẬP KHO</button>
+    </div>
+  </div>
+
+  <!-- TAB 3: SƠ CHẾ PO (TRỘN NHIỀU VƯỜN & NHIỀU LOẠI) -->
+  <div id="tab-soche" class="tab-panel">
+    <div class="card">
+      <div class="card-title">Bước 1: Thông Tin Đơn PO & Mức Trừ Rổ</div>
+      <div class="grid-4">
+        <div>
+          <label>Ngày sơ chế</label>
+          <input type="date" id="scNgay" />
+        </div>
+        <div>
+          <label>Mã PO / Đợt làm hàng</label>
+          <input type="text" id="scMaPO" placeholder="VD: PO-BHX-1212" />
+        </div>
+        <div>
+          <label>Tên Khách Hàng PO</label>
+          <input type="text" id="scKhachPO" placeholder="VD: Khách Siêu Thị / Tỉnh..." />
+        </div>
+        <div>
+          <label>Chọn Giống Dưa Sơ Chế</label>
+          <select id="scLoaiDua" onchange="renderScSourceLots()"></select>
+        </div>
+        <div>
+          <label>Mức trừ 1 Rổ Nhựa (kg)</label>
+          <input type="number" step="0.01" inputmode="decimal" id="scKyRo" class="num-big" value="1.6" oninput="recalcSoChe()" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Bước 2: Chọn Các Lô Nhà Vườn Đưa Vào Trộn Chung Cho PO</div>
+      <p style="margin-top:0;font-size:0.86rem;color:var(--muted);">Tích chọn 1 hoặc nhiều lô (khác vườn, khác hạng Loại 1 / Loại 2 đều trộn chung được). Máy tự tính tỷ lệ % đóng góp của từng lô.</p>
+      <div id="scSourceLotsBox"></div>
+      <div class="stat-box" style="margin-top:10px;">
+        <div class="stat-label">TỔNG ĐẦU VÀO ĐƯA LÊN BÀN SƠ CHẾ</div>
+        <div class="stat-val" id="scTongDauVaoTxt">0 thùng — 0.0 kg</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Bước 3: Cân Thành Phẩm Đạt Chuẩn Giao PO (Đóng Rổ)</span>
+        <button class="btn btn-outline" onclick="addScTpPallet()">+ Thêm Pallet Thành Phẩm</button>
+      </div>
+      <div id="scTpPalletList"></div>
+      <div class="stat-box">
+        <div class="stat-label">1. TỔNG KÝ THÀNH PHẨM ĐẠT (Cân tổng − Pallet − Số rổ × Ký rổ)</div>
+        <div class="stat-val" id="scThanhPhamNetTxt">0 rổ — 0.0 kg</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Bước 4: Cân Trả NCC • Hàng Xuống Loại • Dưa Test Hub • Hư Huỷ</div>
+
+      <!-- Mục 2: Trả NCC đúng loại -->
+      <div style="border-bottom:1px solid #e5e7eb; padding-bottom:14px; margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong>2. Trả NCC (Nhập loại nào trả đúng loại đó)</strong>
+          <button class="btn btn-outline" style="padding:6px 12px;font-size:0.84rem;" onclick="addScSubRow('TRA_NCC')">+ Thêm dòng trả NCC</button>
+        </div>
+        <div id="listScTraNCC"></div>
+      </div>
+
+      <!-- Mục 3: Hàng xuống loại -->
+      <div style="border-bottom:1px solid #e5e7eb; padding-bottom:14px; margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong>3. Hàng Xuống Loại / Đứt Cuống (Vẫn bán được)</strong>
+          <button class="btn btn-outline" style="padding:6px 12px;font-size:0.84rem;" onclick="addScSubRow('XUONG_LOAI')">+ Thêm dòng xuống loại</button>
+        </div>
+        <div id="listScXuongLoai"></div>
+      </div>
+
+      <!-- Mục 4: Dưa test Hub -->
+      <div style="border-bottom:1px solid #e5e7eb; padding-bottom:14px; margin-bottom:14px;">
+        <strong>4. Dưa Test Cho Các Hub (1 Kho / Hub = 2 trái — Tính vào Chi phí PO cuối tháng)</strong>
+        <div class="grid-3" style="margin-top:8px;">
+          <div>
+            <label>Số lượng Hub / Kho gửi test</label>
+            <input type="number" inputmode="numeric" id="scSoHub" value="0" oninput="recalcSoChe()" />
+          </div>
+          <div>
+            <label>Số trái đối chiếu (Tự nhân 2)</label>
+            <input type="number" id="scSoTraiTest" value="0" readonly style="background:#f3f4f6;" />
+          </div>
+          <div>
+            <label>Cân tổng ký Dưa Test (kg)</label>
+            <input type="number" step="0.01" inputmode="decimal" id="scKyDuaTest" class="num-big" value="0" oninput="recalcSoChe()" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Mục 5: Dưa hư gãy cuống huỷ -->
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong>5. Dưa Hư / Gãy Cuống / Huỷ Bỏ</strong>
+          <button class="btn btn-outline" style="padding:6px 12px;font-size:0.84rem;" onclick="addScSubRow('HU_HUY')">+ Thêm dòng hư huỷ</button>
+        </div>
+        <div id="listScHuHuy"></div>
+      </div>
+
+      <!-- Tổng kết 6 mục & Hao hụt tự nhiên -->
+      <div class="summary-bar" style="margin-top:18px;">
+        <div class="summary-item"><span>Đầu vào trộn</span><strong id="sumScIn">0.0 kg</strong></div>
+        <div class="summary-item"><span>1. Thành phẩm</span><strong id="sumScTp">0.0 kg</strong></div>
+        <div class="summary-item"><span>2. Trả NCC</span><strong id="sumScTra">0.0 kg</strong></div>
+        <div class="summary-item"><span>3. Xuống loại</span><strong id="sumScXl">0.0 kg</strong></div>
+        <div class="summary-item"><span>4. Dưa Test Hub</span><strong id="sumScTest">0.0 kg</strong></div>
+        <div class="summary-item"><span>5. Hư huỷ</span><strong id="sumScHuy">0.0 kg</strong></div>
+        <div class="summary-item"><span>6. HAO HỤT TỰ NHIÊN</span><strong id="sumScHaoHut" style="color:#fde047;font-size:1.35rem;">0.0 kg (0%)</strong></div>
+      </div>
+
+      <button class="btn btn-green btn-block" onclick="savePhieuSoChe()">💾 CHỐT & LƯU PHIẾU SƠ CHẾ PO</button>
+    </div>
+  </div>
+
+  <!-- TAB 4: XUẤT KHO GIAO KHÁCH -->
+  <div id="tab-xuat" class="tab-panel">
+    <div class="card">
+      <div class="card-title">Tạo Phiếu Xuất Kho Giao Khách</div>
+      <div class="grid-3">
+        <div>
+          <label>Ngày xuất kho</label>
+          <input type="date" id="xuatNgay" />
+        </div>
+        <div>
+          <label>Nguồn hàng xuất đi</label>
+          <select id="xuatKieu" onchange="renderXuatSourceOptions()">
+            <option value="XUAT_THANH_PHAM_PO">1. Xuất Thành Phẩm Rổ (Đã sơ chế PO)</option>
+            <option value="XUAT_NGUYEN_THUNG">2. Xuất Nguyên Thùng Giấy (Giao khách ngoài)</option>
+            <option value="XUAT_XUONG_LOAI">3. Xuất Hàng Xuống Loại (Kho bán rẻ)</option>
+          </select>
+        </div>
+        <div>
+          <label>Chọn Lô / PO đang tồn trong kho</label>
+          <select id="xuatNguonId" onchange="fillXuatMaxHint()"></select>
+        </div>
+        <div>
+          <label>Tên Khách Nhận Hàng</label>
+          <input type="text" id="xuatTenKhach" placeholder="Nhập tên khách nhận..." />
+        </div>
+        <div>
+          <label id="lblXuatSoLuong">Số Rổ / Số Thùng xuất</label>
+          <input type="number" inputmode="numeric" id="xuatSoLuong" value="0" />
+        </div>
+        <div>
+          <label>Số Ký Thực Xuất (kg)</label>
+          <input type="number" step="0.01" inputmode="decimal" id="xuatSoKy" class="num-big" value="0" />
+        </div>
+      </div>
+      <div style="margin-top:10px;">
+        <label>Ghi chú phiếu xuất</label>
+        <input type="text" id="xuatGhiChu" placeholder="Xe giao, người nhận..." />
+      </div>
+      <div style="margin-top:14px;">
+        <button class="btn btn-green btn-block" onclick="savePhieuXuat()">🚚 XÁC NHẬN XUẤT KHO</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Lịch Sử Xuất Kho Gần Đây</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Ngày</th><th>Kiểu Xuất</th><th>Khách Nhận</th><th>Giống Dưa</th><th class="right">Thùng/Rổ</th><th class="right">Số Ký</th></tr>
+          </thead>
+          <tbody id="tblLichSuXuat"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5: QUẢN LÝ GIÁ, BÁO CÁO LÃI LỖ (KHÓA PIN) & CÀI ĐẶT -->
+  <div id="tab-quanly" class="tab-panel">
+    <div class="card">
+      <div class="card-title">Cài Đặt Kho Hằng Ngày (Giống Dưa & Ký Rổ Mặc Định)</div>
+      <div class="grid-3">
+        <div>
+          <label>Mức trừ 1 Rổ Nhựa Mặc Định (kg)</label>
+          <div style="display:flex;gap:8px;">
+            <input type="number" step="0.01" id="cfgKyRo" value="1.6" />
+            <button class="btn btn-green" onclick="saveDefaultBasketWeight()">Lưu</button>
+          </div>
+        </div>
+        <div>
+          <label>Thêm Giống Dưa Mới Vào Kho</label>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="cfgTenDuaMoi" placeholder="VD: Dưa lưới TL3..." />
+            <button class="btn btn-outline" onclick="addNewMelonType()">+ Thêm</button>
+          </div>
+        </div>
+        <div>
+          <label>Các giống dưa đang hoạt động</label>
+          <div id="cfgListDua" style="padding-top:8px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KHU VỰC KHÓA MÃ PIN -->
+    <div id="pinLockCard" class="card">
+      <div class="card-title">🔒 Khu Vực Quản Lý Giá & Báo Cáo Lãi / Lỗ Cuối Tháng</div>
+      <p style="margin-top:0;color:var(--muted);font-size:0.9rem;">Nhập mã PIN quản lý để điền đơn giá mua nhà vườn, giá bán PO, xem chi phí Dưa Test Hub và tải file Excel Lãi Lỗ 3 bảng. (Mã PIN mặc định ban đầu: <strong>1234</strong>)</p>
+      <div style="display:flex;gap:10px;max-width:360px;">
+        <input type="password" inputmode="numeric" id="inputPin" placeholder="Nhập mã PIN..." />
+        <button class="btn btn-green" onclick="unlockAdminPanel()">Mở Khóa</button>
+      </div>
+    </div>
+
+    <div id="adminFinancePanel" style="display:none;">
+      <div class="card">
+        <div class="card-title">
+          <span>📊 Báo Cáo Lãi / Lỗ & Chi Phí Dưa Test Theo Tháng</span>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <input type="month" id="filterMonth" style="width:auto;" onchange="renderFinanceReport()" />
+            <button class="btn btn-amber" onclick="exportFullFinanceExcel()">📥 Xuất Excel Lãi Lỗ (3 Sheet)</button>
+            <button class="btn btn-outline" onclick="changeAdminPin()">🔑 Đổi PIN</button>
+          </div>
+        </div>
+        <div id="financeKpiGrid" class="grid-4"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">1. Điền Đơn Giá Mua Nhà Vườn & Đối Chiếu Chất Lượng Từng Lô</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mã Lô / Ngày</th>
+                <th>Nhà Vườn (Hạng)</th>
+                <th class="right">Ký Nhập</th>
+                <th class="right">Trả NCC (Đúng loại)</th>
+                <th class="right">Ký Thực Mua</th>
+                <th class="right">Hư Huỷ + Hao Hụt</th>
+                <th class="right">Đơn Giá Mua (đ/kg)</th>
+                <th class="right">Thành Tiền Trả Vườn</th>
+              </tr>
+            </thead>
+            <tbody id="tblAdminLoNhap"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">2. Điền Giá Bán PO & Hạch Toán Chi Phí Dưa Test • Hư Huỷ • Hao Hụt</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mã PO / Ngày</th>
+                <th>Giống Dưa</th>
+                <th class="right">Ký Đạt PO</th>
+                <th class="right">Dưa Test Hub</th>
+                <th class="right">Giá Vốn BQ/kg</th>
+                <th class="right">Giá Bán PO (đ/kg)</th>
+                <th class="right">Chi Phí Test + Huỷ + Hao</th>
+                <th class="right">Lãi / Lỗ PO</th>
+              </tr>
+            </thead>
+            <tbody id="tblAdminPO"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // KẾT NỐI SUPABASE ĐÃ GẮN SẴN CỦA BẠN
+  const SUPABASE_URL = 'https://tbbicihaaubszdbdkfia.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_W0iCEofkjeARdUhjB9h8WQ_P5rDTtLp';
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  let state = {
+    kyRoMacDinh: 1.6,
+    maPin: '1234',
+    adminUnlocked: false,
+    loaiDua: [],
+    nhaVuon: [],
+    loNhap: [],
+    phieuSoChe: [],
+    soCheDauVao: [],
+    soChePhuPham: [],
+    phieuXuat: []
+  };
+
+  let nhapPallets = [];
+  let scSelectedLots = {};
+  let scTpPallets = [];
+  let scSubRows = { TRA_NCC: [], XUONG_LOAI: [], HU_HUY: [] };
+
+  function todayStr() {
+    return new Date().toISOString().slice(0, 10);
+  }
+  function fmtNum(n, d = 1) {
+    return Number(n || 0).toLocaleString('vi-VN', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function fmtMoney(n) {
+    return Math.round(Number(n || 0)).toLocaleString('vi-VN') + ' đ';
+  }
+  function showMsg(text, isErr = false) {
+    const box = document.getElementById('msgBox');
+    box.innerHTML = `<div class="alert ${isErr ? 'alert-err' : 'alert-ok'}">${text}</div>`;
+    setTimeout(() => { box.innerHTML = ''; }, 6000);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    const idx = ['tab-ton','tab-nhap','tab-soche','tab-xuat','tab-quanly'].indexOf(id);
+    if (idx >= 0) document.querySelectorAll('.tab-btn')[idx].classList.add('active');
+    if (id === 'tab-soche') renderScSourceLots();
+    if (id === 'tab-xuat') renderXuatSourceOptions();
+    if (id === 'tab-quanly' && state.adminUnlocked) renderFinanceReport();
+  }
+
+  async function loadAllData() {
+    const badge = document.getElementById('connStatus');
+    try {
+      const [rCfg, rDua, rVuon, rLo, rSc, rDv, rPp, rXuat] = await Promise.all([
+        db.from('kho_cai_dat').select('*'),
+        db.from('kho_loai_dua').select('*').eq('dang_hoat_dong', true).order('ngay_tao'),
+        db.from('kho_nha_vuon').select('*').order('ten_vuon'),
+        db.from('kho_lo_nhap').select('*').order('ngay_tao', { ascending: false }),
+        db.from('kho_phieu_so_che').select('*').order('ngay_tao', { ascending: false }),
+        db.from('kho_so_che_dau_vao').select('*'),
+        db.from('kho_so_che_phu_pham').select('*').order('ngay_tao', { ascending: false }),
+        db.from('kho_phieu_xuat').select('*').order('ngay_tao', { ascending: false })
+      ]);
+
+      if (rCfg.error) throw rCfg.error;
+
+      (rCfg.data || []).forEach(row => {
+        if (row.ma_cai_dat === 'KY_RO_MAC_DINH') state.kyRoMacDinh = parseFloat(row.gia_tri) || 1.6;
+        if (row.ma_cai_dat === 'MA_PIN_QUAN_LY') state.maPin = row.gia_tri || '1234';
+      });
+
+      state.loaiDua = rDua.data || [];
+      state.nhaVuon = rVuon.data || [];
+      state.loNhap = rLo.data || [];
+      state.phieuSoChe = rSc.data || [];
+      state.soCheDauVao = rDv.data || [];
+      state.soChePhuPham = rPp.data || [];
+      state.phieuXuat = rXuat.data || [];
+
+      document.getElementById('cfgKyRo').value = state.kyRoMacDinh;
+      document.getElementById('scKyRo').value = state.kyRoMacDinh;
+
+      badge.textContent = '🟢 Đã kết nối Supabase';
+      renderDropdowns();
+      renderInventoryTab();
+      renderScSourceLots();
+      renderXuatSourceOptions();
+      renderLichSuXuat();
+      if (state.adminUnlocked) renderFinanceReport();
+    } catch (err) {
+      badge.textContent = '🔴 Chưa thấy bảng dữ liệu';
+      showMsg('Chưa tìm thấy 9 bảng trên Supabase. Bạn hãy vào mục SQL Editor trên Supabase dán đoạn lệnh tạo bảng và bấm Run trước nhé! (' + (err.message || '') + ')', true);
+    }
+  }
+
+  function renderDropdowns() {
+    const duaOpts = state.loaiDua.map(d => `<option value="${d.ten_loai}">${d.ten_loai}</option>`).join('');
+    document.getElementById('nhapLoaiDua').innerHTML = duaOpts;
+    document.getElementById('scLoaiDua').innerHTML = duaOpts;
+    document.getElementById('listNhaVuon').innerHTML = state.nhaVuon.map(v => `<option value="${v.ten_vuon}">`).join('');
+    document.getElementById('cfgListDua').innerHTML = state.loaiDua.map(d => `<span class="tag tag-green" style="margin:2px;">${d.ten_loai}</span>`).join(' ');
+  }
+
+  // ================= TAB 1: TỒN KHO =================
+  function renderInventoryTab() {
+    const byMelon = {};
+    state.loaiDua.forEach(d => {
+      byMelon[d.ten_loai] = { thung: 0, kyTho: 0, roTp: 0, kyTp: 0, kyXl: 0 };
+    });
+    state.loNhap.forEach(l => {
+      if (!byMelon[l.loai_dua]) byMelon[l.loai_dua] = { thung: 0, kyTho: 0, roTp: 0, kyTp: 0, kyXl: 0 };
+      byMelon[l.loai_dua].thung += Number(l.ton_so_thung || 0);
+      byMelon[l.loai_dua].kyTho += Number(l.ton_ky_thuc || 0);
+    });
+    state.phieuSoChe.forEach(p => {
+      if (!byMelon[p.loai_dua]) byMelon[p.loai_dua] = { thung: 0, kyTho: 0, roTp: 0, kyTp: 0, kyXl: 0 };
+      byMelon[p.loai_dua].roTp += Number(p.ton_so_ro_thanh_pham || 0);
+      byMelon[p.loai_dua].kyTp += Number(p.ton_ky_thanh_pham || 0);
+      byMelon[p.loai_dua].kyXl += Number(p.ton_ky_xuong_loai || 0);
+    });
+
+    document.getElementById('summaryByMelon').innerHTML = Object.entries(byMelon).map(([ten, v]) => `
+      <div class="stat-box">
+        <div style="font-size:1.05rem;font-weight:900;color:var(--green-dark);margin-bottom:8px;">🍈 ${ten}</div>
+        <div class="grid-3">
+          <div><div class="stat-label">Tồn Thùng Giấy</div><div style="font-weight:900;font-size:1.1rem;">${fmtNum(v.kyTho)} kg</div><div style="font-size:0.8rem;color:var(--muted);">${v.thung} thùng</div></div>
+          <div><div class="stat-label">Tồn Thành Phẩm Rổ</div><div style="font-weight:900;font-size:1.1rem;color:var(--green-main);">${fmtNum(v.kyTp)} kg</div><div style="font-size:0.8rem;color:var(--muted);">${v.roTp} rổ</div></div>
+          <div><div class="stat-label">Tồn Xuống Loại</div><div style="font-weight:900;font-size:1.1rem;color:var(--amber);">${fmtNum(v.kyXl)} kg</div></div>
+        </div>
+      </div>
+    `).join('');
+
+    const activeLots = state.loNhap.filter(l => Number(l.ton_ky_thuc) > 0.05);
+    document.getElementById('tblTonLoThung').innerHTML = activeLots.length ? activeLots.map(l => `
+      <tr>
+        <td><strong>${l.ma_lo_hien_thi}</strong><br><small>${l.ngay_nhap}</small></td>
+        <td>${l.ten_vuon}</td>
+        <td>${l.loai_dua}</td>
+        <td><span class="tag tag-green">${l.hang_dua}</span></td>
+        <td class="right">${l.tong_so_thung} thùng / ${fmtNum(l.tong_ky_thuc)} kg</td>
+        <td class="right"><strong>${l.ton_so_thung} thùng / ${fmtNum(l.ton_ky_thuc)} kg</strong></td>
+      </tr>
+    `).join('') : '<tr><td colspan="6">Hiện không có lô thùng giấy nào đang tồn.</td></tr>';
+
+    const activeTp = state.phieuSoChe.filter(p => Number(p.ton_ky_thanh_pham) > 0.05);
+    document.getElementById('tblTonThanhPham').innerHTML = activeTp.length ? activeTp.map(p => `
+      <tr>
+        <td><strong>${p.ma_po}</strong><br><small>${p.ngay_so_che}</small></td>
+        <td>${p.ten_khach_po || '-'}</td>
+        <td>${p.loai_dua}</td>
+        <td class="right">${p.ton_so_ro_thanh_pham} rổ</td>
+        <td class="right"><strong>${fmtNum(p.ton_ky_thanh_pham)} kg</strong></td>
+      </tr>
+    `).join('') : '<tr><td colspan="5">Chưa có thành phẩm rổ đang tồn kho.</td></tr>';
+
+    const activeXl = state.phieuSoChe.filter(p => Number(p.ton_ky_xuong_loai) > 0.05);
+    document.getElementById('tblTonXuongLoai').innerHTML = activeXl.length ? activeXl.map(p => `
+      <tr><td><strong>${p.ma_po}</strong></td><td>${p.loai_dua}</td><td class="right"><strong>${fmtNum(p.ton_ky_xuong_loai)} kg</strong></td></tr>
+    `).join('') : '<tr><td colspan="3">Không có hàng xuống loại lưu kho.</td></tr>';
+
+    const choTra = state.soChePhuPham.filter(x => (x.nhom_muc === 'TRA_NCC' || x.nhom_muc === 'XUONG_LOAI_TRA_NCC') && !x.da_tra_xong);
+    document.getElementById('tblChoTraNCC').innerHTML = choTra.length ? choTra.map(x => {
+      const lo = state.loNhap.find(l => l.id === x.lo_nhap_id);
+      return `<tr>
+        <td>${lo ? lo.ma_lo_hien_thi : 'Theo mẻ PO'}</td>
+        <td><span class="tag tag-amber">${x.nhom_muc === 'TRA_NCC' ? 'Trả đúng loại' : 'Trả xuống loại'}</span></td>
+        <td class="right"><strong>${fmtNum(x.ky_thuc)} kg</strong></td>
+        <td><button class="btn btn-outline" style="padding:4px 8px;font-size:0.78rem;" onclick="markReturnedNCC('${x.id}')">Đã giao trả</button></td>
+      </tr>`;
+    }).join('') : '<tr><td colspan="4">Không có hàng chờ trả NCC.</td></tr>';
+  }
+
+  async function markReturnedNCC(id) {
+    await db.from('kho_so_che_phu_pham').update({ da_tra_xong: true }).eq('id', id);
+    loadAllData();
+  }
+
+  // ================= TAB 2: CÂN NHẬP KHO =================
+  function autoFillTareBox() {
+    const ten = document.getElementById('nhapTenVuon').value.trim();
+    const found = state.nhaVuon.find(v => v.ten_vuon.toLowerCase() === ten.toLowerCase());
+    if (found && Number(found.ky_vo_thung_gan_nhat) > 0) {
+      document.getElementById('nhapKyVoThung').value = found.ky_vo_thung_gan_nhat;
+      recalcNhapPallets();
+    }
+  }
+
+  function addNhapPalletRow() {
+    nhapPallets.push({ can_tong: '', can_pallet: '', so_thung: '' });
+    renderNhapPallets();
+  }
+
+  function removeNhapPallet(idx) {
+    nhapPallets.splice(idx, 1);
+    renderNhapPallets();
+  }
+
+  function renderNhapPallets() {
+    const box = document.getElementById('nhapPalletList');
+    box.innerHTML = nhapPallets.map((p, i) => `
+      <div class="pallet-row">
+        <div class="pallet-head">
+          <span>Pallet #${i + 1}</span>
+          ${nhapPallets.length > 1 ? `<button class="btn btn-red" onclick="removeNhapPallet(${i})">Xoá</button>` : ''}
+        </div>
+        <div class="grid-4">
+          <div>
+            <label>Cân tổng cả pallet (kg)</label>
+            <input type="number" step="0.01" inputmode="decimal" class="num-big" value="${p.can_tong}" oninput="updateNhapCell(${i},'can_tong',this.value)" placeholder="0.0" />
+          </div>
+          <div>
+            <label>Cân xác pallet (kg)</label>
+            <input type="number" step="0.01" inputmode="decimal" value="${p.can_pallet}" oninput="updateNhapCell(${i},'can_pallet',this.value)" placeholder="0.0" />
+          </div>
+          <div>
+            <label>Số thùng giấy (dưới 20)</label>
+            <input type="number" inputmode="numeric" value="${p.so_thung}" oninput="updateNhapCell(${i},'so_thung',this.value)" placeholder="0" />
+          </div>
+          <div>
+            <label>Ký dưa thực Pallet #${i + 1}</label>
+            <div id="nhapRowNet_${i}" style="padding:11px;background:#dcfce7;border-radius:8px;font-weight:900;color:var(--green-dark);">0.0 kg</div>
+          </div>
+        </div>
+      </div>
+    `).join('');
+    recalcNhapPallets();
+  }
+
+  function updateNhapCell(i, field, val) {
+    nhapPallets[i][field] = val;
+    recalcNhapPallets();
+  }
+
+  function recalcNhapPallets() {
+    const kyVo = parseFloat(document.getElementById('nhapKyVoThung').value) || 0;
+    let sumThung = 0, sumGross = 0, sumPallet = 0, sumBi = 0, sumNet = 0, validPallets = 0;
+
+    nhapPallets.forEach((p, i) => {
+      const gross = parseFloat(p.can_tong) || 0;
+      const pal = parseFloat(p.can_pallet) || 0;
+      const thung = parseInt(p.so_thung) || 0;
+      const bi = thung * kyVo;
+      const net = Math.max(0, gross - pal - bi);
+      if (gross > 0 || thung > 0) validPallets++;
+      sumThung += thung; sumGross += gross; sumPallet += pal; sumBi += bi; sumNet += net;
+      const el = document.getElementById(`nhapRowNet_${i}`);
+      if (el) el.textContent = `${fmtNum(net)} kg (trừ vỏ ${fmtNum(bi)} kg)`;
+    });
+
+    document.getElementById('sumNhapPallet').textContent = validPallets;
+    document.getElementById('sumNhapThung').textContent = sumThung + ' thùng';
+    document.getElementById('sumNhapGross').textContent = fmtNum(sumGross) + ' kg';
+    document.getElementById('sumNhapTare').textContent = fmtNum(sumPallet + sumBi) + ' kg';
+    document.getElementById('sumNhapNet').textContent = fmtNum(sumNet) + ' kg';
+  }
+
+  async function savePhieuNhap() {
+    const ngay = document.getElementById('nhapNgay').value || todayStr();
+    const tenVuon = document.getElementById('nhapTenVuon').value.trim();
+    const loaiDua = document.getElementById('nhapLoaiDua').value;
+    const hangDua = document.getElementById('nhapHangDua').value;
+    const kyVo = parseFloat(document.getElementById('nhapKyVoThung').value) || 0;
+    const ghiChu = document.getElementById('nhapGhiChu').value.trim();
+
+    if (!tenVuon) return showMsg('Vui lòng nhập Tên Nhà Vườn / Chủ Hàng!', true);
+    const validRows = nhapPallets.filter(p => (parseFloat(p.can_tong) || 0) > 0);
+    if (!validRows.length) return showMsg('Vui lòng nhập số cân ít nhất 1 pallet!', true);
+
+    let sumThung = 0, sumGross = 0, sumPal = 0, sumBi = 0, sumNet = 0;
+    const detailRows = validRows.map((p, idx) => {
+      const g = parseFloat(p.can_tong) || 0;
+      const pal = parseFloat(p.can_pallet) || 0;
+      const t = parseInt(p.so_thung) || 0;
+      const bi = Number((t * kyVo).toFixed(2));
+      const net = Number(Math.max(0, g - pal - bi).toFixed(2));
+      sumThung += t; sumGross += g; sumPal += pal; sumBi += bi; sumNet += net;
+      return { stt_pallet: idx + 1, can_tong: g, can_pallet: pal, so_thung: t, bi_thung: bi, ky_thuc: net };
+    });
+
+    const dShort = ngay.slice(8,10) + '/' + ngay.slice(5,7);
+    const maLo = `${dShort} - ${tenVuon} - ${hangDua}`;
+
+    await db.from('kho_nha_vuon').upsert({ ten_vuon: tenVuon, ky_vo_thung_gan_nhat: kyVo }, { onConflict: 'ten_vuon' });
+
+    const { data: loData, error: loErr } = await db.from('kho_lo_nhap').insert({
+      ma_lo_hien_thi: maLo, ngay_nhap: ngay, ten_vuon: tenVuon, loai_dua: loaiDua, hang_dua: hangDua,
+      ky_vo_thung: kyVo, tong_so_pallet: detailRows.length, tong_so_thung: sumThung,
+      tong_can_tong: sumGross, tong_can_pallet: sumPal, tong_bi_thung: sumBi, tong_ky_thuc: sumNet,
+      ton_so_thung: sumThung, ton_ky_thuc: sumNet, ghi_chu: ghiChu
+    }).select().single();
+
+    if (loErr) return showMsg('Lỗi lưu phiếu nhập: ' + loErr.message, true);
+
+    await db.from('kho_pallet_nhap').insert(detailRows.map(r => ({ ...r, lo_nhap_id: loData.id })));
+
+    nhapPallets = [{ can_tong: '', can_pallet: '', so_thung: '' }];
+    document.getElementById('nhapTenVuon').value = '';
+    document.getElementById('nhapGhiChu').value = '';
+    renderNhapPallets();
+    await loadAllData();
+    showMsg(`Đã lưu lô nhập "${maLo}" — Tổng thực nhận: ${fmtNum(sumNet)} kg (${sumThung} thùng)!`);
+    switchTab('tab-ton');
+  }
+
+  // ================= TAB 3: SƠ CHẾ THEO PO =================
+  function renderScSourceLots() {
+    const loai = document.getElementById('scLoaiDua').value;
+    const avail = state.loNhap.filter(l => l.loai_dua === loai && Number(l.ton_ky_thuc) > 0.05);
+    const box = document.getElementById('scSourceLotsBox');
+
+    if (!avail.length) {
+      box.innerHTML = `<div class="pallet-row">Hiện không có lô thùng giấy <strong>${loai || ''}</strong> nào tồn kho để sơ chế.</div>`;
+      return;
+    }
+
+    box.innerHTML = avail.map(l => {
+      const sel = scSelectedLots[l.id];
+      return `
+        <div class="lot-check-item ${sel ? 'selected' : ''}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <label style="margin:0;display:flex;align-items:center;gap:8px;font-size:0.96rem;cursor:pointer;">
+              <input type="checkbox" style="width:20px;height:20px;" ${sel ? 'checked' : ''} onchange="toggleScLot('${l.id}', this.checked)" />
+              <span><strong>${l.ma_lo_hien_thi}</strong> (Tồn: <strong>${l.ton_so_thung} thùng / ${fmtNum(l.ton_ky_thuc)} kg</strong>)</span>
+            </label>
+          </div>
+          ${sel ? `
+            <div class="grid-2" style="margin-top:10px;">
+              <div>
+                <label>Số thùng lấy ra làm PO (Tối đa ${l.ton_so_thung})</label>
+                <input type="number" inputmode="numeric" value="${sel.so_thung}" oninput="updateScLotTake('${l.id}','so_thung',this.value)" />
+              </div>
+              <div>
+                <label>Số ký tương ứng đưa vào (kg)</label>
+                <input type="number" step="0.01" inputmode="decimal" class="num-big" value="${sel.so_ky}" oninput="updateScLotTake('${l.id}','so_ky',this.value)" />
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }).join('');
+    refreshSubRowLotSelects();
+    recalcSoChe();
+  }
+
+  function toggleScLot(id, checked) {
+    const lot = state.loNhap.find(l => l.id === id);
+    if (checked && lot) {
+      scSelectedLots[id] = { so_thung: lot.ton_so_thung, so_ky: Number(lot.ton_ky_thuc) };
+    } else {
+      delete scSelectedLots[id];
+    }
+    renderScSourceLots();
+  }
+
+  function updateScLotTake(id, field, val) {
+    const lot = state.loNhap.find(l => l.id === id);
+    if (!lot || !scSelectedLots[id]) return;
+    if (field === 'so_thung') {
+      const th = Math.min(lot.ton_so_thung, Math.max(0, parseInt(val) || 0));
+      scSelectedLots[id].so_thung = th;
+      if (lot.ton_so_thung > 0) {
+        scSelectedLots[id].so_ky = Number(((th / lot.ton_so_thung) * Number(lot.ton_ky_thuc)).toFixed(2));
+        renderScSourceLots();
+        return;
+      }
+    } else {
+      scSelectedLots[id].so_ky = parseFloat(val) || 0;
+    }
+    recalcSoChe();
+  }
+
+  function addScTpPallet() {
+    scTpPallets.push({ can_tong: '', can_pallet: '', so_ro: '' });
+    renderScTpPallets();
+  }
+
+  function renderScTpPallets() {
+    document.getElementById('scTpPalletList').innerHTML = scTpPallets.map((p, i) => `
+      <div class="pallet-row">
+        <div class="pallet-head">
+          <span>Pallet Thành Phẩm #${i + 1}</span>
+          ${scTpPallets.length > 1 ? `<button class="btn btn-red" onclick="scTpPallets.splice(${i},1);renderScTpPallets();">Xoá</button>` : ''}
+        </div>
+        <div class="grid-4">
+          <div><label>Cân tổng (kg)</label><input type="number" step="0.01" inputmode="decimal" class="num-big" value="${p.can_tong}" oninput="scTpPallets[${i}].can_tong=this.value;recalcSoChe();" /></div>
+          <div><label>Xác pallet (kg)</label><input type="number" step="0.01" inputmode="decimal" value="${p.can_pallet}" oninput="scTpPallets[${i}].can_pallet=this.value;recalcSoChe();" /></div>
+          <div><label>Số rổ nhựa</label><input type="number" inputmode="numeric" value="${p.so_ro}" oninput="scTpPallets[${i}].so_ro=this.value;recalcSoChe();" /></div>
+          <div><label>Ký thành phẩm</label><div id="scTpNet_${i}" style="padding:11px;background:#dcfce7;border-radius:8px;font-weight:900;color:var(--green-dark);">0.0 kg</div></div>
+        </div>
+      </div>
+    `).join('');
+    recalcSoChe();
+  }
+
+  function addScSubRow(group) {
+    const activeLotIds = Object.keys(scSelectedLots);
+    scSubRows[group].push({
+      lo_nhap_id: group === 'TRA_NCC' ? (activeLotIds[0] || '') : '',
+      xu_ly: 'LUU_KHO',
+      can_tong: '',
+      can_pallet: '0',
+      so_ro: '0'
+    });
+    renderScSubRows(group);
+  }
+
+  function getActiveMixedLotOptions(requireSpecific) {
+    const ids = Object.keys(scSelectedLots);
+    let html = requireSpecific ? '' : '<option value="">-- Đã trộn chung (Chia tự động theo % đầu vào) --</option>';
+    ids.forEach(id => {
+      const l = state.loNhap.find(x => x.id === id);
+      if (l) html += `<option value="${l.id}">${l.ma_lo_hien_thi}</option>`;
+    });
+    if (!ids.length && requireSpecific) html = '<option value="">(Chọn lô đầu vào ở Bước 2 trước)</option>';
+    return html;
+  }
+
+  function refreshSubRowLotSelects() {
+    ['TRA_NCC', 'XUONG_LOAI', 'HU_HUY'].forEach(g => renderScSubRows(g));
+  }
+
+  function renderScSubRows(group) {
+    const containerId = group === 'TRA_NCC' ? 'listScTraNCC' : (group === 'XUONG_LOAI' ? 'listScXuongLoai' : 'listScHuHuy');
+    const rows = scSubRows[group];
+    const lotOpts = getActiveMixedLotOptions(group === 'TRA_NCC');
+
+    document.getElementById(containerId).innerHTML = rows.map((r, i) => `
+      <div class="pallet-row">
+        <div class="grid-4">
+          <div>
+            <label>${group === 'TRA_NCC' ? 'Trả về đúng lô gốc' : 'Thuộc lô vườn nào?'}</label>
+            <select onchange="scSubRows['${group}'][${i}].lo_nhap_id=this.value;">${lotOpts}</select>
+          </div>
+          ${group === 'XUONG_LOAI' ? `
+            <div>
+              <label>Hướng xử lý</label>
+              <select onchange="scSubRows['${group}'][${i}].xu_ly=this.value;recalcSoChe();">
+                <option value="LUU_KHO" ${r.xu_ly === 'LUU_KHO' ? 'selected' : ''}>Kho giữ bán riêng</option>
+                <option value="TRA_NCC" ${r.xu_ly === 'TRA_NCC' ? 'selected' : ''}>Trả dạt về NCC</option>
+              </select>
+            </div>
+          ` : ''}
+          <div>
+            <label>Cân tổng (kg)</label>
+            <input type="number" step="0.01" inputmode="decimal" value="${r.can_tong}" oninput="scSubRows['${group}'][${i}].can_tong=this.value;recalcSoChe();" />
+          </div>
+          <div>
+            <label>Số rổ trừ bì (× rổ)</label>
+            <input type="number" inputmode="numeric" value="${r.so_ro}" oninput="scSubRows['${group}'][${i}].so_ro=this.value;recalcSoChe();" />
+          </div>
+          <div>
+            <label>Ký thực & Xoá</label>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <div id="subNet_${group}_${i}" style="flex:1;padding:10px;background:#fff;border:1px solid #d1d5db;border-radius:8px;font-weight:800;">0.0 kg</div>
+              <button class="btn btn-red" onclick="scSubRows['${group}'].splice(${i},1);renderScSubRows('${group}');recalcSoChe();">✕</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function recalcSoChe() {
+    const kyRo = parseFloat(document.getElementById('scKyRo').value) || 1.6;
+    let sumThungIn = 0, sumKyIn = 0;
+    Object.values(scSelectedLots).forEach(v => {
+      sumThungIn += Number(v.so_thung || 0);
+      sumKyIn += Number(v.so_ky || 0);
+    });
+    document.getElementById('scTongDauVaoTxt').textContent = `${sumThungIn} thùng — ${fmtNum(sumKyIn)} kg`;
+
+    let sumRoTp = 0, sumKyTp = 0;
+    scTpPallets.forEach((p, i) => {
+      const g = parseFloat(p.can_tong) || 0;
+      const pal = parseFloat(p.can_pallet) || 0;
+      const ro = parseInt(p.so_ro) || 0;
+      const net = Math.max(0, g - pal - ro * kyRo);
+      sumRoTp += ro; sumKyTp += net;
+      const el = document.getElementById(`scTpNet_${i}`);
+      if (el) el.textContent = `${fmtNum(net)} kg`;
+    });
+    document.getElementById('scThanhPhamNetTxt').textContent = `${sumRoTp} rổ — ${fmtNum(sumKyTp)} kg`;
+
+    const calcGroup = (group) => {
+      let total = 0, xlKho = 0, xlTra = 0;
+      scSubRows[group].forEach((r, i) => {
+        const g = parseFloat(r.can_tong) || 0;
+        const ro = parseInt(r.so_ro) || 0;
+        const net = Math.max(0, g - ro * kyRo);
+        total += net;
+        if (group === 'XUONG_LOAI') {
+          if (r.xu_ly === 'TRA_NCC') xlTra += net; else xlKho += net;
+        }
+        const el = document.getElementById(`subNet_${group}_${i}`);
+        if (el) el.textContent = fmtNum(net) + ' kg';
+      });
+      return { total, xlKho, xlTra };
+    };
+
+    const gTra = calcGroup('TRA_NCC');
+    const gXl = calcGroup('XUONG_LOAI');
+    const gHuy = calcGroup('HU_HUY');
+
+    const soHub = parseInt(document.getElementById('scSoHub').value) || 0;
+    document.getElementById('scSoTraiTest').value = soHub * 2;
+    const kyTest = parseFloat(document.getElementById('scKyDuaTest').value) || 0;
+
+    const haoHut = sumKyIn - (sumKyTp + gTra.total + gXl.total + kyTest + gHuy.total);
+    const pctHao = sumKyIn > 0 ? (haoHut / sumKyIn) * 100 : 0;
+
+    document.getElementById('sumScIn').textContent = fmtNum(sumKyIn) + ' kg';
+    document.getElementById('sumScTp').textContent = fmtNum(sumKyTp) + ' kg';
+    document.getElementById('sumScTra').textContent = fmtNum(gTra.total) + ' kg';
+    document.getElementById('sumScXl').textContent = fmtNum(gXl.total) + ' kg';
+    document.getElementById('sumScTest').textContent = fmtNum(kyTest) + ' kg';
+    document.getElementById('sumScHuy').textContent = fmtNum(gHuy.total) + ' kg';
+    document.getElementById('sumScHaoHut').textContent = `${fmtNum(haoHut)} kg (${fmtNum(pctHao, 1)}%)`;
+
+    return { kyRo, sumKyIn, sumRoTp, sumKyTp, gTra, gXl, gHuy, soHub, kyTest, haoHut };
+  }
+
+  async function savePhieuSoChe() {
+    const calc = recalcSoChe();
+    const maPO = document.getElementById('scMaPO').value.trim() || ('PO-' + Date.now().toString().slice(-5));
+    const ngay = document.getElementById('scNgay').value || todayStr();
+    const khach = document.getElementById('scKhachPO').value.trim();
+    const loaiDua = document.getElementById('scLoaiDua').value;
+
+    const lotEntries = Object.entries(scSelectedLots).filter(([_, v]) => Number(v.so_ky) > 0);
+    if (!lotEntries.length) return showMsg('Vui lòng tích chọn ít nhất 1 lô nhà vườn đưa vào sơ chế!', true);
+    if (calc.haoHut < -0.5) return showMsg('Tổng số ký đầu ra đang lớn hơn số ký đầu vào! Vui lòng kiểm tra lại các ô cân.', true);
+
+    const { data: scRow, error: scErr } = await db.from('kho_phieu_so_che').insert({
+      ma_po: maPO, ngay_so_che: ngay, ten_khach_po: khach, loai_dua: loaiDua, ky_ro_ap_dung: calc.kyRo,
+      tong_ky_dau_vao: calc.sumKyIn, ky_thanh_pham: calc.sumKyTp, so_ro_thanh_pham: calc.sumRoTp,
+      ton_ky_thanh_pham: calc.sumKyTp, ton_so_ro_thanh_pham: calc.sumRoTp,
+      ky_tra_ncc: calc.gTra.total, ky_xuong_loai_tra_ncc: calc.gXl.xlTra,
+      ky_xuong_loai_luu_kho: calc.gXl.xlKho, ton_ky_xuong_loai: calc.gXl.xlKho,
+      so_hub_test: calc.soHub, so_trai_test: calc.soHub * 2, ky_dua_test: calc.kyTest,
+      ky_hu_huy: calc.gHuy.total, ky_hao_hut: Math.max(0, calc.haoHut),
+      chi_tiet_pallet_tp: scTpPallets
+    }).select().single();
+
+    if (scErr) return showMsg('Lỗi lưu phiếu sơ chế: ' + scErr.message, true);
+
+    for (const [loId, v] of lotEntries) {
+      const lot = state.loNhap.find(l => l.id === loId);
+      const pct = calc.sumKyIn > 0 ? (Number(v.so_ky) / calc.sumKyIn) * 100 : 0;
+      await db.from('kho_so_che_dau_vao').insert({
+        phieu_so_che_id: scRow.id, lo_nhap_id: loId,
+        so_thung_lay: Number(v.so_thung), so_ky_lay: Number(v.so_ky), ty_le_phan_tram: pct
+      });
+      if (lot) {
+        await db.from('kho_lo_nhap').update({
+          ton_so_thung: Math.max(0, Number(lot.ton_so_thung) - Number(v.so_thung)),
+          ton_ky_thuc: Math.max(0, Number((Number(lot.ton_ky_thuc) - Number(v.so_ky)).toFixed(2)))
+        }).eq('id', loId);
+      }
+    }
+
+    const phuPhamInserts = [];
+    const pushSub = (group, nhomName) => {
+      scSubRows[group].forEach(r => {
+        const g = parseFloat(r.can_tong) || 0;
+        const ro = parseInt(r.so_ro) || 0;
+        const net = Math.max(0, g - ro * calc.kyRo);
+        if (net > 0) {
+          const finalNhom = group === 'XUONG_LOAI' ? (r.xu_ly === 'TRA_NCC' ? 'XUONG_LOAI_TRA_NCC' : 'XUONG_LOAI_LUU_KHO') : nhomName;
+          phuPhamInserts.push({
+            phieu_so_che_id: scRow.id, nhom_muc: finalNhom,
+            lo_nhap_id: r.lo_nhap_id || null, can_tong: g, so_ro: ro, ky_ro: calc.kyRo, ky_thuc: net
+          });
+        }
+      });
+    };
+    pushSub('TRA_NCC', 'TRA_NCC');
+    pushSub('XUONG_LOAI', 'XUONG_LOAI');
+    pushSub('HU_HUY', 'HU_HUY');
+    if (phuPhamInserts.length) await db.from('kho_so_che_phu_pham').insert(phuPhamInserts);
+
+    scSelectedLots = {};
+    scTpPallets = [{ can_tong: '', can_pallet: '', so_ro: '' }];
+    scSubRows = { TRA_NCC: [], XUONG_LOAI: [], HU_HUY: [] };
+    document.getElementById('scMaPO').value = '';
+    document.getElementById('scSoHub').value = 0;
+    document.getElementById('scKyDuaTest').value = 0;
+    renderScTpPallets();
+    refreshSubRowLotSelects();
+    await loadAllData();
+    showMsg(`Đã chốt phiếu sơ chế ${maPO} thành công!`);
+    switchTab('tab-ton');
+  }
+
+  // ================= TAB 4: XUẤT KHO =================
+  function renderXuatSourceOptions() {
+    const kieu = document.getElementById('xuatKieu').value;
+    const sel = document.getElementById('xuatNguonId');
+    let html = '';
+
+    if (kieu === 'XUAT_THANH_PHAM_PO') {
+      document.getElementById('lblXuatSoLuong').textContent = 'Số Rổ thành phẩm xuất';
+      state.phieuSoChe.filter(p => Number(p.ton_ky_thanh_pham) > 0.05).forEach(p => {
+        html += `<option value="${p.id}">${p.ma_po} - ${p.loai_dua} (Tồn: ${p.ton_so_ro_thanh_pham} rổ / ${fmtNum(p.ton_ky_thanh_pham)} kg)</option>`;
+      });
+    } else if (kieu === 'XUAT_NGUYEN_THUNG') {
+      document.getElementById('lblXuatSoLuong').textContent = 'Số Thùng giấy xuất';
+      state.loNhap.filter(l => Number(l.ton_ky_thuc) > 0.05).forEach(l => {
+        html += `<option value="${l.id}">${l.ma_lo_hien_thi} - ${l.loai_dua} (Tồn: ${l.ton_so_thung} thùng / ${fmtNum(l.ton_ky_thuc)} kg)</option>`;
+      });
+    } else {
+      document.getElementById('lblXuatSoLuong').textContent = 'Số Rổ / Túi (nếu có)';
+      state.phieuSoChe.filter(p => Number(p.ton_ky_xuong_loai) > 0.05).forEach(p => {
+        html += `<option value="${p.id}">${p.ma_po} - ${p.loai_dua} xuống loại (Tồn: ${fmtNum(p.ton_ky_xuong_loai)} kg)</option>`;
+      });
+    }
+    sel.innerHTML = html || '<option value="">-- Không có hàng tồn trong mục này --</option>';
+    fillXuatMaxHint();
+  }
+
+  function fillXuatMaxHint() {
+    const kieu = document.getElementById('xuatKieu').value;
+    const id = document.getElementById('xuatNguonId').value;
+    if (!id) return;
+    if (kieu === 'XUAT_THANH_PHAM_PO') {
+      const p = state.phieuSoChe.find(x => x.id === id);
+      if (p) {
+        document.getElementById('xuatSoLuong').value = p.ton_so_ro_thanh_pham;
+        document.getElementById('xuatSoKy').value = p.ton_ky_thanh_pham;
+        if (p.ten_khach_po) document.getElementById('xuatTenKhach').value = p.ten_khach_po;
+      }
+    } else if (kieu === 'XUAT_NGUYEN_THUNG') {
+      const l = state.loNhap.find(x => x.id === id);
+      if (l) {
+        document.getElementById('xuatSoLuong').value = l.ton_so_thung;
+        document.getElementById('xuatSoKy').value = l.ton_ky_thuc;
+      }
+    } else {
+      const p = state.phieuSoChe.find(x => x.id === id);
+      if (p) {
+        document.getElementById('xuatSoLuong').value = 0;
+        document.getElementById('xuatSoKy').value = p.ton_ky_xuong_loai;
+      }
+    }
+  }
+
+  async function savePhieuXuat() {
+    const ngay = document.getElementById('xuatNgay').value || todayStr();
+    const kieu = document.getElementById('xuatKieu').value;
+    const nguonId = document.getElementById('xuatNguonId').value;
+    const khach = document.getElementById('xuatTenKhach').value.trim();
+    const sl = parseInt(document.getElementById('xuatSoLuong').value) || 0;
+    const ky = parseFloat(document.getElementById('xuatSoKy').value) || 0;
+    const ghiChu = document.getElementById('xuatGhiChu').value.trim();
+
+    if (!nguonId) return showMsg('Không có lô hàng tồn để xuất!', true);
+    if (!khach || ky <= 0) return showMsg('Vui lòng nhập Tên khách nhận và Số ký xuất!', true);
+
+    let loaiDua = '', loId = null, poId = null;
+    if (kieu === 'XUAT_NGUYEN_THUNG') {
+      const l = state.loNhap.find(x => x.id === nguonId);
+      loaiDua = l.loai_dua; loId = l.id;
+      await db.from('kho_lo_nhap').update({
+        ton_so_thung: Math.max(0, Number(l.ton_so_thung) - sl),
+        ton_ky_thuc: Math.max(0, Number((Number(l.ton_ky_thuc) - ky).toFixed(2)))
+      }).eq('id', l.id);
+    } else if (kieu === 'XUAT_THANH_PHAM_PO') {
+      const p = state.phieuSoChe.find(x => x.id === nguonId);
+      loaiDua = p.loai_dua; poId = p.id;
+      await db.from('kho_phieu_so_che').update({
+        ton_so_ro_thanh_pham: Math.max(0, Number(p.ton_so_ro_thanh_pham) - sl),
+        ton_ky_thanh_pham: Math.max(0, Number((Number(p.ton_ky_thanh_pham) - ky).toFixed(2)))
+      }).eq('id', p.id);
+    } else {
+      const p = state.phieuSoChe.find(x => x.id === nguonId);
+      loaiDua = p.loai_dua; poId = p.id;
+      await db.from('kho_phieu_so_che').update({
+        ton_ky_xuong_loai: Math.max(0, Number((Number(p.ton_ky_xuong_loai) - ky).toFixed(2)))
+      }).eq('id', p.id);
+    }
+
+    await db.from('kho_phieu_xuat').insert({
+      ngay_xuat: ngay, kieu_xuat: kieu, ten_khach_nhan: khach, loai_dua: loaiDua,
+      lo_nhap_id: loId, phieu_so_che_id: poId, so_thung_hoac_ro: sl, so_ky_xuat: ky, ghi_chu: ghiChu
+    });
+
+    document.getElementById('xuatGhiChu').value = '';
+    await loadAllData();
+    showMsg(`Đã xuất ${fmtNum(ky)} kg giao cho "${khach}"!`);
+  }
+
+  function renderLichSuXuat() {
+    const mapKieu = {
+      XUAT_THANH_PHAM_PO: 'Thành phẩm PO',
+      XUAT_NGUYEN_THUNG: 'Nguyên thùng giấy',
+      XUAT_XUONG_LOAI: 'Hàng xuống loại'
+    };
+    document.getElementById('tblLichSuXuat').innerHTML = state.phieuXuat.slice(0, 25).map(x => `
+      <tr>
+        <td>${x.ngay_xuat}</td>
+        <td><span class="tag tag-green">${mapKieu[x.kieu_xuat] || x.kieu_xuat}</span></td>
+        <td><strong>${x.ten_khach_nhan}</strong></td>
+        <td>${x.loai_dua}</td>
+        <td class="right">${x.so_thung_hoac_ro}</td>
+        <td class="right"><strong>${fmtNum(x.so_ky_xuat)} kg</strong></td>
+      </tr>
+    `).join('') || '<tr><td colspan="6">Chưa có phiếu xuất kho nào.</td></tr>';
+  }
+
+  // ================= TAB 5: CÀI ĐẶT & QUẢN LÝ LÃI LỖ (MÃ PIN) =================
+  async function saveDefaultBasketWeight() {
+    const v = parseFloat(document.getElementById('cfgKyRo').value) || 1.6;
+    await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'KY_RO_MAC_DINH', gia_tri: String(v) });
+    await loadAllData();
+    showMsg('Đã cập nhật mức trừ rổ mặc định: ' + v + ' kg');
+  }
+
+  async function addNewMelonType() {
+    const name = document.getElementById('cfgTenDuaMoi').value.trim();
+    if (!name) return;
+    await db.from('kho_loai_dua').upsert({ ten_loai: name, dang_hoat_dong: true }, { onConflict: 'ten_loai' });
+    document.getElementById('cfgTenDuaMoi').value = '';
+    await loadAllData();
+    showMsg('Đã thêm giống dưa mới: ' + name);
+  }
+
+  function unlockAdminPanel() {
+    const entered = document.getElementById('inputPin').value.trim();
+    if (entered !== state.maPin) return showMsg('Mã PIN chưa đúng!', true);
+    state.adminUnlocked = true;
+    document.getElementById('pinLockCard').style.display = 'none';
+    document.getElementById('adminFinancePanel').style.display = 'block';
+    renderFinanceReport();
+  }
+
+  async function changeAdminPin() {
+    const newPin = prompt('Nhập mã PIN mới cho khu vực Quản lý Giá & Lãi Lỗ:', state.maPin);
+    if (!newPin || !newPin.trim()) return;
+    await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'MA_PIN_QUAN_LY', gia_tri: newPin.trim() });
+    state.maPin = newPin.trim();
+    showMsg('Đã đổi mã PIN quản lý thành công!');
+  }
+
+  function computeLotQualityAndDebt(monthPrefix) {
+    const lots = state.loNhap.filter(l => !monthPrefix || (l.ngay_nhap || '').startsWith(monthPrefix));
+    return lots.map(l => {
+      let traDungLoai = 0, traXuongLoai = 0, huHuyPhanBo = 0, haoHutPhanBo = 0;
+      state.soChePhuPham.forEach(pp => {
+        if (pp.lo_nhap_id === l.id) {
+          if (pp.nhom_muc === 'TRA_NCC') traDungLoai += Number(pp.ky_thuc);
+          if (pp.nhom_muc === 'XUONG_LOAI_TRA_NCC') traXuongLoai += Number(pp.ky_thuc);
+          if (pp.nhom_muc === 'HU_HUY') huHuyPhanBo += Number(pp.ky_thuc);
+        }
+      });
+      state.soCheDauVao.filter(dv => dv.lo_nhap_id === l.id).forEach(dv => {
+        const po = state.phieuSoChe.find(p => p.id === dv.phieu_so_che_id);
+        if (po) {
+          const ratio = (Number(dv.ty_le_phan_tram) || 0) / 100;
+          haoHutPhanBo += Number(po.ky_hao_hut || 0) * ratio;
+          const unassignedHuy = state.soChePhuPham
+            .filter(pp => pp.phieu_so_che_id === po.id && pp.nhom_muc === 'HU_HUY' && !pp.lo_nhap_id)
+            .reduce((s, x) => s + Number(x.ky_thuc), 0);
+          huHuyPhanBo += unassignedHuy * ratio;
+        }
+      });
+      const kyThucMua = Math.max(0, Number(l.tong_ky_thuc) - traDungLoai - traXuongLoai);
+      const donGia = Number(l.don_gia_mua || 0);
+      return {
+        ...l, traDungLoai, traXuongLoai, kyThucMua,
+        huHuyPhanBo, haoHutPhanBo, donGia,
+        thanhTienMua: kyThucMua * donGia
+      };
+    });
+  }
+
+  function computePoProfitRows(monthPrefix) {
+    const pos = state.phieuSoChe.filter(p => !monthPrefix || (p.ngay_so_che || '').startsWith(monthPrefix));
+    return pos.map(p => {
+      const inputs = state.soCheDauVao.filter(dv => dv.phieu_so_che_id === p.id);
+      let tongTienVonDauVao = 0, tongKyDauVao = 0;
+      inputs.forEach(dv => {
+        const lot = state.loNhap.find(l => l.id === dv.lo_nhap_id);
+        const giaLot = lot ? Number(lot.don_gia_mua || 0) : 0;
+        tongTienVonDauVao += Number(dv.so_ky_lay) * giaLot;
+        tongKyDauVao += Number(dv.so_ky_lay);
+      });
+      const giaVonBQ = tongKyDauVao > 0 ? (tongTienVonDauVao / tongKyDauVao) : 0;
+      const kyTraVe = Number(p.ky_tra_ncc || 0) + Number(p.ky_xuong_loai_tra_ncc || 0);
+      const kyKhoChiuVon = Math.max(0, tongKyDauVao - kyTraVe);
+      const tienVonThucTe = kyKhoChiuVon * giaVonBQ;
+
+      const giaBanPO = Number(p.don_gia_ban_po || 0);
+      const giaBanXL = Number(p.don_gia_ban_xuong_loai || 0);
+      const doanhThuPO = Number(p.ky_thanh_pham || 0) * giaBanPO;
+      const doanhThuXL = Number(p.ky_xuong_loai_luu_kho || 0) * giaBanXL;
+
+      const chiPhiDuaTest = Number(p.ky_dua_test || 0) * giaVonBQ;
+      const chiPhiHuHuy = Number(p.ky_hu_huy || 0) * giaVonBQ;
+      const chiPhiHaoHut = Number(p.ky_hao_hut || 0) * giaVonBQ;
+      const laiRong = (doanhThuPO + doanhThuXL) - tienVonThucTe;
+
+      return {
+        ...p, giaVonBQ, tienVonThucTe, doanhThuPO, doanhThuXL,
+        chiPhiDuaTest, chiPhiHuHuy, chiPhiHaoHut, laiRong
+      };
+    });
+  }
+
+  function renderFinanceReport() {
+    const m = document.getElementById('filterMonth').value;
+    const lotRows = computeLotQualityAndDebt(m);
+    const poRows = computePoProfitRows(m);
+
+    let sumDoanhThu = 0, sumChiPhiTest = 0, sumChiPhiHuyHao = 0, sumLaiRong = 0, sumKyTest = 0;
+    poRows.forEach(r => {
+      sumDoanhThu += r.doanhThuPO + r.doanhThuXL;
+      sumChiPhiTest += r.chiPhiDuaTest;
+      sumKyTest += Number(r.ky_dua_test || 0);
+      sumChiPhiHuyHao += r.chiPhiHuHuy + r.chiPhiHaoHut;
+      sumLaiRong += r.laiRong;
+    });
+
+    document.getElementById('financeKpiGrid').innerHTML = `
+      <div class="stat-box"><div class="stat-label">Tổng Doanh Thu PO</div><div class="stat-val">${fmtMoney(sumDoanhThu)}</div></div>
+      <div class="stat-box" style="background:#fef3c7;border-color:#fde68a;"><div class="stat-label">Chi Phí Dưa Test Hub (${fmtNum(sumKyTest)} kg)</div><div class="stat-val" style="color:var(--amber);">${fmtMoney(sumChiPhiTest)}</div></div>
+      <div class="stat-box" style="background:#fee2e2;border-color:#fca5a5;"><div class="stat-label">Chi Phí Hư Huỷ + Hao Hụt</div><div class="stat-val" style="color:var(--red);">${fmtMoney(sumChiPhiHuyHao)}</div></div>
+      <div class="stat-box"><div class="stat-label">LÃI / LỖ RÒNG</div><div class="stat-val" style="color:${sumLaiRong >= 0 ? 'var(--green-dark)' : 'var(--red)'};">${fmtMoney(sumLaiRong)}</div></div>
+    `;
+
+    document.getElementById('tblAdminLoNhap').innerHTML = lotRows.map(l => `
+      <tr>
+        <td><strong>${l.ma_lo_hien_thi}</strong><br><small>${l.ngay_nhap}</small></td>
+        <td>${l.ten_vuon} (${l.loai_dua})</td>
+        <td class="right">${fmtNum(l.tong_ky_thuc)} kg</td>
+        <td class="right">${fmtNum(l.traDungLoai + l.traXuongLoai)} kg</td>
+        <td class="right"><strong>${fmtNum(l.kyThucMua)} kg</strong></td>
+        <td class="right">${fmtNum(l.huHuyPhanBo + l.haoHutPhanBo)} kg</td>
+        <td class="right">
+          <input type="number" style="width:125px;text-align:right;padding:6px;" value="${l.donGia}" onchange="updateLotPrice('${l.id}', this.value)" />
+        </td>
+        <td class="right"><strong>${fmtMoney(l.thanhTienMua)}</strong></td>
+      </tr>
+    `).join('') || '<tr><td colspan="8">Không có lô nhập trong tháng này.</td></tr>';
+
+    document.getElementById('tblAdminPO').innerHTML = poRows.map(p => `
+      <tr>
+        <td><strong>${p.ma_po}</strong><br><small>${p.ngay_so_che}</small></td>
+        <td>${p.loai_dua}</td>
+        <td class="right">${fmtNum(p.ky_thanh_pham)} kg</td>
+        <td class="right">${fmtNum(p.ky_dua_test)} kg (${p.so_hub_test} Hub)</td>
+        <td class="right">${fmtMoney(p.giaVonBQ)}</td>
+        <td class="right">
+          <input type="number" style="width:125px;text-align:right;padding:6px;" value="${p.don_gia_ban_po || 0}" onchange="updatePoPrice('${p.id}', this.value)" />
+        </td>
+        <td class="right">${fmtMoney(p.chiPhiDuaTest + p.chiPhiHuHuy + p.chiPhiHaoHut)}</td>
+        <td class="right"><strong style="color:${p.laiRong >= 0 ? 'var(--green-main)' : 'var(--red)'};">${fmtMoney(p.laiRong)}</strong></td>
+      </tr>
+    `).join('') || '<tr><td colspan="8">Không có phiếu PO trong tháng này.</td></tr>';
+  }
+
+  async function updateLotPrice(id, price) {
+    await db.from('kho_lo_nhap').update({ don_gia_mua: parseFloat(price) || 0 }).eq('id', id);
+    await loadAllData();
+  }
+
+  async function updatePoPrice(id, price) {
+    await db.from('kho_phieu_so_che').update({ don_gia_ban_po: parseFloat(price) || 0 }).eq('id', id);
+    await loadAllData();
+  }
+
+  // ================= XUẤT EXCEL =================
+  function exportInventoryExcel() {
+    const wb = XLSX.utils.book_new();
+    const s1 = state.loNhap.map(l => ({
+      'Mã Lô': l.ma_lo_hien_thi, 'Ngày Nhập': l.ngay_nhap, 'Nhà Vườn': l.ten_vuon,
+      'Giống Dưa': l.loai_dua, 'Hạng': l.hang_dua, 'Thùng Nhập': l.tong_so_thung,
+      'Ký Thực Nhập': Number(l.tong_ky_thuc), 'Thùng Tồn': l.ton_so_thung, 'Ký Tồn': Number(l.ton_ky_thuc)
+    }));
+    const s2 = state.phieuSoChe.map(p => ({
+      'Mã PO': p.ma_po, 'Ngày Sơ Chế': p.ngay_so_che, 'Khách PO': p.ten_khach_po, 'Giống Dưa': p.loai_dua,
+      'Đầu Vào (kg)': Number(p.tong_ky_dau_vao), 'Thành Phẩm (kg)': Number(p.ky_thanh_pham),
+      'Trả NCC (kg)': Number(p.ky_tra_ncc), 'Xuống Loại (kg)': Number(p.ky_xuong_loai_luu_kho) + Number(p.ky_xuong_loai_tra_ncc),
+      'Dưa Test Hub (kg)': Number(p.ky_dua_test), 'Hư Huỷ (kg)': Number(p.ky_hu_huy), 'Hao Hụt (kg)': Number(p.ky_hao_hut),
+      'Tồn Thành Phẩm (kg)': Number(p.ton_ky_thanh_pham)
+    }));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(s1), 'Ton_Lo_Nha_Vuon');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(s2), 'Tong_Hop_So_Che_PO');
+    XLSX.writeFile(wb, `Bao_Cao_So_Ky_Kho_${todayStr()}.xlsx`);
+  }
+
+  function exportFullFinanceExcel() {
+    const m = document.getElementById('filterMonth').value || 'Tat_Ca';
+    const lotRows = computeLotQualityAndDebt(document.getElementById('filterMonth').value);
+    const poRows = computePoProfitRows(document.getElementById('filterMonth').value);
+    const wb = XLSX.utils.book_new();
+
+    const sheet1 = lotRows.map(l => ({
+      'Mã Lô': l.ma_lo_hien_thi, 'Ngày Nhập': l.ngay_nhap, 'Nhà Vườn': l.ten_vuon,
+      'Giống Dưa': l.loai_dua, 'Hạng': l.hang_dua, 'Ký Nhập': Number(l.tong_ky_thuc),
+      'Trả NCC Đúng Loại (kg)': Number(l.traDungLoai.toFixed(2)),
+      'Trả Xuống Loại (kg)': Number(l.traXuongLoai.toFixed(2)),
+      'Ký Thực Thanh Toán': Number(l.kyThucMua.toFixed(2)),
+      'Hư Huỷ Phân Bổ (kg)': Number(l.huHuyPhanBo.toFixed(2)),
+      'Hao Hụt Phân Bổ (kg)': Number(l.haoHutPhanBo.toFixed(2)),
+      'Đơn Giá Mua (đ/kg)': l.donGia,
+      'Thành Tiền Phải Trả (VNĐ)': Math.round(l.thanhTienMua)
+    }));
+
+    const sheet2 = poRows.map(p => ({
+      'Mã PO': p.ma_po, 'Ngày': p.ngay_so_che, 'Khách PO': p.ten_khach_po, 'Giống Dưa': p.loai_dua,
+      'Tổng Đầu Vào (kg)': Number(p.tong_ky_dau_vao), 'Ký Thành Phẩm PO': Number(p.ky_thanh_pham),
+      'Số Hub Test': p.so_hub_test, 'Số Trái Test': p.so_trai_test, 'Ký Dưa Test': Number(p.ky_dua_test),
+      'Ký Hư Huỷ': Number(p.ky_hu_huy), 'Ký Hao Hụt': Number(p.ky_hao_hut),
+      'Giá Vốn Bình Quân (đ/kg)': Math.round(p.giaVonBQ),
+      'Giá Bán PO (đ/kg)': Number(p.don_gia_ban_po || 0),
+      'Doanh Thu PO (VNĐ)': Math.round(p.doanhThuPO),
+      'Chi Phí Dưa Test (VNĐ)': Math.round(p.chiPhiDuaTest),
+      'Chi Phí Hư Huỷ (VNĐ)': Math.round(p.chiPhiHuHuy),
+      'Chi Phí Hao Hụt (VNĐ)': Math.round(p.chiPhiHaoHut),
+      'Lãi Lỗ Ròng PO (VNĐ)': Math.round(p.laiRong)
+    }));
+
+    const byMelonProfit = {};
+    poRows.forEach(p => {
+      if (!byMelonProfit[p.loai_dua]) byMelonProfit[p.loai_dua] = { dt: 0, von: 0, test: 0, huy: 0, hao: 0, lai: 0 };
+      const b = byMelonProfit[p.loai_dua];
+      b.dt += p.doanhThuPO + p.doanhThuXL; b.von += p.tienVonThucTe;
+      b.test += p.chiPhiDuaTest; b.huy += p.chiPhiHuHuy; b.hao += p.chiPhiHaoHut; b.lai += p.laiRong;
+    });
+    const sheet3 = Object.entries(byMelonProfit).map(([ten, b]) => ({
+      'Giống Dưa': ten,
+      'Tổng Doanh Thu (VNĐ)': Math.round(b.dt),
+      'Tổng Giá Vốn Thực Mua (VNĐ)': Math.round(b.von),
+      'Trong Đó: Chi Phí Dưa Test Hub (VNĐ)': Math.round(b.test),
+      'Trong Đó: Chi Phí Hư Huỷ (VNĐ)': Math.round(b.huy),
+      'Trong Đó: Chi Phí Hao Hụt (VNĐ)': Math.round(b.hao),
+      'LÃI / LỖ RÒNG (VNĐ)': Math.round(b.lai)
+    }));
+
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet1), '1_CongNo_NhaVuon');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet2), '2_ChiTiet_PO_ChiPhi');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet3), '3_TongKet_LaiLo');
+    XLSX.writeFile(wb, `Bao_Cao_Lai_Lo_Kho_Dua_${m}.xlsx`);
+  }
+
+  // KHỞI ĐỘNG TRANG WEB
+  window.addEventListener('DOMContentLoaded', () => {
+    const d = todayStr();
+    document.getElementById('nhapNgay').value = d;
+    document.getElementById('scNgay').value = d;
+    document.getElementById('xuatNgay').value = d;
+    document.getElementById('filterMonth').value = d.slice(0, 7);
+    nhapPallets = [{ can_tong: '', can_pallet: '', so_thung: '' }];
+    scTpPallets = [{ can_tong: '', can_pallet: '', so_ro: '' }];
+    renderNhapPallets();
+    renderScTpPallets();
+    loadAllData();
+  });
+</script>
+</body>
+</html>
