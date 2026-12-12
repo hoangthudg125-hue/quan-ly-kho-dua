@@ -241,61 +241,64 @@
 
   <!-- TAB 2: CÂN NHẬP KHO -->
   <div id="tab-nhap" class="tab-panel">
-    <div class="card">
+    <div class="sc-split">
+    <div class="card" style="flex:1.5 1 600px;">
       <div class="card-title">
-        <span>1. Thông Tin Chuyến Xe Giao Hàng (Chỉ nhập 1 lần cho cả xe)</span>
+        <span>Cân Nhập Kho</span>
         <button type="button" class="btn btn-red" onclick="clearNhapDraft()">Xoá nháp làm lại</button>
       </div>
-      <div class="grid-4">
+      <div class="grid-4" style="background:#f9fafb;border-radius:10px;padding:10px;">
         <div>
-          <label>Ngày nhập kho</label>
+          <label>Ngày nhập</label>
           <input type="date" id="nhapNgay" onchange="saveNhapDraft()" />
         </div>
         <div>
-          <label>Tên Nhà Vườn / Chủ Hàng</label>
+          <label>Nhà vườn / chủ hàng</label>
           <input type="text" id="nhapTenVuon" list="listNhaVuon" placeholder="VD: Tân Vũng Tàu..." onchange="autoFillTareBox();saveNhapDraft();" oninput="saveNhapDraft()" />
           <datalist id="listNhaVuon"></datalist>
         </div>
         <div>
-          <label>Cân nặng 1 VỎ THÙNG mặc định của xe (kg)</label>
-          <input type="number" step="0.01" inputmode="decimal" id="nhapKyVoThung" class="num-big" value="0.9" oninput="syncDefaultBoxTare(this.value);saveNhapDraft();" />
+          <label>Vỏ 1 thùng của xe (kg)</label>
+          <input type="number" step="0.01" inputmode="decimal" id="nhapKyVoThung" value="0.9" oninput="syncDefaultBoxTare(this.value);saveNhapDraft();" />
         </div>
         <div>
-          <label>Ghi chú chuyến xe (nếu có)</label>
-          <input type="text" id="nhapGhiChu" placeholder="Biển số xe, tài xế..." oninput="saveNhapDraft()" />
+          <label>Ghi chú xe</label>
+          <input type="text" id="nhapGhiChu" placeholder="Biển số, tài xế..." oninput="saveNhapDraft()" />
         </div>
       </div>
+
+      <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+        <span id="nhapActiveLabel" style="font-weight:800;color:var(--green-dark);margin-right:4px;">Pallet #1:</span>
+        <div id="nhapMelonPills" class="pill-group"></div>
+        <span style="width:6px;"></span>
+        <div id="nhapGradePills" class="pill-group"></div>
+      </div>
+
+      <div style="overflow-x:auto;margin-top:10px;">
+        <table class="sc-table" style="min-width:640px;">
+          <thead><tr><th style="width:5%;">#</th><th style="width:14%;">Giống</th><th style="width:7%;">Hạng</th><th class="num" style="width:16%;">Cân tổng</th><th class="num" style="width:14%;">Xác pallet</th><th class="num" style="width:11%;">Thùng</th><th class="num" style="width:12%;">Vỏ</th><th class="num" style="width:13%;">Ký thực</th><th style="width:6%;"></th></tr></thead>
+          <tbody id="nhapPalletList"></tbody>
+          <tfoot><tr><td>Xe</td><td colspan="2" id="sumNhapPallet">0</td><td class="num" id="sumNhapGross">0.0 kg</td><td class="num" id="sumNhapTare" style="font-size:0.8rem;">0.0 kg</td><td class="num" id="sumNhapThung">0 thùng</td><td></td><td class="num" id="sumNhapNet">0.0 kg</td><td></td></tr></tfoot>
+        </table>
+      </div>
+      <button class="btn btn-outline" style="margin-top:8px;" onclick="addNhapPalletRow()">+ Thêm pallet (giữ giống &amp; hạng)</button>
+
+      <div style="margin-top:12px;font-size:0.88rem;">
+        <div style="font-weight:800;color:var(--muted);font-size:0.78rem;margin-bottom:4px;">XE NÀY TỰ TÁCH LÔ THEO GIỐNG &amp; HẠNG</div>
+        <div id="nhapGroupPreview">Chưa có số cân pallet.</div>
+      </div>
+
+      <button class="btn btn-green btn-block" style="margin-top:12px;" onclick="savePhieuNhap()">💾 LƯU NHẬP KHO CẢ XE</button>
     </div>
 
-    <div class="card">
+    <div class="card" style="flex:1 1 380px;">
       <div class="card-title">
-        <span>2. Cân Từng Pallet Của Xe (Chọn Giống & Hạng: 1, 2, 3, F, Fx, Fxx, SL, 1L, 2L, 3L)</span>
-        <button class="btn btn-green" onclick="addNhapPalletRow()">+ Thêm Pallet Tiếp Theo</button>
+        <span>Hàng Cần Lấy Cho PO</span>
+        <span style="display:flex;gap:4px;align-items:center;"><span style="font-size:0.8rem;color:var(--muted);">Làm theo</span><span id="ncTargetBtns" class="pill-group"></span></span>
       </div>
-      <p style="margin:0 0 12px 0;font-size:0.86rem;color:var(--muted);">
-        💡 Bấm <strong>+ Thêm Pallet</strong> máy tự giữ nguyên Giống & Hạng của pallet trên; sang hạng khác chỉ cần chạm 1 nút để đổi. Đang cân dở tắt máy mở lại vẫn giữ nguyên số nháp.
-      </p>
-
-      <div id="nhapPalletList"></div>
-
-      <div style="margin: 12px 0;">
-        <button class="btn btn-outline btn-block" onclick="addNhapPalletRow()">+ Thêm Pallet Tiếp Theo (Tự giữ Giống & Hạng của pallet trên)</button>
-      </div>
-
-      <div class="stat-box" style="margin-top:14px;background:#f8fafc;border-color:#cbd5e1;">
-        <div class="stat-label" style="margin-bottom:8px;color:#0f172a;">📋 BẢNG TỰ TÁCH LÔ THEO GIỐNG DƯA & HẠNG CỦA XE NÀY:</div>
-        <div id="nhapGroupPreview" style="font-size:0.92rem;">Chưa có số cân pallet.</div>
-      </div>
-
-      <div class="summary-bar">
-        <div class="summary-item"><span>Tổng Pallet cả xe</span><strong id="sumNhapPallet">0</strong></div>
-        <div class="summary-item"><span>Tổng Thùng cả xe</span><strong id="sumNhapThung">0 thùng</strong></div>
-        <div class="summary-item"><span>Tổng Cân Sàn</span><strong id="sumNhapGross">0.0 kg</strong></div>
-        <div class="summary-item"><span>Trừ Pallet + Vỏ Thùng</span><strong id="sumNhapTare">0.0 kg</strong></div>
-        <div class="summary-item"><span>TỔNG KÝ DƯA CẢ XE</span><strong id="sumNhapNet" style="color:#86efac;font-size:1.45rem;">0.0 kg</strong></div>
-      </div>
-
-      <button class="btn btn-green btn-block" onclick="savePhieuNhap()">💾 LƯU TOÀN BỘ CHUYẾN XE (TỰ TÁCH LÔ THEO GIỐNG & HẠNG)</button>
+      <div id="ncTable"></div>
+      <div style="font-size:0.78rem;color:var(--muted);margin-top:8px;">Tồn kho = thùng giấy Anfarm gửi đang có. Đã lấy = nguyên liệu đã đưa vào các phiếu sơ chế của PO hôm nay. Cần lấy thêm = (PO − Đã lấy × (1 − %)) ÷ (1 − %).</div>
+    </div>
     </div>
   </div>
 
@@ -631,8 +634,10 @@
     poTol: 5,
     poTarget: 'PO',
     poMoves: [],
-    scDraft: {}
+    scDraft: {},
+    poHao: 5
   };
+  let nhapActive = 0;
 
   let nhapPallets = [];
   let scSelectedLots = {};
@@ -679,7 +684,7 @@
     document.getElementById(id).classList.add('active');
     const idx = ['tab-ton','tab-nhap','tab-soche','tab-chot','tab-xuat','tab-quanly'].indexOf(id);
     if (idx >= 0) document.querySelectorAll('.tab-btn')[idx].classList.add('active');
-    if (id === 'tab-nhap') renderNhapPallets();
+    if (id === 'tab-nhap') { renderNhapPallets(); renderNhuCauPO(); }
     if (id === 'tab-soche' || id === 'tab-chot') { renderScMelonPills(); renderScSourceLots(); recalcSoChe(); }
     if (id === 'tab-xuat') renderXuatSourceOptions();
     if (id === 'tab-quanly' && state.adminUnlocked) renderFinanceReport();
@@ -756,6 +761,7 @@
         if (row.ma_cai_dat === 'PO_HUB_CHUYEN' && row.gia_tri) {
           try { const mv = JSON.parse(row.gia_tri); if (Array.isArray(mv)) state.poMoves = mv; } catch (_) {}
         }
+        if (row.ma_cai_dat === 'PO_HAO_PHAN_TRAM') state.poHao = parseFloat(row.gia_tri) || 5;
         if (row.ma_cai_dat === 'PO_NGUONG_PHAN_TRAM') state.poTol = parseFloat(row.gia_tri) || 5;
         if (row.ma_cai_dat === 'PO_MUC_TIEU' && ['PO', 'MIN', 'MAX'].includes(row.gia_tri)) state.poTarget = row.gia_tri;
         if (row.ma_cai_dat === 'DANH_SACH_HANG_DUA_V2' && row.gia_tri) {
@@ -815,6 +821,7 @@
       renderScSourceLots();
       renderPoHub();
       syncDraftRows();
+      renderNhuCauPO();
       renderXuatSourceOptions();
       renderLichSuXuat();
       if (state.adminUnlocked) renderFinanceReport();
@@ -1037,8 +1044,11 @@
       can_pallet: '',
       so_thung: ''
     });
+    nhapActive = nhapPallets.length - 1;
     saveNhapDraft();
     renderNhapPallets();
+    const el = document.getElementById(`nhapTong_${nhapActive}`);
+    if (el) el.focus();
   }
 
   function removeNhapPallet(idx) {
@@ -1059,65 +1069,45 @@
     renderNhapPallets();
   }
 
+  function setNhapActive(i) { nhapActive = i; renderNhapPallets(); }
   function renderNhapPallets() {
     const box = document.getElementById('nhapPalletList');
+    if (nhapActive >= nhapPallets.length) nhapActive = nhapPallets.length - 1;
+    if (nhapActive < 0) nhapActive = 0;
+    renderNhapPills();
     box.innerHTML = nhapPallets.map((p, i) => {
-      const melonBtns = state.loaiDua.map(d => {
-        const isAct = p.loai_dua === d.ten_loai;
-        const cls = isAct ? `active-melon-${melonIndex(d.ten_loai)}` : '';
-        return `<button type="button" class="pill-btn ${cls}" onclick="setPalletMelon(${i}, '${d.ten_loai}')">${d.ten_loai}</button>`;
-      }).join('');
-
-      const gradeBtns = state.hangDuaList.map(h => {
-        const isAct = p.hang_dua === h;
-        return `<button type="button" class="pill-btn ${isAct ? 'active-grade' : ''}" onclick="setPalletGrade(${i}, '${h}')">${h}</button>`;
-      }).join('');
-
-      return `
-        <div class="pallet-row">
-          <div class="pallet-head">
-            <span style="font-size:1.02rem;font-weight:900;color:var(--green-dark);">
-              Pallet #${i + 1} — <span style="color:#c2410c;">${p.loai_dua}</span> • <span class="tag ${gradeTagClass(p.hang_dua)}">Hạng ${p.hang_dua}</span>
-            </span>
-            ${nhapPallets.length > 1 ? `<button type="button" class="btn btn-red" onclick="removeNhapPallet(${i})">Xoá Pallet</button>` : ''}
-          </div>
-
-          <div class="grid-2" style="margin-bottom:10px;">
-            <div>
-              <label>Giống dưa của Pallet #${i + 1}</label>
-              <div class="pill-group">${melonBtns}</div>
-            </div>
-            <div>
-              <label>Hạng dưa của Pallet #${i + 1}</label>
-              <div class="pill-group">${gradeBtns}</div>
-            </div>
-          </div>
-
-          <div class="grid-4">
-            <div>
-              <label>Cân tổng cả pallet (kg)</label>
-              <input type="number" step="0.01" inputmode="decimal" class="num-big" value="${p.can_tong}" oninput="updateNhapCell(${i},'can_tong',this.value)" placeholder="0.0" />
-            </div>
-            <div>
-              <label>Cân xác pallet (kg)</label>
-              <input type="number" step="0.01" inputmode="decimal" value="${p.can_pallet}" oninput="updateNhapCell(${i},'can_pallet',this.value)" placeholder="0.0" />
-            </div>
-            <div>
-              <label>Số thùng giấy (dưới 20)</label>
-              <input type="number" inputmode="numeric" value="${p.so_thung}" oninput="updateNhapCell(${i},'so_thung',this.value)" placeholder="0" />
-            </div>
-            <div>
-              <label>Vỏ 1 thùng (kg) & Ký thực</label>
-              <div style="display:flex;gap:6px;align-items:center;">
-                <input type="number" step="0.01" inputmode="decimal" id="nhapPalVo_${i}" style="width:78px;padding:10px 6px;" value="${p.ky_vo}" title="Đổi riêng vỏ thùng cho pallet này nếu khác thùng mặc định" oninput="nhapPallets[${i}].ky_vo=this.value;nhapPallets[${i}].customTare=true;saveNhapDraft();recalcNhapPallets();" />
-                <div id="nhapRowNet_${i}" style="flex:1;padding:10px;background:#dcfce7;border-radius:8px;font-weight:900;color:var(--green-dark);white-space:nowrap;">0.0 kg</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
+      const act = i === nhapActive;
+      return `<tr style="${act ? 'background:var(--green-soft);' : ''}" onclick="focusNhapRow(${i})">
+        <td style="font-weight:800;">#${i + 1}</td>
+        <td style="font-size:0.88rem;">${escHtml(p.loai_dua)}</td>
+        <td><span class="tag ${gradeTagClass(p.hang_dua)}">${escHtml(p.hang_dua)}</span></td>
+        <td><input type="number" step="0.01" inputmode="decimal" class="num-big" id="nhapTong_${i}" value="${p.can_tong}" oninput="updateNhapCell(${i},'can_tong',this.value)" onfocus="focusNhapRow(${i})" placeholder="0.0" /></td>
+        <td><input type="number" step="0.01" inputmode="decimal" value="${p.can_pallet}" oninput="updateNhapCell(${i},'can_pallet',this.value)" onfocus="focusNhapRow(${i})" placeholder="0.0" /></td>
+        <td><input type="number" inputmode="numeric" value="${p.so_thung}" oninput="updateNhapCell(${i},'so_thung',this.value)" onfocus="focusNhapRow(${i})" placeholder="0" onkeydown="if(event.key==='Enter'){event.preventDefault();addNhapPalletRow();}" /></td>
+        <td><input type="number" step="0.01" inputmode="decimal" id="nhapPalVo_${i}" style="padding:0 4px;min-width:56px;" value="${p.ky_vo}" title="Đổi riêng vỏ thùng cho pallet này" oninput="nhapPallets[${i}].ky_vo=this.value;nhapPallets[${i}].customTare=true;saveNhapDraft();recalcNhapPallets();" /></td>
+        <td class="num" id="nhapRowNet_${i}" style="font-weight:900;color:var(--green-dark);">0.0 kg</td>
+        <td class="num">${nhapPallets.length > 1 ? `<button type="button" class="btn btn-red" aria-label="Xoá pallet ${i + 1}" onclick="event.stopPropagation();removeNhapPallet(${i})">✕</button>` : ''}</td>
+      </tr>`;
     }).join('');
     recalcNhapPallets();
+  }
+  function focusNhapRow(i) {
+    if (nhapActive === i) return;
+    nhapActive = i;
+    renderNhapPills();
+    document.querySelectorAll('#nhapPalletList tr').forEach((tr, k) => { tr.style.background = k === i ? 'var(--green-soft)' : ''; });
+  }
+  function renderNhapPills() {
+    const ap = nhapPallets[nhapActive];
+    if (ap) {
+      document.getElementById('nhapActiveLabel').textContent = `Pallet #${nhapActive + 1}:`;
+      document.getElementById('nhapMelonPills').innerHTML = state.loaiDua.map(d => {
+        const isAct = ap.loai_dua === d.ten_loai;
+        return `<button type="button" class="pill-btn ${isAct ? 'active-melon-' + melonIndex(d.ten_loai) : ''}" onclick="setPalletMelon(${nhapActive}, '${d.ten_loai}')">${d.ten_loai}</button>`;
+      }).join('');
+      document.getElementById('nhapGradePills').innerHTML = state.hangDuaList.map(h =>
+        `<button type="button" class="pill-btn ${ap.hang_dua === h ? 'active-grade' : ''}" onclick="setPalletGrade(${nhapActive}, '${h}')">${h}</button>`).join('');
+    }
   }
 
   function updateNhapCell(i, field, val) {
@@ -1164,7 +1154,7 @@
         }).join('')
       : 'Nhập số cân vào các pallet ở trên, máy sẽ tự gom nhóm theo từng Giống dưa & Hạng dưa tại đây.';
 
-    document.getElementById('sumNhapPallet').textContent = validPallets;
+    document.getElementById('sumNhapPallet').textContent = validPallets + ' pallet';
     document.getElementById('sumNhapThung').textContent = sumThung + ' thùng';
     document.getElementById('sumNhapGross').textContent = fmtNum(sumGross) + ' kg';
     document.getElementById('sumNhapTare').textContent = fmtNum(sumPallet + sumBi) + ' kg';
@@ -1628,6 +1618,7 @@
   }
   async function setPoTarget(v) {
     state.poTarget = v;
+    renderNhuCauPO();
     renderPoHub();
     recalcSoChe();
     await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'PO_MUC_TIEU', gia_tri: v, ghi_chu: 'Làm hàng theo PO / MIN / MAX' });
@@ -1703,6 +1694,72 @@
       <thead><tr><th style="width:38%;">HUB</th><th class="num" style="width:15%;">PO</th><th class="num" style="width:16%;">Đã làm</th><th class="num" style="width:9%;">Rổ</th><th class="num" style="width:22%;"></th></tr></thead>
       <tbody>${(rowsBy[state.poTab] || []).join('')}</tbody></table></div>`;
     renderPoSaved();
+  }
+
+  // ===== Hàng cần lấy cho PO (theo bảng Excel) =====
+  async function setPoHao(v) {
+    state.poHao = Math.max(0, Math.min(50, parseFloat(v) || 0));
+    renderNhuCauPO();
+    await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'PO_HAO_PHAN_TRAM', gia_tri: String(state.poHao), ghi_chu: '% Dạt + Trả + Hủy dự kiến khi làm PO' });
+  }
+  function renderNhuCauPO() {
+    const box = document.getElementById('ncTable');
+    if (!box) return;
+    const tb = document.getElementById('ncTargetBtns');
+    if (tb) tb.innerHTML = [['PO', 'PO'], ['MIN', 'Min'], ['MAX', 'Max']].map(([v, l]) =>
+      `<button type="button" class="pill-btn ${state.poTarget === v ? 'active-grade' : ''}" style="padding:4px 9px;font-size:0.8rem;" onclick="setPoTarget('${v}')">${l}</button>`).join('');
+    const groups = poGroups();
+    const melons = state.loaiDua.map(d => d.ten_loai).filter(m => groups.some(g => g.melonApp === m) || state.loNhap.some(l => l.loai_dua === m && Number(l.ton_ky_thuc) > 0.05));
+    if (!melons.length) { box.innerHTML = '<div class="pallet-row">Chưa có PO và chưa có tồn kho.</div>'; return; }
+    const p = state.poHao / 100;
+    const col = melons.map(m => {
+      const gs = groups.filter(g => g.melonApp === m);
+      const codes = gs.flatMap(g => g.codes);
+      const ton = state.loNhap.filter(l => l.loai_dua === m).reduce((a, l) => a + Number(l.ton_ky_thuc || 0), 0);
+      const scIds = state.phieuSoChe.filter(x => codes.some(c => String(x.ma_po || '').includes(c))).map(x => x.id);
+      const daLay = state.soCheDauVao.filter(dv => scIds.includes(dv.phieu_so_che_id)).reduce((a, dv) => a + Number(dv.so_ky_lay || 0), 0);
+      const kd = daLay * (1 - p);
+      const po = gs.reduce((a, g) => a + Number(g.slpo || 0), 0);
+      const mm = poMinMax(po);
+      const need = t => p < 1 ? (t - kd) / (1 - p) : 0;
+      const tg = state.poTarget === 'MIN' ? mm.mn : state.poTarget === 'MAX' ? mm.mx : po;
+      return { m, ton, daLay, kd, po, mn: mm.mn, mx: mm.mx, nMin: need(mm.mn), nPO: need(po), nMax: need(mm.mx), nTg: need(tg) };
+    });
+    const hdr = k => state.loaiDua.some(d => d.ten_loai === k) ? melonHeaderStyle(k) : '';
+    const sec = t => `<tr><td colspan="${melons.length + 1}" style="background:var(--green-soft);font-weight:800;color:var(--green-dark);font-size:0.8rem;">${t}</td></tr>`;
+    const row = (label, fn, opt = {}) => `<tr${opt.bold ? ' style="font-weight:800;"' : ''}><td>${label}</td>${col.map(c => {
+      const v = fn(c);
+      const colr = opt.sign ? (v > 0.05 ? 'color:var(--red);' : 'color:var(--green-dark);') : '';
+      const bg = opt.hl ? (v > 0.05 ? 'background:#fee2e2;' : 'background:#dcfce7;') : '';
+      return `<td class="num" style="${colr}${bg}">${fmtNum(v)}</td>`;
+    }).join('')}</tr>`;
+    const tgKey = state.poTarget;
+    let html = `<div style="overflow-x:auto;"><table class="sc-table"><thead><tr><th style="width:40%;"></th>${col.map(c => `<th class="num" style="${hdr(c.m)}border-left:0;border-right:0;border-top:0;">${escHtml(c.m)}</th>`).join('')}</tr></thead><tbody>`;
+    html += sec('NGUYÊN LIỆU');
+    html += row('Tồn kho (Anfarm gửi)', c => c.ton);
+    html += row('Đã lấy làm PO', c => c.daLay);
+    html += `<tr><td>% Dạt + Trả + Hủy</td><td class="num" colspan="${melons.length}"><input type="number" step="0.5" inputmode="decimal" value="${state.poHao}" style="width:70px;height:32px;text-align:right;" onchange="setPoHao(this.value)" /> %</td></tr>`;
+    html += row('Khả dụng', c => c.kd);
+    html += sec('PO');
+    html += row('PO', c => c.po, { bold: tgKey === 'PO' });
+    html += row('PO Min', c => c.mn, { bold: tgKey === 'MIN' });
+    html += row('PO Max', c => c.mx, { bold: tgKey === 'MAX' });
+    html += sec('CẦN LẤY THÊM');
+    html += row('Theo Min', c => c.nMin, { sign: true, bold: tgKey === 'MIN', hl: tgKey === 'MIN' });
+    html += row('Theo PO', c => c.nPO, { sign: true, bold: tgKey === 'PO', hl: tgKey === 'PO' });
+    html += row('Theo Max', c => c.nMax, { sign: true, bold: tgKey === 'MAX', hl: tgKey === 'MAX' });
+    html += `</tbody></table></div>`;
+    // Kết luận từng loại dưa
+    html += `<div style="display:flex;flex-direction:column;gap:6px;margin-top:10px;">${col.map(c => {
+      let t, bg, fg;
+      if (c.po <= 0) { t = `Chưa có PO — tồn ${fmtNum(c.ton)} kg có thể bán`; bg = '#f3f4f6'; fg = '#374151'; }
+      else if (c.nTg > 0.05 && c.nTg <= c.ton + 1e-9) { t = `Lấy thêm ${fmtNum(c.nTg)} kg từ kho → tồn còn ${fmtNum(c.ton - c.nTg)} kg có thể bán`; bg = '#dcfce7'; fg = '#166534'; }
+      else if (c.nTg > 0.05) { t = `Kho thiếu ${fmtNum(c.nTg - c.ton)} kg → cần Anfarm gửi thêm`; bg = '#fee2e2'; fg = '#991b1b'; }
+      else if (c.nTg < -0.05) { t = `Đã lấy dư ${fmtNum(-c.nTg)} kg → trả lại kho hoặc bán · tồn ${fmtNum(c.ton)} kg có thể bán`; bg = '#fef3c7'; fg = '#92400e'; }
+      else { t = `Đã lấy đủ · tồn ${fmtNum(c.ton)} kg có thể bán`; bg = '#dcfce7'; fg = '#166534'; }
+      return `<div style="background:${bg};color:${fg};border-radius:8px;padding:8px 10px;font-weight:800;font-size:0.9rem;">${escHtml(c.m)}: ${t}</div>`;
+    }).join('')}</div>`;
+    box.innerHTML = html;
   }
 
   function setPoTab(k) { state.poTab = k; renderPoHub(); }
