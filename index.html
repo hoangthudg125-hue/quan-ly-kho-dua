@@ -1638,6 +1638,13 @@
       return;
     }
     const curG = poGroupFor(document.getElementById('scMaPO').value);
+    const tot = {};   // tổng theo loại dưa
+    const addTot = (key, p, tg, d, s) => {
+      if (!tot[key]) tot[key] = { slpo: 0, tg: 0, ky: 0, ro: 0, n: 0, cnt: {} };
+      const t = tot[key];
+      t.slpo += Number(p.slpo || 0); t.tg += tg; t.ky += d.ky; t.ro += d.ro; t.n += 1;
+      t.cnt[s] = (t.cnt[s] || 0) + 1;
+    };
     const rows = poGroups().map((p, i) => {
       const { mn, mx } = poMinMax(p.slpo);
       const d0 = poDone(p.codes), dr = poDraftSum(p.maPo);
@@ -1645,6 +1652,8 @@
       const tg = poTargetKg(p.slpo, mn, mx);
       const s = poStatus(d.ky, mn, mx, tg, d.ro > 0 ? d.ky / d.ro : 0), S = PO_STY[s];
       const diff = (s === 'thieu' || s === 'gan' || s === 'chua') ? ' −' + fmtNum(tg - d.ky) : s === 'du' ? ' +' + fmtNum(d.ky - mx) : (d.ky - tg > 0.05 ? ' +' + fmtNum(d.ky - tg) : '');
+      addTot(p.melon || '—', p, tg, d, s);
+      addTot('__ALL__', p, tg, d, s);
       const act = !!curG && curG.maPo === p.maPo;
       const poTxt = p.items.length > 1 ? `${p.items.length} PO gộp` : escHtml(p.items[0].po);
       return `<tr class="po-row ${act ? 'act' : ''}" onclick="pickPoHub(${i})">
@@ -1655,9 +1664,28 @@
         <td class="num"><span class="tag" style="background:${S.bg};color:${S.fg};white-space:nowrap;">${s === 'gan' ? 'Chưa tới' : s === 'vuot' ? 'Vượt ' + poTargetName() : S.label}${diff}</span></td>
       </tr>`;
     }).join('');
+    // Dòng tổng: từng loại dưa (nếu có nhiều loại) + tổng cộng
+    const melonKeys = Object.keys(tot).filter(k => k !== '__ALL__');
+    const footRow = (label, t) => {
+      const mm = poMinMax(t.slpo);
+      const st = poStatus(r1(t.ky), mm.mn, mm.mx, r1(t.tg), t.ro > 0 ? t.ky / t.ro : 0), S2 = PO_STY[st];
+      const dif = r1(t.ky - t.tg);
+      const parts = [['du', 'dư'], ['vuot', 'vượt'], ['dat', 'đạt'], ['gan', 'chưa tới'], ['thieu', 'thiếu'], ['chua', 'chưa làm']]
+        .filter(([k]) => t.cnt[k]).map(([k, l]) => `${t.cnt[k]} ${l}`).join(' · ');
+      return `<tr>
+        <td>${label}<br><small style="color:var(--muted);font-weight:600;">${t.n} HUB · ${parts}</small></td>
+        <td></td>
+        <td class="num">${fmtNum(t.slpo)}<br><small style="color:var(--muted);font-weight:600;">làm ${poTargetName()} ${fmtNum(t.tg)}</small></td>
+        <td class="num">${fmtNum(t.ky)}<br><small style="color:var(--muted);font-weight:600;">${t.ro} rổ</small></td>
+        <td class="num"><span class="tag" style="background:${S2.bg};color:${S2.fg};white-space:nowrap;">${dif > 0.05 ? '+' + fmtNum(dif) : dif < -0.05 ? '−' + fmtNum(-dif) : 'Đủ'} kg</span></td>
+      </tr>`;
+    };
+    let footRows = '';
+    if (melonKeys.length > 1) melonKeys.forEach(k => { footRows += footRow('Tổng ' + escHtml(k), tot[k]); });
+    if (tot.__ALL__) footRows += footRow('TỔNG CỘNG', tot.__ALL__);
     box.innerHTML = `<div style="overflow-x:auto;"><table class="sc-table">
       <thead><tr><th style="width:30%;">HUB</th><th style="width:18%;">Loại dưa</th><th class="num" style="width:17%;">PO (kg)</th><th class="num" style="width:15%;">Đã làm</th><th class="num" style="width:20%;"></th></tr></thead>
-      <tbody>${rows}</tbody></table></div>`;
+      <tbody>${rows}</tbody><tfoot>${footRows}</tfoot></table></div>`;
     renderPoSaved();
   }
 
