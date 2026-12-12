@@ -289,7 +289,11 @@
     <div class="card">
       <div class="card-title">
         <span>PO Theo HUB (Min – Max ±<span id="poTolTxt">5</span>%)</span>
-        <button class="btn btn-green" onclick="togglePoImport()">Nhập PO hôm nay</button>
+        <span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <span style="font-size:0.85rem;color:var(--muted);font-weight:700;">Làm theo:</span>
+          <span id="poTargetBtns" class="pill-group"></span>
+          <button class="btn btn-green" onclick="togglePoImport()">Nhập PO hôm nay</button>
+        </span>
       </div>
       <div id="poImportBox" style="display:none;margin-bottom:12px;">
         <label for="poPaste">Dán các dòng PO từ Excel (bôi đen các dòng PO trong Excel → Ctrl+C → bấm vào ô dưới → Ctrl+V)</label>
@@ -591,7 +595,8 @@
     soChePhuPham: [],
     phieuXuat: [],
     poHub: [],
-    poTol: 5
+    poTol: 5,
+    poTarget: 'PO'
   };
 
   let nhapPallets = [];
@@ -711,6 +716,7 @@
           try { const ds = JSON.parse(row.gia_tri); if (Array.isArray(ds)) state.poHub = ds; } catch (_) {}
         }
         if (row.ma_cai_dat === 'PO_NGUONG_PHAN_TRAM') state.poTol = parseFloat(row.gia_tri) || 5;
+        if (row.ma_cai_dat === 'PO_MUC_TIEU' && ['PO', 'MIN', 'MAX'].includes(row.gia_tri)) state.poTarget = row.gia_tri;
         if (row.ma_cai_dat === 'DANH_SACH_HANG_DUA_V2' && row.gia_tri) {
           try {
             const parsed = JSON.parse(row.gia_tri);
@@ -1451,10 +1457,26 @@
     if (!t) return null;
     return poGroups().find(g => g.maPo === t || g.codes.some(c => t.includes(c))) || null;
   }
-  function poStatus(d, mn, mx) { return d <= 0 ? 'chua' : d < mn - 1e-9 ? 'thieu' : d > mx + 1e-9 ? 'du' : 'dat'; }
+  // Mục tiêu làm hàng: PO / Min / Max (Max luôn là mức chặn dư)
+  function poTargetKg(slpo, mn, mx) { return state.poTarget === 'MIN' ? mn : state.poTarget === 'MAX' ? mx : r1(slpo); }
+  function poTargetName() { return state.poTarget === 'MIN' ? 'Min' : state.poTarget === 'MAX' ? 'Max' : 'PO'; }
+  function poStatus(d, mn, mx, tg) {
+    if (d <= 0) return 'chua';
+    if (d > mx + 1e-9) return 'du';
+    if (d < mn - 1e-9) return 'thieu';
+    if (tg !== undefined && d < tg - 1e-9) return 'gan';
+    return 'dat';
+  }
+  async function setPoTarget(v) {
+    state.poTarget = v;
+    renderPoHub();
+    recalcSoChe();
+    await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'PO_MUC_TIEU', gia_tri: v, ghi_chu: 'Làm hàng theo PO / MIN / MAX' });
+  }
   const PO_STY = {
     chua: { label: 'Chưa làm', bg: '#f3f4f6', fg: '#374151' },
     thieu: { label: 'Thiếu', bg: '#fef3c7', fg: '#92400e' },
+    gan: { label: 'Đủ Min, chưa tới', bg: '#ecfccb', fg: '#3f6212' },
     dat: { label: 'Đạt', bg: '#dcfce7', fg: '#166534' },
     du: { label: 'Dư', bg: '#fee2e2', fg: '#991b1b' }
   };
@@ -1463,6 +1485,9 @@
     const box = document.getElementById('poHubList');
     if (!box) return;
     document.getElementById('poTolTxt').textContent = state.poTol;
+    const tb = document.getElementById('poTargetBtns');
+    if (tb) tb.innerHTML = [['PO', 'PO'], ['MIN', 'Min'], ['MAX', 'Max']].map(([v, l]) =>
+      `<button type="button" class="pill-btn ${state.poTarget === v ? 'active-grade' : ''}" onclick="setPoTarget('${v}')">${l}</button>`).join('');
     if (!state.poHub.length) {
       box.innerHTML = '<div class="pallet-row">Chưa có PO. Bấm <strong>Nhập PO hôm nay</strong> để dán danh sách PO từ Excel.</div>';
       return;
@@ -1471,15 +1496,16 @@
     box.innerHTML = poGroups().map((p, i) => {
       const { mn, mx } = poMinMax(p.slpo);
       const d = poDone(p.codes);
-      const s = poStatus(d.ky, mn, mx), S = PO_STY[s];
-      const diff = s === 'thieu' ? ' −' + fmtNum(mn - d.ky) : s === 'du' ? ' +' + fmtNum(d.ky - mx) : '';
+      const tg = poTargetKg(p.slpo, mn, mx);
+      const s = poStatus(d.ky, mn, mx, tg), S = PO_STY[s];
+      const diff = (s === 'thieu' || s === 'gan' || s === 'chua') ? ' −' + fmtNum(tg - d.ky) : s === 'du' ? ' +' + fmtNum(d.ky - mx) : '';
       const act = !!curG && curG.maPo === p.maPo;
       const poTxt = p.items.length > 1 ? `${p.items.length} PO: ` + p.items.map(x => `${escHtml(x.po)} (${fmtNum(x.slpo)})`).join(' + ') : escHtml(p.items[0].po);
       return `<button type="button" onclick="pickPoHub(${i})" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;width:100%;text-align:left;margin-bottom:6px;padding:10px 12px;border-radius:10px;border:2px solid ${act ? 'var(--green-main)' : '#e5e7eb'};background:${act ? 'var(--green-soft)' : '#fff'};font:inherit;cursor:pointer;">
         <span style="flex:1 1 220px;min-width:0;"><strong>${escHtml(p.hub)}</strong><br><small style="color:var(--muted);">${poTxt} · ${escHtml(p.time || '')}</small></span>
-        <span style="flex:0 0 auto;font-size:0.86rem;color:var(--muted);">PO ${fmtNum(p.slpo)} · ${fmtNum(mn)}–${fmtNum(mx)}</span>
+        <span style="flex:0 0 auto;font-size:0.86rem;color:var(--muted);">PO ${fmtNum(p.slpo)} · ${fmtNum(mn)}–${fmtNum(mx)} · <b style="color:var(--green-dark);">làm ${poTargetName()} ${fmtNum(tg)}</b></span>
         <span style="flex:0 0 110px;text-align:right;"><strong>${fmtNum(d.ky)} kg</strong><br><small style="color:var(--muted);">${d.ro} rổ</small></span>
-        <span class="tag" style="background:${S.bg};color:${S.fg};">${S.label}${diff}</span>
+        <span class="tag" style="background:${S.bg};color:${S.fg};">${s === 'gan' ? 'Chưa tới ' + poTargetName() : S.label}${diff}</span>
       </button>`;
     }).join('');
   }
@@ -1545,7 +1571,8 @@
     const { mn, mx } = poMinMax(po.slpo);
     const before = poDone(po.codes);
     const total = r1(before.ky + Number(sumKyTp || 0));
-    return { po, mn, mx, before, total, s: poStatus(total, mn, mx) };
+    const tg = poTargetKg(po.slpo, mn, mx);
+    return { po, mn, mx, tg, before, total, s: poStatus(total, mn, mx, tg) };
   }
 
   function renderPoWarn(sumKyTp, sumRoTp) {
@@ -1556,10 +1583,13 @@
     const S = PO_STY[c.s];
     const roAll = c.before.ro + Number(sumRoTp || 0);
     const per = sumRoTp > 0 && sumKyTp > 0 ? sumKyTp / sumRoTp : (roAll > 0 ? c.total / roAll : 0);
-    let text = `${escHtml(c.po.hub)} — ${c.po.items.length > 1 ? c.po.items.length + ' PO gộp, tổng ' : 'PO '}${fmtNum(c.po.slpo)} kg (Min ${fmtNum(c.mn)} – Max ${fmtNum(c.mx)}). Đã làm trước: ${fmtNum(c.before.ky)} kg · Phiếu này: ${fmtNum(sumKyTp)} kg → Tổng ${fmtNum(c.total)} kg. `;
-    if (c.s === 'chua') text += 'Chưa có thành phẩm.';
-    else if (c.s === 'thieu') text += `<br><span style="font-size:1.1rem;">CÒN THIẾU ${fmtNum(c.mn - c.total)} kg</span>` + (per > 0 ? ` — khoảng ${Math.ceil((c.mn - c.total) / per - 1e-9)} rổ nữa.` : '');
-    else if (c.s === 'dat') text += `<br><span style="font-size:1.1rem;">ĐẠT — đủ hàng</span> (còn được thêm tối đa ${fmtNum(c.mx - c.total)} kg).`;
+    let text = `${escHtml(c.po.hub)} — ${c.po.items.length > 1 ? c.po.items.length + ' PO gộp, tổng ' : 'PO '}${fmtNum(c.po.slpo)} kg (Min ${fmtNum(c.mn)} – Max ${fmtNum(c.mx)}) · Làm theo ${poTargetName()}: ${fmtNum(c.tg)} kg. Đã làm trước: ${fmtNum(c.before.ky)} kg · Phiếu này: ${fmtNum(sumKyTp)} kg → Tổng ${fmtNum(c.total)} kg. `;
+    const need = c.tg - c.total;
+    const roNeed = per > 0 ? ` — khoảng ${Math.ceil(need / per - 1e-9)} rổ nữa.` : '';
+    if (c.s === 'chua') text += `Chưa có thành phẩm — cần ${fmtNum(c.tg)} kg.`;
+    else if (c.s === 'thieu') text += `<br><span style="font-size:1.1rem;">CÒN THIẾU ${fmtNum(need)} kg tới ${poTargetName()}</span>` + roNeed + (state.poTarget !== 'MIN' ? ` (thiếu ${fmtNum(c.mn - c.total)} kg mới đạt Min)` : '');
+    else if (c.s === 'gan') text += `<br><span style="font-size:1.1rem;">ĐÃ ĐỦ MIN — còn ${fmtNum(need)} kg tới ${poTargetName()}</span>` + roNeed;
+    else if (c.s === 'dat') text += `<br><span style="font-size:1.1rem;">ĐẠT ${poTargetName()} — đủ hàng, dừng được</span> (còn được thêm tối đa ${fmtNum(c.mx - c.total)} kg trước khi dư).`;
     else {
       const over = c.total - c.mx;
       const k = per > 0 ? Math.ceil(over / per - 1e-9) : 0;
