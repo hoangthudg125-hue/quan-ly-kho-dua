@@ -96,6 +96,20 @@
     .melon-card.m-1 { border-color: #fde047; background: #fefce8; }
     .melon-card.m-2 { border-color: #93c5fd; background: #eff6ff; }
 
+    .sc-split { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; margin-bottom: 16px; }
+    .sc-split > .card { margin-bottom: 0; min-width: 0; box-sizing: border-box; }
+    .sc-left { flex: 1 1 420px; }
+    .sc-right { flex: 1.4 1 520px; }
+    .sc-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.92rem; }
+    .sc-table th { font-size: 0.78rem; color: var(--muted); font-weight: 700; text-align: left; padding: 8px; background: #f9fafb; border-bottom: 1px solid #e5e7eb; }
+    .sc-table td { padding: 7px 8px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    .sc-table .num { text-align: right; }
+    .sc-table input { height: 40px; padding: 0 8px; text-align: right; width: 100%; box-sizing: border-box; }
+    .sc-table tbody tr.po-row { cursor: pointer; }
+    .sc-table tbody tr.po-row:hover td { background: #f9fafb; }
+    .sc-table tbody tr.po-row.act td { background: var(--green-soft); }
+    .sc-table tfoot td { border-top: 2px solid #e5e7eb; border-bottom: 0; font-weight: 800; background: #f9fafb; }
+    .sc-hub-btn { background: none; border: 0; padding: 0; font: inherit; text-align: left; cursor: pointer; color: inherit; }
     .stat-box { background: var(--green-soft); border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px; }
     .stat-label { font-size: 0.8rem; color: var(--muted); font-weight: 700; }
     .stat-val { font-size: 1.3rem; font-weight: 900; color: var(--green-dark); margin-top: 4px; }
@@ -286,7 +300,8 @@
 
   <!-- TAB 3: SƠ CHẾ PO -->
   <div id="tab-soche" class="tab-panel">
-    <div class="card">
+    <div class="sc-split">
+    <div class="card sc-left">
       <div class="card-title">
         <span>PO Theo HUB (Min – Max ±<span id="poTolTxt">5</span>%)</span>
         <span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
@@ -304,6 +319,23 @@
         </div>
       </div>
       <div id="poHubList"></div>
+    </div>
+
+    <div class="card sc-right" id="scTpCard">
+      <div class="card-title">
+        <span>Cân Thành Phẩm (Đóng Rổ) <small id="scTpHubHead" style="display:block;font-weight:600;color:var(--muted);font-size:0.82rem;margin-top:2px;">Chạm 1 HUB bên trái để làm hàng</small></span>
+        <button class="btn btn-outline" onclick="addScTpPallet()">+ Thêm Pallet</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="sc-table" style="min-width:520px;">
+          <thead><tr><th style="width:9%;">Pallet</th><th class="num" style="width:17%;">Cân tổng</th><th class="num" style="width:15%;">Xác pallet</th><th class="num" style="width:12%;">Số rổ</th><th class="num" style="width:17%;">Thành phẩm</th><th class="num" style="width:20%;">Cộng dồn HUB</th><th style="width:10%;"></th></tr></thead>
+          <tbody id="scTpPalletList"></tbody>
+          <tfoot><tr><td>Phiếu này</td><td></td><td></td><td class="num" id="scTpFootRo">0</td><td class="num" id="scThanhPhamNetTxt">0.0 kg</td><td class="num" id="scTpFootAcc"></td><td></td></tr></tfoot>
+        </table>
+      </div>
+      <div style="font-size:0.8rem;color:var(--muted);margin-top:6px;">Thành phẩm = Cân tổng − Xác pallet − Số rổ × Ký rổ. Cộng dồn = đã làm trước của HUB + các pallet phiếu này.</div>
+      <div id="scPoWarn" style="display:none;margin-top:10px;border-radius:10px;padding:12px 14px;font-weight:700;"></div>
+    </div>
     </div>
 
     <div class="card">
@@ -341,19 +373,6 @@
         <div class="stat-label">TỔNG ĐẦU VÀO ĐƯA LÊN BÀN SƠ CHẾ</div>
         <div class="stat-val" id="scTongDauVaoTxt">0 thùng — 0.0 kg</div>
       </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">
-        <span>Bước 3: Cân Thành Phẩm Đạt Chuẩn Giao PO (Đóng Rổ)</span>
-        <button class="btn btn-outline" onclick="addScTpPallet()">+ Thêm Pallet Thành Phẩm</button>
-      </div>
-      <div id="scTpPalletList"></div>
-      <div class="stat-box">
-        <div class="stat-label">1. TỔNG KÝ THÀNH PHẨM ĐẠT (Cân tổng − Pallet − Số rổ × Ký rổ)</div>
-        <div class="stat-val" id="scThanhPhamNetTxt">0 rổ — 0.0 kg</div>
-      </div>
-      <div id="scPoWarn" style="display:none;margin-top:10px;border-radius:10px;padding:12px 14px;font-weight:700;"></div>
     </div>
 
     <div class="card">
@@ -1280,24 +1299,22 @@
   }
 
   function addScTpPallet() {
-    scTpPallets.push({ can_tong: '', can_pallet: '', so_ro: '' });
+    const last = scTpPallets[scTpPallets.length - 1];
+    scTpPallets.push({ can_tong: '', can_pallet: last ? last.can_pallet : '', so_ro: '' });
     renderScTpPallets();
   }
 
   function renderScTpPallets() {
     document.getElementById('scTpPalletList').innerHTML = scTpPallets.map((p, i) => `
-      <div class="pallet-row">
-        <div class="pallet-head">
-          <span>Pallet Thành Phẩm #${i + 1}</span>
-          ${scTpPallets.length > 1 ? `<button class="btn btn-red" onclick="scTpPallets.splice(${i},1);renderScTpPallets();">Xoá</button>` : ''}
-        </div>
-        <div class="grid-4">
-          <div><label>Cân tổng (kg)</label><input type="number" step="0.01" inputmode="decimal" class="num-big" value="${p.can_tong}" oninput="scTpPallets[${i}].can_tong=this.value;recalcSoChe();" /></div>
-          <div><label>Xác pallet (kg)</label><input type="number" step="0.01" inputmode="decimal" value="${p.can_pallet}" oninput="scTpPallets[${i}].can_pallet=this.value;recalcSoChe();" /></div>
-          <div><label>Số rổ nhựa</label><input type="number" inputmode="numeric" value="${p.so_ro}" oninput="scTpPallets[${i}].so_ro=this.value;recalcSoChe();" /></div>
-          <div><label>Ký thành phẩm</label><div id="scTpNet_${i}" style="padding:11px;background:#dcfce7;border-radius:8px;font-weight:900;color:var(--green-dark);">0.0 kg</div></div>
-        </div>
-      </div>
+      <tr>
+        <td style="font-weight:800;">#${i + 1}</td>
+        <td><input type="number" step="0.01" inputmode="decimal" class="num-big" aria-label="Cân tổng pallet ${i + 1}" value="${p.can_tong}" oninput="scTpPallets[${i}].can_tong=this.value;recalcSoChe();" /></td>
+        <td><input type="number" step="0.01" inputmode="decimal" aria-label="Xác pallet ${i + 1}" value="${p.can_pallet}" oninput="scTpPallets[${i}].can_pallet=this.value;recalcSoChe();" /></td>
+        <td><input type="number" inputmode="numeric" aria-label="Số rổ pallet ${i + 1}" value="${p.so_ro}" oninput="scTpPallets[${i}].so_ro=this.value;recalcSoChe();" /></td>
+        <td class="num" id="scTpNet_${i}" style="font-weight:900;color:var(--green-dark);">0.0 kg</td>
+        <td class="num" id="scTpAcc_${i}" style="color:var(--muted);font-weight:700;">—</td>
+        <td class="num">${scTpPallets.length > 1 ? `<button class="btn btn-red" aria-label="Xoá pallet ${i + 1}" onclick="scTpPallets.splice(${i},1);renderScTpPallets();">✕</button>` : ''}</td>
+      </tr>
     `).join('');
     recalcSoChe();
   }
@@ -1379,6 +1396,9 @@
     document.getElementById('scTongDauVaoTxt').textContent = `${sumThungIn} thùng — ${fmtNum(sumKyIn)} kg`;
 
     let sumRoTp = 0, sumKyTp = 0;
+    const accG = poGroupFor(document.getElementById('scMaPO').value);
+    const accBase = accG ? poDone(accG.codes).ky : 0;
+    const accMax = accG ? poMinMax(accG.slpo).mx : Infinity;
     scTpPallets.forEach((p, i) => {
       const g = parseFloat(p.can_tong) || 0;
       const pal = parseFloat(p.can_pallet) || 0;
@@ -1387,8 +1407,16 @@
       sumRoTp += ro; sumKyTp += net;
       const el = document.getElementById(`scTpNet_${i}`);
       if (el) el.textContent = `${fmtNum(net)} kg`;
+      const ac = document.getElementById(`scTpAcc_${i}`);
+      if (ac) {
+        if (accG && g > 0) { const v = accBase + sumKyTp; ac.textContent = fmtNum(v); ac.style.color = v > accMax + 1e-9 ? 'var(--red)' : 'var(--green-dark)'; }
+        else { ac.textContent = '—'; ac.style.color = 'var(--muted)'; }
+      }
     });
-    document.getElementById('scThanhPhamNetTxt').textContent = `${sumRoTp} rổ — ${fmtNum(sumKyTp)} kg`;
+    document.getElementById('scThanhPhamNetTxt').textContent = `${fmtNum(sumKyTp)} kg`;
+    const footRo = document.getElementById('scTpFootRo'); if (footRo) footRo.textContent = sumRoTp;
+    const footAcc = document.getElementById('scTpFootAcc');
+    if (footAcc) { const v = accBase + sumKyTp; footAcc.textContent = accG ? fmtNum(v) + ' kg' : ''; footAcc.style.color = v > accMax + 1e-9 ? 'var(--red)' : ''; }
 
     const calcGroup = (group) => {
       let total = 0, xlKho = 0, xlTra = 0;
@@ -1493,21 +1521,24 @@
       return;
     }
     const curG = poGroupFor(document.getElementById('scMaPO').value);
-    box.innerHTML = poGroups().map((p, i) => {
+    const rows = poGroups().map((p, i) => {
       const { mn, mx } = poMinMax(p.slpo);
       const d = poDone(p.codes);
       const tg = poTargetKg(p.slpo, mn, mx);
       const s = poStatus(d.ky, mn, mx, tg), S = PO_STY[s];
       const diff = (s === 'thieu' || s === 'gan' || s === 'chua') ? ' −' + fmtNum(tg - d.ky) : s === 'du' ? ' +' + fmtNum(d.ky - mx) : '';
       const act = !!curG && curG.maPo === p.maPo;
-      const poTxt = p.items.length > 1 ? `${p.items.length} PO: ` + p.items.map(x => `${escHtml(x.po)} (${fmtNum(x.slpo)})`).join(' + ') : escHtml(p.items[0].po);
-      return `<button type="button" onclick="pickPoHub(${i})" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;width:100%;text-align:left;margin-bottom:6px;padding:10px 12px;border-radius:10px;border:2px solid ${act ? 'var(--green-main)' : '#e5e7eb'};background:${act ? 'var(--green-soft)' : '#fff'};font:inherit;cursor:pointer;">
-        <span style="flex:1 1 220px;min-width:0;"><strong>${escHtml(p.hub)}</strong><br><small style="color:var(--muted);">${poTxt} · ${escHtml(p.time || '')}</small></span>
-        <span style="flex:0 0 auto;font-size:0.86rem;color:var(--muted);">PO ${fmtNum(p.slpo)} · ${fmtNum(mn)}–${fmtNum(mx)} · <b style="color:var(--green-dark);">làm ${poTargetName()} ${fmtNum(tg)}</b></span>
-        <span style="flex:0 0 110px;text-align:right;"><strong>${fmtNum(d.ky)} kg</strong><br><small style="color:var(--muted);">${d.ro} rổ</small></span>
-        <span class="tag" style="background:${S.bg};color:${S.fg};">${s === 'gan' ? 'Chưa tới ' + poTargetName() : S.label}${diff}</span>
-      </button>`;
+      const poTxt = p.items.length > 1 ? `${p.items.length} PO gộp` : escHtml(p.items[0].po);
+      return `<tr class="po-row ${act ? 'act' : ''}" onclick="pickPoHub(${i})">
+        <td><button type="button" class="sc-hub-btn" onclick="event.stopPropagation();pickPoHub(${i})"><strong>${escHtml(p.hub)}</strong></button><br><small style="color:var(--muted);">${poTxt} · ${escHtml(p.time || '')}</small></td>
+        <td class="num">${fmtNum(p.slpo)}<br><small style="color:var(--muted);">làm ${poTargetName()} ${fmtNum(tg)}</small></td>
+        <td class="num"><strong>${fmtNum(d.ky)}</strong><br><small style="color:var(--muted);">${d.ro} rổ</small></td>
+        <td class="num"><span class="tag" style="background:${S.bg};color:${S.fg};white-space:nowrap;">${s === 'gan' ? 'Chưa tới' : S.label}${diff}</span></td>
+      </tr>`;
     }).join('');
+    box.innerHTML = `<div style="overflow-x:auto;"><table class="sc-table">
+      <thead><tr><th style="width:42%;">HUB</th><th class="num" style="width:20%;">PO (kg)</th><th class="num" style="width:18%;">Đã làm</th><th class="num" style="width:20%;"></th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`;
   }
 
   function pickPoHub(i) {
@@ -1517,7 +1548,7 @@
     document.getElementById('scKhachPO').value = p.hub;
     renderPoHub();
     recalcSoChe();
-    document.getElementById('scMaPO').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (window.innerWidth < 960) document.getElementById('scTpCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function togglePoImport() {
@@ -1560,6 +1591,7 @@
     msg.style.color = 'var(--green-dark)';
     msg.textContent = `Đã đọc và lưu ${out.length} PO.`;
     document.getElementById('poPaste').value = '';
+    document.getElementById('poImportBox').style.display = 'none';
     renderPoHub();
     recalcSoChe();
   }
@@ -1579,6 +1611,8 @@
     const el = document.getElementById('scPoWarn');
     if (!el) return;
     const c = poCheck(sumKyTp);
+    const head = document.getElementById('scTpHubHead');
+    if (head) head.textContent = c ? `${c.po.hub} · PO ${fmtNum(c.po.slpo)} · Min ${fmtNum(c.mn)} · Max ${fmtNum(c.mx)}` : 'Chạm 1 HUB bên trái để làm hàng';
     if (!c) { el.style.display = 'none'; return; }
     const S = PO_STY[c.s];
     const roAll = c.before.ro + Number(sumRoTp || 0);
