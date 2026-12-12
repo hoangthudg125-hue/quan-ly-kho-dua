@@ -112,7 +112,7 @@
     .sc-table tfoot td { border-top: 2px solid #e5e7eb; border-bottom: 0; font-weight: 800; background: #f9fafb; }
     .sc-hub-btn { background: none; border: 0; padding: 0; font: inherit; text-align: left; cursor: pointer; color: inherit; }
     /* ===== Điện thoại (mẫu 4): tab dưới đáy + khung cân kéo lên ===== */
-    #mNav, #sheetBackdrop, .m-only { display: none; }
+    #mNav, #sheetBackdrop, .m-only, .m-bar, .m-po { display: none; }
     @media (max-width: 760px) {
       nav { display: none; }
       body { padding-bottom: 92px; }
@@ -123,24 +123,56 @@
       .m-tab.active { color: var(--green-main); font-weight: 900; }
       .m-tab svg { width: 24px; height: 24px; }
       .m-only { display: inline-flex; }
-      /* Khung cân: ẩn khi chưa chọn HUB, chọn HUB thì kéo lên từ dưới */
+      /* Mẫu 2: chữ nhỏ, dòng thấp, vạch tiến độ mảnh, ô cân nằm dưới danh sách */
+      html { font-size: 14px; }
+      header { padding: 8px 12px; }
+      .header-title { font-size: 1rem; }
+      .status-badge { font-size: 0.72rem; padding: 3px 8px; }
+      .container { margin: 8px auto; padding: 0 8px; }
+      .card { padding: 10px 12px; margin-bottom: 8px; border-radius: 10px; }
+      .card-title { font-size: 0.95rem; margin-bottom: 8px; }
+      .btn { padding: 7px 12px; font-size: 0.9rem; }
+      .pill-btn { padding: 5px 10px; font-size: 0.85rem; }
+      input, select, textarea { padding: 7px 9px; }
+      .sc-split { gap: 8px; margin-bottom: 8px; }
+      .sc-table th { padding: 5px 4px; font-size: 0.72rem; }
+      .sc-table td { padding: 6px 4px; }
+      /* Ô tổng loại dưa thành dải mỏng, viền màu trên */
+      .po-cards { gap: 0 !important; border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden; }
+      .po-card { flex: 1 1 0 !important; border-radius: 0 !important; border: 0 !important; border-top: 3px solid currentColor !important; padding: 6px 10px !important; box-shadow: none !important; opacity: 1 !important; background: #fff !important; }
+      .po-card:not(.on) { filter: grayscale(0.6); opacity: .7 !important; }
+      .po-card .po-c1 { font-size: 0.68rem !important; }
+      .po-card .po-c2 span:first-child { font-size: 1.05rem !important; }
+      .po-card .po-c2 span:last-child { font-size: 0.7rem !important; color: #6b7280; }
+      .po-card .po-c3 { display: none; }
+      .po-tabs { display: none !important; }
+      /* Bảng HUB: bỏ cột PO và Rổ, ghi "đã / PO" trong ô Đã làm, thêm vạch tiến độ */
+      .po-tbl th:nth-child(2), .po-tbl td:nth-child(2), .po-tbl th:nth-child(4), .po-tbl td:nth-child(4) { display: none; }
+      .po-tbl .m-po { display: inline; color: #9ca3af; font-size: 0.75rem; }
+      .po-tbl td:nth-child(3) { white-space: nowrap; }
+      #scTpCard { scroll-margin-top: 56px; }
+      .po-tbl .tag { font-size: 0.7rem; padding: 2px 6px; }
+      .m-bar { display: block; position: relative; height: 4px; border-radius: 2px; background: #e5e7eb; margin-top: 4px; overflow: hidden; }
+      .m-bar i { position: absolute; top: 0; bottom: 0; background: #bbf7d0; }
+      .m-bar b { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 2px; }
+      /* Ô cân: ẩn cho tới khi chạm 1 HUB, hiện ngay dưới danh sách */
       #scTpCard { display: none; }
-      body.sheet-open #scTpCard { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 80; margin: 0;
-        max-height: 88vh; overflow-y: auto; border-radius: 20px 20px 0 0; box-shadow: 0 -8px 24px rgba(0,0,0,0.22);
-        padding-top: 6px; padding-bottom: calc(16px + env(safe-area-inset-bottom)); animation: sheetUp .22s ease-out; }
-      body.sheet-open #sheetBackdrop { display: block; position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 75; }
-      body.sheet-open { overflow: hidden; }
+      body.sheet-open #scTpCard { display: block; border: 1.5px solid var(--green-main); }
       #scTpCard .sc-table { min-width: 0 !important; }
       #scTpCard .sc-table th:nth-child(6), #scTpCard .sc-table td:nth-child(6) { display: none; }
-      #scTpCard .sc-table th, #scTpCard .sc-table td { padding: 6px 3px; }
-      #scTpCard .sc-table input { padding: 0 4px; }
-      #scTpCard .sc-table .btn { padding: 8px 9px; }
-      #scTpCard { padding-left: 12px; padding-right: 12px; }
+      #scTpCard .sc-table input { padding: 0 4px; height: 2.6rem; font-size: 1.05rem; }
+      #scTpCard .sc-table .btn { padding: 7px 9px; }
+      #scTpCard .sc-hint { display: none; }
+      #scPoWarn { font-size: 0.95rem !important; padding: 8px 10px !important; }
       .hdr-sub { display: none; }
+      .m-tab { font-size: 0.7rem; padding: 6px 2px; }
+      .m-tab svg { width: 20px; height: 20px; }
+      #mNav { padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+      body { padding-bottom: 70px; }
     }
     @keyframes sheetUp { from { transform: translateY(40%); opacity: .4; } to { transform: none; opacity: 1; } }
     .sheet-handle { display: none; width: 46px; height: 5px; border-radius: 3px; background: #d1d5db; margin: 4px auto 8px; }
-    @media (max-width: 760px) { .sheet-handle { display: block; } }
+
     .stat-box { background: var(--green-soft); border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px; }
     .stat-label { font-size: 0.8rem; color: var(--muted); font-weight: 700; }
     .stat-val { font-size: 1.3rem; font-weight: 900; color: var(--green-dark); margin-top: 4px; }
@@ -347,7 +379,7 @@
           <tfoot><tr><td>Phiếu này</td><td></td><td></td><td class="num" id="scTpFootRo">0</td><td class="num" id="scThanhPhamNetTxt">0.0 kg</td><td class="num" id="scTpFootAcc"></td><td></td></tr></tfoot>
         </table>
       </div>
-      <div style="font-size:0.8rem;color:var(--muted);margin-top:6px;">Thành phẩm = Cân tổng − Xác pallet − Số rổ × Ký rổ. Cân xong pallet nào bấm <b>Lưu</b> (hoặc Enter ở ô Số rổ) — pallet được lưu ngay, máy khác cũng thấy. </div>
+      <div class="sc-hint" style="font-size:0.8rem;color:var(--muted);margin-top:6px;">Thành phẩm = Cân tổng − Xác pallet − Số rổ × Ký rổ. Cân xong pallet nào bấm <b>Lưu</b> (hoặc Enter ở ô Số rổ) — pallet được lưu ngay, máy khác cũng thấy. </div>
 
       <div id="scPoWarn" style="display:none;margin-top:10px;border-radius:10px;padding:12px 14px;font-weight:900;font-size:1.15rem;"></div>
       <div id="scPoSaved" style="margin-top:14px;"></div>
@@ -1833,10 +1865,14 @@
       const t = tot[mk] = tot[mk] || { slpo: 0, tg: 0, ky: 0, ro: 0, n: 0 };
       t.slpo += Number(p.slpo || 0); t.tg += tg; t.ky += d.ky; t.ro += d.ro; t.n += 1;
       const act = !!curG && curG.maPo === p.maPo;
+      // Vạch tiến độ mảnh (chỉ hiện trên điện thoại): vùng xanh nhạt = Min–Max
+      const sc = mx * 1.12 || 1;
+      const barCol = { chua: '#9ca3af', thieu: '#d97706', gan: '#65a30d', dat: '#16a34a', vuot: '#ea580c', du: '#dc2626' }[s] || '#16a34a';
+      const mBar = `<div class="m-bar"><i style="left:${(mn / sc * 100).toFixed(1)}%;width:${((mx - mn) / sc * 100).toFixed(1)}%;"></i><b style="width:${(Math.min(d.ky, sc) / sc * 100).toFixed(1)}%;background:${barCol};"></b></div>`;
       (rowsBy[mk] = rowsBy[mk] || []).push(`<tr class="po-row ${act ? 'act' : ''}" onclick="pickPoHub(${i})">
-        <td><button type="button" class="sc-hub-btn" onclick="event.stopPropagation();pickPoHub(${i})"><strong>${escHtml(p.hub)}</strong></button>${p.items.length > 1 ? ` <small style="color:var(--muted);">· ${p.items.length} PO</small>` : ''}</td>
+        <td><button type="button" class="sc-hub-btn" onclick="event.stopPropagation();pickPoHub(${i})"><strong>${escHtml(p.hub)}</strong></button>${p.items.length > 1 ? ` <small style="color:var(--muted);">· ${p.items.length} PO</small>` : ''}${mBar}</td>
         <td class="num">${fmtNum(p.slpo)}</td>
-        <td class="num"><strong>${fmtNum(d.ky)}</strong></td>
+        <td class="num"><strong>${fmtNum(d.ky)}</strong><small class="m-po"> / ${fmtNum(p.slpo)}</small></td>
         <td class="num" style="color:var(--muted);">${d.ro}</td>
         <td class="num"><span class="tag" style="background:${S.bg};color:${S.fg};white-space:nowrap;">${s === 'gan' ? 'Chưa tới' : s === 'vuot' ? 'Vượt ' + poTargetName() : S.label}${diff}</span></td>
       </tr>`);
@@ -1854,18 +1890,18 @@
       const st = poStatus(r1(t.ky), mm.mn, mm.mx, r1(t.tg), t.ro > 0 ? t.ky / t.ro : 0), S2 = PO_STY[st];
       const dif = r1(t.ky - t.tg);
       const on = k === state.poTab;
-      return `<button type="button" onclick="setPoTab(${JSON.stringify(k).replace(/"/g, '&quot;')})" style="${hstyle(k)}flex:1 1 200px;text-align:left;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer;${on ? 'box-shadow:0 0 0 3px rgba(0,0,0,0.18);' : 'opacity:0.85;'}">
-        <div style="font-size:0.78rem;font-weight:800;text-transform:uppercase;">${escHtml(k)} · ${t.n} HUB</div>
-        <div style="margin-top:2px;"><span style="font-size:1.35rem;font-weight:900;">${fmtNum(t.ky)}</span> <span style="font-size:0.85rem;font-weight:700;">/ ${fmtNum(t.slpo)} kg · ${t.ro} rổ</span></div>
-        <div style="margin-top:4px;font-size:0.8rem;font-weight:700;">làm ${poTargetName()} ${fmtNum(t.tg)} · <span class="tag" style="background:${S2.bg};color:${S2.fg};padding:2px 7px;">${dif > 0.05 ? '+' + fmtNum(dif) : dif < -0.05 ? '−' + fmtNum(-dif) : 'Đủ'} kg</span></div>
+      return `<button type="button" class="po-card ${on ? 'on' : ''}" onclick="setPoTab(${JSON.stringify(k).replace(/"/g, '&quot;')})" style="${hstyle(k)}flex:1 1 200px;text-align:left;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer;${on ? 'box-shadow:0 0 0 3px rgba(0,0,0,0.18);' : 'opacity:0.85;'}">
+        <div class="po-c1" style="font-size:0.78rem;font-weight:800;text-transform:uppercase;">${escHtml(k)} · ${t.n} HUB</div>
+        <div class="po-c2" style="margin-top:2px;"><span style="font-size:1.35rem;font-weight:900;">${fmtNum(t.ky)}</span> <span style="font-size:0.85rem;font-weight:700;">/ ${fmtNum(t.slpo)} kg · ${t.ro} rổ</span></div>
+        <div class="po-c3" style="margin-top:4px;font-size:0.8rem;font-weight:700;">làm ${poTargetName()} ${fmtNum(t.tg)} · <span class="tag" style="background:${S2.bg};color:${S2.fg};padding:2px 7px;">${dif > 0.05 ? '+' + fmtNum(dif) : dif < -0.05 ? '−' + fmtNum(-dif) : 'Đủ'} kg</span></div>
       </button>`;
     }).join('');
-    const tabs = keys.length > 1 ? `<div style="display:flex;gap:4px;border-bottom:2px solid #e5e7eb;margin:10px 0 0;">${keys.map(k => {
+    const tabs = keys.length > 1 ? `<div class="po-tabs" style="display:flex;gap:4px;border-bottom:2px solid #e5e7eb;margin:10px 0 0;">${keys.map(k => {
       const on = k === state.poTab;
       return `<button type="button" onclick="setPoTab(${JSON.stringify(k).replace(/"/g, '&quot;')})" style="border:0;background:none;padding:8px 12px;margin-bottom:-2px;font:inherit;font-size:0.92rem;cursor:pointer;${on ? 'font-weight:800;border-bottom:3px solid var(--green-main);color:var(--green-dark);' : 'color:var(--muted);'}">${escHtml(k)} (${tot[k].n})</button>`;
     }).join('')}</div>` : '';
-    box.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:8px;">${cards}</div>${tabs}
-      <div style="overflow-x:auto;margin-top:8px;"><table class="sc-table">
+    box.innerHTML = `<div class="po-cards" style="display:flex;flex-wrap:wrap;gap:8px;">${cards}</div>${tabs}
+      <div style="overflow-x:auto;margin-top:8px;"><table class="sc-table po-tbl">
       <thead><tr><th style="width:38%;">HUB</th><th class="num" style="width:15%;">PO</th><th class="num" style="width:16%;">Đã làm</th><th class="num" style="width:9%;">Rổ</th><th class="num" style="width:22%;"></th></tr></thead>
       <tbody>${(rowsBy[state.poTab] || []).join('')}</tbody></table></div>`;
     renderPoSaved();
@@ -2103,7 +2139,7 @@
   }
 
   // Điện thoại: mở / đóng khung cân kéo lên
-  function openScSheet() { document.body.classList.add('sheet-open'); const c = document.getElementById('scTpCard'); if (c) c.scrollTop = 0; }
+  function openScSheet() { document.body.classList.add('sheet-open'); const c = document.getElementById('scTpCard'); if (c) setTimeout(() => c.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); }
   function closeScSheet() { document.body.classList.remove('sheet-open'); }
 
   function setPoTab(k) { state.poTab = k; renderPoHub(); }
