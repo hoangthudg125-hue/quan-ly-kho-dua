@@ -2201,18 +2201,26 @@
   }
 
   // Huỷ phiếu sơ chế lưu nhầm: trả số thùng/ký về các lô nhập, xoá phụ phẩm & phiếu
+  let huyBusy = false;
   async function huyPhieuSoChe(id) {
+    if (huyBusy) return;   // chặn bấm 2 lần liên tiếp làm trả hàng về lô nhiều lần
     const p = state.phieuSoChe.find(x => x.id === id);
     if (!p) return;
     if (state.phieuXuat.some(x => x.phieu_so_che_id === id)) return showMsg('Phiếu này đã có hàng xuất kho — không huỷ được. Hãy dùng "Chuyển phần dư".', true);
     if (!confirm(`Huỷ phiếu sơ chế ${p.ma_po} (${fmtNum(p.ky_thanh_pham)} kg thành phẩm)?\n\nSố thùng/ký đã lấy sẽ được trả lại về các lô nhập kho. Không hoàn tác được.`)) return;
+    huyBusy = true;
+    try {
+    // Kiểm tra phiếu còn trên máy chủ (tránh trả hàng 2 lần khi máy khác đã huỷ)
+    const chk = await db.from('kho_phieu_so_che').select('id').eq('id', id);
+    if (!chk.error && !(chk.data || []).length) { await loadAllData(); return showMsg('Phiếu này đã được huỷ trước đó.', true); }
     const inputs = state.soCheDauVao.filter(dv => dv.phieu_so_che_id === id);
     for (const dv of inputs) {
       const lot = state.loNhap.find(l => l.id === dv.lo_nhap_id);
       if (lot) {
         const { error } = await db.from('kho_lo_nhap').update({
-          ton_so_thung: Number(lot.ton_so_thung) + Number(dv.so_thung_lay || 0),
-          ton_ky_thuc: Number((Number(lot.ton_ky_thuc) + Number(dv.so_ky_lay || 0)).toFixed(2))
+          // Tồn không bao giờ vượt quá số đã nhập của lô
+          ton_so_thung: Math.min(Number(lot.tong_so_thung || 0) || Infinity, Number(lot.ton_so_thung) + Number(dv.so_thung_lay || 0)),
+          ton_ky_thuc: Math.min(Number(lot.tong_ky_thuc || 0) || Infinity, Number((Number(lot.ton_ky_thuc) + Number(dv.so_ky_lay || 0)).toFixed(2)))
         }).eq('id', lot.id);
         if (error) return showMsg('Lỗi trả tồn lô: ' + error.message, true);
       }
@@ -2225,6 +2233,7 @@
     if (r.error) return showMsg('Lỗi xoá phiếu: ' + r.error.message, true);
     await loadAllData();
     showMsg(`Đã huỷ phiếu ${p.ma_po} và trả hàng về lô nhập.`);
+    } finally { huyBusy = false; }
   }
 
   async function savePhieuSoChe() {
