@@ -287,6 +287,22 @@
   <!-- TAB 3: SƠ CHẾ PO -->
   <div id="tab-soche" class="tab-panel">
     <div class="card">
+      <div class="card-title">
+        <span>PO Theo HUB (Min – Max ±<span id="poTolTxt">5</span>%)</span>
+        <button class="btn btn-green" onclick="togglePoImport()">Nhập PO hôm nay</button>
+      </div>
+      <div id="poImportBox" style="display:none;margin-bottom:12px;">
+        <label for="poPaste">Dán các dòng PO từ Excel (bôi đen các dòng PO trong Excel → Ctrl+C → bấm vào ô dưới → Ctrl+V)</label>
+        <textarea id="poPaste" rows="5" style="width:100%;box-sizing:border-box;border:1px solid #d1d5db;border-radius:8px;padding:10px;font:inherit;font-size:0.9rem;" placeholder="Dán ở đây..."></textarea>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;">
+          <button class="btn btn-green" onclick="readPoPaste()">Đọc &amp; lưu PO</button>
+          <span id="poImportMsg" style="font-size:0.88rem;font-weight:700;color:var(--green-dark);"></span>
+        </div>
+      </div>
+      <div id="poHubList"></div>
+    </div>
+
+    <div class="card">
       <div class="card-title">Bước 1: Chọn Giống Dưa Làm PO & Mức Trừ Rổ</div>
       <div style="margin-bottom:12px;">
         <label>Chạm chọn Giống Dưa đưa vào sơ chế PO</label>
@@ -300,7 +316,7 @@
         </div>
         <div>
           <label>Mã PO / Đợt làm hàng</label>
-          <input type="text" id="scMaPO" placeholder="VD: PO-1212" />
+          <input type="text" id="scMaPO" placeholder="VD: PO-1212 (hoặc chạm 1 PO ở trên)" oninput="renderPoHub();recalcSoChe();" />
         </div>
         <div>
           <label>Tên Khách Hàng PO</label>
@@ -333,6 +349,7 @@
         <div class="stat-label">1. TỔNG KÝ THÀNH PHẨM ĐẠT (Cân tổng − Pallet − Số rổ × Ký rổ)</div>
         <div class="stat-val" id="scThanhPhamNetTxt">0 rổ — 0.0 kg</div>
       </div>
+      <div id="scPoWarn" style="display:none;margin-top:10px;border-radius:10px;padding:12px 14px;font-weight:700;"></div>
     </div>
 
     <div class="card">
@@ -572,7 +589,9 @@
     phieuSoChe: [],
     soCheDauVao: [],
     soChePhuPham: [],
-    phieuXuat: []
+    phieuXuat: [],
+    poHub: [],
+    poTol: 5
   };
 
   let nhapPallets = [];
@@ -688,6 +707,10 @@
       (rCfg.data || []).forEach(row => {
         if (row.ma_cai_dat === 'KY_RO_MAC_DINH') state.kyRoMacDinh = parseFloat(row.gia_tri) || 1.6;
         if (row.ma_cai_dat === 'MA_PIN_QUAN_LY') state.maPin = row.gia_tri || '1234';
+        if (row.ma_cai_dat === 'PO_HUB_DANH_SACH' && row.gia_tri) {
+          try { const ds = JSON.parse(row.gia_tri); if (Array.isArray(ds)) state.poHub = ds; } catch (_) {}
+        }
+        if (row.ma_cai_dat === 'PO_NGUONG_PHAN_TRAM') state.poTol = parseFloat(row.gia_tri) || 5;
         if (row.ma_cai_dat === 'DANH_SACH_HANG_DUA_V2' && row.gia_tri) {
           try {
             const parsed = JSON.parse(row.gia_tri);
@@ -743,6 +766,7 @@
       renderNhapPallets();
       renderScMelonPills();
       renderScSourceLots();
+      renderPoHub();
       renderXuatSourceOptions();
       renderLichSuXuat();
       if (state.adminUnlocked) renderFinanceReport();
@@ -1395,11 +1419,149 @@
     document.getElementById('sumScHuy').textContent = fmtNum(gHuy.total) + ' kg';
     document.getElementById('sumScHaoHut').textContent = `${fmtNum(haoHut)} kg (${fmtNum(pctHao, 1)}%)`;
 
+    renderPoWarn(sumKyTp, sumRoTp);
     return { kyRo, sumKyIn, sumRoTp, sumKyTp, gTra, gXl, gHuy, soHub, kyTest, haoHut };
+  }
+
+  // ===== PO THEO HUB: danh sách, Min/Max, cảnh báo thiếu – dư =====
+  function escHtml(t) { return String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function r1(x) { return Math.round((Number(x) + 1e-9) * 10) / 10; }
+  function poMinMax(slpo) { const t = state.poTol / 100; return { mn: r1(slpo * (1 - t)), mx: r1(slpo * (1 + t)) }; }
+  function poDone(maPo) {
+    let ky = 0, ro = 0;
+    state.phieuSoChe.forEach(p => { if (p.ma_po === maPo) { ky += Number(p.ky_thanh_pham || 0); ro += Number(p.so_ro_thanh_pham || 0); } });
+    return { ky: r1(ky), ro };
+  }
+  function poStatus(d, mn, mx) { return d <= 0 ? 'chua' : d < mn - 1e-9 ? 'thieu' : d > mx + 1e-9 ? 'du' : 'dat'; }
+  const PO_STY = {
+    chua: { label: 'Chưa làm', bg: '#f3f4f6', fg: '#374151' },
+    thieu: { label: 'Thiếu', bg: '#fef3c7', fg: '#92400e' },
+    dat: { label: 'Đạt', bg: '#dcfce7', fg: '#166534' },
+    du: { label: 'Dư', bg: '#fee2e2', fg: '#991b1b' }
+  };
+
+  function renderPoHub() {
+    const box = document.getElementById('poHubList');
+    if (!box) return;
+    document.getElementById('poTolTxt').textContent = state.poTol;
+    if (!state.poHub.length) {
+      box.innerHTML = '<div class="pallet-row">Chưa có PO. Bấm <strong>Nhập PO hôm nay</strong> để dán danh sách PO từ Excel.</div>';
+      return;
+    }
+    const cur = (document.getElementById('scMaPO').value || '').trim();
+    box.innerHTML = state.poHub.map((p, i) => {
+      const { mn, mx } = poMinMax(p.slpo);
+      const d = poDone(p.po);
+      const s = poStatus(d.ky, mn, mx), S = PO_STY[s];
+      const diff = s === 'thieu' ? ' −' + fmtNum(mn - d.ky) : s === 'du' ? ' +' + fmtNum(d.ky - mx) : '';
+      const act = cur === p.po;
+      return `<button type="button" onclick="pickPoHub(${i})" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;width:100%;text-align:left;margin-bottom:6px;padding:10px 12px;border-radius:10px;border:2px solid ${act ? 'var(--green-main)' : '#e5e7eb'};background:${act ? 'var(--green-soft)' : '#fff'};font:inherit;cursor:pointer;">
+        <span style="flex:1 1 220px;min-width:0;"><strong>${escHtml(p.hub)}</strong><br><small style="color:var(--muted);">${escHtml(p.po)} · ${escHtml(p.time || '')}</small></span>
+        <span style="flex:0 0 auto;font-size:0.86rem;color:var(--muted);">PO ${fmtNum(p.slpo)} · ${fmtNum(mn)}–${fmtNum(mx)}</span>
+        <span style="flex:0 0 110px;text-align:right;"><strong>${fmtNum(d.ky)} kg</strong><br><small style="color:var(--muted);">${d.ro} rổ</small></span>
+        <span class="tag" style="background:${S.bg};color:${S.fg};">${S.label}${diff}</span>
+      </button>`;
+    }).join('');
+  }
+
+  function pickPoHub(i) {
+    const p = state.poHub[i];
+    if (!p) return;
+    document.getElementById('scMaPO').value = p.po;
+    document.getElementById('scKhachPO').value = p.hub;
+    renderPoHub();
+    recalcSoChe();
+    document.getElementById('scMaPO').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function togglePoImport() {
+    const b = document.getElementById('poImportBox');
+    b.style.display = b.style.display === 'none' ? 'block' : 'none';
+  }
+
+  async function readPoPaste() {
+    const raw = document.getElementById('poPaste').value || '';
+    const toNum = (v) => {
+      let x = String(v || '').trim();
+      if (!x) return null;
+      if (/^\d{1,3}(\.\d{3})*,\d+$/.test(x)) x = x.replace(/\./g, '').replace(',', '.'); else x = x.replace(/,/g, '');
+      const n = parseFloat(x); return isNaN(n) ? null : n;
+    };
+    const out = [];
+    raw.split(/\r?\n/).forEach(line => {
+      const cells = line.split('\t');
+      const i = cells.findIndex(x => /\d+PO\d+/i.test(x));
+      if (i < 0) return;
+      let slpo = toNum(cells[i + 8]);
+      if (slpo === null) { for (let k = i + 6; k < cells.length; k++) { const n = toNum(cells[k]); if (n !== null && n > 0) { slpo = n; break; } } }
+      if (!slpo) return;
+      const hubRaw = (cells[i + 3] || '').trim();
+      out.push({
+        po: cells[i].trim(),
+        hub: (hubRaw.split(' - ').slice(1).join(' - ') || hubRaw).replace(/\s*\(HUB\)\s*$/i, ''),
+        area: (cells[i + 4] || '').replace(/^MN-/, '').trim(),
+        time: (cells[i + 5] || '').trim(),
+        ten_hang: (cells[i + 6] || '').trim(),
+        ngay_giao: (cells[i + 2] || '').trim(),
+        slpo
+      });
+    });
+    const msg = document.getElementById('poImportMsg');
+    if (!out.length) { msg.style.color = 'var(--red)'; msg.textContent = 'Không đọc được dòng PO nào — kiểm tra đã copy cả cột Mã PO và SLPO chưa.'; return; }
+    const { error } = await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'PO_HUB_DANH_SACH', gia_tri: JSON.stringify(out), ghi_chu: 'Danh sách PO theo HUB (dán từ Excel)' });
+    if (error) { msg.style.color = 'var(--red)'; msg.textContent = 'Lỗi lưu PO: ' + error.message; return; }
+    state.poHub = out;
+    msg.style.color = 'var(--green-dark)';
+    msg.textContent = `Đã đọc và lưu ${out.length} PO.`;
+    document.getElementById('poPaste').value = '';
+    renderPoHub();
+    recalcSoChe();
+  }
+
+  // Kiểm tra PO đang làm: đã làm trước đó + thành phẩm phiếu này so với Min/Max
+  function poCheck(sumKyTp) {
+    const maPo = (document.getElementById('scMaPO')?.value || '').trim();
+    const po = state.poHub.find(p => p.po === maPo);
+    if (!po) return null;
+    const { mn, mx } = poMinMax(po.slpo);
+    const before = poDone(po.po);
+    const total = r1(before.ky + Number(sumKyTp || 0));
+    return { po, mn, mx, before, total, s: poStatus(total, mn, mx) };
+  }
+
+  function renderPoWarn(sumKyTp, sumRoTp) {
+    const el = document.getElementById('scPoWarn');
+    if (!el) return;
+    const c = poCheck(sumKyTp);
+    if (!c) { el.style.display = 'none'; return; }
+    const S = PO_STY[c.s];
+    const roAll = c.before.ro + Number(sumRoTp || 0);
+    const per = sumRoTp > 0 && sumKyTp > 0 ? sumKyTp / sumRoTp : (roAll > 0 ? c.total / roAll : 0);
+    let text = `${escHtml(c.po.hub)} — PO ${fmtNum(c.po.slpo)} kg (Min ${fmtNum(c.mn)} – Max ${fmtNum(c.mx)}). Đã làm trước: ${fmtNum(c.before.ky)} kg · Phiếu này: ${fmtNum(sumKyTp)} kg → Tổng ${fmtNum(c.total)} kg. `;
+    if (c.s === 'chua') text += 'Chưa có thành phẩm.';
+    else if (c.s === 'thieu') text += `<br><span style="font-size:1.1rem;">CÒN THIẾU ${fmtNum(c.mn - c.total)} kg</span>` + (per > 0 ? ` — khoảng ${Math.ceil((c.mn - c.total) / per - 1e-9)} rổ nữa.` : '');
+    else if (c.s === 'dat') text += `<br><span style="font-size:1.1rem;">ĐẠT — đủ hàng</span> (còn được thêm tối đa ${fmtNum(c.mx - c.total)} kg).`;
+    else {
+      const over = c.total - c.mx;
+      const k = per > 0 ? Math.ceil(over / per - 1e-9) : 0;
+      text += `<br><span style="font-size:1.1rem;">DƯ ${fmtNum(over)} kg</span> — `;
+      text += (per > 0 && c.total - k * per >= c.mn - 1e-9)
+        ? `rút ${k} rổ ra (≈ ${fmtNum(per)} kg/rổ) rồi cân lại pallet.`
+        : `bớt khoảng ${fmtNum(over)} kg dưa lẻ trong rổ rồi cân lại.`;
+    }
+    el.style.display = 'block';
+    el.style.background = S.bg;
+    el.style.color = S.fg;
+    el.innerHTML = text;
   }
 
   async function savePhieuSoChe() {
     const calc = recalcSoChe();
+    const poChk = poCheck(calc.sumKyTp);
+    if (poChk && poChk.s === 'du') {
+      const ok = confirm(`PO ${poChk.po.po} (${poChk.po.hub}) đang DƯ ${fmtNum(poChk.total - poChk.mx)} kg so với Max ${fmtNum(poChk.mx)} kg.\n\nNên rút bớt rổ rồi cân lại.\nBấm OK chỉ khi HUB đồng ý nhận dư.`);
+      if (!ok) return;
+    }
     const maPO = document.getElementById('scMaPO').value.trim() || ('PO-' + Date.now().toString().slice(-5));
     const ngay = document.getElementById('scNgay').value || todayStr();
     const khach = document.getElementById('scKhachPO').value.trim();
