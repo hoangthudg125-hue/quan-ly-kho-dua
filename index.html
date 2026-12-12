@@ -155,9 +155,35 @@
       .m-bar { display: block; position: relative; height: 4px; border-radius: 2px; background: #e5e7eb; margin-top: 4px; overflow: hidden; }
       .m-bar i { position: absolute; top: 0; bottom: 0; background: #bbf7d0; }
       .m-bar b { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 2px; }
-      /* Ô cân: ẩn cho tới khi chạm 1 HUB, hiện ngay dưới danh sách */
+      /* Chạm 1 HUB: ẩn danh sách, màn cân hiện ngay trên đầu; ‹ HUB để quay lại */
       #scTpCard { display: none; }
       body.sheet-open #scTpCard { display: block; border: 1.5px solid var(--green-main); }
+      body.sheet-open #tab-soche .sc-left, body.sheet-open #tab-soche > .card { display: none; }
+      /* Cân nhập + phiếu gửi kho: mỗi dòng thành khối cố định, không kéo ngang */
+      .nhap-tbl, .gk-tbl { min-width: 0 !important; }
+      .nhap-tbl thead, .gk-tbl thead { display: none; }
+      .nhap-tbl, .nhap-tbl tbody, .nhap-tbl tfoot, .gk-tbl, .gk-tbl tbody { display: block; width: 100%; }
+      .nhap-tbl tbody tr { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px 6px; padding: 8px 4px; border-bottom: 1px solid #e5e7eb; }
+      .nhap-tbl tbody td { border: 0; padding: 0; }
+      .nhap-tbl tbody td:nth-child(1) { grid-column: 1; align-self: center; }
+      .nhap-tbl tbody td:nth-child(2) { grid-column: 2 / 4; }
+      .nhap-tbl tbody td:nth-child(3) { grid-column: 4; align-self: center; }
+      .nhap-tbl tbody td:nth-child(9) { grid-column: 5; text-align: right; }
+      .nhap-tbl tbody td:nth-child(n+4):nth-child(-n+8) { grid-row: 2; }
+      .nhap-tbl tbody td[data-label]::before { content: attr(data-label); display: block; font-size: 0.68rem; color: var(--muted); font-weight: 600; text-align: left; margin-bottom: 2px; }
+      .nhap-tbl tbody td.num[data-label] { text-align: right; align-self: end; padding-bottom: 8px; }
+      .nhap-tbl input { height: 2.4rem; padding: 0 5px; font-size: 1rem; text-align: right; }
+      .nhap-tbl tfoot tr { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 6px 4px; }
+      .nhap-tbl tfoot td { border: 0; padding: 0; background: none; }
+      .nhap-tbl tfoot td:empty { display: none; }
+      .gk-tbl tbody tr { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px 6px; padding: 8px 0; border-bottom: 1px solid #e5e7eb; }
+      .gk-tbl tbody td { border: 0; padding: 0; }
+      .gk-tbl tbody td:nth-child(1) { grid-column: 1 / 5; }
+      .gk-tbl tbody td:nth-child(2) { grid-column: 5 / 7; }
+      .gk-tbl tbody td:nth-child(3) { grid-column: 1 / 3; }
+      .gk-tbl tbody td:nth-child(4) { grid-column: 3 / 6; }
+      .gk-tbl tbody td:nth-child(5) { grid-column: 6; align-self: end; }
+      .gk-tbl tbody td[data-label]::before { content: attr(data-label); display: block; font-size: 0.68rem; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
       #scTpCard .sc-table { min-width: 0 !important; }
       #scTpCard .sc-table th:nth-child(6), #scTpCard .sc-table td:nth-child(6) { display: none; }
       #scTpCard .sc-table input { padding: 0 4px; height: 2.6rem; font-size: 1.05rem; }
@@ -255,7 +281,7 @@
         <div><label>Ghi chú / số phiếu</label><input type="text" id="gkGhiChu" placeholder="VD: KH000290" /></div>
       </div>
       <div style="overflow-x:auto;margin-top:10px;">
-        <table class="sc-table" style="min-width:560px;">
+        <table class="sc-table gk-tbl" style="min-width:560px;">
           <thead><tr><th style="width:32%;">Mặt hàng</th><th style="width:20%;">Loại</th><th class="num" style="width:18%;">Số thùng (không bắt buộc)</th><th class="num" style="width:22%;">Tổng ký thực (kg)</th><th style="width:8%;"></th></tr></thead>
           <tbody id="gkLines"></tbody>
         </table>
@@ -316,7 +342,7 @@
 
 
       <div style="overflow-x:auto;margin-top:10px;">
-        <table class="sc-table" style="min-width:700px;">
+        <table class="sc-table nhap-tbl" style="min-width:700px;">
           <thead><tr><th style="width:5%;">#</th><th style="width:20%;">Nguồn · Giống</th><th style="width:7%;">Hạng</th><th class="num" style="width:16%;">Cân tổng</th><th class="num" style="width:14%;">Xác pallet</th><th class="num" style="width:11%;">Thùng</th><th class="num" style="width:12%;">Vỏ</th><th class="num" style="width:13%;">Ký thực</th><th style="width:6%;"></th></tr></thead>
           <tbody id="nhapPalletList"></tbody>
           <tfoot><tr><td>Xe</td><td colspan="2" id="sumNhapPallet">0</td><td class="num" id="sumNhapGross">0.0 kg</td><td class="num" id="sumNhapTare" style="font-size:0.8rem;">0.0 kg</td><td class="num" id="sumNhapThung">0 thùng</td><td></td><td class="num" id="sumNhapNet">0.0 kg</td><td></td></tr></tfoot>
@@ -370,7 +396,7 @@
       <div class="sheet-handle" aria-hidden="true"></div>
       <div class="card-title">
         <span>Cân Thành Phẩm (Đóng Rổ) <small id="scTpHubHead" style="display:block;font-weight:600;color:var(--muted);font-size:0.82rem;margin-top:2px;">Chạm 1 HUB bên trái để làm hàng</small></span>
-        <span style="display:flex;gap:6px;"><button class="btn btn-outline" onclick="addScTpPallet()">+ Thêm Pallet</button><button type="button" class="btn m-only" style="background:#e5e7eb;" onclick="closeScSheet()">Xong</button></span>
+        <span style="display:flex;gap:6px;"><button type="button" class="btn m-only" style="background:#e5e7eb;" onclick="closeScSheet()">‹ HUB</button><button class="btn btn-outline" onclick="addScTpPallet()">+ Thêm Pallet</button></span>
       </div>
       <div style="overflow-x:auto;">
         <table class="sc-table" style="min-width:520px;">
@@ -1135,8 +1161,8 @@
     document.getElementById('gkLines').innerHTML = gkLines.map((l, i) => `<tr>
       <td><select onchange="gkLines[${i}].loai_dua=this.value">${state.loaiDua.map(d => `<option ${d.ten_loai === l.loai_dua ? 'selected' : ''}>${escHtml(d.ten_loai)}</option>`).join('')}</select></td>
       <td><select onchange="gkLines[${i}].hang=this.value">${state.hangDuaList.map(h => `<option value="${h}" ${h === l.hang ? 'selected' : ''}>Loại ${h}</option>`).join('')}</select></td>
-      <td><input type="number" inputmode="numeric" value="${l.thung}" oninput="gkLines[${i}].thung=this.value" placeholder="—" /></td>
-      <td><input type="number" step="0.1" inputmode="decimal" class="num-big" value="${l.ky}" oninput="gkLines[${i}].ky=this.value;gkSum()" placeholder="0" onkeydown="if(event.key==='Enter'){event.preventDefault();addGkLine();}" /></td>
+      <td data-label="Số thùng"><input type="number" inputmode="numeric" value="${l.thung}" oninput="gkLines[${i}].thung=this.value" placeholder="—" /></td>
+      <td data-label="Tổng ký thực"><input type="number" step="0.1" inputmode="decimal" class="num-big" value="${l.ky}" oninput="gkLines[${i}].ky=this.value;gkSum()" placeholder="0" onkeydown="if(event.key==='Enter'){event.preventDefault();addGkLine();}" /></td>
       <td class="num">${gkLines.length > 1 ? `<button class="btn btn-red" onclick="gkLines.splice(${i},1);renderGuiKhoForm()">✕</button>` : ''}</td>
     </tr>`).join('');
     gkSum();
@@ -1274,11 +1300,11 @@
         <td style="font-weight:800;">#${i + 1}</td>
         <td style="font-size:0.85rem;">${p.nguon ? `<b>${escHtml(gkLineLabel(p.nguon, true))}</b><br>` : '<small style="color:var(--muted);">Xe ngoài</small><br>'}${escHtml(p.loai_dua)}</td>
         <td><span class="tag ${gradeTagClass(p.hang_dua)}">${escHtml(p.hang_dua)}</span></td>
-        <td><input type="number" step="0.01" inputmode="decimal" class="num-big" id="nhapTong_${i}" value="${p.can_tong}" oninput="updateNhapCell(${i},'can_tong',this.value)" onfocus="focusNhapRow(${i})" placeholder="0.0" /></td>
-        <td><input type="number" step="0.01" inputmode="decimal" value="${p.can_pallet}" oninput="updateNhapCell(${i},'can_pallet',this.value)" onfocus="focusNhapRow(${i})" placeholder="0.0" /></td>
-        <td><input type="number" inputmode="numeric" value="${p.so_thung}" oninput="updateNhapCell(${i},'so_thung',this.value)" onfocus="focusNhapRow(${i})" placeholder="0" onkeydown="if(event.key==='Enter'){event.preventDefault();addNhapPalletRow();}" /></td>
-        <td><input type="number" step="0.01" inputmode="decimal" id="nhapPalVo_${i}" style="padding:0 4px;min-width:56px;" value="${p.ky_vo}" title="Đổi riêng vỏ thùng cho pallet này" oninput="nhapPallets[${i}].ky_vo=this.value;nhapPallets[${i}].customTare=true;saveNhapDraft();recalcNhapPallets();" /></td>
-        <td class="num" id="nhapRowNet_${i}" style="font-weight:900;color:var(--green-dark);">0.0 kg</td>
+        <td data-label="Cân tổng"><input type="number" step="0.01" inputmode="decimal" class="num-big" id="nhapTong_${i}" value="${p.can_tong}" oninput="updateNhapCell(${i},'can_tong',this.value)" onfocus="focusNhapRow(${i})" placeholder="0.0" /></td>
+        <td data-label="Xác pallet"><input type="number" step="0.01" inputmode="decimal" value="${p.can_pallet}" oninput="updateNhapCell(${i},'can_pallet',this.value)" onfocus="focusNhapRow(${i})" placeholder="0.0" /></td>
+        <td data-label="Thùng"><input type="number" inputmode="numeric" value="${p.so_thung}" oninput="updateNhapCell(${i},'so_thung',this.value)" onfocus="focusNhapRow(${i})" placeholder="0" onkeydown="if(event.key==='Enter'){event.preventDefault();addNhapPalletRow();}" /></td>
+        <td data-label="Vỏ"><input type="number" step="0.01" inputmode="decimal" id="nhapPalVo_${i}" style="padding:0 4px;min-width:56px;" value="${p.ky_vo}" title="Đổi riêng vỏ thùng cho pallet này" oninput="nhapPallets[${i}].ky_vo=this.value;nhapPallets[${i}].customTare=true;saveNhapDraft();recalcNhapPallets();" /></td>
+        <td class="num" data-label="Ký thực" id="nhapRowNet_${i}" style="font-weight:900;color:var(--green-dark);">0.0 kg</td>
         <td class="num">${nhapPallets.length > 1 ? `<button type="button" class="btn btn-red" aria-label="Xoá pallet ${i + 1}" onclick="event.stopPropagation();removeNhapPallet(${i})">✕</button>` : ''}</td>
       </tr>`;
     }).join('');
@@ -2139,8 +2165,8 @@
   }
 
   // Điện thoại: mở / đóng khung cân kéo lên
-  function openScSheet() { document.body.classList.add('sheet-open'); const c = document.getElementById('scTpCard'); if (c) setTimeout(() => c.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); }
-  function closeScSheet() { document.body.classList.remove('sheet-open'); }
+  function openScSheet() { document.body.classList.add('sheet-open'); window.scrollTo(0, 0); }
+  function closeScSheet() { const was = document.body.classList.contains('sheet-open'); document.body.classList.remove('sheet-open'); if (was) window.scrollTo(0, 0); }
 
   function setPoTab(k) { state.poTab = k; renderPoHub(); }
 
