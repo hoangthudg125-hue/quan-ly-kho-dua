@@ -1649,7 +1649,7 @@
       const poTxt = p.items.length > 1 ? `${p.items.length} PO gộp` : escHtml(p.items[0].po);
       return `<tr class="po-row ${act ? 'act' : ''}" onclick="pickPoHub(${i})">
         <td><button type="button" class="sc-hub-btn" onclick="event.stopPropagation();pickPoHub(${i})"><strong>${escHtml(p.hub)}</strong></button><br><small style="color:var(--muted);">${poTxt} · ${escHtml(p.time || '')}</small></td>
-        <td>${p.melon ? `<span class="tag" style="background:${p.melonApp ? ['var(--orange)', '#ca8a04', 'var(--blue)'][melonIndex(p.melonApp) % 3] : '#f3f4f6'};color:${p.melonApp ? '#fff' : '#374151'};white-space:normal;">${escHtml(p.melon)}</span>` : '<small style="color:var(--muted);">—</small>'}</td>
+        <td>${escHtml(p.melon || '—')}</td>
         <td class="num">${fmtNum(p.slpo)}<br><small style="color:var(--muted);">làm ${poTargetName()} ${fmtNum(tg)}</small></td>
         <td class="num"><strong>${fmtNum(d.ky)}</strong><br><small style="color:var(--muted);">${d.ro} rổ</small></td>
         <td class="num"><span class="tag" style="background:${S.bg};color:${S.fg};white-space:nowrap;">${s === 'gan' ? 'Chưa tới' : s === 'vuot' ? 'Vượt ' + poTargetName() : S.label}${diff}</span></td>
