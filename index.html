@@ -335,6 +335,7 @@
       </div>
       <div style="font-size:0.8rem;color:var(--muted);margin-top:6px;">Thành phẩm = Cân tổng − Xác pallet − Số rổ × Ký rổ. Cộng dồn = đã làm trước của HUB + các pallet phiếu này.</div>
       <div id="scPoWarn" style="display:none;margin-top:10px;border-radius:10px;padding:12px 14px;font-weight:900;font-size:1.15rem;"></div>
+      <div id="scPoSaved" style="margin-top:14px;"></div>
     </div>
     </div>
 
@@ -615,7 +616,8 @@
     phieuXuat: [],
     poHub: [],
     poTol: 5,
-    poTarget: 'PO'
+    poTarget: 'PO',
+    poMoves: []
   };
 
   let nhapPallets = [];
@@ -733,6 +735,9 @@
         if (row.ma_cai_dat === 'MA_PIN_QUAN_LY') state.maPin = row.gia_tri || '1234';
         if (row.ma_cai_dat === 'PO_HUB_DANH_SACH' && row.gia_tri) {
           try { const ds = JSON.parse(row.gia_tri); if (Array.isArray(ds)) state.poHub = ds; } catch (_) {}
+        }
+        if (row.ma_cai_dat === 'PO_HUB_CHUYEN' && row.gia_tri) {
+          try { const mv = JSON.parse(row.gia_tri); if (Array.isArray(mv)) state.poMoves = mv; } catch (_) {}
         }
         if (row.ma_cai_dat === 'PO_NGUONG_PHAN_TRAM') state.poTol = parseFloat(row.gia_tri) || 5;
         if (row.ma_cai_dat === 'PO_MUC_TIEU' && ['PO', 'MIN', 'MAX'].includes(row.gia_tri)) state.poTarget = row.gia_tri;
@@ -1478,6 +1483,11 @@
       const m = String(p.ma_po || '');
       if (codes.some(c => m.includes(c))) { ky += Number(p.ky_thanh_pham || 0); ro += Number(p.so_ro_thanh_pham || 0); }
     });
+    // Cộng/trừ các lần chuyển dư giữa HUB
+    state.poMoves.forEach(mv => {
+      if (codes.some(c => String(mv.den || '').includes(c))) { ky += Number(mv.ky || 0); ro += Number(mv.ro || 0); }
+      if (codes.some(c => String(mv.tu || '').includes(c))) { ky -= Number(mv.ky || 0); ro -= Number(mv.ro || 0); }
+    });
     return { ky: r1(ky), ro };
   }
   function poGroupFor(maPoText) {
@@ -1542,6 +1552,7 @@
     box.innerHTML = `<div style="overflow-x:auto;"><table class="sc-table">
       <thead><tr><th style="width:42%;">HUB</th><th class="num" style="width:20%;">PO (kg)</th><th class="num" style="width:18%;">Đã làm</th><th class="num" style="width:20%;"></th></tr></thead>
       <tbody>${rows}</tbody></table></div>`;
+    renderPoSaved();
   }
 
   function pickPoHub(i) {
@@ -1551,6 +1562,7 @@
     document.getElementById('scKhachPO').value = p.hub;
     renderPoHub();
     recalcSoChe();
+    renderPoSaved();
     if (window.innerWidth < 960) document.getElementById('scTpCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
@@ -1647,6 +1659,114 @@
     el.style.background = S.bg;
     el.style.color = S.fg;
     el.textContent = text;
+  }
+
+  // ===== Phiếu đã lưu của HUB + chuyển phần dư / huỷ phiếu =====
+  function renderPoSaved() {
+    const box = document.getElementById('scPoSaved');
+    if (!box) return;
+    const g = poGroupFor(document.getElementById('scMaPO').value);
+    if (!g) { box.innerHTML = ''; return; }
+    const phieu = state.phieuSoChe.filter(p => g.codes.some(c => String(p.ma_po || '').includes(c)));
+    const moves = state.poMoves.map((mv, i) => ({ ...mv, i })).filter(mv => g.codes.some(c => String(mv.tu || '').includes(c) || String(mv.den || '').includes(c)));
+    const { mn, mx } = poMinMax(g.slpo);
+    const tg = poTargetKg(g.slpo, mn, mx);
+    const d = poDone(g.codes);
+    const per = d.ro > 0 ? d.ky / d.ro : 0;
+    const du = r1(d.ky - tg);
+
+    let html = `<div style="font-weight:800;color:var(--green-dark);margin-bottom:6px;">Phiếu đã lưu của ${escHtml(g.hub)}</div>`;
+    if (!phieu.length && !moves.length) html += `<div style="font-size:0.88rem;color:var(--muted);">Chưa có phiếu nào.</div>`;
+    else {
+      html += `<div style="overflow-x:auto;"><table class="sc-table"><thead><tr><th>Ngày</th><th>Phiếu</th><th class="num">Thành phẩm</th><th class="num">Rổ</th><th></th></tr></thead><tbody>`;
+      phieu.forEach(p => {
+        html += `<tr><td>${escHtml(p.ngay_so_che || '')}</td><td><small>${escHtml(p.ma_po || '')}</small></td><td class="num"><strong>${fmtNum(p.ky_thanh_pham)}</strong></td><td class="num">${Number(p.so_ro_thanh_pham || 0)}</td>
+          <td class="num"><button class="btn btn-red" onclick="huyPhieuSoChe('${p.id}')">Huỷ phiếu</button></td></tr>`;
+      });
+      moves.forEach(mv => {
+        const out = g.codes.some(c => String(mv.tu || '').includes(c));
+        const other = out ? (mv.den === 'KHO' ? 'Về kho thành phẩm' : mv.den_hub) : mv.tu_hub;
+        html += `<tr><td>${escHtml(mv.ngay || '')}</td><td><small>${out ? 'Chuyển đi → ' : 'Nhận từ ← '}${escHtml(other || '')}</small></td><td class="num" style="color:${out ? 'var(--red)' : 'var(--green-dark)'};"><strong>${out ? '−' : '+'}${fmtNum(mv.ky)}</strong></td><td class="num">${out ? '−' : '+'}${Number(mv.ro || 0)}</td>
+          <td class="num"><button class="btn btn-red" onclick="huyChuyenDu(${mv.i})">Bỏ</button></td></tr>`;
+      });
+      html += `</tbody></table></div>`;
+    }
+
+    // Chỉ hiện ô chuyển khi vượt mục tiêu từ 1 rổ trở lên hoặc vượt Max
+    if (du > 0.05 && (d.ky > mx + 1e-9 || per <= 0 || du >= per - 1e-9)) {
+      const opts = poGroups().filter(x => x.maPo !== g.maPo).map(x => {
+        const mm = poMinMax(x.slpo); const t2 = poTargetKg(x.slpo, mm.mn, mm.mx); const d2 = poDone(x.codes);
+        const thieu = r1(t2 - d2.ky);
+        return `<option value="${escHtml(x.maPo)}">${escHtml(x.hub)}${thieu > 0 ? ' (thiếu ' + fmtNum(thieu) + ' kg)' : ' (đã đủ)'}</option>`;
+      }).join('');
+      html += `<div style="margin-top:10px;padding:12px;border:2px dashed #fb923c;border-radius:10px;background:#fff7ed;">
+        <div style="font-weight:800;color:#9a3412;margin-bottom:8px;">Chuyển phần dư ${fmtNum(du)} kg (so với ${poTargetName()})</div>
+        <div class="grid-3">
+          <div><label>Chuyển sang</label><select id="mvDen"><option value="KHO">Về kho thành phẩm (chưa giao HUB nào)</option>${opts}</select></div>
+          <div><label>Số ký</label><input type="number" step="0.1" inputmode="decimal" id="mvKy" value="${du}" /></div>
+          <div><label>Số rổ</label><input type="number" inputmode="numeric" id="mvRo" value="${per > 0 ? Math.max(1, Math.round(du / per)) : 0}" /></div>
+        </div>
+        <button class="btn btn-amber" style="margin-top:8px;" onclick="chuyenDu()">Chuyển</button>
+      </div>`;
+    }
+    box.innerHTML = html;
+  }
+
+  async function savePoMoves() {
+    const { error } = await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'PO_HUB_CHUYEN', gia_tri: JSON.stringify(state.poMoves), ghi_chu: 'Chuyển phần dư giữa các HUB' });
+    if (error) { showMsg('Lỗi lưu chuyển dư: ' + error.message, true); return false; }
+    return true;
+  }
+
+  async function chuyenDu() {
+    const g = poGroupFor(document.getElementById('scMaPO').value);
+    if (!g) return;
+    const den = document.getElementById('mvDen').value;
+    const ky = r1(parseFloat(document.getElementById('mvKy').value) || 0);
+    const ro = parseInt(document.getElementById('mvRo').value) || 0;
+    if (ky <= 0) return showMsg('Nhập số ký cần chuyển', true);
+    const d = poDone(g.codes);
+    if (ky > d.ky + 1e-9) return showMsg('Số ký chuyển lớn hơn số ký HUB này đã làm', true);
+    const dg = den === 'KHO' ? null : poGroups().find(x => x.maPo === den);
+    state.poMoves.push({ ngay: todayStr(), tu: g.maPo, tu_hub: g.hub, den: den, den_hub: dg ? dg.hub : 'Kho thành phẩm', ky, ro });
+    if (!(await savePoMoves())) { state.poMoves.pop(); return; }
+    showMsg(`Đã chuyển ${fmtNum(ky)} kg từ ${g.hub} sang ${dg ? dg.hub : 'kho thành phẩm'}`);
+    renderPoHub(); recalcSoChe();
+  }
+
+  async function huyChuyenDu(i) {
+    const mv = state.poMoves[i];
+    if (!mv || !confirm(`Bỏ lần chuyển ${fmtNum(mv.ky)} kg từ ${mv.tu_hub} sang ${mv.den_hub}?`)) return;
+    state.poMoves.splice(i, 1);
+    if (!(await savePoMoves())) { state.poMoves.splice(i, 0, mv); return; }
+    renderPoHub(); recalcSoChe();
+  }
+
+  // Huỷ phiếu sơ chế lưu nhầm: trả số thùng/ký về các lô nhập, xoá phụ phẩm & phiếu
+  async function huyPhieuSoChe(id) {
+    const p = state.phieuSoChe.find(x => x.id === id);
+    if (!p) return;
+    if (state.phieuXuat.some(x => x.phieu_so_che_id === id)) return showMsg('Phiếu này đã có hàng xuất kho — không huỷ được. Hãy dùng "Chuyển phần dư".', true);
+    if (!confirm(`Huỷ phiếu sơ chế ${p.ma_po} (${fmtNum(p.ky_thanh_pham)} kg thành phẩm)?\n\nSố thùng/ký đã lấy sẽ được trả lại về các lô nhập kho. Không hoàn tác được.`)) return;
+    const inputs = state.soCheDauVao.filter(dv => dv.phieu_so_che_id === id);
+    for (const dv of inputs) {
+      const lot = state.loNhap.find(l => l.id === dv.lo_nhap_id);
+      if (lot) {
+        const { error } = await db.from('kho_lo_nhap').update({
+          ton_so_thung: Number(lot.ton_so_thung) + Number(dv.so_thung_lay || 0),
+          ton_ky_thuc: Number((Number(lot.ton_ky_thuc) + Number(dv.so_ky_lay || 0)).toFixed(2))
+        }).eq('id', lot.id);
+        if (error) return showMsg('Lỗi trả tồn lô: ' + error.message, true);
+      }
+    }
+    let r = await db.from('kho_so_che_phu_pham').delete().eq('phieu_so_che_id', id);
+    if (r.error) return showMsg('Lỗi xoá phụ phẩm: ' + r.error.message, true);
+    r = await db.from('kho_so_che_dau_vao').delete().eq('phieu_so_che_id', id);
+    if (r.error) return showMsg('Lỗi xoá đầu vào: ' + r.error.message, true);
+    r = await db.from('kho_phieu_so_che').delete().eq('id', id);
+    if (r.error) return showMsg('Lỗi xoá phiếu: ' + r.error.message, true);
+    await loadAllData();
+    showMsg(`Đã huỷ phiếu ${p.ma_po} và trả hàng về lô nhập.`);
   }
 
   async function savePhieuSoChe() {
