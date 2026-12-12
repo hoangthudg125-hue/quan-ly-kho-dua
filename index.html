@@ -1557,11 +1557,25 @@
   function r1(x) { return Math.round((Number(x) + 1e-9) * 10) / 10; }
   function poMinMax(slpo) { const t = state.poTol / 100; return { mn: r1(slpo * (1 - t)), mx: r1(slpo * (1 + t)) }; }
   // Gộp các PO trùng HUB thành 1 nhóm (SLPO cộng dồn)
+  // Tìm giống dưa trong app khớp với "Tên hàng" của PO (VD: DƯA LƯỚI TRÒN RUỘT CAM → Dưa tròn ruột cam)
+  function normVi(t) { return String(t || '').toLowerCase().normalize('NFC').replace(/\s+/g, ' ').trim(); }
+  function poMelonOf(tenHang) {
+    const th = normVi(tenHang);
+    if (!th) return '';
+    const words = th.split(' ');
+    let best = null, bestLen = 0;
+    state.loaiDua.forEach(d => {
+      const w = normVi(d.ten_loai).split(' ');
+      if (w.every(x => words.includes(x)) && w.length > bestLen) { best = d.ten_loai; bestLen = w.length; }
+    });
+    return best || '';
+  }
   function poGroups() {
     const map = new Map();
     state.poHub.forEach(p => {
-      const key = String(p.hub || '').trim().toLowerCase();
-      if (!map.has(key)) map.set(key, { hub: p.hub, time: p.time, area: p.area, codes: [], items: [], slpo: 0 });
+      const melon = poMelonOf(p.ten_hang) || String(p.ten_hang || '').trim();
+      const key = String(p.hub || '').trim().toLowerCase() + '|' + normVi(melon);
+      if (!map.has(key)) map.set(key, { hub: p.hub, time: p.time, area: p.area, melon, melonApp: poMelonOf(p.ten_hang), codes: [], items: [], slpo: 0 });
       const g = map.get(key);
       g.codes.push(p.po); g.items.push(p); g.slpo = r1(g.slpo + Number(p.slpo || 0));
     });
@@ -1635,13 +1649,14 @@
       const poTxt = p.items.length > 1 ? `${p.items.length} PO gộp` : escHtml(p.items[0].po);
       return `<tr class="po-row ${act ? 'act' : ''}" onclick="pickPoHub(${i})">
         <td><button type="button" class="sc-hub-btn" onclick="event.stopPropagation();pickPoHub(${i})"><strong>${escHtml(p.hub)}</strong></button><br><small style="color:var(--muted);">${poTxt} · ${escHtml(p.time || '')}</small></td>
+        <td>${p.melon ? `<span class="tag" style="background:${p.melonApp ? ['var(--orange)', '#ca8a04', 'var(--blue)'][melonIndex(p.melonApp) % 3] : '#f3f4f6'};color:${p.melonApp ? '#fff' : '#374151'};white-space:normal;">${escHtml(p.melon)}</span>` : '<small style="color:var(--muted);">—</small>'}</td>
         <td class="num">${fmtNum(p.slpo)}<br><small style="color:var(--muted);">làm ${poTargetName()} ${fmtNum(tg)}</small></td>
         <td class="num"><strong>${fmtNum(d.ky)}</strong><br><small style="color:var(--muted);">${d.ro} rổ</small></td>
         <td class="num"><span class="tag" style="background:${S.bg};color:${S.fg};white-space:nowrap;">${s === 'gan' ? 'Chưa tới' : s === 'vuot' ? 'Vượt ' + poTargetName() : S.label}${diff}</span></td>
       </tr>`;
     }).join('');
     box.innerHTML = `<div style="overflow-x:auto;"><table class="sc-table">
-      <thead><tr><th style="width:42%;">HUB</th><th class="num" style="width:20%;">PO (kg)</th><th class="num" style="width:18%;">Đã làm</th><th class="num" style="width:20%;"></th></tr></thead>
+      <thead><tr><th style="width:30%;">HUB</th><th style="width:18%;">Loại dưa</th><th class="num" style="width:17%;">PO (kg)</th><th class="num" style="width:15%;">Đã làm</th><th class="num" style="width:20%;"></th></tr></thead>
       <tbody>${rows}</tbody></table></div>`;
     renderPoSaved();
   }
@@ -1651,6 +1666,7 @@
     if (!p) return;
     document.getElementById('scMaPO').value = p.maPo;
     document.getElementById('scKhachPO').value = p.hub;
+    if (p.melonApp && document.getElementById('scLoaiDua').value !== p.melonApp) selectScMelon(p.melonApp);
     scTpPallets = scTpPallets.filter(p => !p.saved);
     renderPoHub();
     syncDraftRows();
