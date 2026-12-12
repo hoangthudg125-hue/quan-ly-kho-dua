@@ -28,6 +28,7 @@
       --text: #111827;
       --muted: #4b5563;
     }
+    html { font-size: clamp(16px, 0.45vw + 12px, 19px); }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: #f3f4f6; color: var(--text); padding-bottom: 80px; }
     header {
@@ -104,7 +105,7 @@
     .sc-table th { font-size: 0.78rem; color: var(--muted); font-weight: 700; text-align: left; padding: 8px; background: #f9fafb; border-bottom: 1px solid #e5e7eb; }
     .sc-table td { padding: 7px 8px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
     .sc-table .num { text-align: right; }
-    .sc-table input { height: 40px; padding: 0 8px; text-align: right; width: 100%; box-sizing: border-box; }
+    .sc-table input { height: 2.5rem; padding: 0 8px; text-align: right; width: 100%; box-sizing: border-box; }
     .sc-table tbody tr.po-row { cursor: pointer; }
     .sc-table tbody tr.po-row:hover td { background: #f9fafb; }
     .sc-table tbody tr.po-row.act td { background: var(--green-soft); }
@@ -282,24 +283,25 @@
         <span>Cân Nhập Kho</span>
         <button type="button" class="btn btn-red" onclick="clearNhapDraft()">Xoá nháp làm lại</button>
       </div>
-      <div class="grid-4" style="background:#f9fafb;border-radius:10px;padding:10px;">
-        <div>
-          <label>Ngày nhập</label>
-          <input type="date" id="nhapNgay" onchange="saveNhapDraft()" />
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;background:#f9fafb;border-radius:10px;padding:10px;">
+        <div style="flex:1 1 320px;min-width:0;">
+          <label for="nhapNguon">Nguồn hàng (pallet đang chọn)</label>
+          <select id="nhapNguon" onchange="setPalletNguon(nhapActive, this.value)"></select>
         </div>
-        <div>
-          <label>Nhà vườn / chủ hàng</label>
+        <div id="nhapVuonWrap" style="flex:1 1 200px;">
+          <label for="nhapTenVuon">Nhà vườn (xe ngoài)</label>
           <input type="text" id="nhapTenVuon" list="listNhaVuon" placeholder="VD: Tân Vũng Tàu..." onchange="autoFillTareBox();saveNhapDraft();" oninput="saveNhapDraft()" />
           <datalist id="listNhaVuon"></datalist>
         </div>
-        <div>
-          <label>Vỏ 1 thùng của xe (kg)</label>
+        <div style="flex:0 0 11rem;">
+          <label for="nhapNgay">Ngày nhập</label>
+          <input type="date" id="nhapNgay" onchange="saveNhapDraft()" />
+        </div>
+        <div style="flex:0 0 7rem;">
+          <label for="nhapKyVoThung">Vỏ thùng (kg)</label>
           <input type="number" step="0.01" inputmode="decimal" id="nhapKyVoThung" value="0.9" oninput="syncDefaultBoxTare(this.value);saveNhapDraft();" />
         </div>
-        <div>
-          <label>Ghi chú xe</label>
-          <input type="text" id="nhapGhiChu" placeholder="Biển số, tài xế..." oninput="saveNhapDraft()" />
-        </div>
+        <input type="hidden" id="nhapGhiChu" />
       </div>
 
       <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
@@ -308,10 +310,7 @@
         <span style="width:6px;"></span>
         <div id="nhapGradePills" class="pill-group"></div>
       </div>
-      <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <label for="nhapNguon" style="margin:0;font-weight:800;">Nguồn hàng:</label>
-        <select id="nhapNguon" style="flex:1 1 320px;max-width:520px;" onchange="setPalletNguon(nhapActive, this.value)"></select>
-      </div>
+
 
       <div style="overflow-x:auto;margin-top:10px;">
         <table class="sc-table" style="min-width:700px;">
@@ -689,6 +688,10 @@
   let scSubRows = { TRA_NCC: [], XUONG_LOAI: [], HU_HUY: [] };
 
   // Ngày theo giờ máy (giờ Việt Nam), không dùng giờ quốc tế UTC
+  // Thanh tab luôn nằm ngay dưới tiêu đề (tiêu đề cao thấp theo cỡ chữ màn hình)
+  function fixNavTop() { const h = document.querySelector('header'), n = document.querySelector('nav'); if (h && n) n.style.top = h.offsetHeight + 'px'; }
+  window.addEventListener('resize', fixNavTop);
+  window.addEventListener('load', fixNavTop);
   function todayStr() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function fmtNum(n, d = 1) { return Number(n || 0).toLocaleString('vi-VN', { minimumFractionDigits: d, maximumFractionDigits: d }); }
   function fmtMoney(n) { return Math.round(Number(n || 0)).toLocaleString('vi-VN') + ' đ'; }
@@ -1144,8 +1147,6 @@
     if (f) {
       if (state.loaiDua.some(d => d.ten_loai === f.l.loai_dua)) p.loai_dua = f.l.loai_dua;
       if (state.hangDuaList.includes(f.l.hang)) p.hang_dua = f.l.hang;
-      const tv = document.getElementById('nhapTenVuon');
-      if (!tv.value.trim()) tv.value = f.ph.vuon || ('TX ' + f.ph.tai_xe);
     }
     saveNhapDraft();
     renderNhapPallets();
@@ -1324,6 +1325,8 @@
       }).join('');
       document.getElementById('nhapGradePills').innerHTML = state.hangDuaList.map(h =>
         `<button type="button" class="pill-btn ${ap.hang_dua === h ? 'active-grade' : ''}" onclick="setPalletGrade(${nhapActive}, '${h}')">${h}</button>`).join('');
+      const vw = document.getElementById('nhapVuonWrap');
+      if (vw) vw.style.display = nhapPallets.some(x => !x.nguon) ? '' : 'none';
       const sel = document.getElementById('nhapNguon');
       if (sel) {
         const open = gkOpenLines();
@@ -1391,11 +1394,13 @@
     const defaultVo = parseFloat(document.getElementById('nhapKyVoThung').value) || 0;
     const ghiChu = document.getElementById('nhapGhiChu').value.trim();
 
-    if (!tenVuon) return showMsg('Vui lòng nhập Tên Nhà Vườn / Chủ Hàng!', true);
     const validRows = nhapPallets.filter(p => (parseFloat(p.can_tong) || 0) > 0);
     if (!validRows.length) return showMsg('Vui lòng nhập số cân ít nhất 1 pallet!', true);
-
-    await db.from('kho_nha_vuon').upsert({ ten_vuon: tenVuon, ky_vo_thung_gan_nhat: defaultVo }, { onConflict: 'ten_vuon' });
+    const coXeNgoai = validRows.some(p => !p.nguon);
+    if (coXeNgoai && !tenVuon) return showMsg('Pallet xe ngoài: vui lòng nhập tên Nhà vườn!', true);
+    if (coXeNgoai) await db.from('kho_nha_vuon').upsert({ ten_vuon: tenVuon, ky_vo_thung_gan_nhat: defaultVo }, { onConflict: 'ten_vuon' });
+    // Tên lô theo nguồn: hàng gửi kho lấy theo vườn/tài xế trên phiếu, xe ngoài lấy theo ô Nhà vườn
+    const tenTheoNguon = (id) => { const f = id ? gkFindLine(id) : null; return f ? (f.ph.vuon || ('TX ' + f.ph.tai_xe)) : tenVuon; };
 
     const grouped = {};
     validRows.forEach(p => {
@@ -1423,10 +1428,11 @@
       });
 
       const shortMelon = grp.loai_dua.replace('Dưa lưới ', '').replace('Dưa ', '');
-      const maLo = `${dShort} - ${tenVuon} - ${shortMelon} [Hạng ${grp.hang_dua}]`;
+      const tenGrp = tenTheoNguon(grp.nguon);
+      const maLo = `${dShort} - ${tenGrp} - ${shortMelon} [Hạng ${grp.hang_dua}]`;
 
       const { data: loData, error: loErr } = await db.from('kho_lo_nhap').insert({
-        ma_lo_hien_thi: maLo, ngay_nhap: ngay, ten_vuon: tenVuon,
+        ma_lo_hien_thi: maLo, ngay_nhap: ngay, ten_vuon: tenGrp,
         loai_dua: grp.loai_dua, hang_dua: grp.hang_dua, ky_vo_thung: kyVoRep,
         tong_so_pallet: detailRows.length, tong_so_thung: sumThung,
         tong_can_tong: sumGross, tong_can_pallet: sumPal, tong_bi_thung: sumBi, tong_ky_thuc: sumNet,
@@ -1446,7 +1452,7 @@
     document.getElementById('nhapTenVuon').value = '';
     document.getElementById('nhapGhiChu').value = '';
     await loadAllData();
-    showMsg(`Đã lưu nhập kho "${tenVuon}" — ${totalSavedLots} lô (Tổng ${fmtNum(grandNet)} kg)!`);
+    showMsg(`Đã lưu nhập kho — ${totalSavedLots} lô (Tổng ${fmtNum(grandNet)} kg)!`);
     switchTab('tab-nhap');
   }
 
@@ -1980,8 +1986,8 @@
     html += row('PO Min', c => c.mn, { bold: tgKey === 'MIN' });
     html += row('PO Max', c => c.mx, { bold: tgKey === 'MAX' });
     html += sec('CẦN NHẬP THÊM');
-    html += row('Theo Min', c => c.nMin, { sign: true, bold: tgKey === 'MIN', hl: tgKey === 'MIN' });
     html += row('Theo PO', c => c.nPO, { sign: true, bold: tgKey === 'PO', hl: tgKey === 'PO' });
+    html += row('Theo Min', c => c.nMin, { sign: true, bold: tgKey === 'MIN', hl: tgKey === 'MIN' });
     html += row('Theo Max', c => c.nMax, { sign: true, bold: tgKey === 'MAX', hl: tgKey === 'MAX' });
     html += `</tbody></table></div>`;
     // Danh sách lô được cộng vào "Đã nhập"
