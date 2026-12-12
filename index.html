@@ -14,6 +14,10 @@
       --green-soft: #f0fdf4;
       --amber: #b45309;
       --amber-bg: #fef3c7;
+      --orange: #c2410c;
+      --orange-bg: #ffedd5;
+      --blue: #1d4ed8;
+      --blue-bg: #dbeafe;
       --red: #b91c1c;
       --red-bg: #fee2e2;
       --border: #d1d5db;
@@ -49,51 +53,72 @@
       box-shadow: 0 1px 4px rgba(0,0,0,0.07); border: 1px solid #e5e7eb;
     }
     .card-title { font-size: 1.05rem; font-weight: 800; color: var(--green-dark); margin: 0 0 12px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
-    label { display: block; font-size: 0.85rem; font-weight: 700; color: #374151; margin-bottom: 5px; }
+    label { display: block; font-size: 0.84rem; font-weight: 700; color: #374151; margin-bottom: 5px; }
     input, select, textarea {
-      width: 100%; padding: 11px 12px; font-size: 1rem; border: 1.5px solid var(--border);
+      width: 100%; padding: 10px 12px; font-size: 1rem; border: 1.5px solid var(--border);
       border-radius: 8px; background: #fff; color: var(--text); font-weight: 600;
     }
     input:focus, select:focus { outline: none; border-color: var(--green-main); background: #fcfffd; }
     .num-big { font-size: 1.12rem; font-weight: 800; color: var(--green-dark); }
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 12px 18px; border-radius: 9px; border: none; font-size: 0.96rem;
+      padding: 11px 16px; border-radius: 9px; border: none; font-size: 0.94rem;
       font-weight: 800; cursor: pointer; transition: 0.15s;
     }
     .btn-green { background: var(--green-main); color: #fff; }
     .btn-green:hover { background: var(--green-dark); }
     .btn-outline { background: #fff; color: var(--green-main); border: 2px solid var(--green-main); }
     .btn-amber { background: var(--amber); color: #fff; }
-    .btn-red { background: var(--red-bg); color: var(--red); padding: 8px 12px; font-size: 0.85rem; }
+    .btn-red { background: var(--red-bg); color: var(--red); padding: 7px 12px; font-size: 0.83rem; }
     .btn-block { width: 100%; padding: 14px; font-size: 1.05rem; }
-    .stat-box { background: var(--green-soft); border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px; }
-    .stat-label { font-size: 0.82rem; color: var(--muted); font-weight: 700; }
-    .stat-val { font-size: 1.35rem; font-weight: 900; color: var(--green-dark); margin-top: 4px; }
-    .pallet-row {
-      background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px;
-      padding: 12px; margin-bottom: 10px;
+
+    /* Nút chọn nhanh Giống dưa & Hạng dưa trên từng Pallet */
+    .pill-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill-btn {
+      padding: 8px 13px; border-radius: 8px; border: 1.5px solid #d1d5db;
+      background: #fff; color: #374151; font-weight: 800; font-size: 0.88rem; cursor: pointer;
     }
-    .pallet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 800; color: var(--green-dark); }
+    .pill-btn.active-grade { background: var(--green-main); color: #fff; border-color: var(--green-main); }
+    .pill-btn.active-melon-0 { background: var(--orange); color: #fff; border-color: var(--orange); }
+    .pill-btn.active-melon-1 { background: #ca8a04; color: #fff; border-color: #ca8a04; }
+    .pill-btn.active-melon-2 { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    .melon-card { border-radius: 12px; padding: 14px; border: 2px solid #e5e7eb; background: #fff; }
+    .melon-card.m-0 { border-color: #fdba74; background: #fffaf5; }
+    .melon-card.m-1 { border-color: #fde047; background: #fefce8; }
+    .melon-card.m-2 { border-color: #93c5fd; background: #eff6ff; }
+
+    .grade-chip- breakdown { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #d1d5db; }
+    .stat-box { background: var(--green-soft); border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px; }
+    .stat-label { font-size: 0.8rem; color: var(--muted); font-weight: 700; }
+    .stat-val { font-size: 1.3rem; font-weight: 900; color: var(--green-dark); margin-top: 4px; }
+    .pallet-row {
+      background: #f9fafb; border: 1.5px solid #d1d5db; border-radius: 11px;
+      padding: 13px; margin-bottom: 12px;
+    }
+    .pallet-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #e5e7eb;
+      flex-wrap: wrap; gap: 8px;
+    }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     th, td { padding: 10px 8px; border-bottom: 1px solid #e5e7eb; text-align: left; }
     th { background: #f3f4f6; font-weight: 800; color: #374151; white-space: nowrap; }
     .right { text-align: right; }
-    .tag { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; }
-    .tag-green { background: var(--green-light); color: var(--green-dark); }
-    .tag-amber { background: var(--amber-bg); color: var(--amber); }
+    .tag { display: inline-block; padding: 4px 9px; border-radius: 6px; font-size: 0.8rem; font-weight: 800; }
+    .tag-g1 { background: var(--green-light); color: var(--green-dark); }
+    .tag-g2 { background: var(--blue-bg); color: var(--blue); }
+    .tag-g3 { background: var(--amber-bg); color: var(--amber); }
+    .tag-g4 { background: var(--orange-bg); color: var(--orange); }
     .tag-red { background: var(--red-bg); color: var(--red); }
     .alert { padding: 12px 14px; border-radius: 10px; margin-bottom: 14px; font-weight: 700; font-size: 0.92rem; }
     .alert-err { background: var(--red-bg); color: var(--red); border: 1px solid #fca5a5; }
     .alert-ok { background: var(--green-light); color: var(--green-dark); border: 1px solid #86efac; }
-    .lot-check-item {
-      border: 1.5px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px;
-      background: #fff;
-    }
+    .lot-check-item { border: 1.5px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; background: #fff; }
     .lot-check-item.selected { border-color: var(--green-main); background: var(--green-soft); }
     .summary-bar {
       background: var(--green-dark); color: #fff; border-radius: 10px; padding: 14px;
@@ -101,6 +126,10 @@
     }
     .summary-item span { display: block; font-size: 0.8rem; opacity: 0.85; }
     .summary-item strong { font-size: 1.25rem; }
+    .melon-section-header {
+      padding: 9px 12px; border-radius: 8px; font-weight: 900; font-size: 0.96rem;
+      margin: 14px 0 8px 0; display: flex; justify-content: space-between; align-items: center;
+    }
   </style>
 </head>
 <body>
@@ -125,13 +154,13 @@
 <div class="container">
   <div id="msgBox"></div>
 
-  <!-- TAB 1: TỒN KHO HIỆN TẠI -->
+  <!-- TAB 1: TỒN KHO HIỆN TẠI (TÁCH RÕ TỪNG GIỐNG DƯA & TỪNG HẠNG) -->
   <div id="tab-ton" class="tab-panel active">
     <div class="card">
       <div class="card-title">
-        <span>Tổng Hợp Tồn Kho Theo Giống Dưa</span>
-        <div style="display:flex; gap:8px;">
-          <button class="btn btn-outline" onclick="exportInventoryExcel()">📥 Xuất Excel Số Ký (Kho)</button>
+        <span>Tổng Hợp Tồn Kho (Tách Riêng Từng Giống Dưa & Hạng Dưa)</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-outline" onclick="exportInventoryExcel()">📥 Xuất Excel Số Ký</button>
           <button class="btn btn-green" onclick="loadAllData()">🔄 Làm mới</button>
         </div>
       </div>
@@ -139,22 +168,11 @@
     </div>
 
     <div class="card">
-      <div class="card-title">Ngăn 1: Tồn Thùng Giấy Chưa Làm (Tách theo từng Lô Nhà Vườn)</div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Mã Lô / Ngày</th>
-              <th>Nhà Vườn</th>
-              <th>Giống Dưa</th>
-              <th>Hạng</th>
-              <th class="right">Nhập Ban Đầu</th>
-              <th class="right">Tồn Hiện Tại</th>
-            </tr>
-          </thead>
-          <tbody id="tblTonLoThung"></tbody>
-        </table>
+      <div class="card-title">
+        <span>Ngăn 1: Tồn Thùng Giấy Chưa Làm (Phân Nhóm Theo Giống Dưa & Hạng)</span>
+        <div id="filterMelonBar" class="pill-group"></div>
       </div>
+      <div id="groupedTonLoContainer"></div>
     </div>
 
     <div class="card">
@@ -176,7 +194,7 @@
     </div>
 
     <div class="card">
-      <div class="card-title">Ngăn 3: Hàng Phụ Sau Sơ Chế (Hàng Xuống Loại Lưu Kho & Chờ Trả NCC)</div>
+      <div class="card-title">Ngăn 3: Hàng Phụ Sau Sơ Chế (Xuống Loại Lưu Kho & Chờ Trả NCC)</div>
       <div class="grid-2">
         <div>
           <label>Hàng Xuống Loại Kho Giữ Bán Kênh Khác</label>
@@ -200,36 +218,23 @@
     </div>
   </div>
 
-  <!-- TAB 2: CÂN NHẬP KHO -->
+  <!-- TAB 2: CÂN NHẬP KHO (CHỌN GIỐNG & HẠNG NGAY TRÊN TỪNG PALLET) -->
   <div id="tab-nhap" class="tab-panel">
     <div class="card">
-      <div class="card-title">1. Thông Tin Chuyến Xe Giao Hàng (Nhập 1 lần cho cả xe)</div>
-      <div class="grid-3">
+      <div class="card-title">1. Thông Tin Chuyến Xe Giao Hàng (Chỉ nhập 1 lần cho cả xe)</div>
+      <div class="grid-4">
         <div>
           <label>Ngày nhập kho</label>
           <input type="date" id="nhapNgay" />
         </div>
         <div>
           <label>Tên Nhà Vườn / Chủ Hàng</label>
-          <input type="text" id="nhapTenVuon" list="listNhaVuon" placeholder="Gõ hoặc chọn tên vườn..." onchange="autoFillTareBox()" />
+          <input type="text" id="nhapTenVuon" list="listNhaVuon" placeholder="VD: Tân Vũng Tàu..." onchange="autoFillTareBox()" />
           <datalist id="listNhaVuon"></datalist>
         </div>
         <div>
-          <label>Giống Dưa</label>
-          <select id="nhapLoaiDua"></select>
-        </div>
-        <div>
-          <label>Hạng Dưa Lúc Nhập</label>
-          <select id="nhapHangDua">
-            <option value="Loại 1">Loại 1</option>
-            <option value="Loại 2">Loại 2</option>
-            <option value="Loại 3">Loại 3</option>
-            <option value="Hàng Xô">Hàng Xô</option>
-          </select>
-        </div>
-        <div>
-          <label>Cân nặng 1 VỎ THÙNG GIẤY (kg)</label>
-          <input type="number" step="0.01" inputmode="decimal" id="nhapKyVoThung" class="num-big" value="0.9" oninput="recalcNhapPallets()" />
+          <label>Cân nặng 1 VỎ THÙNG mặc định của xe (kg)</label>
+          <input type="number" step="0.01" inputmode="decimal" id="nhapKyVoThung" class="num-big" value="0.9" oninput="syncDefaultBoxTare(this.value)" />
         </div>
         <div>
           <label>Ghi chú chuyến xe (nếu có)</label>
@@ -240,27 +245,46 @@
 
     <div class="card">
       <div class="card-title">
-        <span>2. Danh Sách Pallet Của Xe (Mỗi pallet dưới 20 thùng)</span>
-        <button class="btn btn-outline" onclick="addNhapPalletRow()">+ Thêm Pallet</button>
+        <span>2. Cân Từng Pallet Của Xe (Chọn Giống Dưa & Hạng Dưa ngay trên từng Pallet)</span>
+        <button class="btn btn-green" onclick="addNhapPalletRow()">+ Thêm Pallet Tiếp Theo</button>
       </div>
+      <p style="margin:0 0 12px 0;font-size:0.86rem;color:var(--muted);">
+        💡 Cùng 1 chuyến xe có nhiều giống dưa hoặc nhiều hạng (Loại 1, Loại 2, Loại 3...) cứ bấm <strong>+ Thêm Pallet</strong> và chạm đổi hạng ngay trên pallet đó. Khi bấm Lưu, máy sẽ tự tách riêng từng lô rõ ràng.
+      </p>
+
       <div id="nhapPalletList"></div>
 
-      <div class="summary-bar">
-        <div class="summary-item"><span>Tổng số Pallet</span><strong id="sumNhapPallet">0</strong></div>
-        <div class="summary-item"><span>Tổng số Thùng</span><strong id="sumNhapThung">0 thùng</strong></div>
-        <div class="summary-item"><span>Tổng Cân Sàn</span><strong id="sumNhapGross">0.0 kg</strong></div>
-        <div class="summary-item"><span>Trừ Pallet + Vỏ Thùng</span><strong id="sumNhapTare">0.0 kg</strong></div>
-        <div class="summary-item"><span>KÝ DƯA THỰC NHẬP</span><strong id="sumNhapNet" style="color:#86efac;font-size:1.45rem;">0.0 kg</strong></div>
+      <div style="margin: 12px 0;">
+        <button class="btn btn-outline btn-block" onclick="addNhapPalletRow()">+ Thêm Pallet Tiếp Theo (Tự giữ Giống & Hạng của pallet trên)</button>
       </div>
 
-      <button class="btn btn-green btn-block" onclick="savePhieuNhap()">💾 LƯU PHIẾU CÂN NHẬP KHO</button>
+      <!-- BẢNG TỰ TÁCH LÔ THEO GIỐNG & HẠNG CỦA CHUYẾN XE -->
+      <div class="stat-box" style="margin-top:14px;background:#f8fafc;border-color:#cbd5e1;">
+        <div class="stat-label" style="margin-bottom:8px;color:#0f172a;">📋 BẢNG TỰ TÁCH LÔ THEO GIỐNG DƯA & HẠNG CỦA XE NÀY:</div>
+        <div id="nhapGroupPreview" style="font-size:0.92rem;">Chưa có số cân pallet.</div>
+      </div>
+
+      <div class="summary-bar">
+        <div class="summary-item"><span>Tổng Pallet cả xe</span><strong id="sumNhapPallet">0</strong></div>
+        <div class="summary-item"><span>Tổng Thùng cả xe</span><strong id="sumNhapThung">0 thùng</strong></div>
+        <div class="summary-item"><span>Tổng Cân Sàn</span><strong id="sumNhapGross">0.0 kg</strong></div>
+        <div class="summary-item"><span>Trừ Pallet + Vỏ Thùng</span><strong id="sumNhapTare">0.0 kg</strong></div>
+        <div class="summary-item"><span>TỔNG KÝ DƯA CẢ XE</span><strong id="sumNhapNet" style="color:#86efac;font-size:1.45rem;">0.0 kg</strong></div>
+      </div>
+
+      <button class="btn btn-green btn-block" onclick="savePhieuNhap()">💾 LƯU TOÀN BỘ CHUYẾN XE (TỰ TÁCH LÔ THEO GIỐNG & HẠNG)</button>
     </div>
   </div>
 
-  <!-- TAB 3: SƠ CHẾ PO (TRỘN NHIỀU VƯỜN & NHIỀU LOẠI) -->
+  <!-- TAB 3: SƠ CHẾ PO -->
   <div id="tab-soche" class="tab-panel">
     <div class="card">
-      <div class="card-title">Bước 1: Thông Tin Đơn PO & Mức Trừ Rổ</div>
+      <div class="card-title">Bước 1: Chọn Giống Dưa Làm PO & Mức Trừ Rổ</div>
+      <div style="margin-bottom:12px;">
+        <label>Chạm chọn Giống Dưa đưa vào sơ chế PO</label>
+        <div id="scMelonPills" class="pill-group"></div>
+        <input type="hidden" id="scLoaiDua" />
+      </div>
       <div class="grid-4">
         <div>
           <label>Ngày sơ chế</label>
@@ -268,15 +292,11 @@
         </div>
         <div>
           <label>Mã PO / Đợt làm hàng</label>
-          <input type="text" id="scMaPO" placeholder="VD: PO-BHX-1212" />
+          <input type="text" id="scMaPO" placeholder="VD: PO-1212" />
         </div>
         <div>
           <label>Tên Khách Hàng PO</label>
           <input type="text" id="scKhachPO" placeholder="VD: Khách Siêu Thị / Tỉnh..." />
-        </div>
-        <div>
-          <label>Chọn Giống Dưa Sơ Chế</label>
-          <select id="scLoaiDua" onchange="renderScSourceLots()"></select>
         </div>
         <div>
           <label>Mức trừ 1 Rổ Nhựa (kg)</label>
@@ -286,8 +306,8 @@
     </div>
 
     <div class="card">
-      <div class="card-title">Bước 2: Chọn Các Lô Nhà Vườn Đưa Vào Trộn Chung Cho PO</div>
-      <p style="margin-top:0;font-size:0.86rem;color:var(--muted);">Tích chọn 1 hoặc nhiều lô (khác vườn, khác hạng Loại 1 / Loại 2 đều trộn chung được). Máy tự tính tỷ lệ % đóng góp của từng lô.</p>
+      <div class="card-title">Bước 2: Tích Chọn Các Lô Nhà Vườn & Hạng Dưa Trộn Chung Vào PO</div>
+      <p style="margin-top:0;font-size:0.86rem;color:var(--muted);">Tích chọn tự do nhiều vườn, nhiều hạng (Loại 1 trộn chung Loại 2...) của giống dưa đang chọn.</p>
       <div id="scSourceLotsBox"></div>
       <div class="stat-box" style="margin-top:10px;">
         <div class="stat-label">TỔNG ĐẦU VÀO ĐƯA LÊN BÀN SƠ CHẾ</div>
@@ -310,7 +330,6 @@
     <div class="card">
       <div class="card-title">Bước 4: Cân Trả NCC • Hàng Xuống Loại • Dưa Test Hub • Hư Huỷ</div>
 
-      <!-- Mục 2: Trả NCC đúng loại -->
       <div style="border-bottom:1px solid #e5e7eb; padding-bottom:14px; margin-bottom:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
           <strong>2. Trả NCC (Nhập loại nào trả đúng loại đó)</strong>
@@ -319,7 +338,6 @@
         <div id="listScTraNCC"></div>
       </div>
 
-      <!-- Mục 3: Hàng xuống loại -->
       <div style="border-bottom:1px solid #e5e7eb; padding-bottom:14px; margin-bottom:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
           <strong>3. Hàng Xuống Loại / Đứt Cuống (Vẫn bán được)</strong>
@@ -328,7 +346,6 @@
         <div id="listScXuongLoai"></div>
       </div>
 
-      <!-- Mục 4: Dưa test Hub -->
       <div style="border-bottom:1px solid #e5e7eb; padding-bottom:14px; margin-bottom:14px;">
         <strong>4. Dưa Test Cho Các Hub (1 Kho / Hub = 2 trái — Tính vào Chi phí PO cuối tháng)</strong>
         <div class="grid-3" style="margin-top:8px;">
@@ -347,7 +364,6 @@
         </div>
       </div>
 
-      <!-- Mục 5: Dưa hư gãy cuống huỷ -->
       <div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
           <strong>5. Dưa Hư / Gãy Cuống / Huỷ Bỏ</strong>
@@ -356,7 +372,6 @@
         <div id="listScHuHuy"></div>
       </div>
 
-      <!-- Tổng kết 6 mục & Hao hụt tự nhiên -->
       <div class="summary-bar" style="margin-top:18px;">
         <div class="summary-item"><span>Đầu vào trộn</span><strong id="sumScIn">0.0 kg</strong></div>
         <div class="summary-item"><span>1. Thành phẩm</span><strong id="sumScTp">0.0 kg</strong></div>
@@ -430,7 +445,7 @@
   <!-- TAB 5: QUẢN LÝ GIÁ, BÁO CÁO LÃI LỖ (KHÓA PIN) & CÀI ĐẶT -->
   <div id="tab-quanly" class="tab-panel">
     <div class="card">
-      <div class="card-title">Cài Đặt Kho Hằng Ngày (Giống Dưa & Ký Rổ Mặc Định)</div>
+      <div class="card-title">Cài Đặt Giống Dưa • Hạng Dưa • Ký Rổ Mặc Định</div>
       <div class="grid-3">
         <div>
           <label>Mức trừ 1 Rổ Nhựa Mặc Định (kg)</label>
@@ -440,23 +455,27 @@
           </div>
         </div>
         <div>
-          <label>Thêm Giống Dưa Mới Vào Kho</label>
+          <label>Thêm Giống Dưa Mới</label>
           <div style="display:flex;gap:8px;">
             <input type="text" id="cfgTenDuaMoi" placeholder="VD: Dưa lưới TL3..." />
             <button class="btn btn-outline" onclick="addNewMelonType()">+ Thêm</button>
           </div>
+          <div id="cfgListDua" style="margin-top:8px;"></div>
         </div>
         <div>
-          <label>Các giống dưa đang hoạt động</label>
-          <div id="cfgListDua" style="padding-top:8px;"></div>
+          <label>Thêm Hạng Dưa Mới (Nút bấm lúc cân)</label>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="cfgTenHangMoi" placeholder="VD: Loại F, Hàng Đẹp..." />
+            <button class="btn btn-outline" onclick="addNewGradeType()">+ Thêm</button>
+          </div>
+          <div id="cfgListHang" style="margin-top:8px;"></div>
         </div>
       </div>
     </div>
 
-    <!-- KHU VỰC KHÓA MÃ PIN -->
     <div id="pinLockCard" class="card">
       <div class="card-title">🔒 Khu Vực Quản Lý Giá & Báo Cáo Lãi / Lỗ Cuối Tháng</div>
-      <p style="margin-top:0;color:var(--muted);font-size:0.9rem;">Nhập mã PIN quản lý để điền đơn giá mua nhà vườn, giá bán PO, xem chi phí Dưa Test Hub và tải file Excel Lãi Lỗ 3 bảng. (Mã PIN mặc định ban đầu: <strong>1234</strong>)</p>
+      <p style="margin-top:0;color:var(--muted);font-size:0.9rem;">Nhập mã PIN quản lý để điền đơn giá mua nhà vườn, giá bán PO, xem chi phí Dưa Test Hub và tải file Excel Lãi Lỗ 3 bảng. (Mã PIN mặc định: <strong>1234</strong>)</p>
       <div style="display:flex;gap:10px;max-width:360px;">
         <input type="password" inputmode="numeric" id="inputPin" placeholder="Nhập mã PIN..." />
         <button class="btn btn-green" onclick="unlockAdminPanel()">Mở Khóa</button>
@@ -477,19 +496,20 @@
       </div>
 
       <div class="card">
-        <div class="card-title">1. Điền Đơn Giá Mua Nhà Vườn & Đối Chiếu Chất Lượng Từng Lô</div>
+        <div class="card-title">1. Điền Đơn Giá Mua Nhà Vườn & Đối Chiếu Từng Lô (Theo Giống & Hạng)</div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>Mã Lô / Ngày</th>
-                <th>Nhà Vườn (Hạng)</th>
+                <th>Nhà Vườn</th>
+                <th>Giống Dưa & Hạng</th>
                 <th class="right">Ký Nhập</th>
-                <th class="right">Trả NCC (Đúng loại)</th>
+                <th class="right">Trả NCC</th>
                 <th class="right">Ký Thực Mua</th>
-                <th class="right">Hư Huỷ + Hao Hụt</th>
+                <th class="right">Hư + Hao</th>
                 <th class="right">Đơn Giá Mua (đ/kg)</th>
-                <th class="right">Thành Tiền Trả Vườn</th>
+                <th class="right">Thành Tiền</th>
               </tr>
             </thead>
             <tbody id="tblAdminLoNhap"></tbody>
@@ -522,7 +542,6 @@
 </div>
 
 <script>
-  // KẾT NỐI SUPABASE ĐÃ GẮN SẴN CỦA BẠN
   const SUPABASE_URL = 'https://tbbicihaaubszdbdkfia.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_W0iCEofkjeARdUhjB9h8WQ_P5rDTtLp';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -531,6 +550,8 @@
     kyRoMacDinh: 1.6,
     maPin: '1234',
     adminUnlocked: false,
+    filterMelonTon: 'ALL',
+    hangDuaList: ['Loại 1', 'Loại 2', 'Loại 3', 'Loại F', 'Hàng Xô'],
     loaiDua: [],
     nhaVuon: [],
     loNhap: [],
@@ -545,19 +566,34 @@
   let scTpPallets = [];
   let scSubRows = { TRA_NCC: [], XUONG_LOAI: [], HU_HUY: [] };
 
-  function todayStr() {
-    return new Date().toISOString().slice(0, 10);
+  function todayStr() { return new Date().toISOString().slice(0, 10); }
+  function fmtNum(n, d = 1) { return Number(n || 0).toLocaleString('vi-VN', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function fmtMoney(n) { return Math.round(Number(n || 0)).toLocaleString('vi-VN') + ' đ'; }
+
+  function gradeTagClass(hang) {
+    const h = (hang || '').toLowerCase();
+    if (h.includes('1') || h === 'i') return 'tag-g1';
+    if (h.includes('2') || h === 'ii') return 'tag-g2';
+    if (h.includes('3') || h === 'iii') return 'tag-g3';
+    return 'tag-g4';
   }
-  function fmtNum(n, d = 1) {
-    return Number(n || 0).toLocaleString('vi-VN', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+  function melonIndex(tenLoai) {
+    const idx = state.loaiDua.findIndex(d => d.ten_loai === tenLoai);
+    return idx >= 0 ? (idx % 3) : 0;
   }
-  function fmtMoney(n) {
-    return Math.round(Number(n || 0)).toLocaleString('vi-VN') + ' đ';
+
+  function melonHeaderStyle(tenLoai) {
+    const idx = melonIndex(tenLoai);
+    if (idx === 0) return 'background:#ffedd5;color:#9a3412;border:1px solid #fdba74;';
+    if (idx === 1) return 'background:#fef9c3;color:#854d0e;border:1px solid #fde047;';
+    return 'background:#dbeafe;color:#1e40af;border:1px solid #93c5fd;';
   }
+
   function showMsg(text, isErr = false) {
     const box = document.getElementById('msgBox');
     box.innerHTML = `<div class="alert ${isErr ? 'alert-err' : 'alert-ok'}">${text}</div>`;
-    setTimeout(() => { box.innerHTML = ''; }, 6000);
+    setTimeout(() => { box.innerHTML = ''; }, 6500);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -567,7 +603,8 @@
     document.getElementById(id).classList.add('active');
     const idx = ['tab-ton','tab-nhap','tab-soche','tab-xuat','tab-quanly'].indexOf(id);
     if (idx >= 0) document.querySelectorAll('.tab-btn')[idx].classList.add('active');
-    if (id === 'tab-soche') renderScSourceLots();
+    if (id === 'tab-nhap') renderNhapPallets();
+    if (id === 'tab-soche') { renderScMelonPills(); renderScSourceLots(); }
     if (id === 'tab-xuat') renderXuatSourceOptions();
     if (id === 'tab-quanly' && state.adminUnlocked) renderFinanceReport();
   }
@@ -591,6 +628,12 @@
       (rCfg.data || []).forEach(row => {
         if (row.ma_cai_dat === 'KY_RO_MAC_DINH') state.kyRoMacDinh = parseFloat(row.gia_tri) || 1.6;
         if (row.ma_cai_dat === 'MA_PIN_QUAN_LY') state.maPin = row.gia_tri || '1234';
+        if (row.ma_cai_dat === 'DANH_SACH_HANG_DUA' && row.gia_tri) {
+          try {
+            const parsed = JSON.parse(row.gia_tri);
+            if (Array.isArray(parsed) && parsed.length) state.hangDuaList = parsed;
+          } catch (_) {}
+        }
       });
 
       state.loaiDua = rDua.data || [];
@@ -604,74 +647,184 @@
       document.getElementById('cfgKyRo').value = state.kyRoMacDinh;
       document.getElementById('scKyRo').value = state.kyRoMacDinh;
 
+      if (!document.getElementById('scLoaiDua').value && state.loaiDua.length) {
+        document.getElementById('scLoaiDua').value = state.loaiDua[0].ten_loai;
+      }
+
+      // Đảm bảo các pallet đang mở có sẵn giống dưa mặc định
+      const defaultMelon = state.loaiDua[0] ? state.loaiDua[0].ten_loai : 'Dưa tròn ruột cam';
+      const defaultGrade = state.hangDuaList[0] || 'Loại 1';
+      const defaultBox = parseFloat(document.getElementById('nhapKyVoThung').value) || 0.9;
+      if (!nhapPallets.length) {
+        nhapPallets = [{ loai_dua: defaultMelon, hang_dua: defaultGrade, ky_vo: defaultBox, can_tong: '', can_pallet: '', so_thung: '' }];
+      } else {
+        nhapPallets.forEach(p => {
+          if (!p.loai_dua) p.loai_dua = defaultMelon;
+          if (!p.hang_dua) p.hang_dua = defaultGrade;
+          if (p.ky_vo === undefined) p.ky_vo = defaultBox;
+        });
+      }
+
       badge.textContent = '🟢 Đã kết nối Supabase';
       renderDropdowns();
       renderInventoryTab();
+      renderNhapPallets();
+      renderScMelonPills();
       renderScSourceLots();
       renderXuatSourceOptions();
       renderLichSuXuat();
       if (state.adminUnlocked) renderFinanceReport();
     } catch (err) {
-      badge.textContent = '🔴 Chưa thấy bảng dữ liệu';
-      showMsg('Chưa tìm thấy 9 bảng trên Supabase. Bạn hãy vào mục SQL Editor trên Supabase dán đoạn lệnh tạo bảng và bấm Run trước nhé! (' + (err.message || '') + ')', true);
+      badge.textContent = '🔴 Lỗi kết nối dữ liệu';
+      showMsg('Không tải được dữ liệu Supabase: ' + (err.message || ''), true);
     }
   }
 
   function renderDropdowns() {
-    const duaOpts = state.loaiDua.map(d => `<option value="${d.ten_loai}">${d.ten_loai}</option>`).join('');
-    document.getElementById('nhapLoaiDua').innerHTML = duaOpts;
-    document.getElementById('scLoaiDua').innerHTML = duaOpts;
     document.getElementById('listNhaVuon').innerHTML = state.nhaVuon.map(v => `<option value="${v.ten_vuon}">`).join('');
-    document.getElementById('cfgListDua').innerHTML = state.loaiDua.map(d => `<span class="tag tag-green" style="margin:2px;">${d.ten_loai}</span>`).join(' ');
+    document.getElementById('cfgListDua').innerHTML = state.loaiDua.map((d, i) =>
+      `<span class="tag" style="${melonHeaderStyle(d.ten_loai)} margin:2px;">${d.ten_loai}</span>`
+    ).join(' ');
+    document.getElementById('cfgListHang').innerHTML = state.hangDuaList.map(h =>
+      `<span class="tag ${gradeTagClass(h)}" style="margin:2px;">${h} <span style="cursor:pointer;margin-left:4px;" onclick="removeGradeType('${h}')" title="Xoá hạng này">×</span></span>`
+    ).join(' ');
   }
 
-  // ================= TAB 1: TỒN KHO =================
+  // ================= TAB 1: TỒN KHO (PHÂN TÁCH RÕ GIỐNG DƯA & HẠNG DƯA) =================
+  function setFilterMelonTon(val) {
+    state.filterMelonTon = val;
+    renderInventoryTab();
+  }
+
   function renderInventoryTab() {
     const byMelon = {};
     state.loaiDua.forEach(d => {
-      byMelon[d.ten_loai] = { thung: 0, kyTho: 0, roTp: 0, kyTp: 0, kyXl: 0 };
+      byMelon[d.ten_loai] = { thung: 0, kyTho: 0, roTp: 0, kyTp: 0, kyXl: 0, byGrade: {} };
     });
+
     state.loNhap.forEach(l => {
-      if (!byMelon[l.loai_dua]) byMelon[l.loai_dua] = { thung: 0, kyTho: 0, roTp: 0, kyTp: 0, kyXl: 0 };
-      byMelon[l.loai_dua].thung += Number(l.ton_so_thung || 0);
-      byMelon[l.loai_dua].kyTho += Number(l.ton_ky_thuc || 0);
+      if (!byMelon[l.loai_dua]) byMelon[l.loai_dua] = { thung: 0, kyTho: 0, roTp: 0, kyTp: 0, kyXl: 0, byGrade: {} };
+      const th = Number(l.ton_so_thung || 0);
+      const ky = Number(l.ton_ky_thuc || 0);
+      byMelon[l.loai_dua].thung += th;
+      byMelon[l.loai_dua].kyTho += ky;
+      if (ky > 0.05) {
+        if (!byMelon[l.loai_dua].byGrade[l.hang_dua]) byMelon[l.loai_dua].byGrade[l.hang_dua] = { thung: 0, ky: 0 };
+        byMelon[l.loai_dua].byGrade[l.hang_dua].thung += th;
+        byMelon[l.loai_dua].byGrade[l.hang_dua].ky += ky;
+      }
     });
+
     state.phieuSoChe.forEach(p => {
-      if (!byMelon[p.loai_dua]) byMelon[p.loai_dua] = { thung: 0, kyTho: 0, roTp: 0, kyTp: 0, kyXl: 0 };
+      if (!byMelon[p.loai_dua]) byMelon[p.loai_dua] = { thung: 0, kyTho: 0, roTp: 0, kyTp: 0, kyXl: 0, byGrade: {} };
       byMelon[p.loai_dua].roTp += Number(p.ton_so_ro_thanh_pham || 0);
       byMelon[p.loai_dua].kyTp += Number(p.ton_ky_thanh_pham || 0);
       byMelon[p.loai_dua].kyXl += Number(p.ton_ky_xuong_loai || 0);
     });
 
-    document.getElementById('summaryByMelon').innerHTML = Object.entries(byMelon).map(([ten, v]) => `
-      <div class="stat-box">
-        <div style="font-size:1.05rem;font-weight:900;color:var(--green-dark);margin-bottom:8px;">🍈 ${ten}</div>
-        <div class="grid-3">
-          <div><div class="stat-label">Tồn Thùng Giấy</div><div style="font-weight:900;font-size:1.1rem;">${fmtNum(v.kyTho)} kg</div><div style="font-size:0.8rem;color:var(--muted);">${v.thung} thùng</div></div>
-          <div><div class="stat-label">Tồn Thành Phẩm Rổ</div><div style="font-weight:900;font-size:1.1rem;color:var(--green-main);">${fmtNum(v.kyTp)} kg</div><div style="font-size:0.8rem;color:var(--muted);">${v.roTp} rổ</div></div>
-          <div><div class="stat-label">Tồn Xuống Loại</div><div style="font-weight:900;font-size:1.1rem;color:var(--amber);">${fmtNum(v.kyXl)} kg</div></div>
-        </div>
-      </div>
-    `).join('');
+    document.getElementById('summaryByMelon').innerHTML = Object.entries(byMelon).map(([ten, v]) => {
+      const mIdx = melonIndex(ten);
+      const gradeHtml = Object.entries(v.byGrade).map(([hang, g]) =>
+        `<span class="tag ${gradeTagClass(hang)}">${hang}: ${g.thung} thùng (${fmtNum(g.ky)} kg)</span>`
+      ).join(' ') || '<span style="font-size:0.82rem;color:var(--muted);">Chưa có thùng giấy tồn</span>';
 
+      return `
+        <div class="melon-card m-${mIdx}">
+          <div style="font-size:1.1rem;font-weight:900;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
+            <span>🍈 ${ten}</span>
+          </div>
+          <div class="grid-3">
+            <div>
+              <div class="stat-label">1. Tồn Thùng Giấy</div>
+              <div style="font-weight:900;font-size:1.15rem;">${fmtNum(v.kyTho)} kg</div>
+              <div style="font-size:0.82rem;color:var(--muted);">${v.thung} thùng</div>
+            </div>
+            <div>
+              <div class="stat-label">2. Thành Phẩm Rổ</div>
+              <div style="font-weight:900;font-size:1.15rem;color:var(--green-main);">${fmtNum(v.kyTp)} kg</div>
+              <div style="font-size:0.82rem;color:var(--muted);">${v.roTp} rổ</div>
+            </div>
+            <div>
+              <div class="stat-label">3. Hàng Xuống Loại</div>
+              <div style="font-weight:900;font-size:1.15rem;color:var(--amber);">${fmtNum(v.kyXl)} kg</div>
+            </div>
+          </div>
+          <div style="margin-top:10px;padding-top:8px;border-top:1px dashed #cbd5e1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            <small style="font-weight:700;color:#475569;">Chi tiết hạng tồn:</small> ${gradeHtml}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // Thanh lọc giống dưa ở Ngăn 1
+    const melonNames = Object.keys(byMelon);
+    document.getElementById('filterMelonBar').innerHTML =
+      `<button class="pill-btn ${state.filterMelonTon === 'ALL' ? 'active-grade' : ''}" onclick="setFilterMelonTon('ALL')">Tất cả giống (${state.loNhap.filter(l => Number(l.ton_ky_thuc) > 0.05).length} lô)</button>` +
+      melonNames.map(ten => {
+        const cnt = state.loNhap.filter(l => l.loai_dua === ten && Number(l.ton_ky_thuc) > 0.05).length;
+        const activeCls = state.filterMelonTon === ten ? `active-melon-${melonIndex(ten)}` : '';
+        return `<button class="pill-btn ${activeCls}" onclick="setFilterMelonTon('${ten}')">${ten} (${cnt} lô)</button>`;
+      }).join('');
+
+    // Bảng Ngăn 1 tách riêng từng khung cho mỗi Giống Dưa
     const activeLots = state.loNhap.filter(l => Number(l.ton_ky_thuc) > 0.05);
-    document.getElementById('tblTonLoThung').innerHTML = activeLots.length ? activeLots.map(l => `
-      <tr>
-        <td><strong>${l.ma_lo_hien_thi}</strong><br><small>${l.ngay_nhap}</small></td>
-        <td>${l.ten_vuon}</td>
-        <td>${l.loai_dua}</td>
-        <td><span class="tag tag-green">${l.hang_dua}</span></td>
-        <td class="right">${l.tong_so_thung} thùng / ${fmtNum(l.tong_ky_thuc)} kg</td>
-        <td class="right"><strong>${l.ton_so_thung} thùng / ${fmtNum(l.ton_ky_thuc)} kg</strong></td>
-      </tr>
-    `).join('') : '<tr><td colspan="6">Hiện không có lô thùng giấy nào đang tồn.</td></tr>';
+    const targetMelons = state.filterMelonTon === 'ALL' ? melonNames : [state.filterMelonTon];
+    let groupedHtml = '';
+
+    targetMelons.forEach(ten => {
+      const lotsOfMelon = activeLots.filter(l => l.loai_dua === ten);
+      if (!lotsOfMelon.length && state.filterMelonTon === 'ALL') return;
+      const totalKg = lotsOfMelon.reduce((s, x) => s + Number(x.ton_ky_thuc), 0);
+      const totalBox = lotsOfMelon.reduce((s, x) => s + Number(x.ton_so_thung), 0);
+
+      groupedHtml += `
+        <div class="melon-section-header" style="${melonHeaderStyle(ten)}">
+          <span>🍈 ${ten.toUpperCase()}</span>
+          <span>Tổng tồn: ${totalBox} thùng — ${fmtNum(totalKg)} kg</span>
+        </div>
+        <div class="table-wrap" style="margin-bottom:14px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Ngày / Mã Lô</th>
+                <th>Nhà Vườn</th>
+                <th>Hạng Dưa</th>
+                <th class="right">Vỏ Thùng</th>
+                <th class="right">Nhập Ban Đầu</th>
+                <th class="right">Tồn Hiện Tại</th>
+                <th class="right">Xoá nhầm</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${lotsOfMelon.length ? lotsOfMelon.map(l => `
+                <tr>
+                  <td><strong>${l.ma_lo_hien_thi}</strong><br><small>${l.ngay_nhap}</small></td>
+                  <td><strong>${l.ten_vuon}</strong></td>
+                  <td><span class="tag ${gradeTagClass(l.hang_dua)}">${l.hang_dua}</span></td>
+                  <td class="right">${l.ky_vo_thung} kg</td>
+                  <td class="right">${l.tong_so_thung} thùng / ${fmtNum(l.tong_ky_thuc)} kg</td>
+                  <td class="right"><strong>${l.ton_so_thung} thùng / ${fmtNum(l.ton_ky_thuc)} kg</strong></td>
+                  <td class="right">
+                    ${Number(l.ton_ky_thuc) === Number(l.tong_ky_thuc)
+                      ? `<button class="btn btn-red" style="padding:4px 8px;font-size:0.76rem;" onclick="deleteUnusedLot('${l.id}','${l.ma_lo_hien_thi}')">Xoá</button>`
+                      : '<small style="color:var(--muted);">Đã dùng</small>'}
+                  </td>
+                </tr>
+              `).join('') : '<tr><td colspan="7">Chưa có lô thùng giấy nào đang tồn cho giống dưa này.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      `;
+    });
+
+    document.getElementById('groupedTonLoContainer').innerHTML = groupedHtml || '<p style="color:var(--muted);">Hiện không có lô thùng giấy nào đang tồn kho.</p>';
 
     const activeTp = state.phieuSoChe.filter(p => Number(p.ton_ky_thanh_pham) > 0.05);
     document.getElementById('tblTonThanhPham').innerHTML = activeTp.length ? activeTp.map(p => `
       <tr>
         <td><strong>${p.ma_po}</strong><br><small>${p.ngay_so_che}</small></td>
         <td>${p.ten_khach_po || '-'}</td>
-        <td>${p.loai_dua}</td>
+        <td><span class="tag" style="${melonHeaderStyle(p.loai_dua)}">${p.loai_dua}</span></td>
         <td class="right">${p.ton_so_ro_thanh_pham} rổ</td>
         <td class="right"><strong>${fmtNum(p.ton_ky_thanh_pham)} kg</strong></td>
       </tr>
@@ -687,11 +840,19 @@
       const lo = state.loNhap.find(l => l.id === x.lo_nhap_id);
       return `<tr>
         <td>${lo ? lo.ma_lo_hien_thi : 'Theo mẻ PO'}</td>
-        <td><span class="tag tag-amber">${x.nhom_muc === 'TRA_NCC' ? 'Trả đúng loại' : 'Trả xuống loại'}</span></td>
+        <td><span class="tag tag-g3">${x.nhom_muc === 'TRA_NCC' ? 'Trả đúng loại' : 'Trả xuống loại'}</span></td>
         <td class="right"><strong>${fmtNum(x.ky_thuc)} kg</strong></td>
         <td><button class="btn btn-outline" style="padding:4px 8px;font-size:0.78rem;" onclick="markReturnedNCC('${x.id}')">Đã giao trả</button></td>
       </tr>`;
     }).join('') : '<tr><td colspan="4">Không có hàng chờ trả NCC.</td></tr>';
+  }
+
+  async function deleteUnusedLot(id, maLo) {
+    if (!confirm(`Bạn có chắc muốn xoá lô "${maLo}" vừa nhập nhầm / nhập thử không?`)) return;
+    const { error } = await db.from('kho_lo_nhap').delete().eq('id', id);
+    if (error) return showMsg('Không thể xoá lô này vì đã gắn với phiếu sơ chế: ' + error.message, true);
+    await loadAllData();
+    showMsg(`Đã xoá lô "${maLo}".`);
   }
 
   async function markReturnedNCC(id) {
@@ -699,18 +860,43 @@
     loadAllData();
   }
 
-  // ================= TAB 2: CÂN NHẬP KHO =================
+  // ================= TAB 2: CÂN NHẬP KHO (CHỌN GIỐNG & HẠNG TRÊN TỪNG PALLET) =================
   function autoFillTareBox() {
     const ten = document.getElementById('nhapTenVuon').value.trim();
     const found = state.nhaVuon.find(v => v.ten_vuon.toLowerCase() === ten.toLowerCase());
     if (found && Number(found.ky_vo_thung_gan_nhat) > 0) {
       document.getElementById('nhapKyVoThung').value = found.ky_vo_thung_gan_nhat;
-      recalcNhapPallets();
+      syncDefaultBoxTare(found.ky_vo_thung_gan_nhat);
     }
   }
 
+  function syncDefaultBoxTare(val) {
+    const num = parseFloat(val) || 0;
+    nhapPallets.forEach((p, i) => {
+      if (!p.customTare) {
+        p.ky_vo = num;
+        const inp = document.getElementById(`nhapPalVo_${i}`);
+        if (inp) inp.value = num;
+      }
+    });
+    recalcNhapPallets();
+  }
+
   function addNhapPalletRow() {
-    nhapPallets.push({ can_tong: '', can_pallet: '', so_thung: '' });
+    const last = nhapPallets[nhapPallets.length - 1];
+    const defaultMelon = last ? last.loai_dua : (state.loaiDua[0] ? state.loaiDua[0].ten_loai : 'Dưa tròn ruột cam');
+    const defaultGrade = last ? last.hang_dua : (state.hangDuaList[0] || 'Loại 1');
+    const defaultBox = last ? last.ky_vo : (parseFloat(document.getElementById('nhapKyVoThung').value) || 0.9);
+
+    nhapPallets.push({
+      loai_dua: defaultMelon,
+      hang_dua: defaultGrade,
+      ky_vo: defaultBox,
+      customTare: last ? !!last.customTare : false,
+      can_tong: '',
+      can_pallet: '',
+      so_thung: ''
+    });
     renderNhapPallets();
   }
 
@@ -719,34 +905,74 @@
     renderNhapPallets();
   }
 
+  function setPalletMelon(idx, tenLoai) {
+    nhapPallets[idx].loai_dua = tenLoai;
+    renderNhapPallets();
+  }
+
+  function setPalletGrade(idx, hang) {
+    nhapPallets[idx].hang_dua = hang;
+    renderNhapPallets();
+  }
+
   function renderNhapPallets() {
     const box = document.getElementById('nhapPalletList');
-    box.innerHTML = nhapPallets.map((p, i) => `
-      <div class="pallet-row">
-        <div class="pallet-head">
-          <span>Pallet #${i + 1}</span>
-          ${nhapPallets.length > 1 ? `<button class="btn btn-red" onclick="removeNhapPallet(${i})">Xoá</button>` : ''}
+    box.innerHTML = nhapPallets.map((p, i) => {
+      const melonBtns = state.loaiDua.map(d => {
+        const isAct = p.loai_dua === d.ten_loai;
+        const cls = isAct ? `active-melon-${melonIndex(d.ten_loai)}` : '';
+        return `<button type="button" class="pill-btn ${cls}" onclick="setPalletMelon(${i}, '${d.ten_loai}')">${d.ten_loai}</button>`;
+      }).join('');
+
+      const gradeBtns = state.hangDuaList.map(h => {
+        const isAct = p.hang_dua === h;
+        return `<button type="button" class="pill-btn ${isAct ? 'active-grade' : ''}" onclick="setPalletGrade(${i}, '${h}')">${h}</button>`;
+      }).join('');
+
+      return `
+        <div class="pallet-row">
+          <div class="pallet-head">
+            <span style="font-size:1.02rem;font-weight:900;color:var(--green-dark);">
+              Pallet #${i + 1} — <span style="color:#c2410c;">${p.loai_dua}</span> • <span class="tag ${gradeTagClass(p.hang_dua)}">${p.hang_dua}</span>
+            </span>
+            ${nhapPallets.length > 1 ? `<button type="button" class="btn btn-red" onclick="removeNhapPallet(${i})">Xoá Pallet</button>` : ''}
+          </div>
+
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div>
+              <label>Giống dưa của Pallet #${i + 1}</label>
+              <div class="pill-group">${melonBtns}</div>
+            </div>
+            <div>
+              <label>Chọn Hạng dưa của Pallet #${i + 1}</label>
+              <div class="pill-group">${gradeBtns}</div>
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <div>
+              <label>Cân tổng cả pallet (kg)</label>
+              <input type="number" step="0.01" inputmode="decimal" class="num-big" value="${p.can_tong}" oninput="updateNhapCell(${i},'can_tong',this.value)" placeholder="0.0" />
+            </div>
+            <div>
+              <label>Cân xác pallet (kg)</label>
+              <input type="number" step="0.01" inputmode="decimal" value="${p.can_pallet}" oninput="updateNhapCell(${i},'can_pallet',this.value)" placeholder="0.0" />
+            </div>
+            <div>
+              <label>Số thùng giấy (dưới 20)</label>
+              <input type="number" inputmode="numeric" value="${p.so_thung}" oninput="updateNhapCell(${i},'so_thung',this.value)" placeholder="0" />
+            </div>
+            <div>
+              <label>Vỏ 1 thùng (kg) & Ký thực</label>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <input type="number" step="0.01" inputmode="decimal" id="nhapPalVo_${i}" style="width:78px;padding:10px 6px;" value="${p.ky_vo}" title="Đổi riêng vỏ thùng cho pallet này nếu khác thùng mặc định" oninput="nhapPallets[${i}].ky_vo=this.value;nhapPallets[${i}].customTare=true;recalcNhapPallets();" />
+                <div id="nhapRowNet_${i}" style="flex:1;padding:10px;background:#dcfce7;border-radius:8px;font-weight:900;color:var(--green-dark);white-space:nowrap;">0.0 kg</div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="grid-4">
-          <div>
-            <label>Cân tổng cả pallet (kg)</label>
-            <input type="number" step="0.01" inputmode="decimal" class="num-big" value="${p.can_tong}" oninput="updateNhapCell(${i},'can_tong',this.value)" placeholder="0.0" />
-          </div>
-          <div>
-            <label>Cân xác pallet (kg)</label>
-            <input type="number" step="0.01" inputmode="decimal" value="${p.can_pallet}" oninput="updateNhapCell(${i},'can_pallet',this.value)" placeholder="0.0" />
-          </div>
-          <div>
-            <label>Số thùng giấy (dưới 20)</label>
-            <input type="number" inputmode="numeric" value="${p.so_thung}" oninput="updateNhapCell(${i},'so_thung',this.value)" placeholder="0" />
-          </div>
-          <div>
-            <label>Ký dưa thực Pallet #${i + 1}</label>
-            <div id="nhapRowNet_${i}" style="padding:11px;background:#dcfce7;border-radius:8px;font-weight:900;color:var(--green-dark);">0.0 kg</div>
-          </div>
-        </div>
-      </div>
-    `).join('');
+      `;
+    }).join('');
     recalcNhapPallets();
   }
 
@@ -756,20 +982,42 @@
   }
 
   function recalcNhapPallets() {
-    const kyVo = parseFloat(document.getElementById('nhapKyVoThung').value) || 0;
+    const defaultVo = parseFloat(document.getElementById('nhapKyVoThung').value) || 0;
     let sumThung = 0, sumGross = 0, sumPallet = 0, sumBi = 0, sumNet = 0, validPallets = 0;
+    const groups = {};
 
     nhapPallets.forEach((p, i) => {
+      const kyVo = (p.ky_vo !== undefined && p.ky_vo !== '') ? (parseFloat(p.ky_vo) || 0) : defaultVo;
       const gross = parseFloat(p.can_tong) || 0;
       const pal = parseFloat(p.can_pallet) || 0;
       const thung = parseInt(p.so_thung) || 0;
       const bi = thung * kyVo;
       const net = Math.max(0, gross - pal - bi);
-      if (gross > 0 || thung > 0) validPallets++;
+
+      if (gross > 0 || thung > 0) {
+        validPallets++;
+        const key = `${p.loai_dua}||${p.hang_dua}`;
+        if (!groups[key]) groups[key] = { loai_dua: p.loai_dua, hang_dua: p.hang_dua, pallets: 0, thung: 0, net: 0 };
+        groups[key].pallets += 1;
+        groups[key].thung += thung;
+        groups[key].net += net;
+      }
+
       sumThung += thung; sumGross += gross; sumPallet += pal; sumBi += bi; sumNet += net;
       const el = document.getElementById(`nhapRowNet_${i}`);
-      if (el) el.textContent = `${fmtNum(net)} kg (trừ vỏ ${fmtNum(bi)} kg)`;
+      if (el) el.textContent = `${fmtNum(net)} kg`;
     });
+
+    const gKeys = Object.keys(groups);
+    document.getElementById('nhapGroupPreview').innerHTML = gKeys.length
+      ? gKeys.map(k => {
+          const g = groups[k];
+          return `<div style="padding:6px 0;border-bottom:1px dashed #e2e8f0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <span>🍈 <strong>${g.loai_dua}</strong> — <span class="tag ${gradeTagClass(g.hang_dua)}">${g.hang_dua}</span></span>
+            <span><strong>${g.pallets} pallet</strong> • <strong>${g.thung} thùng</strong> • <strong style="color:var(--green-main);">${fmtNum(g.net)} kg thực</strong></span>
+          </div>`;
+        }).join('')
+      : 'Nhập số cân vào các pallet ở trên, máy sẽ tự gom nhóm theo từng Giống dưa & Hạng dưa tại đây.';
 
     document.getElementById('sumNhapPallet').textContent = validPallets;
     document.getElementById('sumNhapThung').textContent = sumThung + ' thùng';
@@ -781,52 +1029,86 @@
   async function savePhieuNhap() {
     const ngay = document.getElementById('nhapNgay').value || todayStr();
     const tenVuon = document.getElementById('nhapTenVuon').value.trim();
-    const loaiDua = document.getElementById('nhapLoaiDua').value;
-    const hangDua = document.getElementById('nhapHangDua').value;
-    const kyVo = parseFloat(document.getElementById('nhapKyVoThung').value) || 0;
+    const defaultVo = parseFloat(document.getElementById('nhapKyVoThung').value) || 0;
     const ghiChu = document.getElementById('nhapGhiChu').value.trim();
 
-    if (!tenVuon) return showMsg('Vui lòng nhập Tên Nhà Vườn / Chủ Hàng!', true);
+    if (!tenVuon) return showMsg('Vui lòng nhập Tên Nhà Vườn / Chủ Hàng ở mục 1!', true);
     const validRows = nhapPallets.filter(p => (parseFloat(p.can_tong) || 0) > 0);
     if (!validRows.length) return showMsg('Vui lòng nhập số cân ít nhất 1 pallet!', true);
 
-    let sumThung = 0, sumGross = 0, sumPal = 0, sumBi = 0, sumNet = 0;
-    const detailRows = validRows.map((p, idx) => {
-      const g = parseFloat(p.can_tong) || 0;
-      const pal = parseFloat(p.can_pallet) || 0;
-      const t = parseInt(p.so_thung) || 0;
-      const bi = Number((t * kyVo).toFixed(2));
-      const net = Number(Math.max(0, g - pal - bi).toFixed(2));
-      sumThung += t; sumGross += g; sumPal += pal; sumBi += bi; sumNet += net;
-      return { stt_pallet: idx + 1, can_tong: g, can_pallet: pal, so_thung: t, bi_thung: bi, ky_thuc: net };
+    await db.from('kho_nha_vuon').upsert({ ten_vuon: tenVuon, ky_vo_thung_gan_nhat: defaultVo }, { onConflict: 'ten_vuon' });
+
+    // Gom nhóm pallet theo (Giống dưa + Hạng dưa) để tự tạo từng lô tách biệt
+    const grouped = {};
+    validRows.forEach(p => {
+      const key = `${p.loai_dua}||${p.hang_dua}`;
+      if (!grouped[key]) grouped[key] = { loai_dua: p.loai_dua, hang_dua: p.hang_dua, rows: [] };
+      grouped[key].rows.push(p);
     });
 
     const dShort = ngay.slice(8,10) + '/' + ngay.slice(5,7);
-    const maLo = `${dShort} - ${tenVuon} - ${hangDua}`;
+    let totalSavedLots = 0, grandNet = 0;
 
-    await db.from('kho_nha_vuon').upsert({ ten_vuon: tenVuon, ky_vo_thung_gan_nhat: kyVo }, { onConflict: 'ten_vuon' });
+    for (const grp of Object.values(grouped)) {
+      let sumThung = 0, sumGross = 0, sumPal = 0, sumBi = 0, sumNet = 0;
+      const kyVoRep = parseFloat(grp.rows[0].ky_vo) || defaultVo;
 
-    const { data: loData, error: loErr } = await db.from('kho_lo_nhap').insert({
-      ma_lo_hien_thi: maLo, ngay_nhap: ngay, ten_vuon: tenVuon, loai_dua: loaiDua, hang_dua: hangDua,
-      ky_vo_thung: kyVo, tong_so_pallet: detailRows.length, tong_so_thung: sumThung,
-      tong_can_tong: sumGross, tong_can_pallet: sumPal, tong_bi_thung: sumBi, tong_ky_thuc: sumNet,
-      ton_so_thung: sumThung, ton_ky_thuc: sumNet, ghi_chu: ghiChu
-    }).select().single();
+      const detailRows = grp.rows.map((p, idx) => {
+        const vo = (p.ky_vo !== undefined && p.ky_vo !== '') ? (parseFloat(p.ky_vo) || 0) : defaultVo;
+        const g = parseFloat(p.can_tong) || 0;
+        const pal = parseFloat(p.can_pallet) || 0;
+        const t = parseInt(p.so_thung) || 0;
+        const bi = Number((t * vo).toFixed(2));
+        const net = Number(Math.max(0, g - pal - bi).toFixed(2));
+        sumThung += t; sumGross += g; sumPal += pal; sumBi += bi; sumNet += net;
+        return { stt_pallet: idx + 1, can_tong: g, can_pallet: pal, so_thung: t, bi_thung: bi, ky_thuc: net };
+      });
 
-    if (loErr) return showMsg('Lỗi lưu phiếu nhập: ' + loErr.message, true);
+      const shortMelon = grp.loai_dua.replace('Dưa lưới ', '').replace('Dưa ', '');
+      const maLo = `${dShort} - ${tenVuon} - ${shortMelon} [${grp.hang_dua}]`;
 
-    await db.from('kho_pallet_nhap').insert(detailRows.map(r => ({ ...r, lo_nhap_id: loData.id })));
+      const { data: loData, error: loErr } = await db.from('kho_lo_nhap').insert({
+        ma_lo_hien_thi: maLo, ngay_nhap: ngay, ten_vuon: tenVuon,
+        loai_dua: grp.loai_dua, hang_dua: grp.hang_dua, ky_vo_thung: kyVoRep,
+        tong_so_pallet: detailRows.length, tong_so_thung: sumThung,
+        tong_can_tong: sumGross, tong_can_pallet: sumPal, tong_bi_thung: sumBi, tong_ky_thuc: sumNet,
+        ton_so_thung: sumThung, ton_ky_thuc: sumNet, ghi_chu: ghiChu
+      }).select().single();
 
-    nhapPallets = [{ can_tong: '', can_pallet: '', so_thung: '' }];
+      if (loErr) return showMsg('Lỗi lưu phiếu nhập: ' + loErr.message, true);
+      await db.from('kho_pallet_nhap').insert(detailRows.map(r => ({ ...r, lo_nhap_id: loData.id })));
+      totalSavedLots++;
+      grandNet += sumNet;
+    }
+
+    const firstMelon = state.loaiDua[0] ? state.loaiDua[0].ten_loai : 'Dưa tròn ruột cam';
+    const firstGrade = state.hangDuaList[0] || 'Loại 1';
+    nhapPallets = [{ loai_dua: firstMelon, hang_dua: firstGrade, ky_vo: defaultVo, can_tong: '', can_pallet: '', so_thung: '' }];
     document.getElementById('nhapTenVuon').value = '';
     document.getElementById('nhapGhiChu').value = '';
-    renderNhapPallets();
     await loadAllData();
-    showMsg(`Đã lưu lô nhập "${maLo}" — Tổng thực nhận: ${fmtNum(sumNet)} kg (${sumThung} thùng)!`);
+    showMsg(`Đã lưu chuyến xe "${tenVuon}" — Tự tách thành ${totalSavedLots} lô riêng theo giống & hạng (Tổng ${fmtNum(grandNet)} kg)!`);
     switchTab('tab-ton');
   }
 
   // ================= TAB 3: SƠ CHẾ THEO PO =================
+  function renderScMelonPills() {
+    const cur = document.getElementById('scLoaiDua').value || (state.loaiDua[0] ? state.loaiDua[0].ten_loai : '');
+    document.getElementById('scLoaiDua').value = cur;
+    document.getElementById('scMelonPills').innerHTML = state.loaiDua.map(d => {
+      const isAct = cur === d.ten_loai;
+      const cls = isAct ? `active-melon-${melonIndex(d.ten_loai)}` : '';
+      return `<button type="button" class="pill-btn ${cls}" onclick="selectScMelon('${d.ten_loai}')">🍈 ${d.ten_loai}</button>`;
+    }).join('');
+  }
+
+  function selectScMelon(tenLoai) {
+    document.getElementById('scLoaiDua').value = tenLoai;
+    scSelectedLots = {};
+    renderScMelonPills();
+    renderScSourceLots();
+  }
+
   function renderScSourceLots() {
     const loai = document.getElementById('scLoaiDua').value;
     const avail = state.loNhap.filter(l => l.loai_dua === loai && Number(l.ton_ky_thuc) > 0.05);
@@ -834,6 +1116,7 @@
 
     if (!avail.length) {
       box.innerHTML = `<div class="pallet-row">Hiện không có lô thùng giấy <strong>${loai || ''}</strong> nào tồn kho để sơ chế.</div>`;
+      recalcSoChe();
       return;
     }
 
@@ -844,7 +1127,7 @@
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
             <label style="margin:0;display:flex;align-items:center;gap:8px;font-size:0.96rem;cursor:pointer;">
               <input type="checkbox" style="width:20px;height:20px;" ${sel ? 'checked' : ''} onchange="toggleScLot('${l.id}', this.checked)" />
-              <span><strong>${l.ma_lo_hien_thi}</strong> (Tồn: <strong>${l.ton_so_thung} thùng / ${fmtNum(l.ton_ky_thuc)} kg</strong>)</span>
+              <span><strong>${l.ten_vuon}</strong> <span class="tag ${gradeTagClass(l.hang_dua)}">${l.hang_dua}</span> <small>(${l.ngay_nhap})</small> — Tồn: <strong>${l.ton_so_thung} thùng / ${fmtNum(l.ton_ky_thuc)} kg</strong></span>
             </label>
           </div>
           ${sel ? `
@@ -928,14 +1211,14 @@
     renderScSubRows(group);
   }
 
-  function getActiveMixedLotOptions(requireSpecific) {
+  function getActiveMixedLotOptions(requireSpecific, selectedVal) {
     const ids = Object.keys(scSelectedLots);
-    let html = requireSpecific ? '' : '<option value="">-- Đã trộn chung (Chia tự động theo % đầu vào) --</option>';
+    let html = requireSpecific ? '' : `<option value="" ${!selectedVal ? 'selected' : ''}>-- Đã trộn chung (Tự chia theo % đầu vào) --</option>`;
     ids.forEach(id => {
       const l = state.loNhap.find(x => x.id === id);
-      if (l) html += `<option value="${l.id}">${l.ma_lo_hien_thi}</option>`;
+      if (l) html += `<option value="${l.id}" ${selectedVal === l.id ? 'selected' : ''}>${l.ma_lo_hien_thi}</option>`;
     });
-    if (!ids.length && requireSpecific) html = '<option value="">(Chọn lô đầu vào ở Bước 2 trước)</option>';
+    if (!ids.length && requireSpecific) html = '<option value="">(Tích chọn lô ở Bước 2 trước)</option>';
     return html;
   }
 
@@ -946,14 +1229,13 @@
   function renderScSubRows(group) {
     const containerId = group === 'TRA_NCC' ? 'listScTraNCC' : (group === 'XUONG_LOAI' ? 'listScXuongLoai' : 'listScHuHuy');
     const rows = scSubRows[group];
-    const lotOpts = getActiveMixedLotOptions(group === 'TRA_NCC');
 
     document.getElementById(containerId).innerHTML = rows.map((r, i) => `
       <div class="pallet-row">
         <div class="grid-4">
           <div>
-            <label>${group === 'TRA_NCC' ? 'Trả về đúng lô gốc' : 'Thuộc lô vườn nào?'}</label>
-            <select onchange="scSubRows['${group}'][${i}].lo_nhap_id=this.value;">${lotOpts}</select>
+            <label>${group === 'TRA_NCC' ? 'Trả về đúng lô & hạng gốc' : 'Thuộc lô vườn nào?'}</label>
+            <select onchange="scSubRows['${group}'][${i}].lo_nhap_id=this.value;">${getActiveMixedLotOptions(group === 'TRA_NCC', r.lo_nhap_id)}</select>
           </div>
           ${group === 'XUONG_LOAI' ? `
             <div>
@@ -969,7 +1251,7 @@
             <input type="number" step="0.01" inputmode="decimal" value="${r.can_tong}" oninput="scSubRows['${group}'][${i}].can_tong=this.value;recalcSoChe();" />
           </div>
           <div>
-            <label>Số rổ trừ bì (× rổ)</label>
+            <label>Số rổ trừ bì</label>
             <input type="number" inputmode="numeric" value="${r.so_ro}" oninput="scSubRows['${group}'][${i}].so_ro=this.value;recalcSoChe();" />
           </div>
           <div>
@@ -1124,17 +1406,17 @@
     if (kieu === 'XUAT_THANH_PHAM_PO') {
       document.getElementById('lblXuatSoLuong').textContent = 'Số Rổ thành phẩm xuất';
       state.phieuSoChe.filter(p => Number(p.ton_ky_thanh_pham) > 0.05).forEach(p => {
-        html += `<option value="${p.id}">${p.ma_po} - ${p.loai_dua} (Tồn: ${p.ton_so_ro_thanh_pham} rổ / ${fmtNum(p.ton_ky_thanh_pham)} kg)</option>`;
+        html += `<option value="${p.id}">[${p.loai_dua}] ${p.ma_po} (Tồn: ${p.ton_so_ro_thanh_pham} rổ / ${fmtNum(p.ton_ky_thanh_pham)} kg)</option>`;
       });
     } else if (kieu === 'XUAT_NGUYEN_THUNG') {
       document.getElementById('lblXuatSoLuong').textContent = 'Số Thùng giấy xuất';
       state.loNhap.filter(l => Number(l.ton_ky_thuc) > 0.05).forEach(l => {
-        html += `<option value="${l.id}">${l.ma_lo_hien_thi} - ${l.loai_dua} (Tồn: ${l.ton_so_thung} thùng / ${fmtNum(l.ton_ky_thuc)} kg)</option>`;
+        html += `<option value="${l.id}">[${l.loai_dua} - ${l.hang_dua}] ${l.ten_vuon} (${l.ngay_nhap}) — Tồn: ${l.ton_so_thung} thùng / ${fmtNum(l.ton_ky_thuc)} kg</option>`;
       });
     } else {
       document.getElementById('lblXuatSoLuong').textContent = 'Số Rổ / Túi (nếu có)';
       state.phieuSoChe.filter(p => Number(p.ton_ky_xuong_loai) > 0.05).forEach(p => {
-        html += `<option value="${p.id}">${p.ma_po} - ${p.loai_dua} xuống loại (Tồn: ${fmtNum(p.ton_ky_xuong_loai)} kg)</option>`;
+        html += `<option value="${p.id}">[${p.loai_dua}] ${p.ma_po} xuống loại (Tồn: ${fmtNum(p.ton_ky_xuong_loai)} kg)</option>`;
       });
     }
     sel.innerHTML = html || '<option value="">-- Không có hàng tồn trong mục này --</option>';
@@ -1221,7 +1503,7 @@
     document.getElementById('tblLichSuXuat').innerHTML = state.phieuXuat.slice(0, 25).map(x => `
       <tr>
         <td>${x.ngay_xuat}</td>
-        <td><span class="tag tag-green">${mapKieu[x.kieu_xuat] || x.kieu_xuat}</span></td>
+        <td><span class="tag tag-g1">${mapKieu[x.kieu_xuat] || x.kieu_xuat}</span></td>
         <td><strong>${x.ten_khach_nhan}</strong></td>
         <td>${x.loai_dua}</td>
         <td class="right">${x.so_thung_hoac_ro}</td>
@@ -1230,7 +1512,7 @@
     `).join('') || '<tr><td colspan="6">Chưa có phiếu xuất kho nào.</td></tr>';
   }
 
-  // ================= TAB 5: CÀI ĐẶT & QUẢN LÝ LÃI LỖ (MÃ PIN) =================
+  // ================= TAB 5: CÀI ĐẶT & QUẢN LÝ LÃI LỖ =================
   async function saveDefaultBasketWeight() {
     const v = parseFloat(document.getElementById('cfgKyRo').value) || 1.6;
     await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'KY_RO_MAC_DINH', gia_tri: String(v) });
@@ -1245,6 +1527,30 @@
     document.getElementById('cfgTenDuaMoi').value = '';
     await loadAllData();
     showMsg('Đã thêm giống dưa mới: ' + name);
+  }
+
+  async function addNewGradeType() {
+    const g = document.getElementById('cfgTenHangMoi').value.trim();
+    if (!g) return;
+    if (!state.hangDuaList.includes(g)) state.hangDuaList.push(g);
+    await db.from('kho_cai_dat').upsert({
+      ma_cai_dat: 'DANH_SACH_HANG_DUA',
+      gia_tri: JSON.stringify(state.hangDuaList),
+      ghi_chu: 'Danh sách hạng dưa hiển thị ngoài bàn cân'
+    });
+    document.getElementById('cfgTenHangMoi').value = '';
+    await loadAllData();
+    showMsg('Đã thêm nút hạng dưa: ' + g);
+  }
+
+  async function removeGradeType(g) {
+    if (state.hangDuaList.length <= 1) return;
+    state.hangDuaList = state.hangDuaList.filter(x => x !== g);
+    await db.from('kho_cai_dat').upsert({
+      ma_cai_dat: 'DANH_SACH_HANG_DUA',
+      gia_tri: JSON.stringify(state.hangDuaList)
+    });
+    await loadAllData();
   }
 
   function unlockAdminPanel() {
@@ -1353,17 +1659,18 @@
     document.getElementById('tblAdminLoNhap').innerHTML = lotRows.map(l => `
       <tr>
         <td><strong>${l.ma_lo_hien_thi}</strong><br><small>${l.ngay_nhap}</small></td>
-        <td>${l.ten_vuon} (${l.loai_dua})</td>
+        <td><strong>${l.ten_vuon}</strong></td>
+        <td>${l.loai_dua} <span class="tag ${gradeTagClass(l.hang_dua)}">${l.hang_dua}</span></td>
         <td class="right">${fmtNum(l.tong_ky_thuc)} kg</td>
         <td class="right">${fmtNum(l.traDungLoai + l.traXuongLoai)} kg</td>
         <td class="right"><strong>${fmtNum(l.kyThucMua)} kg</strong></td>
         <td class="right">${fmtNum(l.huHuyPhanBo + l.haoHutPhanBo)} kg</td>
         <td class="right">
-          <input type="number" style="width:125px;text-align:right;padding:6px;" value="${l.donGia}" onchange="updateLotPrice('${l.id}', this.value)" />
+          <input type="number" style="width:120px;text-align:right;padding:6px;" value="${l.donGia}" onchange="updateLotPrice('${l.id}', this.value)" />
         </td>
         <td class="right"><strong>${fmtMoney(l.thanhTienMua)}</strong></td>
       </tr>
-    `).join('') || '<tr><td colspan="8">Không có lô nhập trong tháng này.</td></tr>';
+    `).join('') || '<tr><td colspan="9">Không có lô nhập trong tháng này.</td></tr>';
 
     document.getElementById('tblAdminPO').innerHTML = poRows.map(p => `
       <tr>
@@ -1373,7 +1680,7 @@
         <td class="right">${fmtNum(p.ky_dua_test)} kg (${p.so_hub_test} Hub)</td>
         <td class="right">${fmtMoney(p.giaVonBQ)}</td>
         <td class="right">
-          <input type="number" style="width:125px;text-align:right;padding:6px;" value="${p.don_gia_ban_po || 0}" onchange="updatePoPrice('${p.id}', this.value)" />
+          <input type="number" style="width:120px;text-align:right;padding:6px;" value="${p.don_gia_ban_po || 0}" onchange="updatePoPrice('${p.id}', this.value)" />
         </td>
         <td class="right">${fmtMoney(p.chiPhiDuaTest + p.chiPhiHuHuy + p.chiPhiHaoHut)}</td>
         <td class="right"><strong style="color:${p.laiRong >= 0 ? 'var(--green-main)' : 'var(--red)'};">${fmtMoney(p.laiRong)}</strong></td>
@@ -1396,8 +1703,9 @@
     const wb = XLSX.utils.book_new();
     const s1 = state.loNhap.map(l => ({
       'Mã Lô': l.ma_lo_hien_thi, 'Ngày Nhập': l.ngay_nhap, 'Nhà Vườn': l.ten_vuon,
-      'Giống Dưa': l.loai_dua, 'Hạng': l.hang_dua, 'Thùng Nhập': l.tong_so_thung,
-      'Ký Thực Nhập': Number(l.tong_ky_thuc), 'Thùng Tồn': l.ton_so_thung, 'Ký Tồn': Number(l.ton_ky_thuc)
+      'Giống Dưa': l.loai_dua, 'Hạng Dưa': l.hang_dua, 'Vỏ 1 Thùng (kg)': Number(l.ky_vo_thung),
+      'Thùng Nhập': l.tong_so_thung, 'Ký Thực Nhập': Number(l.tong_ky_thuc),
+      'Thùng Tồn': l.ton_so_thung, 'Ký Tồn': Number(l.ton_ky_thuc)
     }));
     const s2 = state.phieuSoChe.map(p => ({
       'Mã PO': p.ma_po, 'Ngày Sơ Chế': p.ngay_so_che, 'Khách PO': p.ten_khach_po, 'Giống Dưa': p.loai_dua,
@@ -1406,7 +1714,7 @@
       'Dưa Test Hub (kg)': Number(p.ky_dua_test), 'Hư Huỷ (kg)': Number(p.ky_hu_huy), 'Hao Hụt (kg)': Number(p.ky_hao_hut),
       'Tồn Thành Phẩm (kg)': Number(p.ton_ky_thanh_pham)
     }));
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(s1), 'Ton_Lo_Nha_Vuon');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(s1), 'Ton_Lo_Theo_Giong_Hang');
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(s2), 'Tong_Hop_So_Che_PO');
     XLSX.writeFile(wb, `Bao_Cao_So_Ky_Kho_${todayStr()}.xlsx`);
   }
@@ -1419,7 +1727,7 @@
 
     const sheet1 = lotRows.map(l => ({
       'Mã Lô': l.ma_lo_hien_thi, 'Ngày Nhập': l.ngay_nhap, 'Nhà Vườn': l.ten_vuon,
-      'Giống Dưa': l.loai_dua, 'Hạng': l.hang_dua, 'Ký Nhập': Number(l.tong_ky_thuc),
+      'Giống Dưa': l.loai_dua, 'Hạng Dưa': l.hang_dua, 'Ký Nhập': Number(l.tong_ky_thuc),
       'Trả NCC Đúng Loại (kg)': Number(l.traDungLoai.toFixed(2)),
       'Trả Xuống Loại (kg)': Number(l.traXuongLoai.toFixed(2)),
       'Ký Thực Thanh Toán': Number(l.kyThucMua.toFixed(2)),
@@ -1466,16 +1774,13 @@
     XLSX.writeFile(wb, `Bao_Cao_Lai_Lo_Kho_Dua_${m}.xlsx`);
   }
 
-  // KHỞI ĐỘNG TRANG WEB
   window.addEventListener('DOMContentLoaded', () => {
     const d = todayStr();
     document.getElementById('nhapNgay').value = d;
     document.getElementById('scNgay').value = d;
     document.getElementById('xuatNgay').value = d;
     document.getElementById('filterMonth').value = d.slice(0, 7);
-    nhapPallets = [{ can_tong: '', can_pallet: '', so_thung: '' }];
     scTpPallets = [{ can_tong: '', can_pallet: '', so_ro: '' }];
-    renderNhapPallets();
     renderScTpPallets();
     loadAllData();
   });
