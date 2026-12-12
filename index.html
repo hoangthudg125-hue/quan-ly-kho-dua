@@ -1427,10 +1427,29 @@
   function escHtml(t) { return String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
   function r1(x) { return Math.round((Number(x) + 1e-9) * 10) / 10; }
   function poMinMax(slpo) { const t = state.poTol / 100; return { mn: r1(slpo * (1 - t)), mx: r1(slpo * (1 + t)) }; }
-  function poDone(maPo) {
+  // Gộp các PO trùng HUB thành 1 nhóm (SLPO cộng dồn)
+  function poGroups() {
+    const map = new Map();
+    state.poHub.forEach(p => {
+      const key = String(p.hub || '').trim().toLowerCase();
+      if (!map.has(key)) map.set(key, { hub: p.hub, time: p.time, area: p.area, codes: [], items: [], slpo: 0 });
+      const g = map.get(key);
+      g.codes.push(p.po); g.items.push(p); g.slpo = r1(g.slpo + Number(p.slpo || 0));
+    });
+    return [...map.values()].map(g => ({ ...g, maPo: g.codes.join(' + ') }));
+  }
+  function poDone(codes) {
     let ky = 0, ro = 0;
-    state.phieuSoChe.forEach(p => { if (p.ma_po === maPo) { ky += Number(p.ky_thanh_pham || 0); ro += Number(p.so_ro_thanh_pham || 0); } });
+    state.phieuSoChe.forEach(p => {
+      const m = String(p.ma_po || '');
+      if (codes.some(c => m.includes(c))) { ky += Number(p.ky_thanh_pham || 0); ro += Number(p.so_ro_thanh_pham || 0); }
+    });
     return { ky: r1(ky), ro };
+  }
+  function poGroupFor(maPoText) {
+    const t = String(maPoText || '').trim();
+    if (!t) return null;
+    return poGroups().find(g => g.maPo === t || g.codes.some(c => t.includes(c))) || null;
   }
   function poStatus(d, mn, mx) { return d <= 0 ? 'chua' : d < mn - 1e-9 ? 'thieu' : d > mx + 1e-9 ? 'du' : 'dat'; }
   const PO_STY = {
@@ -1448,15 +1467,16 @@
       box.innerHTML = '<div class="pallet-row">Chưa có PO. Bấm <strong>Nhập PO hôm nay</strong> để dán danh sách PO từ Excel.</div>';
       return;
     }
-    const cur = (document.getElementById('scMaPO').value || '').trim();
-    box.innerHTML = state.poHub.map((p, i) => {
+    const curG = poGroupFor(document.getElementById('scMaPO').value);
+    box.innerHTML = poGroups().map((p, i) => {
       const { mn, mx } = poMinMax(p.slpo);
-      const d = poDone(p.po);
+      const d = poDone(p.codes);
       const s = poStatus(d.ky, mn, mx), S = PO_STY[s];
       const diff = s === 'thieu' ? ' −' + fmtNum(mn - d.ky) : s === 'du' ? ' +' + fmtNum(d.ky - mx) : '';
-      const act = cur === p.po;
+      const act = !!curG && curG.maPo === p.maPo;
+      const poTxt = p.items.length > 1 ? `${p.items.length} PO: ` + p.items.map(x => `${escHtml(x.po)} (${fmtNum(x.slpo)})`).join(' + ') : escHtml(p.items[0].po);
       return `<button type="button" onclick="pickPoHub(${i})" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;width:100%;text-align:left;margin-bottom:6px;padding:10px 12px;border-radius:10px;border:2px solid ${act ? 'var(--green-main)' : '#e5e7eb'};background:${act ? 'var(--green-soft)' : '#fff'};font:inherit;cursor:pointer;">
-        <span style="flex:1 1 220px;min-width:0;"><strong>${escHtml(p.hub)}</strong><br><small style="color:var(--muted);">${escHtml(p.po)} · ${escHtml(p.time || '')}</small></span>
+        <span style="flex:1 1 220px;min-width:0;"><strong>${escHtml(p.hub)}</strong><br><small style="color:var(--muted);">${poTxt} · ${escHtml(p.time || '')}</small></span>
         <span style="flex:0 0 auto;font-size:0.86rem;color:var(--muted);">PO ${fmtNum(p.slpo)} · ${fmtNum(mn)}–${fmtNum(mx)}</span>
         <span style="flex:0 0 110px;text-align:right;"><strong>${fmtNum(d.ky)} kg</strong><br><small style="color:var(--muted);">${d.ro} rổ</small></span>
         <span class="tag" style="background:${S.bg};color:${S.fg};">${S.label}${diff}</span>
@@ -1465,9 +1485,9 @@
   }
 
   function pickPoHub(i) {
-    const p = state.poHub[i];
+    const p = poGroups()[i];
     if (!p) return;
-    document.getElementById('scMaPO').value = p.po;
+    document.getElementById('scMaPO').value = p.maPo;
     document.getElementById('scKhachPO').value = p.hub;
     renderPoHub();
     recalcSoChe();
@@ -1520,11 +1540,10 @@
 
   // Kiểm tra PO đang làm: đã làm trước đó + thành phẩm phiếu này so với Min/Max
   function poCheck(sumKyTp) {
-    const maPo = (document.getElementById('scMaPO')?.value || '').trim();
-    const po = state.poHub.find(p => p.po === maPo);
+    const po = poGroupFor(document.getElementById('scMaPO')?.value);
     if (!po) return null;
     const { mn, mx } = poMinMax(po.slpo);
-    const before = poDone(po.po);
+    const before = poDone(po.codes);
     const total = r1(before.ky + Number(sumKyTp || 0));
     return { po, mn, mx, before, total, s: poStatus(total, mn, mx) };
   }
@@ -1537,7 +1556,7 @@
     const S = PO_STY[c.s];
     const roAll = c.before.ro + Number(sumRoTp || 0);
     const per = sumRoTp > 0 && sumKyTp > 0 ? sumKyTp / sumRoTp : (roAll > 0 ? c.total / roAll : 0);
-    let text = `${escHtml(c.po.hub)} — PO ${fmtNum(c.po.slpo)} kg (Min ${fmtNum(c.mn)} – Max ${fmtNum(c.mx)}). Đã làm trước: ${fmtNum(c.before.ky)} kg · Phiếu này: ${fmtNum(sumKyTp)} kg → Tổng ${fmtNum(c.total)} kg. `;
+    let text = `${escHtml(c.po.hub)} — ${c.po.items.length > 1 ? c.po.items.length + ' PO gộp, tổng ' : 'PO '}${fmtNum(c.po.slpo)} kg (Min ${fmtNum(c.mn)} – Max ${fmtNum(c.mx)}). Đã làm trước: ${fmtNum(c.before.ky)} kg · Phiếu này: ${fmtNum(sumKyTp)} kg → Tổng ${fmtNum(c.total)} kg. `;
     if (c.s === 'chua') text += 'Chưa có thành phẩm.';
     else if (c.s === 'thieu') text += `<br><span style="font-size:1.1rem;">CÒN THIẾU ${fmtNum(c.mn - c.total)} kg</span>` + (per > 0 ? ` — khoảng ${Math.ceil((c.mn - c.total) / per - 1e-9)} rổ nữa.` : '');
     else if (c.s === 'dat') text += `<br><span style="font-size:1.1rem;">ĐẠT — đủ hàng</span> (còn được thêm tối đa ${fmtNum(c.mx - c.total)} kg).`;
@@ -1559,7 +1578,7 @@
     const calc = recalcSoChe();
     const poChk = poCheck(calc.sumKyTp);
     if (poChk && poChk.s === 'du') {
-      const ok = confirm(`PO ${poChk.po.po} (${poChk.po.hub}) đang DƯ ${fmtNum(poChk.total - poChk.mx)} kg so với Max ${fmtNum(poChk.mx)} kg.\n\nNên rút bớt rổ rồi cân lại.\nBấm OK chỉ khi HUB đồng ý nhận dư.`);
+      const ok = confirm(`${poChk.po.hub} (PO ${poChk.po.maPo}) đang DƯ ${fmtNum(poChk.total - poChk.mx)} kg so với Max ${fmtNum(poChk.mx)} kg.\n\nNên rút bớt rổ rồi cân lại.\nBấm OK chỉ khi HUB đồng ý nhận dư.`);
       if (!ok) return;
     }
     const maPO = document.getElementById('scMaPO').value.trim() || ('PO-' + Date.now().toString().slice(-5));
