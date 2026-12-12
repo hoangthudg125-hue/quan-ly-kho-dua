@@ -164,85 +164,18 @@
 
 <nav>
   <div class="nav-inner">
-    <button class="tab-btn active" onclick="switchTab('tab-ton')">1. Tồn Kho</button>
-    <button class="tab-btn" onclick="switchTab('tab-guikho')">2. Hàng Gửi Kho</button>
-    <button class="tab-btn" onclick="switchTab('tab-nhap')">3. Cân Nhập Kho</button>
-    <button class="tab-btn" onclick="switchTab('tab-soche')">4. Sơ Chế PO</button>
-    <button class="tab-btn" onclick="switchTab('tab-chot')">5. Chốt Phiếu PO</button>
-    <button class="tab-btn" onclick="switchTab('tab-xuat')">6. Xuất Kho</button>
-    <button class="tab-btn" onclick="switchTab('tab-quanly')">7. Lãi Lỗ & Cài Đặt</button>
+    <button class="tab-btn active" onclick="switchTab('tab-guikho')">1. Hàng Gửi Kho</button>
+    <button class="tab-btn" onclick="switchTab('tab-nhap')">2. Cân Nhập Kho</button>
+    <button class="tab-btn" onclick="switchTab('tab-soche')">3. Sơ Chế PO</button>
+    <button class="tab-btn" onclick="switchTab('tab-quanly')">4. Lãi Lỗ & Cài Đặt</button>
   </div>
 </nav>
 
 <div class="container">
   <div id="msgBox"></div>
 
-  <!-- TAB 1: TỒN KHO HIỆN TẠI -->
-  <div id="tab-ton" class="tab-panel active">
-    <div class="card">
-      <div class="card-title">
-        <span>Tổng Hợp Tồn Kho (Tách Riêng Từng Giống Dưa & Hạng Dưa)</span>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-outline" onclick="exportInventoryExcel()">📥 Xuất Excel Số Ký</button>
-          <button class="btn btn-green" onclick="loadAllData()">🔄 Làm mới</button>
-        </div>
-      </div>
-      <div id="summaryByMelon" class="grid-2"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">
-        <span>Ngăn 1: Tồn Thùng Giấy Chưa Làm (Phân Nhóm Theo Giống Dưa & Hạng)</span>
-        <div id="filterMelonBar" class="pill-group"></div>
-      </div>
-      <div id="groupedTonLoContainer"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">Ngăn 2: Tồn Thành Phẩm Rổ (Đã Sơ Chế Theo PO - Chờ Giao)</div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Mã PO / Ngày</th>
-              <th>Khách PO</th>
-              <th>Giống Dưa</th>
-              <th class="right">Rổ Tồn</th>
-              <th class="right">Ký Thành Phẩm Tồn</th>
-            </tr>
-          </thead>
-          <tbody id="tblTonThanhPham"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">Ngăn 3: Hàng Phụ Sau Sơ Chế (Xuống Loại Lưu Kho & Chờ Trả NCC)</div>
-      <div class="grid-2">
-        <div>
-          <label>Hàng Xuống Loại Kho Giữ Bán Kênh Khác</label>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Mã PO</th><th>Giống Dưa</th><th class="right">Ký Tồn</th></tr></thead>
-              <tbody id="tblTonXuongLoai"></tbody>
-            </table>
-          </div>
-        </div>
-        <div>
-          <label>Hàng Chờ Trả Lại Nhà Cung Cấp</label>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Lô Gốc / PO</th><th>Nhóm</th><th class="right">Số Ký</th><th>Thao tác</th></tr></thead>
-              <tbody id="tblChoTraNCC"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- TAB: HÀNG TÀI XẾ GỬI KHO -->
-  <div id="tab-guikho" class="tab-panel">
+  <div id="tab-guikho" class="tab-panel active">
     <div class="card">
       <div class="card-title"><span>Thêm Phiếu Tài Xế Gửi Kho (gõ lại từ phiếu)</span></div>
       <div class="grid-4">
@@ -375,8 +308,8 @@
           <tfoot><tr><td>Phiếu này</td><td></td><td></td><td class="num" id="scTpFootRo">0</td><td class="num" id="scThanhPhamNetTxt">0.0 kg</td><td class="num" id="scTpFootAcc"></td><td></td></tr></tfoot>
         </table>
       </div>
-      <div style="font-size:0.8rem;color:var(--muted);margin-top:6px;">Thành phẩm = Cân tổng − Xác pallet − Số rổ × Ký rổ. Cân xong pallet nào bấm <b>Lưu</b> (hoặc Enter ở ô Số rổ) — pallet được lưu ngay, máy khác cũng thấy. Cân xong HUB thì sang tab <b>Chốt Phiếu PO</b>.</div>
-      <button class="btn btn-green" style="margin-top:10px;" onclick="switchTab('tab-chot')">Cân xong → Chốt phiếu HUB này</button>
+      <div style="font-size:0.8rem;color:var(--muted);margin-top:6px;">Thành phẩm = Cân tổng − Xác pallet − Số rổ × Ký rổ. Cân xong pallet nào bấm <b>Lưu</b> (hoặc Enter ở ô Số rổ) — pallet được lưu ngay, máy khác cũng thấy. </div>
+
       <div id="scPoWarn" style="display:none;margin-top:10px;border-radius:10px;padding:12px 14px;font-weight:900;font-size:1.15rem;"></div>
       <div id="scPoSaved" style="margin-top:14px;"></div>
     </div>
@@ -384,7 +317,7 @@
 
   </div>
 
-  <!-- TAB 4: CHỐT PHIẾU SƠ CHẾ PO -->
+  <!-- CHỐT PHIẾU SƠ CHẾ PO: đang ẩn (không có nút tab), giữ lại vì tab Sơ Chế dùng các ô Mã PO / Giống / Ký rổ bên trong -->
   <div id="tab-chot" class="tab-panel">
     <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;">
       <div>
@@ -486,62 +419,6 @@
       </div>
 
       <button class="btn btn-green btn-block" onclick="savePhieuSoChe()">💾 CHỐT & LƯU PHIẾU SƠ CHẾ PO</button>
-    </div>
-  </div>
-
-  <!-- TAB 5: XUẤT KHO GIAO KHÁCH -->
-  <div id="tab-xuat" class="tab-panel">
-    <div class="card">
-      <div class="card-title">Tạo Phiếu Xuất Kho Giao Khách</div>
-      <div class="grid-3">
-        <div>
-          <label>Ngày xuất kho</label>
-          <input type="date" id="xuatNgay" />
-        </div>
-        <div>
-          <label>Nguồn hàng xuất đi</label>
-          <select id="xuatKieu" onchange="renderXuatSourceOptions()">
-            <option value="XUAT_THANH_PHAM_PO">1. Xuất Thành Phẩm Rổ (Đã sơ chế PO)</option>
-            <option value="XUAT_NGUYEN_THUNG">2. Xuất Nguyên Thùng Giấy (Giao khách ngoài)</option>
-            <option value="XUAT_XUONG_LOAI">3. Xuất Hàng Xuống Loại (Kho bán rẻ)</option>
-          </select>
-        </div>
-        <div>
-          <label>Chọn Lô / PO đang tồn trong kho</label>
-          <select id="xuatNguonId" onchange="fillXuatMaxHint()"></select>
-        </div>
-        <div>
-          <label>Tên Khách Nhận Hàng</label>
-          <input type="text" id="xuatTenKhach" placeholder="Nhập tên khách nhận..." />
-        </div>
-        <div>
-          <label id="lblXuatSoLuong">Số Rổ / Số Thùng xuất</label>
-          <input type="number" inputmode="numeric" id="xuatSoLuong" value="0" />
-        </div>
-        <div>
-          <label>Số Ký Thực Xuất (kg)</label>
-          <input type="number" step="0.01" inputmode="decimal" id="xuatSoKy" class="num-big" value="0" />
-        </div>
-      </div>
-      <div style="margin-top:10px;">
-        <label>Ghi chú phiếu xuất</label>
-        <input type="text" id="xuatGhiChu" placeholder="Xe giao, người nhận..." />
-      </div>
-      <div style="margin-top:14px;">
-        <button class="btn btn-green btn-block" onclick="savePhieuXuat()">🚚 XÁC NHẬN XUẤT KHO</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">Lịch Sử Xuất Kho Gần Đây</div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Ngày</th><th>Kiểu Xuất</th><th>Khách Nhận</th><th>Giống Dưa</th><th class="right">Thùng/Rổ</th><th class="right">Số Ký</th></tr>
-          </thead>
-          <tbody id="tblLichSuXuat"></tbody>
-        </table>
-      </div>
     </div>
   </div>
 
@@ -730,12 +607,11 @@
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.getElementById(id).classList.add('active');
-    const idx = ['tab-ton','tab-guikho','tab-nhap','tab-soche','tab-chot','tab-xuat','tab-quanly'].indexOf(id);
+    const idx = ['tab-guikho','tab-nhap','tab-soche','tab-quanly'].indexOf(id);
     if (idx >= 0) document.querySelectorAll('.tab-btn')[idx].classList.add('active');
     if (id === 'tab-nhap') { renderNhapPallets(); renderNhuCauPO(); }
     if (id === 'tab-guikho') { renderGuiKhoForm(); renderGuiKhoList(); }
     if (id === 'tab-soche' || id === 'tab-chot') { renderScMelonPills(); renderScSourceLots(); recalcSoChe(); }
-    if (id === 'tab-xuat') renderXuatSourceOptions();
     if (id === 'tab-quanly' && state.adminUnlocked) renderFinanceReport();
   }
 
@@ -868,7 +744,7 @@
 
       badge.textContent = '🟢 Đã kết nối Supabase';
       renderDropdowns();
-      renderInventoryTab();
+      if (document.getElementById('tab-ton')) renderInventoryTab();
       renderNhapPallets();
       renderScMelonPills();
       renderScSourceLots();
@@ -876,8 +752,8 @@
       syncDraftRows();
       renderNhuCauPO();
       renderGuiKhoList();
-      renderXuatSourceOptions();
-      renderLichSuXuat();
+      renderGuiKhoForm();
+      if (document.getElementById('tab-xuat')) { renderXuatSourceOptions(); renderLichSuXuat(); }
       if (state.adminUnlocked) renderFinanceReport();
     } catch (err) {
       badge.textContent = '🔴 Lỗi kết nối dữ liệu';
@@ -2714,7 +2590,7 @@
     const d = todayStr();
     document.getElementById('nhapNgay').value = d;
     document.getElementById('scNgay').value = d;
-    document.getElementById('xuatNgay').value = d;
+    if (document.getElementById('xuatNgay')) document.getElementById('xuatNgay').value = d;
     document.getElementById('filterMonth').value = d.slice(0, 7);
     restoreNhapDraft();
     scTpPallets = [{ can_tong: '', can_pallet: '', so_ro: '' }];
