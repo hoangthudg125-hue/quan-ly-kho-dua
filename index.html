@@ -166,8 +166,9 @@
     <button class="tab-btn active" onclick="switchTab('tab-ton')">1. Tồn Kho</button>
     <button class="tab-btn" onclick="switchTab('tab-nhap')">2. Cân Nhập Kho</button>
     <button class="tab-btn" onclick="switchTab('tab-soche')">3. Sơ Chế PO</button>
-    <button class="tab-btn" onclick="switchTab('tab-xuat')">4. Xuất Kho</button>
-    <button class="tab-btn" onclick="switchTab('tab-quanly')">5. Lãi Lỗ & Cài Đặt</button>
+    <button class="tab-btn" onclick="switchTab('tab-chot')">4. Chốt Phiếu PO</button>
+    <button class="tab-btn" onclick="switchTab('tab-xuat')">5. Xuất Kho</button>
+    <button class="tab-btn" onclick="switchTab('tab-quanly')">6. Lãi Lỗ & Cài Đặt</button>
   </div>
 </nav>
 
@@ -333,12 +334,24 @@
           <tfoot><tr><td>Phiếu này</td><td></td><td></td><td class="num" id="scTpFootRo">0</td><td class="num" id="scThanhPhamNetTxt">0.0 kg</td><td class="num" id="scTpFootAcc"></td><td></td></tr></tfoot>
         </table>
       </div>
-      <div style="font-size:0.8rem;color:var(--muted);margin-top:6px;">Thành phẩm = Cân tổng − Xác pallet − Số rổ × Ký rổ. Cân xong pallet nào bấm <b>Lưu</b> (hoặc Enter ở ô Số rổ) — pallet được lưu ngay, máy khác cũng thấy. Cuối cùng chọn lô ở Bước 2 rồi Chốt phiếu.</div>
+      <div style="font-size:0.8rem;color:var(--muted);margin-top:6px;">Thành phẩm = Cân tổng − Xác pallet − Số rổ × Ký rổ. Cân xong pallet nào bấm <b>Lưu</b> (hoặc Enter ở ô Số rổ) — pallet được lưu ngay, máy khác cũng thấy. Cân xong HUB thì sang tab <b>Chốt Phiếu PO</b>.</div>
+      <button class="btn btn-green" style="margin-top:10px;" onclick="switchTab('tab-chot')">Cân xong → Chốt phiếu HUB này</button>
       <div id="scPoWarn" style="display:none;margin-top:10px;border-radius:10px;padding:12px 14px;font-weight:900;font-size:1.15rem;"></div>
       <div id="scPoSaved" style="margin-top:14px;"></div>
     </div>
     </div>
 
+  </div>
+
+  <!-- TAB 4: CHỐT PHIẾU SƠ CHẾ PO -->
+  <div id="tab-chot" class="tab-panel">
+    <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;">
+      <div>
+        <div style="font-weight:800;color:var(--green-dark);">Chốt phiếu cho: <span id="scChotHub">— chưa chọn HUB —</span></div>
+        <div style="font-size:0.9rem;color:var(--muted);margin-top:2px;">Thành phẩm đã cân: <strong id="scChotTp">0 rổ — 0,0 kg</strong></div>
+      </div>
+      <button class="btn btn-outline" onclick="switchTab('tab-soche')">← Quay lại cân</button>
+    </div>
     <div class="card">
       <div class="card-title">Bước 1: Chọn Giống Dưa Làm PO & Mức Trừ Rổ</div>
       <div style="margin-bottom:12px;">
@@ -435,7 +448,7 @@
     </div>
   </div>
 
-  <!-- TAB 4: XUẤT KHO GIAO KHÁCH -->
+  <!-- TAB 5: XUẤT KHO GIAO KHÁCH -->
   <div id="tab-xuat" class="tab-panel">
     <div class="card">
       <div class="card-title">Tạo Phiếu Xuất Kho Giao Khách</div>
@@ -491,7 +504,7 @@
     </div>
   </div>
 
-  <!-- TAB 5: QUẢN LÝ GIÁ, BÁO CÁO LÃI LỖ (KHÓA PIN) & CÀI ĐẶT -->
+  <!-- TAB 6: QUẢN LÝ GIÁ, BÁO CÁO LÃI LỖ (KHÓA PIN) & CÀI ĐẶT -->
   <div id="tab-quanly" class="tab-panel">
     <div class="card">
       <div class="card-title">
@@ -664,10 +677,10 @@
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.getElementById(id).classList.add('active');
-    const idx = ['tab-ton','tab-nhap','tab-soche','tab-xuat','tab-quanly'].indexOf(id);
+    const idx = ['tab-ton','tab-nhap','tab-soche','tab-chot','tab-xuat','tab-quanly'].indexOf(id);
     if (idx >= 0) document.querySelectorAll('.tab-btn')[idx].classList.add('active');
     if (id === 'tab-nhap') renderNhapPallets();
-    if (id === 'tab-soche') { renderScMelonPills(); renderScSourceLots(); }
+    if (id === 'tab-soche' || id === 'tab-chot') { renderScMelonPills(); renderScSourceLots(); recalcSoChe(); }
     if (id === 'tab-xuat') renderXuatSourceOptions();
     if (id === 'tab-quanly' && state.adminUnlocked) renderFinanceReport();
   }
@@ -1510,6 +1523,8 @@
     });
     document.getElementById('scThanhPhamNetTxt').textContent = `${fmtNum(sumKyTp)} kg`;
     const footRo = document.getElementById('scTpFootRo'); if (footRo) footRo.textContent = sumRoTp;
+    const chotTp = document.getElementById('scChotTp'); if (chotTp) chotTp.textContent = `${sumRoTp} rổ — ${fmtNum(sumKyTp)} kg`;
+    const chotHub = document.getElementById('scChotHub'); if (chotHub) chotHub.textContent = accG ? `${accG.hub} · ${accG.melon || ''}` : '— chưa chọn HUB ở tab Sơ Chế PO —';
     const footAcc = document.getElementById('scTpFootAcc');
     if (footAcc) { const v = accBase + sumKyTp; footAcc.textContent = accG ? fmtNum(v) + ' kg' : ''; footAcc.style.color = v > accMax + 1e-9 ? 'var(--red)' : ''; }
 
@@ -1984,7 +1999,7 @@
     refreshSubRowLotSelects();
     await loadAllData();
     showMsg(`Đã chốt phiếu sơ chế ${maPO} thành công!`);
-    switchTab('tab-ton');
+    switchTab('tab-soche');
   }
 
   // ================= TAB 4: XUẤT KHO =================
