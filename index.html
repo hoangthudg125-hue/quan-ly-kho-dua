@@ -639,7 +639,7 @@ body.role-ql .hdr-ls { display:inline-block; }
 
 <header>
   <div class="header-top">
-    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-33</small></div>
+    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-34</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -2416,7 +2416,7 @@ body.role-ql .hdr-ls { display:inline-block; }
     box.innerHTML = (gkFilter === 'het' ? `<div class="gk-het-bar">📁 Đang xem <b>phiếu đã hết</b> (chỉ để sửa / cân kiểm / xem chênh) <button type="button" class="btn btn-green" onclick="setGkFilter('open')">‹ Về hàng còn trong kho</button></div>` : '')
       + (cards.length ? cards.join('') : `<div class="pallet-row">${gkFilter === 'open' ? 'Không có phiếu nào còn hàng. Bấm <b>＋ Phiếu nhập mới</b> khi tài xế giao phiếu.' : 'Chưa có phiếu đã hết.'}</div>`);
     const lk = document.getElementById('gkHetLink');
-    if (lk) lk.innerHTML = gkFilter === 'open' && soHet ? `<button type="button" class="gk-het-link" onclick="setGkFilter('het')">📁 Xem phiếu đã hết (${soHet})</button>` : '';
+    if (lk) lk.innerHTML = gkFilter === 'open' ? (soHet ? `<button type="button" class="gk-het-link" onclick="setGkFilter('het')">📁 Xem phiếu đã hết (${soHet})</button>` : `<span class="gk-het-link" style="cursor:default;text-decoration:none;">📁 Phiếu đã hết (0) — bán hết phiếu nào sẽ vào đây</span>`) : '';
   }
   // Từ thẻ phiếu sang tab Cân Nhập Kho: chọn đúng khách, chọn sẵn nguồn cho pallet đang làm
   function gkCanNhap(id) {
