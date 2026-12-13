@@ -431,10 +431,31 @@ body.gk-sheet-on { overflow:hidden; }
 .pt-row input, .pt-row select { width:100%; }
 .pt-row .btn { height:2.6rem; padding:0 12px; white-space:nowrap; }
 @media (max-width:760px) { .pt-row { gap:5px; } .pt-row label { font-size:0.7rem; } .pt-row input, .pt-row select { font-size:0.85rem !important; padding-left:6px !important; padding-right:4px !important; } .pt-row .btn { padding:0 8px; font-size:0.8rem; } }
-.hh-add { margin-top:10px; }
+.hh-add { margin-top:10px; border:1px solid #e5e7eb; border-radius:12px; padding:0 10px 10px; background:#fff; }
+.hh-add > summary { border:0 !important; background:none !important; padding:10px 0 0 !important; border-bottom:1px solid #e5e7eb !important; border-radius:0 !important; }
+.hh-tab { display:inline-block; color:#111827; font-weight:700; padding-bottom:8px; border-bottom:3px solid #15803d; margin-bottom:-1px; font-size:0.88rem; }
+.hh-tiles { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); border:1px solid #bbf7d0; background:#f0fdf4; border-radius:12px; overflow:hidden; margin:8px 0; }
+.hh-tile { padding:10px 12px; border-left:1px solid #bbf7d0; }
+.hh-tile:first-child { border-left:0; }
+.hh-tile .k { font-size:0.75rem; color:#374151; font-weight:600; }
+.hh-tile .v { font-size:1.15rem; font-weight:800; color:#111827; margin-top:2px; }
+.hh-tile .n { font-size:0.72rem; color:#6b7280; }
+.hh-tile.bad { background:#fee2e2; } .hh-tile.bad .k, .hh-tile.bad .v, .hh-tile.bad .n { color:#991b1b; }
+.hh-tile.ok .v { color:#166534; }
+@media (max-width:760px) { .hh-tiles { grid-template-columns:repeat(2, minmax(0,1fr)); } .hh-tile:nth-child(3) { border-left:0; } .hh-tile:nth-child(n+3) { border-top:1px solid #bbf7d0; } }
+.hh-sub { border:1px solid #e5e7eb; border-radius:12px; margin-top:10px; padding:0 12px; background:#fff; }
+.hh-sub > summary { list-style:none; cursor:pointer; display:flex; justify-content:space-between; align-items:center; padding:10px 0; font-weight:700; font-size:0.88rem; color:#111827; }
+.hh-sub > summary::-webkit-details-marker { display:none; }
+.hh-sub .hh-chev { transition:transform .15s; } .hh-sub[open] .hh-chev { transform:rotate(180deg); }
+.hh-add > summary .hh-tg::after { white-space:nowrap; }
+@media (max-width:760px) { .hh-tab small { display:none; } }
+.hh-sub > summary > span:first-child { flex:1; }
+.hh-sub[open] { padding-bottom:10px; }
+.hh-chev { color:#9ca3af; font-size:0.8rem; }
+.hh-net { display:flex; align-items:center; padding:0 10px; border:1px solid #d1d5db; border-left:0; background:#f0fdf4; color:#166534; font-weight:800; white-space:nowrap; font-size:0.9rem; }
 .hh-add > summary { cursor:pointer; font-weight:800; color:var(--green-dark); font-size:0.88rem; padding:8px 10px; border:1px dashed #86efac; border-radius:10px; background:#f0fdf4; list-style:none; }
 .hh-add > summary::-webkit-details-marker { display:none; }
-.hh-form { display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; margin-top:8px; background:#f9fafb; border-radius:10px; padding:10px; }
+.hh-form { display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; margin-top:10px; }
 .hh-form > div { flex:1 1 110px; min-width:0; }
 .hh-form > .hh-can { flex:1.4 1 150px; }
 .hh-form > .hh-tong { flex:0 1 100px; }
@@ -448,7 +469,7 @@ body.gk-sheet-on { overflow:hidden; }
 .hh-lan:empty { display:none; }
 .hh-chip { background:#fff; border:1px solid #d1d5db; border-radius:16px; padding:3px 4px 3px 10px; font-size:0.8rem; display:inline-flex; align-items:center; gap:4px; }
 .hh-chip button { border:0; background:#f3f4f6; border-radius:50%; width:20px; height:20px; cursor:pointer; color:#b91c1c; }
-@media (max-width:760px) { .hh-form > div { flex-basis:30%; } .hh-form > .hh-can { flex-basis:45%; } .hh-form > .hh-tong { flex-basis:25%; } }
+@media (max-width:760px) { .hh-form > div { flex-basis:30%; } .hh-form > .hh-can { flex-basis:62%; } }
 .hh-form input, .hh-form select { width:100%; }
 .hh-form .btn { height:2.6rem; }
 #hhTable .sc-table td, #hhTable .sc-table th { padding-top:6px; padding-bottom:6px; }
@@ -642,7 +663,7 @@ body.role-ql .hdr-ls { display:inline-block; }
 
 <header>
   <div class="header-top">
-    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-36</small></div>
+    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-37</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -875,8 +896,10 @@ body.role-ql .hdr-ls { display:inline-block; }
       <details id="hhDet" class="nc-det" ontoggle="try{localStorage.setItem('kho_hh_open', this.open ? '1' : '0')}catch(_){}">
       <summary class="nc-sum"><div class="nc-sum-t"><span>Hao Hụt</span><span class="nc-chev">▾</span></div><div id="hhSumLine" class="nc-sum-line"></div></summary>
       <small id="hhTuNgay" style="display:block;color:var(--muted);font-weight:600;margin:8px 0 4px;font-size:0.75rem;"></small>
-      <div id="hhTable"></div>
-      <details class="hh-add" open ontoggle="try{localStorage.setItem('kho_hhadd', this.open?'1':'0')}catch(_){}"><summary><span>＋ Ghi Trả NCC / Tồn / Dạt / Test / Hủy</span><span class="hh-tg"></span></summary>
+      <div id="hhTiles" class="hh-tiles"></div>
+      <div id="hhWarn"></div>
+      <details id="hhBangDet" class="hh-sub"><summary><span>📊 Bảng hao hụt theo loại dưa</span><span class="hh-chev">▾</span></summary><div id="hhTable"></div></details>
+      <details class="hh-add" open ontoggle="try{localStorage.setItem('kho_hhadd', this.open?'1':'0')}catch(_){}"><summary><span class="hh-tab">Nhập dữ liệu<small>: Trả NCC / Tồn / Dạt / Test / Hủy</small></span><span class="hh-tg"></span></summary>
       <div id="hhSuaNote" class="hh-sua-note"></div>
       <div class="hh-form">
         <div><label for="hhMelon">Loại dưa</label><select id="hhMelon" onchange="hhDoiChon()"></select></div>
@@ -887,15 +910,15 @@ body.role-ql .hdr-ls { display:inline-block; }
         <div id="hhLyDoWrap" style="display:none;"><label for="hhLyDo">Lý do dạt</label><select id="hhLyDo"><option>Size không đạt</option><option>Gãy cuống</option><option>Hàng xấu</option><option>Khác</option></select></div>
         <div id="hhHaWrap" style="display:none;"><label for="hhHaLoai">Hạ loại thành</label><select id="hhHaLoai"></select></div>
         <div id="hhXeWrap" style="display:none;"><label for="hhTaiXe">Bốc lên xe tài xế</label><input type="text" id="hhTaiXe" placeholder="VD: Tiến" /></div>
-        <div class="hh-can"><label for="hhTong">Cân (kg) <small>Enter = thêm lần</small></label><div class="hh-can-in"><input type="number" step="0.01" inputmode="decimal" id="hhTong" oninput="hhCalc()" onkeydown="if(event.key==='Enter'){event.preventDefault();hhThemLan();}" placeholder="0" /><button type="button" title="Thêm lần cân" onclick="hhThemLan()">＋</button></div></div>
-        <div class="hh-tong"><label>Tổng</label><div id="hhNet">0,0 kg</div></div>
+        <div class="hh-can"><label for="hhTong">Cân (kg) <small>Enter = thêm thùng</small></label><div class="hh-can-in"><input type="number" step="0.01" inputmode="decimal" id="hhTong" oninput="hhCalc()" onkeydown="if(event.key==='Enter'){event.preventDefault();hhThemLan();}" placeholder="0" /><span id="hhNet" class="hh-net">0,0 kg</span><button type="button" title="Thêm thùng cân" onclick="hhThemLan()">＋</button></div></div>
         <button class="btn btn-green hh-save" onclick="hhAdd()">Lưu</button>
         <button type="button" id="hhHuySua" class="btn btn-outline" style="display:none;" onclick="hhHuySua()">Huỷ sửa</button>
         <div id="hhLan" class="hh-lan"></div>
       </div></details>
+<details id="hhLsDet" class="hh-sub"><summary><span id="hhLsTit">Lịch sử chi tiết</span><span class="hh-chev">▾</span></summary><div id="hhEntries" style="margin-top:8px;"></div></details>
       <div class="rp-btns"><button type="button" class="btn btn-outline" onclick="moRp('hao')">📷 Báo cáo hao hụt</button><button type="button" class="btn btn-outline" onclick="moRp('can')">📷 Báo cáo các lần cân</button><button type="button" class="btn btn-outline" onclick="moBaoCaoDat()">📷 Báo cáo hàng dạt</button></div>
       <div style="font-size:0.72rem;color:var(--muted);margin-top:6px;">Tồn và Trả NCC tự quay về tab <b>Phiếu Nhập Anfarm</b> để làm PO sau hoặc bán tiếp. Dạt ghi hạ loại và xe tài xế bốc ra chợ.</div>
-      <div id="hhEntries" style="margin-top:10px;"></div>
+      
       </details>
     </div>
   </div>
@@ -1399,6 +1422,7 @@ body.role-ql .hdr-ls { display:inline-block; }
       kiemTraDangNhap();
       setGkSub('kho');
       nhOptsSum();
+      ['hhBangDet', 'hhLsDet'].forEach(id => { const d = document.getElementById(id); if (!d) return; try { if (localStorage.getItem('kho_' + id) === '1') d.open = true; } catch (_) {} d.addEventListener('toggle', () => { try { localStorage.setItem('kho_' + id, d.open ? '1' : '0'); } catch (_) {} }); });
       { const d = document.querySelector('.hh-add'); let v = null; try { v = localStorage.getItem('kho_hhadd'); } catch (_) {} if (d && v === '0') d.open = false; }
       { const d = document.getElementById('ncDet'); let v = null; try { v = localStorage.getItem('kho_nc_open'); } catch (_) {} if (d) d.open = v ? v === '1' : window.innerWidth > 760; }
       { const d = document.getElementById('hhDet'); let v = null; try { v = localStorage.getItem('kho_hh_open'); } catch (_) {} if (d) d.open = v ? v === '1' : window.innerWidth > 760; }
@@ -4214,7 +4238,7 @@ body.role-ql .hdr-ls { display:inline-block; }
     const net = r1(hhCans.reduce((a, v) => a + v, 0) + Math.max(0, cur));
     document.getElementById('hhNet').textContent = fmtNum(net) + ' kg';
     const lan = document.getElementById('hhLan');
-    if (lan) lan.innerHTML = hhCans.length ? hhCans.map((v, i) => `<span class="hh-chip">Lần ${i + 1}: <b>${fmtNum(v)}</b><button type="button" title="Bỏ lần cân này" onclick="hhXoaLan(${i})">×</button></span>`).join('') : '';
+    if (lan) lan.innerHTML = hhCans.length ? hhCans.map((v, i) => `<span class="hh-chip">Thùng ${i + 1}: <b>${fmtNum(v)}</b><button type="button" title="Bỏ lần cân này" onclick="hhXoaLan(${i})">×</button></span>`).join('') : '';
     return net;
   }
   async function fetchDoiSoat() {
@@ -4410,7 +4434,7 @@ body.role-ql .hdr-ls { display:inline-block; }
     if (sel) { const cur = sel.value; sel.innerHTML = state.loaiDua.map(d => `<option value="${escHtml(d.ten_loai)}" ${d.ten_loai === cur ? 'selected' : ''}>${escHtml(String(d.ten_loai).replace(/^dưa (lưới )?/i, '').replace(/^./, c => c.toUpperCase()))}</option>`).join(''); }
     ['hhHang', 'hhHaLoai'].forEach(id => { const e = document.getElementById(id); if (e) { const cur = e.value; e.innerHTML = state.hangDuaList.map(h => `<option value="${h}" ${h === cur ? 'selected' : ''}>L${h}</option>`).join(''); } });
     hhToggleFields();
-    if (!melons.length) { const hs0 = document.getElementById('hhSumLine'); if (hs0) hs0.innerHTML = '<span class="nc-chip" style="background:#f3f4f6;color:#374151;">Chưa có số liệu</span>'; box.innerHTML = '<div class="pallet-row">Chưa có nguyên liệu nhập hoặc PO.</div>'; document.getElementById('hhEntries').innerHTML = ''; return; }
+    if (!melons.length) { const hs0 = document.getElementById('hhSumLine'); if (hs0) hs0.innerHTML = '<span class="nc-chip" style="background:#f3f4f6;color:#374151;">Chưa có số liệu</span>'; box.innerHTML = '<div class="pallet-row">Chưa có nguyên liệu nhập hoặc PO.</div>'; document.getElementById('hhEntries').innerHTML = ''; ['hhTiles', 'hhWarn'].forEach(id => { const e = document.getElementById(id); if (e) e.innerHTML = ''; }); const lt0 = document.getElementById('hhLsTit'); if (lt0) lt0.textContent = 'Lịch sử chi tiết (0)'; return; }
     const col = melons.map(m => {
       const nhap = state.loNhap.filter(l => l.loai_dua === m && lotKh(l) === state.khach && String(l.ngay_nhap || '') >= kd).reduce((a, l) => a + Number(l.tong_ky_thuc || 0), 0);
       // Sơ chế = thành phẩm đã cân của mọi HUB cùng loại (kể cả phần đã chuyển về kho thành phẩm)
@@ -4451,8 +4475,18 @@ body.role-ql .hdr-ls { display:inline-block; }
     const warns = col.filter(c => !c.v.chua && (c.v.hao < -0.05 || c.v.tyLe > state.poHao)).map(c => c.v.hao < -0.05
       ? `<div style="background:#fee2e2;color:#991b1b;border-radius:8px;padding:8px 10px;font-weight:800;">${escHtml(c.m)}: vượt nguyên liệu nhập ${fmtNum(-c.v.hao)} kg — kiểm tra cân nhập / số cân thành phẩm</div>`
       : `<div style="background:#fef3c7;color:#92400e;border-radius:8px;padding:8px 10px;font-weight:800;">${escHtml(c.m)}: hao hụt ${fmtNum(c.v.tyLe, 2)}% cao hơn mức dự kiến ${fmtNum(state.poHao, 1)}%</div>`).join('');
-    if (warns) html += `<div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">${warns}</div>`;
+    const wb = document.getElementById('hhWarn'); if (wb) wb.innerHTML = warns ? `<div style="display:flex;flex-direction:column;gap:6px;margin:6px 0;font-size:0.85rem;">${warns}</div>` : '';
     box.innerHTML = html;
+    // Ô tổng trên đầu (cộng mọi loại dưa)
+    const tg = k => r1(col.reduce((a, c) => a + Number(c.v[k] || 0), 0));
+    const lam = col.filter(c => !c.v.chua), haoT = r1(lam.reduce((a, c) => a + c.v.hao, 0)), nhapT = r1(lam.reduce((a, c) => a + c.v.nhap, 0));
+    const tl = nhapT > 0 ? haoT / nhapT * 100 : 0, xau = lam.length && (haoT < -0.05 || tl > state.poHao);
+    const tile = (k, v, n, cls) => `<div class="hh-tile ${cls || ''}"><div class="k">${k}</div><div class="v">${v}</div>${n ? `<div class="n">${n}</div>` : ''}</div>`;
+    const tb = document.getElementById('hhTiles');
+    if (tb) tb.innerHTML = tile('📥 Nhập cân lại', fmtNum(tg('nhap')) + ' kg', 'Sơ chế ' + fmtNum(tg('soChe')) + ' kg')
+      + tile('↩ Trả NCC', fmtNum(tg('tra')) + ' kg', tg('ton') > 0.05 ? 'Tồn ' + fmtNum(tg('ton')) + ' kg' : '')
+      + tile('⬇ Dạt (hạ loại)', fmtNum(tg('dat')) + ' kg', (tg('test') + tg('huy')) > 0.05 ? 'Test + Hủy ' + fmtNum(r1(tg('test') + tg('huy'))) + ' kg' : '')
+      + tile((xau ? '⚠ ' : '') + 'Hao hụt', lam.length ? fmtNum(haoT) + ' kg' : '—', !lam.length ? 'chưa làm' : haoT < -0.05 ? 'Vượt ' + fmtNum(-haoT) + ' kg' : fmtNum(tl, 2) + '%', lam.length ? (xau ? 'bad' : 'ok') : '');
     // Danh sách các lần cân trả / tồn / dạt / test / hủy
     const list = [];
     Object.keys(entries).forEach(m => (entries[m] || []).forEach(x => list.push({ m, ...x })));
@@ -4470,7 +4504,8 @@ body.role-ql .hdr-ls { display:inline-block; }
     list.filter(x => x.muc === 'dat').forEach(x => { const kk = `${x.tai_xe}||${x.m}||${x.ha_loai}`; dat[kk] = (dat[kk] || 0) + Number(x.ky || 0); });
     const dk = Object.keys(dat);
     if (dk.length) eh += `<div style="margin-top:10px;font-weight:800;color:var(--green-dark);">Dạt đã bốc xe ra chợ</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">${dk.map(kk => { const [tx, mm, hl] = kk.split('||'); return `<span class="tag" style="background:#fef3c7;color:#92400e;">Xe ${escHtml(tx)} · ${escHtml(mm)} L${escHtml(hl)} · ${fmtNum(dat[kk])} kg</span>`; }).join('')}</div>`;
-    document.getElementById('hhEntries').innerHTML = eh;
+    document.getElementById('hhEntries').innerHTML = eh || '<div class="pallet-row">Chưa ghi dòng nào.</div>';
+    const lt = document.getElementById('hhLsTit'); if (lt) lt.textContent = `Lịch sử chi tiết (${list.length})`;
   }
 
   function toggleNcLots(m) { state.ncShowLots = state.ncShowLots === m ? '' : m; renderNhuCauPO(); }
