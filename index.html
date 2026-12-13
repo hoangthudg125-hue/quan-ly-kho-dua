@@ -135,7 +135,7 @@
     @media (max-width: 760px) {
       nav { display: none; }
       body { padding-bottom: 92px; }
-      #mNav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
+      #mNav { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
         background: #fff; border-top: 1px solid var(--border); padding: 4px 0 calc(10px + env(safe-area-inset-bottom)); }
       .m-tab { border: 0; background: none; padding: 8px 2px; font: inherit; font-size: 0.78rem; font-weight: 600; color: var(--muted);
         display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
@@ -543,7 +543,7 @@ body.gk-sheet-on { overflow:hidden; }
 .tk-form { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)) auto; gap:8px; align-items:end; margin-top:10px; background:#f9fafb; border-radius:10px; padding:10px; }
 .tk-form input, .tk-form select { width:100%; }
 .tk-b { padding:4px 8px !important; font-size:0.78rem !important; margin-left:4px; }
-.role-kho nav .tab-btn:nth-child(4), .role-kho .m-tab[data-tab="tab-quanly"] { display:none !important; }
+.role-kho nav .tab-btn[onclick*="tab-quanly"], .role-kho .m-tab[data-tab="tab-quanly"] { display:none !important; }
 .hdr-ls { display:none; }
 body.role-ql .hdr-ls { display:inline-block; }
 .role-kho .po-del, .role-kho .lo-act .btn, .role-kho .kh-menu { display:none !important; }
@@ -706,7 +706,7 @@ body.role-ql .hdr-ls { display:inline-block; }
 
 <header>
   <div class="header-top">
-    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-41</small></div>
+    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-42</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -721,7 +721,8 @@ body.role-ql .hdr-ls { display:inline-block; }
     <button class="tab-btn active" onclick="switchTab('tab-guikho')">1. Phiếu Nhập Anfarm</button>
     <button class="tab-btn" onclick="switchTab('tab-nhap')">2. Cân Nhập Kho</button>
     <button class="tab-btn" onclick="switchTab('tab-soche')">3. Sơ Chế PO</button>
-    <button class="tab-btn" onclick="switchTab('tab-quanly')">4. Lãi Lỗ & Cài Đặt</button>
+    <button class="tab-btn" onclick="switchTab('tab-po')">4. Lịch Sử PO</button>
+    <button class="tab-btn" onclick="switchTab('tab-quanly')">5. Lãi Lỗ & Cài Đặt</button>
   </div>
 </nav>
 
@@ -730,6 +731,7 @@ body.role-ql .hdr-ls { display:inline-block; }
   <button type="button" class="m-tab active" data-tab="tab-guikho" onclick="switchTab('tab-guikho')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18M5 7v12h14V7M9 11h6"/></svg>Phiếu nhập</button>
   <button type="button" class="m-tab" data-tab="tab-nhap" onclick="switchTab('tab-nhap')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M7 16l5-10 5 10"/></svg>Cân nhập</button>
   <button type="button" class="m-tab" data-tab="tab-soche" onclick="switchTab('tab-soche')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>Sơ chế</button>
+  <button type="button" class="m-tab" data-tab="tab-po" onclick="switchTab('tab-po')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>Lịch sử PO</button>
   <button type="button" class="m-tab" data-tab="tab-quanly" onclick="switchTab('tab-quanly')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18l6-6 4 4 6-8"/></svg>Cài đặt</button>
 </div>
 
@@ -912,7 +914,6 @@ body.role-ql .hdr-ls { display:inline-block; }
         </div>
       </div>
       <div id="poDotBar" class="po-dot-bar"></div>
-      <div class="po-ls-btns"><button type="button" class="btn btn-outline" onclick="moPoLs('dot')">📜 Lịch sử PO (từng đợt)</button><button type="button" class="btn btn-outline ql-only" onclick="moPoLs('thang')">📊 Báo cáo tháng · lãi lỗ</button></div>
       <div id="poHubList"></div>
     </div>
 
@@ -1073,6 +1074,18 @@ body.role-ql .hdr-ls { display:inline-block; }
   </div>
 
   <!-- TAB 6: QUẢN LÝ GIÁ, BÁO CÁO LÃI LỖ (KHÓA PIN) & CÀI ĐẶT -->
+  <div id="tab-po" class="tab-panel">
+    <div class="card">
+    <div style="display:flex;align-items:center;gap:8px;"><h2 id="plTit" style="margin:0;flex:1;color:var(--green-dark);font-size:1.15rem;">📜 Lịch sử PO</h2></div>
+    <div class="pl-seg" id="plSeg"><button type="button" data-v="dot" onclick="plSet('dot')">Từng đợt PO</button><button type="button" data-v="thang" class="ql-only" onclick="plSet('thang')">Tổng tháng · lãi lỗ</button></div>
+    <div class="ls-filter">
+      <div><label for="plThang">Tháng</label><input type="month" id="plThang" onchange="renderPoLs()" /></div>
+      <div><label for="plKhach">Khách</label><select id="plKhach" onchange="renderPoLs()"></select></div>
+    </div>
+    <div style="display:flex;gap:6px;margin-bottom:6px;"><button type="button" class="btn btn-outline" style="flex:1;" onclick="plAnh()">📷 Gửi ảnh báo cáo</button><button type="button" class="btn btn-outline" style="flex:1;" onclick="plExcel()">⬇ Tải Excel</button></div>
+    <div id="plBody"></div>
+      </div>
+  </div>
   <div id="tab-quanly" class="tab-panel">
     <div class="card db-form">
       <div class="card-title"><span>📇 Danh Bạ Khách Hàng & Tài Xế</span></div>
@@ -1306,7 +1319,7 @@ body.role-ql .hdr-ls { display:inline-block; }
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.getElementById(id).classList.add('active');
-    const idx = ['tab-guikho','tab-nhap','tab-soche','tab-quanly'].indexOf(id);
+    const idx = ['tab-guikho','tab-nhap','tab-soche','tab-po','tab-quanly'].indexOf(id);
     if (idx >= 0) document.querySelectorAll('.tab-btn')[idx].classList.add('active');
     document.querySelectorAll('.m-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
     const kb = document.getElementById('khBar'); if (kb) kb.style.display = (id === 'tab-nhap' || id === 'tab-soche') ? 'flex' : 'none';
@@ -1316,6 +1329,7 @@ body.role-ql .hdr-ls { display:inline-block; }
     if (id === 'tab-guikho') { renderGuiKhoForm(); renderGuiKhoList(); renderGkXuatForm(); }
     if (id === 'tab-soche' || id === 'tab-chot') { renderScMelonPills(); renderScSourceLots(); recalcSoChe(); renderHaoHut(); }
     if (id === 'tab-quanly' && state.adminUnlocked) renderFinanceReport();
+    if (id === 'tab-po') plMoTab();
   }
 
   // Lưu nháp tự động trên điện thoại khi đang cân xe
@@ -3770,13 +3784,13 @@ body.role-ql .hdr-ls { display:inline-block; }
   const ngayTuId = id => { const t = parseInt(String(id).slice(0, 8), 36), d = new Date(isNaN(t) ? Date.now() : t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
   function hubTraCua(kh, dot, hub, melon) { return (state.hubTra || []).filter(x => x.khach === kh && x.dot === dot && x.hub === hub && x.melon === melon); }
   let plView = 'dot';
-  function moPoLs(v) {
-    if (v === 'thang' && !chiQuanLy()) return;
+  function moPoLs(v) { switchTab('tab-po'); if (v) plSet(v); }
+  function plMoTab() {
+    const v = plView;
     const t = document.getElementById('plThang'); if (!t.value) t.value = todayStr().slice(0, 7);
     const sel = document.getElementById('plKhach'), cur = sel.value;
     sel.innerHTML = '<option value="">Tất cả khách</option>' + (state.khachList || []).map(k => `<option value="${escHtml(k)}" ${k === cur ? 'selected' : ''}>${escHtml(khTen(k))}</option>`).join('');
-    document.getElementById('plOv').classList.add('open');
-    plSet(v || plView);
+    plSet(v);
   }
   function plSet(v) {
     if (v === 'thang' && laNhanVienKho()) v = 'dot';
@@ -5928,18 +5942,6 @@ body.role-ql .hdr-ls { display:inline-block; }
     <div style="display:flex;gap:6px;margin-bottom:6px;"><button type="button" class="btn btn-green" style="flex:1;" onclick="rpChiaSe()">📤 Gửi ảnh</button><button type="button" class="btn btn-outline" style="flex:1;" onclick="rpTaiVe()">⬇ Tải / In ảnh</button></div>
     <div style="font-size:0.72rem;color:var(--muted);margin-bottom:6px;">Giữ ngón tay lên ảnh → Lưu vào Ảnh / Chia sẻ / In.</div>
     <div id="rpBc" class="ls-list" style="background:#fff;"></div>
-  </div>
-</div>
-<div id="plOv" class="ov" onclick="if(event.target===this)this.classList.remove('open')">
-  <div class="ov-box ls-box">
-    <div style="display:flex;align-items:center;gap:8px;"><h3 id="plTit" style="margin:0;flex:1;color:var(--green-dark);">📜 Lịch sử PO</h3><button type="button" class="gk-close" onclick="document.getElementById('plOv').classList.remove('open')" aria-label="Đóng">✕</button></div>
-    <div class="pl-seg" id="plSeg"><button type="button" data-v="dot" onclick="plSet('dot')">Từng đợt PO</button><button type="button" data-v="thang" class="ql-only" onclick="plSet('thang')">Tổng tháng · lãi lỗ</button></div>
-    <div class="ls-filter">
-      <div><label for="plThang">Tháng</label><input type="month" id="plThang" onchange="renderPoLs()" /></div>
-      <div><label for="plKhach">Khách</label><select id="plKhach" onchange="renderPoLs()"></select></div>
-    </div>
-    <div style="display:flex;gap:6px;margin-bottom:6px;"><button type="button" class="btn btn-outline" style="flex:1;" onclick="plAnh()">📷 Gửi ảnh báo cáo</button><button type="button" class="btn btn-outline" style="flex:1;" onclick="plExcel()">⬇ Tải Excel</button></div>
-    <div id="plBody" class="ls-list"></div>
   </div>
 </div>
 <div id="lxOv" class="ov" onclick="if(event.target===this)this.classList.remove('open')">
