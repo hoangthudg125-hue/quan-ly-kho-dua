@@ -709,7 +709,7 @@ body.role-ql .hdr-ls { display:inline-block; }
 
 <header>
   <div class="header-top">
-    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-44</small></div>
+    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-45</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -2148,8 +2148,12 @@ body.role-ql .hdr-ls { display:inline-block; }
   function gkTrong(l) { return !(parseFloat(l.ky) > 0) && !(parseInt(l.thung) > 0); }
   // Dọn các dòng trống còn sót lại khi đóng / mở lại phiếu (tránh mỗi lần mở lại thêm 1 hàng)
   function donDongTrong() {
+    const n1 = gxLines.length, n2 = gkLines.length;
     gxLines = gxLines.filter(l => !gxTrong(l));
     if (!gkEditId) gkLines = gkLines.filter(l => !gkTrong(l));
+    // Vẽ lại để ô trên màn hình khớp với dữ liệu (tránh gõ vào dòng đã bị dọn)
+    if (gxLines.length !== n1) renderGkXuatForm();
+    if (gkLines.length !== n2) renderGuiKhoForm();
   }
   function gxBanTu(id) {
     // Bỏ các hàng trống còn sót từ lần mở trước, chỉ giữ hàng đã gõ số
@@ -3301,8 +3305,8 @@ body.role-ql .hdr-ls { display:inline-block; }
       const key0 = nb ? '~' + nb : (tonBy === 'vuon' ? (dbNorm(ph.vuon) || '(chưa ghi vườn)') : (ph.ngay || ''));
       const grp = g[key0] = g[key0] || { key: key0, nb, dong: {}, kg: 0, thung: 0 };
       const phu = nb ? ph.ngay : (tonBy === 'vuon' ? ph.ngay : dbNorm(ph.vuon));
-      const dk = `${l.loai_dua}|${l.hang}|${phu}`;
-      const d = grp.dong[dk] = grp.dong[dk] || { m: l.loai_dua, h: l.hang, phu, kg: 0, thung: 0 };
+      const dk = `${l.loai_dua}|${l.hang}|${phu}|${tonCua === '*' ? cua : ''}`;
+      const d = grp.dong[dk] = grp.dong[dk] || { m: l.loai_dua, h: l.hang, phu, cua: tonCua === '*' ? cua : null, kg: 0, thung: 0 };
       d.kg = r1(d.kg + con); d.thung += thungCon(l); grp.kg = r1(grp.kg + con); grp.thung += thungCon(l);
     }));
     // Dạt trong ngày (đã bốc xe ra chợ — chỉ để biết, không tính vào tồn)
@@ -3349,7 +3353,10 @@ body.role-ql .hdr-ls { display:inline-block; }
     const rows = []; ds.forEach(g => { rows.push({ g }); Object.values(g.dong).sort((a, b) => String(a.m).localeCompare(String(b.m)) || String(a.h).localeCompare(String(b.h))).forEach(x => rows.push({ x })); });
     const tongMelon = {}; ds.filter(g => g.nb !== 'dat').forEach(g => Object.values(g.dong).forEach(x => { const t = tongMelon[x.m] = tongMelon[x.m] || { kg: 0, thung: 0 }; t.kg = r1(t.kg + x.kg); t.thung += x.thung; }));
     const nM = Object.keys(tongMelon).length ? 1 : 0;
-    const H = 170 + (nM ? 150 : 0) + 64 + rows.reduce((a, r) => a + (r.g ? GH : RH), 0) + 120;
+    // Tổng theo khách (khi xem Tất cả)
+    const tongCua = {}; if (tonCua === '*') ds.filter(g => g.nb !== 'dat').forEach(g => Object.values(g.dong).forEach(x => { tongCua[x.cua || ''] = r1((tongCua[x.cua || ''] || 0) + x.kg); }));
+    const coCua = Object.keys(tongCua).length > 0, tileH = coCua ? 166 : 130;
+    const H = 170 + (nM ? tileH + 20 : 0) + 64 + rows.reduce((a, r) => a + (r.g ? GH : RH), 0) + 120;
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const c = cv.getContext('2d');
     const F = (w, sz) => `${w} ${sz}px "Be Vietnam Pro", "Segoe UI", Roboto, Arial, sans-serif`;
@@ -3368,12 +3375,13 @@ body.role-ql .hdr-ls { display:inline-block; }
     // Ô TỔNG lớn (toàn bộ hàng đang ở kho), kèm dòng nhỏ từng loại dưa
     if (nM) {
       const tk0 = r1(ds.filter(g => g.nb !== 'dat').reduce((a, g) => a + g.kg, 0)), tt0 = ds.filter(g => g.nb !== 'dat').reduce((a, g) => a + g.thung, 0);
-      fill('#fff', P, y, W - P * 2, 130, 18); fill('#15803d', P, y, 10, 130, 5);
+      fill('#fff', P, y, W - P * 2, tileH, 18); fill('#15803d', P, y, 10, tileH, 5);
       txt('TỔNG TỒN KHO', P + 30, y + 34, F(800, 24), '#6b7280');
       txt(fmtNum(tk0) + ' kg', P + 30, y + 80, F(800, 52), '#111827');
       if (tt0) txt(tt0 + ' thùng', W - P - 24, y + 80, F(700, 32), '#374151', 'right');
       txt(Object.entries(tongMelon).map(([m, t]) => `${ten(m)} ${fmtNum(t.kg)}`).join('  ·  '), P + 30, y + 114, F(500, 20), '#6b7280');
-      y += 150;
+      if (coCua) txt('Của: ' + Object.entries(tongCua).sort((a, b) => (a[0] === '' ? -1 : b[0] === '' ? 1 : a[0].localeCompare(b[0]))).map(([k, v]) => `${tonCuaNhan(k)} ${fmtNum(v)} kg`).join('  ·  '), P + 30, y + 146, F(700, 21), '#1d4ed8');
+      y += tileH + 20;
     }
     // bảng
     const col = [P + 20, P + 470, P + 610, W - P - 20];
@@ -3392,8 +3400,11 @@ body.role-ql .hdr-ls { display:inline-block; }
       }
       const x = r.x;
       c.fillStyle = '#e5e7eb'; c.fillRect(P + 16, y + RH - 1, W - P * 2 - 32, 1);
-      txt(ten(x.m), col[0], y + RH / 2 - (x.phu ? 9 : 0), F(600, 28), '#111827');
-      if (x.phu) txt(/^\d{4}-/.test(x.phu) ? 'lô ' + nd(x.phu).slice(0, 5) : x.phu, col[0], y + RH / 2 + 17, F(500, 20), '#6b7280');
+      const coDong2 = x.phu || x.cua != null;
+      txt(ten(x.m), col[0], y + RH / 2 - (coDong2 ? 9 : 0), F(600, 28), '#111827');
+      const phuT = x.phu ? (/^\d{4}-/.test(x.phu) ? 'lô ' + nd(x.phu).slice(0, 5) : x.phu) : '';
+      if (phuT) txt(phuT, col[0], y + RH / 2 + 17, F(500, 20), '#6b7280');
+      if (x.cua != null) { c.font = F(500, 20); const w0 = phuT ? c.measureText(phuT + ' · ').width : 0; if (phuT) txt(' · ', col[0] + c.measureText(phuT).width, y + RH / 2 + 17, F(500, 20), '#6b7280'); txt(tonCuaNhan(x.cua), col[0] + w0, y + RH / 2 + 17, F(700, 20), x.cua ? '#1d4ed8' : '#92400e'); }
       fill('#f3f4f6', col[1] - 4, y + 12, 74, RH - 24, 10); txt('L' + x.h, col[1] + 33, y + RH / 2, F(800, 26), '#14532d', 'center');
       txt(x.thung ? String(x.thung) : '—', col[2] + 90, y + RH / 2, F(600, 28), '#374151', 'right');
       txt(fmtNum(x.kg), col[3], y + RH / 2, F(800, 30), '#111827', 'right');
