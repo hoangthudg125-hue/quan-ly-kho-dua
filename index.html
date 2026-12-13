@@ -627,6 +627,7 @@ body.role-ql .hdr-ls { display:inline-block; }
 .lx-b { padding:4px 8px !important; font-size:0.75rem !important; }
 .lx-huy { background:#fee2e2; color:#991b1b; border:0; }
 .role-kho .lx-huy { display:none; }
+.gk-het { font-size:0.75rem; font-weight:800; color:#166534; background:#dcfce7; border-radius:8px; padding:3px 8px; margin-top:4px; display:inline-block; }
 .po-del:hover { background:#fdecea; }
 </style>
 </head>
@@ -634,7 +635,7 @@ body.role-ql .hdr-ls { display:inline-block; }
 
 <header>
   <div class="header-top">
-    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-30</small></div>
+    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-31</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -725,7 +726,7 @@ body.role-ql .hdr-ls { display:inline-block; }
       <div class="gk-bar-row">
         <span class="gk-leg"><b style="color:#15803d;">■</b> Kho cân lại <b style="color:#f59e0b;">■</b> Đã bán <b style="color:#d1d5db;">■</b> Còn</span>
         <span style="flex:1;"></span>
-        <span class="pill-group"><button type="button" id="gkFilterOpen" class="pill-btn active-grade" onclick="setGkFilter('open')">Còn hàng</button><button type="button" id="gkFilterAll" class="pill-btn" onclick="setGkFilter('all')">Tất cả</button></span>
+        <span class="pill-group"><button type="button" id="gkFilterOpen" class="pill-btn active-grade" onclick="setGkFilter('open')" title="Chỉ phiếu còn hàng trong kho">Còn hàng</button><button type="button" id="gkFilterAll" class="pill-btn" onclick="setGkFilter('all')" title="Cả phiếu đã bán / lấy hết">Cả phiếu đã hết</button></span>
         <button type="button" class="pill-btn" onclick="moLsXuat()">📜 Lịch sử xuất kho</button>
         <button type="button" class="pill-btn" onclick="moBaoCaoCk()">⚖ Báo cáo cân kiểm</button>
       </div>
@@ -1695,10 +1696,18 @@ body.role-ql .hdr-ls { display:inline-block; }
     state.gkXuat.forEach(px => (px.dong || []).forEach(d => { if (d.gk_line === id) { ky += Number(d.ky || 0); thung += Number(d.thung || 0); } }));
     return { ky: r1(ky), thung };
   }
+  // Dòng phiếu đã HẾT: chốt tay, hoặc hết ký, hoặc đã lấy/bán hết số thùng (phần ký lẻ còn lại chỉ là chênh cân)
+  function gkHet(l) {
+    if (l.xong) return true;
+    const c = gkCanLai(l.id), b = gkBan(l.id);
+    if (Number(l.ky || 0) - c.ky - b.ky <= 0.05) return true;
+    const t = parseInt(l.thung) || 0;
+    return t > 0 && c.thung + b.thung >= t;
+  }
   function gkOpenLines() {
     const out = [];
     state.guiKho.forEach(ph => (ph.dong || []).forEach(l => {
-      if (l.xong) return;
+      if (gkHet(l)) return;
       const c = gkCanLai(l.id), b = gkBan(l.id);
       out.push({ id: l.id, con: r1(Math.max(0, Number(l.ky || 0) - c.ky - b.ky)), loai_dua: l.loai_dua, kh: ph.kh || '' });
     }));
@@ -2323,12 +2332,13 @@ body.role-ql .hdr-ls { display:inline-block; }
     state.guiKho.forEach(ph => (ph.dong || []).forEach(l => {
       const c0 = gkCanLai(l.id), b = gkBan(l.id);
       const ky = Number(l.ky) || 0, ra = r1(c0.ky + b.ky);
-      const con = l.xong ? 0 : Math.max(0, r1(ky - ra));
+      const het = gkHet(l), le = het && !l.xong ? Math.max(0, r1(ky - ra)) : 0;
+      const con = het ? 0 : Math.max(0, r1(ky - ra));
       const cuaL = ph.kh || '';
       const cd = cuaDem[cuaL] = cuaDem[cuaL] || 0; cuaDem[cuaL] = r1(cd + con);
       if (gkCua !== '*' && cuaL !== gkCua) return;
       if (!l.xong) tong[l.loai_dua] = r1((tong[l.loai_dua] || 0) + con);
-      if (gkFilter === 'open' && (l.xong || con <= 0.05)) return;
+      if (gkFilter === 'open' && het) return;
       const lk = gkLocKey(ph);
       const td = txDem[lk] = txDem[lk] || { n: 0, kg: 0, thung: 0, ph: new Set(), loai: {} };
       td.n++; td.kg = r1(td.kg + con); td.thung += thungCon(l); td.ph.add(ph.id);
@@ -2342,6 +2352,7 @@ body.role-ql .hdr-ls { display:inline-block; }
         <div class="gk-c1"><b>${ph.noi_bo ? escHtml(ph.tai_xe) : 'TX ' + escHtml(ph.tai_xe)} · ${d}</b>
           <select class="gk-kh-sel" title="Phiếu này cho khách nào" onchange="gkDoiKhach('${ph.id}', this.value)"><option value="">Lưu kho</option>${kl.map(k => `<option value="${escHtml(k)}" ${k === (ph.kh || '') ? 'selected' : ''}>cho ${escHtml(khTen(k))}</option>`).join('')}</select></div>
         <div class="gk-c2">${ph.vuon ? escHtml(ph.vuon) + ' · ' : ''}${escHtml(l.loai_dua)} L${escHtml(l.hang)}${l.thung ? ' · ' + l.thung + ' thùng' : ''}${ph.ghi_chu ? ' · ' + escHtml(ph.ghi_chu) : ''}</div>
+        ${het && !l.xong ? `<div class="gk-het">✓ Đã hết hàng${le > 0.05 ? ` · lẻ ${fmtNum(le)} kg (chênh cân)` : ''}</div>` : ''}
         <div class="gk-c3"><span class="gk-con">${fmtNum(con)}</span> <span>kg còn / ${fmtNum(ky)}<span class="m-hide"> phiếu</span></span></div>
         <div class="gk-pbar"><i style="width:${pc(c0.ky)};background:#15803d;"></i><i style="width:${pc(b.ky)};background:#f59e0b;"></i></div>
         <div class="gk-c2" style="margin-top:4px;">Kho cân lại <b>${fmtNum(c0.ky)}</b> · Đã bán <b>${fmtNum(b.ky)}</b> ${chTxt}</div>
@@ -3172,7 +3183,7 @@ body.role-ql .hdr-ls { display:inline-block; }
     state.guiKho.forEach(ph => (ph.dong || []).forEach(l => {
       const c0 = gkCanLai(l.id), b = gkBan(l.id);
       const con = l.xong ? 0 : Math.max(0, r1(Number(l.ky || 0) - c0.ky - b.ky));
-      if (con <= 0.05) return;
+      if (con <= 0.05 || gkHet(l)) return;
       const cua = ph.kh || '';
       if (tonCua !== '*' && cua !== tonCua) return;
       const nb = ph.noi_bo ? (ph.loai_nb || 'ton') : '';
