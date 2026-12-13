@@ -475,6 +475,8 @@ body.gk-sheet-on { overflow:hidden; }
 .tk-form input, .tk-form select { width:100%; }
 .tk-b { padding:4px 8px !important; font-size:0.78rem !important; margin-left:4px; }
 .role-kho nav .tab-btn:nth-child(4), .role-kho .m-tab[data-tab="tab-quanly"] { display:none !important; }
+.hdr-ls { display:none; }
+body.role-ql .hdr-ls { display:inline-block; }
 .role-kho .po-del, .role-kho .lo-act .btn, .role-kho .kh-menu { display:none !important; }
 @media (max-width:760px) {
   .role-kho #mNav { grid-template-columns:repeat(3, minmax(0,1fr)); }
@@ -492,9 +494,9 @@ body.gk-sheet-on { overflow:hidden; }
 
 <header>
   <div class="header-top">
-    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-11</small></div>
+    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-12</small></div>
     <div class="hdr-right">
-      <button type="button" class="hdr-ic" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
+      <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
       <button type="button" id="userChip" class="hdr-user" title="Tài khoản" onclick="moMenuUser()">👤</button>
       <div id="connStatus" class="status-badge">Đang kết nối kho dữ liệu...</div>
@@ -2582,6 +2584,8 @@ body.gk-sheet-on { overflow:hidden; }
   function apDungVaiTro() {
     const u = state.user;
     document.body.classList.toggle('role-kho', laNhanVienKho());
+    document.body.classList.toggle('role-ql', !!(u && u.vai === 'quanly'));
+    if (!(u && u.vai === 'quanly')) dongLichSu();
     const chip = document.getElementById('userChip');
     if (chip) chip.textContent = u ? '👤 ' + (u.ten || u.tk) : '👤';
     if (u && u.vai === 'quanly') {
@@ -2727,6 +2731,7 @@ body.gk-sheet-on { overflow:hidden; }
   }
   let lsData = [];
   function moLichSu() {
+    if (!state.user || state.user.vai !== 'quanly') return showMsg('Lịch sử chỉ dành cho Quản lý', true);
     const t = document.getElementById('lsTu'), d = document.getElementById('lsDen');
     if (!t.value) t.value = todayStr(); if (!d.value) d.value = todayStr();
     document.getElementById('lsOv').classList.add('open');
