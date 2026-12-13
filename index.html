@@ -1269,7 +1269,7 @@
     showMsg(`Đã lưu phiếu gửi kho của ${taiXe}: ${fmtNum(dong.reduce((a, l) => a + l.ky, 0))} kg`);
   }
   // ===== XUẤT BÁN HÀNG GỬI KHO CHO KHÁCH =====
-  function newGxLine(id) { return { gk_line: id || '', thung: '', ky: '', ghi_chu: '', canMode: false, can: [] }; }
+  function newGxLine(id) { return { gk_line: id || '', thung: '', ky: '', ghi_chu: '', canMode: false, auto: false, dat: '', can: [] }; }
   function renderGkXuatForm() {
     const box = document.getElementById('gxLines');
     if (!box) return;
@@ -1281,18 +1281,23 @@
         `<option value="${o.id}" ${o.id === l.gk_line ? 'selected' : ''}>${escHtml(gkLineLabel(o.id))} — còn ${fmtNum(o.con)} kg</option>`).join('')}</select></td>
       <td data-label="Số thùng"><input type="number" inputmode="numeric" id="gxThung_${i}" value="${l.thung}" oninput="gxSetThung(${i}, this.value, false)" placeholder="—" /></td>
       <td data-label="Số ký bán"><input type="number" step="0.1" inputmode="decimal" class="num-big" id="gxKy_${i}" value="${l.ky}" ${l.canMode ? 'readonly style="background:#f0fdf4;"' : ''} oninput="gxLines[${i}].ky=this.value;gxSum()" placeholder="0" />
-        <button type="button" class="btn ${l.canMode ? 'btn-green' : 'btn-outline'}" style="margin-top:4px;padding:4px 8px;font-size:0.75rem;width:100%;" onclick="gxToggleCan(${i})">${l.canMode ? '✓ Cân từng thùng' : 'Cân từng thùng'}</button></td>
+        <div style="display:flex;gap:4px;margin-top:4px;">
+          <button type="button" class="btn ${l.canMode && !l.auto ? 'btn-green' : 'btn-outline'}" style="flex:1;padding:4px 6px;font-size:0.72rem;" onclick="gxToggleCan(${i}, false)">Theo số thùng</button>
+          <button type="button" class="btn ${l.auto ? 'btn-green' : 'btn-outline'}" style="flex:1;padding:4px 6px;font-size:0.72rem;" onclick="gxToggleCan(${i}, true)">Cân tự động</button>
+        </div></td>
       <td data-label="Xuống loại"><input type="text" value="${escHtml(l.ghi_chu)}" oninput="gxLines[${i}].ghi_chu=this.value" placeholder="VD: L1 → L2" /></td>
       <td class="num">${gxLines.length > 1 ? `<button class="btn btn-red" onclick="gxLines.splice(${i},1);renderGkXuatForm()">✕</button>` : ''}</td>
     </tr>${l.canMode ? `<tr class="gx-can-row"><td colspan="5" style="background:#f9fafb;">
       <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
-        <span style="font-size:0.8rem;color:var(--muted);">Chọn nhanh số thùng:</span>
-        ${[5, 10, 15, 20, 30].map(n => `<button type="button" class="pill-btn" style="padding:4px 10px;" onclick="gxSetThung(${i}, ${n}, true)">${n}</button>`).join('')}
+        ${l.auto
+          ? `<label for="gxDat_${i}" style="margin:0;font-weight:800;">Khách đặt (kg)</label><input id="gxDat_${i}" type="number" inputmode="decimal" value="${l.dat}" style="width:7rem;height:2.3rem;font-weight:800;" oninput="gxLines[${i}].dat=this.value;gxCanSum(${i})" onkeydown="if(event.key==='Enter'){event.preventDefault();const c=document.getElementById('gxCan_${i}_0');if(c)c.focus();}" placeholder="VD: 300" />`
+          : `<span style="font-size:0.8rem;color:var(--muted);">Chọn nhanh số thùng:</span>${[5, 10, 15, 20, 30].map(n => `<button type="button" class="pill-btn" style="padding:4px 10px;" onclick="gxSetThung(${i}, ${n}, true)">${n}</button>`).join('')}`}
         <span style="flex:1;"></span>
         <strong id="gxCanSum_${i}" style="color:var(--green-dark);"></strong>
       </div>
+      <div id="gxCanMsg_${i}" style="font-weight:800;font-size:0.85rem;margin-top:4px;"></div>
       <div class="can-grid">${(l.can || []).map((v, j) => `<div><label for="gxCan_${i}_${j}">T${j + 1}</label><input id="gxCan_${i}_${j}" inputmode="decimal" class="${v !== '' && v != null ? 'ok' : ''}" value="${v === '' || v == null ? '' : String(v).replace('.', ',')}" oninput="gxCanInput(${i}, ${j}, this)" onkeydown="if(event.key==='Enter'){event.preventDefault();gxCanNext(${i}, ${j});}" /></div>`).join('')}</div>
-      <div style="font-size:0.72rem;color:var(--muted);margin-top:4px;">Gõ 3 số là tự nhảy ô: 355 = 35,5 kg · 360 = 36,0 kg. Gõ có dấu phẩy (35,5) thì bấm Enter để sang ô.</div>
+      <div style="font-size:0.72rem;color:var(--muted);margin-top:4px;">Gõ 3 số là tự nhảy ô: 355 = 35,5 kg · 360 = 36,0 kg. Gõ có dấu phẩy (35,5) thì bấm Enter.${l.auto ? ' Cân tự động: không cho vượt số ký khách đặt, gần đủ thì hỏi chốt đơn & in.' : ''}</div>
     </td></tr>` : ''}`).join('');
     gxLines.forEach((l, i) => { if (l.canMode) gxCanSum(i); });
     gxSum();
@@ -1305,12 +1310,16 @@
     if (/^\d{3}$/.test(t)) return Number(t) / 10;        // 355 → 35,5
     const n = parseFloat(t); return isNaN(n) ? null : n;
   }
-  function gxToggleCan(i) {
+  function gxToggleCan(i, auto) {
     const l = gxLines[i];
-    l.canMode = !l.canMode;
-    if (l.canMode) { const n = parseInt(l.thung) || 0; l.can = Array.from({ length: n }, (_, k) => (l.can || [])[k] ?? ''); }
+    const turnOff = l.canMode && !!l.auto === !!auto;
+    l.canMode = !turnOff; l.auto = !turnOff && !!auto;
+    if (l.canMode && l.auto) {
+      const filled = (l.can || []).filter(x => x !== '' && x != null);
+      l.can = [...filled, ''];
+    } else if (l.canMode) { const n = parseInt(l.thung) || 0; l.can = Array.from({ length: n }, (_, k) => (l.can || [])[k] ?? ''); }
     renderGkXuatForm();
-    if (l.canMode) { const f = document.getElementById(l.can.length ? `gxCan_${i}_0` : `gxThung_${i}`); if (f) f.focus(); }
+    if (l.canMode) { const f = document.getElementById(l.auto ? (l.dat ? `gxCan_${i}_0` : `gxDat_${i}`) : (l.can.length ? `gxCan_${i}_0` : `gxThung_${i}`)); if (f) f.focus(); }
   }
   function gxSetThung(i, v, rerender) {
     const l = gxLines[i];
@@ -1333,7 +1342,43 @@
     gxCanSum(i);
     if (/^\d{3}$/.test(raw.trim())) { el.value = String(v).replace('.', ','); gxCanNext(i, j); }
   }
+  // Cân tự động: không cho vượt số ký khách đặt, tự thêm ô, gần đủ thì hỏi chốt đơn
+  function gxAutoAccept(i, j) {
+    const l = gxLines[i];
+    const dat = parseFloat(l.dat) || 0;
+    const msg = document.getElementById(`gxCanMsg_${i}`);
+    const v = l.can[j];
+    if (v === '' || v == null) return false;
+    const tong = (l.can || []).filter(x => x !== '' && x != null).reduce((a, x) => a + Number(x), 0);
+    if (dat > 0 && tong > dat + 1e-9) {
+      const con = dat - (tong - Number(v));
+      l.can[j] = '';
+      const el = document.getElementById(`gxCan_${i}_${j}`); if (el) { el.value = ''; el.classList.remove('ok'); el.focus(); }
+      gxCanSum(i);
+      if (msg) { msg.style.color = 'var(--red)'; msg.textContent = `Thùng ${fmtNum(v)} kg làm vượt ${fmtNum(dat)} kg — chọn thùng ≤ ${fmtNum(con)} kg, hoặc chốt đơn.`; }
+      return false;
+    }
+    if (msg) { msg.textContent = ''; }
+    if (j === l.can.length - 1) {
+      l.can.push('');
+      renderGkXuatForm();
+    }
+    const filled = l.can.filter(x => x !== '' && x != null).map(Number);
+    const tong2 = filled.reduce((a, x) => a + x, 0);
+    const con = dat - tong2;
+    const tb = filled.length ? tong2 / filled.length : 0;
+    if (dat > 0 && con < Math.min(...filled) - 1e-9) {
+      setTimeout(() => {
+        if (confirm(`Đã đủ đơn: ${filled.length} thùng • ${fmtNum(tong2)} kg / khách đặt ${fmtNum(dat)} kg (còn thiếu ${fmtNum(con)} kg, nhỏ hơn 1 thùng).\n\nChốt đơn, lưu và in phiếu?`)) saveGkXuat(true);
+        else { const n = document.getElementById(`gxCan_${i}_${l.can.length - 1}`); if (n) n.focus(); }
+      }, 50);
+      return true;
+    }
+    const n = document.getElementById(`gxCan_${i}_${l.can.length - 1}`); if (n) n.focus();
+    return true;
+  }
   function gxCanNext(i, j) {
+    if (gxLines[i] && gxLines[i].auto) { gxAutoAccept(i, j); return; }
     const n = document.getElementById(`gxCan_${i}_${j + 1}`);
     if (n) { n.focus(); n.select && n.select(); }
     else { const b = document.querySelector('#gxCard .btn-green[onclick="saveGkXuat()"]'); if (b) b.focus(); }
@@ -1345,7 +1390,10 @@
     l.ky = vals.length ? String(tong) : '';
     const ky = document.getElementById(`gxKy_${i}`); if (ky) ky.value = l.ky;
     const sEl = document.getElementById(`gxCanSum_${i}`);
-    if (sEl) sEl.textContent = `Đã cân ${vals.length}/${(l.can || []).length} thùng • ${fmtNum(tong)} kg`;
+    const dat = parseFloat(l.dat) || 0;
+    if (sEl) sEl.textContent = l.auto
+      ? `${vals.length} thùng • ${fmtNum(tong)} kg${dat > 0 ? ` / ${fmtNum(dat)} kg — còn ${fmtNum(Math.max(0, dat - tong))} kg` : ''}`
+      : `Đã cân ${vals.length}/${(l.can || []).length} thùng • ${fmtNum(tong)} kg`;
     gxSum();
   }
   function gxSum() { document.getElementById('gxTotal').textContent = `Tổng: ${fmtNum(gxLines.reduce((a, l) => a + (parseFloat(l.ky) || 0), 0))} kg`; }
@@ -1377,7 +1425,7 @@
       const can = l.canMode ? (l.can || []).filter(x => x !== '' && x != null).map(Number) : [];
       return { gk_line: l.gk_line, thung: can.length || parseInt(l.thung) || 0, ky: r1(parseFloat(l.ky)), ghi_chu: (l.ghi_chu || '').trim(), can };
     });
-    const chuaCan = gxLines.filter(l => l.canMode && (l.can || []).some(x => x === '' || x == null)).length;
+    const chuaCan = gxLines.filter(l => l.canMode && !l.auto && (l.can || []).some(x => x === '' || x == null)).length;
     if (chuaCan && !confirm('Còn thùng chưa nhập số cân. Vẫn lưu với số thùng đã cân?')) return;
     if (!dong.length) return showMsg('Chọn hàng gửi và nhập số ký bán', true);
     // Không cho bán quá số còn gửi
