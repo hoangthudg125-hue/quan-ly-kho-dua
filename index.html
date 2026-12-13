@@ -262,6 +262,7 @@
       margin: 14px 0 8px 0; display: flex; justify-content: space-between; align-items: center;
     }
   .po-del { margin-left:6px; border:1px solid #e3b4b4; background:#fff; color:#c0392b; border-radius:6px; padding:1px 7px; font:inherit; font-size:0.85rem; line-height:1.4; cursor:pointer; vertical-align:middle; }
+.gk-kh-sel { margin-top:4px; font-size:0.8rem; padding:2px 4px; border-radius:6px; border:1px solid #bae6fd; background:#f0f9ff; color:#075985; max-width:120px; }
 .po-del:hover { background:#fdecea; }
 </style>
 </head>
@@ -304,6 +305,7 @@
         <div><label>Tài xế</label><input type="text" id="gkTaiXe" placeholder="VD: Tiến" /></div>
         <div><label>Vườn (nếu có)</label><input type="text" id="gkVuon" list="listNhaVuon" placeholder="VD: Tân Vũng Tàu" /></div>
         <div><label>Ghi chú / số phiếu</label><input type="text" id="gkGhiChu" placeholder="VD: KH000290" /></div>
+        <div><label>Phiếu này cho</label><select id="gkCho"></select></div>
       </div>
       <div style="overflow-x:auto;margin-top:10px;">
         <table class="sc-table gk-tbl" style="min-width:560px;">
@@ -413,7 +415,7 @@
         <span style="display:flex;gap:4px;align-items:center;"><span style="font-size:0.8rem;color:var(--muted);">Làm theo</span><span id="ncTargetBtns" class="pill-group"></span></span>
       </div>
       <div id="ncTable"></div>
-      <div style="font-size:0.78rem;color:var(--muted);margin-top:8px;">Phiếu nhập còn = hàng trên phiếu nhập chưa cân lại (tab Phiếu Nhập Anfarm). Đã nhập = ký kho cân lại trên pallet từ ngày dán PO. Cần nhập thêm = (PO − Đã nhập × (1 − %)) ÷ (1 − %).</div>
+      <div style="font-size:0.78rem;color:var(--muted);margin-top:8px;">Phiếu nhập còn = hàng trên phiếu nhập chưa cân lại, gồm phiếu của khách này + phiếu Lưu kho (tab Phiếu Nhập Anfarm). Đã nhập = ký kho cân lại trên pallet từ ngày dán PO. Cần nhập thêm = (PO − Đã nhập × (1 − %)) ÷ (1 − %).</div>
     </div>
     </div>
   </div>
@@ -1217,9 +1219,22 @@
     state.guiKho.forEach(ph => (ph.dong || []).forEach(l => {
       if (l.xong) return;
       const c = gkCanLai(l.id), b = gkBan(l.id);
-      out.push({ id: l.id, con: r1(Math.max(0, Number(l.ky || 0) - c.ky - b.ky)), loai_dua: l.loai_dua });
+      out.push({ id: l.id, con: r1(Math.max(0, Number(l.ky || 0) - c.ky - b.ky)), loai_dua: l.loai_dua, kh: ph.kh || '' });
     }));
     return out;
+  }
+  // Phiếu dùng được cho khách đang chọn: phiếu của chính khách đó + phiếu lưu kho (chưa định khách)
+  function gkChoKhach(l) { return !l.kh || l.kh === state.khach; }
+  async function gkDoiKhach(phId, kh) {
+    try {
+      const list = await fetchGuiKhoLatest();
+      const ph = list.find(x => x.id === phId);
+      if (!ph) return showMsg('Không tìm thấy phiếu', true);
+      ph.kh = kh || '';
+      await writeGuiKho(list);
+    } catch (e) { return showMsg('Lỗi đổi khách: ' + (e.message || ''), true); }
+    renderGuiKhoList(); renderNhapPallets(); renderNhuCauPO();
+    showMsg(kh ? `Phiếu đã chuyển cho khách ${kh}` : 'Phiếu chuyển về Lưu kho');
   }
   function setPalletNguon(idx, id) {
     const p = nhapPallets[idx];
@@ -1239,6 +1254,8 @@
   function renderGuiKhoForm() {
     if (!document.getElementById('gkNgay').value) document.getElementById('gkNgay').value = todayStr();
     if (!gkLines.length) gkLines = [newGkLine()];
+    const cho = document.getElementById('gkCho');
+    if (cho) { const v = cho.value; cho.innerHTML = `<option value="">Lưu kho (chưa định khách)</option>` + (state.khachList.length ? state.khachList : ['BHX', 'Jeny']).map(k => `<option value="${escHtml(k)}" ${k === v ? 'selected' : ''}>Khách ${escHtml(k)}</option>`).join(''); }
     document.getElementById('gkLines').innerHTML = gkLines.map((l, i) => `<tr>
       <td><select onchange="gkLines[${i}].loai_dua=this.value">${state.loaiDua.map(d => `<option ${d.ten_loai === l.loai_dua ? 'selected' : ''}>${escHtml(d.ten_loai)}</option>`).join('')}</select></td>
       <td><select onchange="gkLines[${i}].hang=this.value">${state.hangDuaList.map(h => `<option value="${h}" ${h === l.hang ? 'selected' : ''}>Loại ${h}</option>`).join('')}</select></td>
@@ -1283,7 +1300,7 @@
     if (!dong.length) return showMsg('Nhập tổng ký ít nhất 1 dòng', true);
     try {
       const list = await fetchGuiKhoLatest();
-      list.unshift({ id: id0, ngay, tai_xe: taiXe, vuon, ghi_chu: ghiChu, dong, tao_luc: new Date().toISOString() });
+      list.unshift({ id: id0, ngay, tai_xe: taiXe, vuon, ghi_chu: ghiChu, kh: (document.getElementById('gkCho') || {}).value || '', dong, tao_luc: new Date().toISOString() });
       await writeGuiKho(list);
     } catch (e) { return showMsg('Lỗi lưu phiếu nhập: ' + (e.message || ''), true); }
     gkLines = [];
@@ -1557,7 +1574,7 @@
         : '<small style="color:var(--muted);">chưa cân</small>';
       rows.push(`<tr>
         <td>${escHtml((ph.ngay || '').slice(8, 10) + '/' + (ph.ngay || '').slice(5, 7))}</td>
-        <td><strong>${escHtml(ph.tai_xe)}</strong>${ph.vuon ? `<br><small style="color:var(--muted);">${escHtml(ph.vuon)}</small>` : ''}</td>
+        <td><strong>${escHtml(ph.tai_xe)}</strong>${ph.vuon ? `<br><small style="color:var(--muted);">${escHtml(ph.vuon)}</small>` : ''}<br><select class="gk-kh-sel" title="Phiếu này cho khách nào" onchange="gkDoiKhach('${ph.id}', this.value)"><option value="">Lưu kho</option>${(state.khachList.length ? state.khachList : ['BHX', 'Jeny']).map(k => `<option value="${escHtml(k)}" ${k === (ph.kh || '') ? 'selected' : ''}>cho ${escHtml(k)}</option>`).join('')}</select></td>
         <td>${escHtml(l.loai_dua)} · L${escHtml(l.hang)}${l.thung ? ` <small style="color:var(--muted);">· ${l.thung} th</small>` : ''}</td>
         <td class="num">${fmtNum(l.ky)}</td>
         <td class="num">${fmtNum(c0.ky)}</td>
@@ -1654,9 +1671,9 @@
       if (vw) vw.style.display = nhapPallets.some(x => !x.nguon) ? '' : 'none';
       const sel = document.getElementById('nhapNguon');
       if (sel) {
-        const open = gkOpenLines();
+        const open = gkOpenLines().filter(gkChoKhach).sort((a, b) => (b.kh ? 1 : 0) - (a.kh ? 1 : 0));
         sel.innerHTML = `<option value="">Xe ngoài / không theo phiếu nhập</option>` + open.map(l =>
-          `<option value="${l.id}" ${ap.nguon === l.id ? 'selected' : ''}>${escHtml(gkLineLabel(l.id))} — còn ${fmtNum(l.con)} kg</option>`).join('')
+          `<option value="${l.id}" ${ap.nguon === l.id ? 'selected' : ''}>${l.kh ? '[' + escHtml(l.kh) + '] ' : '[Lưu kho] '}${escHtml(gkLineLabel(l.id))} — còn ${fmtNum(l.con)} kg</option>`).join('')
           + (ap.nguon && !open.some(l => l.id === ap.nguon) ? `<option value="${ap.nguon}" selected>${escHtml(gkLineLabel(ap.nguon))} (đã đóng)</option>` : '');
       }
     }
@@ -2145,7 +2162,7 @@
     document.getElementById('scKhachPO').value = '';
     scTpPallets = scTpPallets.filter(p => !p.saved);
     closeScSheet();
-    renderKhachBar(); renderPoHub(); syncDraftRows(); renderNhuCauPO(); renderHaoHut(); renderPoTay();
+    renderKhachBar(); renderPoHub(); syncDraftRows(); renderNhuCauPO(); renderHaoHut(); renderPoTay(); renderNhapPallets(); renderGuiKhoForm(); renderGuiKhoList();
     showMsg(`Đang làm cho khách: ${k}`);
   }
   async function themKhach() {
@@ -2460,14 +2477,14 @@
     if (tb) tb.innerHTML = [['PO', 'PO'], ['MIN', 'Min'], ['MAX', 'Max']].map(([v, l]) =>
       `<button type="button" class="pill-btn ${state.poTarget === v ? 'active-grade' : ''}" style="padding:4px 9px;font-size:0.8rem;" onclick="setPoTarget('${v}')">${l}</button>`).join('');
     const groups = poGroups();
-    const melons = state.loaiDua.map(d => d.ten_loai).filter(m => groups.some(g => g.melonApp === m) || gkOpenLines().some(l => l.loai_dua === m));
+    const melons = state.loaiDua.map(d => d.ten_loai).filter(m => groups.some(g => g.melonApp === m) || gkOpenLines().some(l => l.loai_dua === m && gkChoKhach(l)));
     if (!melons.length) { box.innerHTML = '<div class="pallet-row">Chưa có PO và chưa có tồn kho.</div>'; return; }
     const p = state.poHao / 100;
     const col = melons.map(m => {
       const gs = groups.filter(g => g.melonApp === m);
       const codes = gs.flatMap(g => g.codes);
       // Tồn = hàng tài xế gửi kho chưa cân lại; Đã nhập = ký kho cân lại (lô nhập) từ ngày dán PO
-      const ton = gkOpenLines().filter(l => l.loai_dua === m).reduce((a, l) => a + l.con, 0);
+      const ton = gkOpenLines().filter(l => l.loai_dua === m && gkChoKhach(l)).reduce((a, l) => a + l.con, 0);
       const tuNgay = poNgayCur();
       const lots = state.loNhap.filter(l => l.loai_dua === m && lotKh(l) === state.khach && String(l.ngay_nhap || '') >= tuNgay);
       const daLay = lots.reduce((a, l) => a + Number(l.tong_ky_thuc || 0), 0);
