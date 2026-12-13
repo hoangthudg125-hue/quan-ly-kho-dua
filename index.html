@@ -605,6 +605,8 @@ body.role-ql .hdr-ls { display:inline-block; }
 .gx-row3 { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; }
 .gx-row3 .gx-v { grid-template-columns:1fr; gap:2px; }
 .gx-row3 .gx-v > label { font-size:0.72rem; }
+.rp-btns { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.rp-btns .btn { flex:1 1 150px; font-size:0.82rem; padding:8px 6px; }
 .po-del:hover { background:#fdecea; }
 </style>
 </head>
@@ -612,7 +614,7 @@ body.role-ql .hdr-ls { display:inline-block; }
 
 <header>
   <div class="header-top">
-    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-27</small></div>
+    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-28</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -861,7 +863,7 @@ body.role-ql .hdr-ls { display:inline-block; }
         <button class="btn btn-green hh-save" onclick="hhAdd()">Lưu</button>
         <div id="hhLan" class="hh-lan"></div>
       </div></details>
-      <button type="button" class="btn btn-outline" style="margin-top:8px;" onclick="moBaoCaoDat()">📷 Báo cáo hàng dạt (ảnh gửi sếp)</button>
+      <div class="rp-btns"><button type="button" class="btn btn-outline" onclick="moRp('hao')">📷 Báo cáo hao hụt</button><button type="button" class="btn btn-outline" onclick="moRp('can')">📷 Báo cáo các lần cân</button><button type="button" class="btn btn-outline" onclick="moBaoCaoDat()">📷 Báo cáo hàng dạt</button></div>
       <div style="font-size:0.72rem;color:var(--muted);margin-top:6px;">Tồn và Trả NCC tự quay về tab <b>Phiếu Nhập Anfarm</b> để làm PO sau hoặc bán tiếp. Dạt ghi hạ loại và xe tài xế bốc ra chợ.</div>
       <div id="hhEntries" style="margin-top:10px;"></div>
       </details>
@@ -1291,7 +1293,7 @@ body.role-ql .hdr-ls { display:inline-block; }
           try { const mv = JSON.parse(row.gia_tri); if (Array.isArray(mv)) state.poMoves = mv; } catch (_) {}
         }
         if (row.ma_cai_dat === 'GUI_KHO_PHIEU' && row.gia_tri) {
-          try { const g = JSON.parse(row.gia_tri); if (Array.isArray(g)) state.guiKho = g; } catch (_) {}
+          try { const g = JSON.parse(row.gia_tri); if (Array.isArray(g)) state.guiKho = g.map(chuanPhieu); } catch (_) {}
         }
         if (row.ma_cai_dat === 'PO_HUB_NGAY') state.poNgay = row.gia_tri || '';
         if (row.ma_cai_dat === 'DANH_SACH_KHACH' && row.gia_tri) { try { const a = JSON.parse(row.gia_tri); if (Array.isArray(a)) state.khachList = a; } catch (_) {} }
@@ -1759,7 +1761,15 @@ body.role-ql .hdr-ls { display:inline-block; }
     const { data, error } = await db.from('kho_cai_dat').select('*').eq('ma_cai_dat', 'GUI_KHO_PHIEU');
     if (error) throw error;
     const row = (data || []).find(r => r.ma_cai_dat === 'GUI_KHO_PHIEU');
-    try { const a = row && row.gia_tri ? JSON.parse(row.gia_tri) : []; return Array.isArray(a) ? a : []; } catch (_) { return []; }
+    try { const a = row && row.gia_tri ? JSON.parse(row.gia_tri) : []; return Array.isArray(a) ? a.map(chuanPhieu) : []; } catch (_) { return []; }
+  }
+  // Phiếu nội bộ: đánh dấu loại (tồn sau sơ chế / trả NCC), đổi tên cũ 'Anfarm (trả NCC)' → 'Kho BN trả NCC'
+  function chuanPhieu(p) {
+    if (p && p.noi_bo) {
+      if (!p.loai_nb) p.loai_nb = /trả\s*ncc/i.test(p.tai_xe || '') ? 'tra' : /tồn/i.test(p.tai_xe || '') ? 'ton' : '';
+      if (p.tai_xe === 'Anfarm (trả NCC)') p.tai_xe = 'Kho BN trả NCC';
+    }
+    return p;
   }
   async function writeGuiKho(list) {
     const { error } = await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'GUI_KHO_PHIEU', gia_tri: JSON.stringify(list), ghi_chu: 'Phiếu tài xế gửi kho (gõ lại từ phiếu)' });
@@ -1978,6 +1988,25 @@ body.role-ql .hdr-ls { display:inline-block; }
   }
   function gxSum() { document.getElementById('gxTotal').textContent = `Tổng: ${fmtNum(gxLines.reduce((a, l) => a + (parseFloat(l.ky) || 0), 0))} kg`; }
   function addGxLine() { gxLines.push(newGxLine()); renderGkXuatForm(); }
+  // Trả NCC: kho chỉ giao lại cho tài xế (không phải bán) → ghi phiếu giao, tự trừ tồn
+  async function gkGiaoTra(lineId) {
+    const f = gkFindLine(lineId); if (!f) return;
+    const con = Math.max(0, r1(Number(f.l.ky || 0) - gkCanLai(lineId).ky - gkBan(lineId).ky));
+    const tx = (prompt(`Giao trả NCC: ${f.l.loai_dua} L${f.l.hang} (còn ${fmtNum(con)} kg)\nTên tài xế nhận hàng:`) || '').trim();
+    if (!tx) return;
+    const raw = prompt(`Số ký giao cho tài xế ${tx}:`, String(con).replace('.', ','));
+    if (raw === null) return;
+    const ky = r1(parseFloat(String(raw).replace(',', '.')) || 0);
+    if (ky <= 0) return showMsg('Số ký chưa hợp lệ', true);
+    if (ky > con + 0.05) return showMsg(`Chỉ còn ${fmtNum(con)} kg để giao`, true);
+    try {
+      const list = await fetchGkXuatLatest();
+      list.unshift({ id: Date.now().toString(36), ngay: todayStr(), khach: 'Trả NCC', tai_xe: tx, tra_ncc: true, ghi_chu: 'Kho BN trả NCC — giao tài xế', dong: [{ gk_line: lineId, thung: thungCon(f.l) && ky >= con - 0.05 ? thungCon(f.l) : 0, ky, ghi_chu: '' }], tao_luc: new Date().toISOString(), u: state.user ? state.user.ten : '' });
+      await writeGkXuat(list);
+    } catch (e) { return showMsg('Lỗi lưu: ' + (e.message || ''), true); }
+    renderGuiKhoList(); renderGkXuatForm(); renderNhuCauPO();
+    showMsg(`Đã giao trả NCC ${fmtNum(ky)} kg (${f.l.loai_dua} L${f.l.hang}) cho tài xế ${tx}`);
+  }
   function gxMoiPhieu() {
     gxLines = [newGxLine()];
     ['gxKhach', 'gxTaiXe', 'gxGhiChu'].forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; });
@@ -2291,6 +2320,7 @@ body.role-ql .hdr-ls { display:inline-block; }
         ${ph.noi_bo ? '' : ckDongThe(ph, l)}
         <div class="gk-act">${l.xong
           ? `<button type="button" class="btn btn-outline" onclick="gkSetXong('${l.id}', false)">Mở lại</button>`
+          : ph.noi_bo && ph.loai_nb === 'tra' ? `<button type="button" class="btn gk-ban" style="flex:2;" onclick="gkGiaoTra('${l.id}')">🚚 Giao tài xế trả NCC</button>`
           : `<button type="button" class="btn btn-outline" onclick="gkCanNhap('${l.id}')">△ Cân<span class="m-hide"> nhập</span></button><button type="button" class="btn gk-ban" onclick="gxBanTu('${l.id}')">↑ Bán</button>`}
           <details class="gk-more"><summary>⋯</summary><div>
             ${ph.noi_bo ? '' : `<button type="button" onclick="this.closest('details').open=false;gkSuaPhieu('${ph.id}')">✎ Sửa phiếu (ngày, tài xế, vườn, số ký…)</button>`}
@@ -3118,15 +3148,32 @@ body.role-ql .hdr-ls { display:inline-block; }
       if (con <= 0.05) return;
       const cua = ph.kh || '';
       if (tonCua !== '*' && cua !== tonCua) return;
-      const key0 = tonBy === 'vuon' ? (dbNorm(ph.vuon) || '(chưa ghi vườn)') : (ph.ngay || '');
-      const key = tonCua === '*' ? cua + '\u0001' + key0 : key0;
-      const grp = g[key] = g[key] || { key: key0, cua, dong: {}, kg: 0, thung: 0 };
-      const dk = `${l.loai_dua}|${l.hang}|${tonBy === 'vuon' ? ph.ngay : (dbNorm(ph.vuon) || '')}`;
-      const d = grp.dong[dk] = grp.dong[dk] || { m: l.loai_dua, h: l.hang, phu: tonBy === 'vuon' ? ph.ngay : dbNorm(ph.vuon), kg: 0, thung: 0 };
+      const nb = ph.noi_bo ? (ph.loai_nb || 'ton') : '';
+      const key0 = nb ? '~' + nb : (tonBy === 'vuon' ? (dbNorm(ph.vuon) || '(chưa ghi vườn)') : (ph.ngay || ''));
+      const grp = g[key0] = g[key0] || { key: key0, nb, dong: {}, kg: 0, thung: 0 };
+      const phu = nb ? ph.ngay : (tonBy === 'vuon' ? ph.ngay : dbNorm(ph.vuon));
+      const dk = `${l.loai_dua}|${l.hang}|${phu}`;
+      const d = grp.dong[dk] = grp.dong[dk] || { m: l.loai_dua, h: l.hang, phu, kg: 0, thung: 0 };
       d.kg = r1(d.kg + con); d.thung += thungCon(l); grp.kg = r1(grp.kg + con); grp.thung += thungCon(l);
     }));
-    const thuTu = k => k === '' ? '0' : '1' + k;
-    return Object.values(g).sort((a, b) => thuTu(a.cua).localeCompare(thuTu(b.cua)) || (tonBy === 'ngay' ? a.key.localeCompare(b.key) : a.key.localeCompare(b.key, 'vi')));
+    // Dạt trong ngày (đã bốc xe ra chợ — chỉ để biết, không tính vào tồn)
+    const hn = todayStr();
+    Object.entries(state.doiSoat || {}).forEach(([k, byM]) => {
+      const kh = k.includes('|') ? k.split('|')[0] : 'BHX';
+      if (tonCua !== '*' && tonCua !== kh) return;
+      Object.entries(byM || {}).forEach(([m, arr]) => (arr || []).forEach(x => {
+        if (x.muc !== 'dat') return;
+        const t = parseInt(String(x.id).slice(0, 8), 36), d0 = new Date(isNaN(t) ? 0 : t);
+        const nd = `${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, '0')}-${String(d0.getDate()).padStart(2, '0')}`;
+        if (nd !== hn) return;
+        const grp = g['~dat'] = g['~dat'] || { key: '~dat', nb: 'dat', dong: {}, kg: 0, thung: 0 };
+        const dk = `${m}|${x.hang}|${x.ly_do || ''}`;
+        const d = grp.dong[dk] = grp.dong[dk] || { m, h: (x.hang || '') + (x.ha_loai ? '→L' + x.ha_loai : ''), phu: x.ly_do || 'Size không đạt', kg: 0, thung: 0 };
+        d.kg = r1(d.kg + Number(x.ky || 0)); grp.kg = r1(grp.kg + Number(x.ky || 0));
+      }));
+    });
+    const thuTu = x => x.nb === '' ? '0' + x.key : x.nb === 'ton' ? '1' : x.nb === 'tra' ? '2' : '3';
+    return Object.values(g).sort((a, b) => a.nb === '' && b.nb === '' ? (tonBy === 'ngay' ? a.key.localeCompare(b.key) : a.key.localeCompare(b.key, 'vi')) : thuTu(a).localeCompare(thuTu(b)));
   }
   function tonText() {
     const kho = document.getElementById('tonKho').value.trim();
@@ -3151,9 +3198,9 @@ body.role-ql .hdr-ls { display:inline-block; }
     const ds = tonDuLieu(), kho = document.getElementById('tonKho').value.trim();
     const W = 1080, P = 40, RH = 58, GH = 54;
     const rows = []; ds.forEach(g => { rows.push({ g }); Object.values(g.dong).sort((a, b) => String(a.m).localeCompare(String(b.m)) || String(a.h).localeCompare(String(b.h))).forEach(x => rows.push({ x })); });
-    const tongMelon = {}; ds.forEach(g => Object.values(g.dong).forEach(x => { const t = tongMelon[x.m] = tongMelon[x.m] || { kg: 0, thung: 0 }; t.kg = r1(t.kg + x.kg); t.thung += x.thung; }));
-    const nM = Object.keys(tongMelon).length;
-    const H = 170 + (nM ? 120 : 0) + 64 + rows.reduce((a, r) => a + (r.g ? GH : RH), 0) + 120;
+    const tongMelon = {}; ds.filter(g => g.nb !== 'dat').forEach(g => Object.values(g.dong).forEach(x => { const t = tongMelon[x.m] = tongMelon[x.m] || { kg: 0, thung: 0 }; t.kg = r1(t.kg + x.kg); t.thung += x.thung; }));
+    const nM = Object.keys(tongMelon).length ? 1 : 0;
+    const H = 170 + (nM ? 150 : 0) + 64 + rows.reduce((a, r) => a + (r.g ? GH : RH), 0) + 120;
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const c = cv.getContext('2d');
     const F = (w, sz) => `${w} ${sz}px "Be Vietnam Pro", "Segoe UI", Roboto, Arial, sans-serif`;
@@ -3166,20 +3213,18 @@ body.role-ql .hdr-ls { display:inline-block; }
     const gr = c.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, '#14532d'); gr.addColorStop(1, '#15803d');
     c.fillStyle = gr; c.fillRect(0, 0, W, 150);
     txt('BÁO CÁO TỒN HÀNG ANFARM', P, 52, F(800, 42), '#fff');
-    txt(`${kho ? 'Kho ' + kho + ' · ' : ''}${tonCua === '*' ? 'tất cả (tách Lưu kho / từng khách)' : 'hàng của ' + tonCuaNhan(tonCua)} · ${tonBy === 'vuon' ? 'theo vườn' : 'theo lô ngày'}`, P, 104, F(500, 26), '#d1fae5');
+    txt(`${kho ? 'Kho ' + kho + ' · ' : ''}${tonCua === '*' ? 'toàn kho' : 'hàng của ' + tonCuaNhan(tonCua)} · ${tonBy === 'vuon' ? 'theo vườn' : 'theo lô ngày'}`, P, 104, F(500, 26), '#d1fae5');
     txt('Ngày ' + nd(todayStr()), W - P, 52, F(700, 30), '#fde68a', 'right');
     let y = 170;
-    // tổng theo loại dưa
+    // Ô TỔNG lớn (toàn bộ hàng đang ở kho), kèm dòng nhỏ từng loại dưa
     if (nM) {
-      const cw = (W - P * 2 - (nM - 1) * 16) / nM;
-      Object.entries(tongMelon).forEach(([m, t], i) => {
-        const x = P + i * (cw + 16), col = melonIndex(m) % 2 ? '#ca8a04' : '#ea580c';
-        fill('#fff', x, y, cw, 100, 16); fill(col, x, y, cw, 8, 4);
-        txt(ten(m).toUpperCase() + ' CÒN', x + 20, y + 36, F(800, 22), '#6b7280');
-        txt(fmtNum(t.kg) + ' kg', x + 20, y + 72, F(800, 36), '#111827');
-        if (t.thung) txt(t.thung + ' thùng', x + cw - 20, y + 72, F(600, 26), '#6b7280', 'right');
-      });
-      y += 120;
+      const tk0 = r1(ds.filter(g => g.nb !== 'dat').reduce((a, g) => a + g.kg, 0)), tt0 = ds.filter(g => g.nb !== 'dat').reduce((a, g) => a + g.thung, 0);
+      fill('#fff', P, y, W - P * 2, 130, 18); fill('#15803d', P, y, 10, 130, 5);
+      txt('TỔNG TỒN KHO', P + 30, y + 34, F(800, 24), '#6b7280');
+      txt(fmtNum(tk0) + ' kg', P + 30, y + 80, F(800, 52), '#111827');
+      if (tt0) txt(tt0 + ' thùng', W - P - 24, y + 80, F(700, 32), '#374151', 'right');
+      txt(Object.entries(tongMelon).map(([m, t]) => `${ten(m)} ${fmtNum(t.kg)}`).join('  ·  '), P + 30, y + 114, F(500, 20), '#6b7280');
+      y += 150;
     }
     // bảng
     const col = [P + 20, P + 470, P + 610, W - P - 20];
@@ -3189,8 +3234,9 @@ body.role-ql .hdr-ls { display:inline-block; }
     y += 64;
     rows.forEach((r, i) => {
       if (r.g) {
-        fill('#ecfdf5', P, y, W - P * 2, GH);
-        const nhan = (tonCua === '*' ? '[' + tonCuaNhan(r.g.cua) + '] ' : '') + (tonBy === 'vuon' ? 'Vườn ' + r.g.key : 'Lô ngày ' + nd(r.g.key));
+        const nhan = r.g.nb === 'ton' ? 'Tồn sau sơ chế (dư)' : r.g.nb === 'tra' ? 'Trả NCC — chờ giao tài xế' : r.g.nb === 'dat' ? 'Dạt hôm nay — đã bốc xe (không tính tồn)' : (tonBy === 'vuon' ? 'Vườn ' + r.g.key : 'Lô ngày ' + nd(r.g.key));
+        const nen = r.g.nb === 'tra' ? '#fef3c7' : r.g.nb === 'dat' ? '#fee2e2' : r.g.nb === 'ton' ? '#e0f2fe' : '#ecfdf5';
+        fill(nen, P, y, W - P * 2, GH);
         txt(nhan, col[0], y + GH / 2, F(800, 26), '#14532d');
         txt(`${r.g.thung ? r.g.thung + ' thùng · ' : ''}${fmtNum(r.g.kg)} kg`, col[3], y + GH / 2, F(800, 26), '#14532d', 'right');
         y += GH; return;
@@ -3198,14 +3244,14 @@ body.role-ql .hdr-ls { display:inline-block; }
       const x = r.x;
       c.fillStyle = '#e5e7eb'; c.fillRect(P + 16, y + RH - 1, W - P * 2 - 32, 1);
       txt(ten(x.m), col[0], y + RH / 2 - (x.phu ? 9 : 0), F(600, 28), '#111827');
-      if (x.phu) txt(tonBy === 'vuon' ? 'lô ' + nd(x.phu).slice(0, 5) : x.phu, col[0], y + RH / 2 + 17, F(500, 20), '#6b7280');
+      if (x.phu) txt(/^\d{4}-/.test(x.phu) ? 'lô ' + nd(x.phu).slice(0, 5) : x.phu, col[0], y + RH / 2 + 17, F(500, 20), '#6b7280');
       fill('#f3f4f6', col[1] - 4, y + 12, 74, RH - 24, 10); txt('L' + x.h, col[1] + 33, y + RH / 2, F(800, 26), '#14532d', 'center');
       txt(x.thung ? String(x.thung) : '—', col[2] + 90, y + RH / 2, F(600, 28), '#374151', 'right');
       txt(fmtNum(x.kg), col[3], y + RH / 2, F(800, 30), '#111827', 'right');
       y += RH;
     });
     y += 20;
-    const tk = r1(ds.reduce((a, g) => a + g.kg, 0)), tt = ds.reduce((a, g) => a + g.thung, 0);
+    const tk = r1(ds.filter(g => g.nb !== 'dat').reduce((a, g) => a + g.kg, 0)), tt = ds.filter(g => g.nb !== 'dat').reduce((a, g) => a + g.thung, 0);
     fill('#14532d', P, y, W - P * 2, 76, 18);
     txt('TỔNG TỒN', P + 24, y + 38, F(800, 30), '#fff');
     txt(`${tt ? tt + ' thùng · ' : ''}${fmtNum(tk)} kg`, W - P - 24, y + 38, F(800, 34), '#fde68a', 'right');
@@ -3330,6 +3376,131 @@ body.role-ql .hdr-ls { display:inline-block; }
     if (!datBlob) return;
     const a = document.createElement('a'); a.href = URL.createObjectURL(datBlob); a.download = `Bao cao hang dat ${todayStr()}.png`;
     document.body.appendChild(a); a.click(); a.remove();
+  }
+
+
+  // ===================== BÁO CÁO ẢNH: HAO HỤT & CÁC LẦN CÂN =====================
+  let rpLoai = 'hao', rpBlob = null, rpTen = '';
+  function moRp(loai) {
+    rpLoai = loai;
+    document.getElementById('rpTitle').textContent = loai === 'hao' ? '📷 Báo cáo hao hụt' : '📷 Báo cáo các lần cân';
+    document.getElementById('rpNgayWrap').style.display = loai === 'can' ? '' : 'none';
+    if (!document.getElementById('rpNgay').value) document.getElementById('rpNgay').value = todayStr();
+    try { const k = localStorage.getItem('kho_tenkho'); if (k && !document.getElementById('rpKho').value) document.getElementById('rpKho').value = k; } catch (_) {}
+    document.getElementById('rpOv').classList.add('open');
+    veRp();
+  }
+  function rpCanvas(H) { const cv = document.createElement('canvas'); cv.width = 1080; cv.height = H; return cv; }
+  function rpTools(c) {
+    const F = (w, sz) => `${w} ${sz}px "Be Vietnam Pro", "Segoe UI", Roboto, Arial, sans-serif`;
+    const fill = (col, x, y, w, h, r) => { c.fillStyle = col; c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r || 0) : c.rect(x, y, w, h); c.fill(); };
+    const txt = (t, x, y, f, col, al) => { c.font = f; c.fillStyle = col; c.textAlign = al || 'left'; c.textBaseline = 'middle'; c.fillText(String(t), x, y); };
+    const ten = m => String(m).trim().split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+    const nd = x => x ? x.slice(8, 10) + '/' + x.slice(5, 7) + '/' + x.slice(0, 4) : '';
+    return { F, fill, txt, ten, nd };
+  }
+  function rpHeader(c, T, W, title, sub, right, c1, c2) {
+    const gr = c.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, c1); gr.addColorStop(1, c2); c.fillStyle = gr; c.fillRect(0, 0, W, 150);
+    T.txt(title, 40, 52, T.F(800, 42), '#fff'); T.txt(sub, 40, 104, T.F(500, 26), '#e5e7eb'); T.txt(right, W - 40, 52, T.F(700, 28), '#fde68a', 'right');
+  }
+  function veHaoHut() {
+    const col = state.hhCol || [], kho = document.getElementById('rpKho').value.trim();
+    const rows = [['Nhập (kho cân lại)', 'nhap', 1], ['Sơ chế (thành phẩm)', 'soChe', 0], ['Trả NCC', 'tra', 0], ['Tồn sau sơ chế', 'ton', 0], ['Dạt', 'dat', 0], ['Test HUB', 'test', 0], ['Hủy', 'huy', 0], ['HAO HỤT', 'hao', 2], ['TỶ LỆ HAO HỤT', 'tyLe', 3]];
+    const W = 1080, P = 40, RH = 62, n = Math.max(1, col.length);
+    const H = 170 + 70 + rows.length * RH + 60;
+    const cv = rpCanvas(H), c = cv.getContext('2d'), T = rpTools(c);
+    c.fillStyle = '#f3f4f6'; c.fillRect(0, 0, W, H);
+    const kd = poNgayCur();
+    rpHeader(c, T, W, 'BÁO CÁO HAO HỤT', `${kho ? 'Kho ' + kho + ' · ' : ''}Khách ${khTen(state.khach)} · tính từ ${T.nd(kd)}`, 'Ngày ' + T.nd(todayStr()), '#1e3a8a', '#2563eb');
+    let y = 170;
+    const lw = 400, cw = (W - P * 2 - lw) / n;
+    T.fill('#fff', P, y, W - P * 2, 70 + rows.length * RH, 18);
+    T.txt('HẠNG MỤC', P + 20, y + 35, T.F(800, 22), '#6b7280');
+    col.forEach((cc, i) => T.txt(T.ten(cc.m).toUpperCase(), P + lw + cw * (i + 1) - 18, y + 35, T.F(800, 20), melonIndex(cc.m) % 2 ? '#a16207' : '#c2410c', 'right'));
+    y += 70;
+    rows.forEach(([lb, k, st]) => {
+      if (st >= 2) T.fill(st === 3 ? '#eff6ff' : '#f8fafc', P, y, W - P * 2, RH);
+      c.fillStyle = '#e5e7eb'; c.fillRect(P + 16, y + RH - 1, W - P * 2 - 32, 1);
+      T.txt(lb, P + 20, y + RH / 2, T.F(st ? 800 : 500, st >= 2 ? 28 : 26), '#111827');
+      col.forEach((cc, i) => {
+        const v = cc.v; let t = '', colr = '#111827';
+        if (k === 'tyLe') { t = v.chua ? '—' : (v.hao < -0.05 ? 'vượt nhập' : v.tyLe.toFixed(2).replace('.', ',') + '%'); colr = !v.chua && (v.hao < -0.05 || v.tyLe > state.poHao) ? '#b91c1c' : '#15803d'; }
+        else { t = fmtNum(v[k] || 0); if (k === 'hao' && v.hao < -0.05) colr = '#b91c1c'; }
+        T.txt(t, P + lw + cw * (i + 1) - 18, y + RH / 2, T.F(st ? 800 : 600, st >= 2 ? 30 : 26), colr, 'right');
+      });
+      y += RH;
+    });
+    rpTen = `Bao cao hao hut ${khTen(state.khach)} ${todayStr()}.png`;
+    return col.length ? cv : null;
+  }
+  async function veCan() {
+    const d = document.getElementById('rpNgay').value || todayStr(), kho = document.getElementById('rpKho').value.trim();
+    const lots = state.loNhap.filter(l => String(l.ngay_nhap || '') === d).sort((a, b) => String(a.ngay_tao || '').localeCompare(String(b.ngay_tao || '')));
+    let pals = [];
+    if (lots.length) { const r = await db.from('kho_pallet_nhap').select('*').in('lo_nhap_id', lots.map(l => l.id)); pals = r.data || []; }
+    const tp = [];
+    Object.entries(state.scDraft || {}).forEach(([maPo, arr]) => (arr || []).forEach(p => {
+      const t = parseInt(String(p.id).slice(0, 13), 10), d0 = new Date(isNaN(t) ? 0 : t);
+      const nd0 = `${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, '0')}-${String(d0.getDate()).padStart(2, '0')}`;
+      if (nd0 !== d) return;
+      const g = poGroupFor(maPo);
+      tp.push({ hub: g ? g.hub : maPo, m: g ? g.melon : '', gio: p.gio || '', tong: Number(p.can_tong || 0), xac: Number(p.can_pallet || 0), ro: Number(p.so_ro || 0) });
+    }));
+    const kyRo = parseFloat(document.getElementById('scKyRo').value) || state.kyRoMacDinh || 1.6;
+    const W = 1080, P = 40, RH = 50, GH = 54;
+    const nL = lots.reduce((a, l) => a + 1 + Math.max(1, pals.filter(x => x.lo_nhap_id === l.id).length), 0);
+    const hubs = [...new Set(tp.map(x => x.hub))];
+    const H = 170 + 70 + Math.max(1, nL) * RH + 70 + 70 + (hubs.length + tp.length || 1) * RH + 140;
+    const cv = rpCanvas(H), c = cv.getContext('2d'), T = rpTools(c);
+    c.fillStyle = '#f3f4f6'; c.fillRect(0, 0, W, H);
+    rpHeader(c, T, W, 'BÁO CÁO CÁC LẦN CÂN', `${kho ? 'Kho ' + kho : 'Kho'} · cân nhập kho & cân thành phẩm`, 'Ngày ' + T.nd(d), '#134e4a', '#0d9488');
+    let y = 170;
+    const X = [P + 20, P + 330, P + 520, P + 690, W - P - 20];
+    const sec = (title, heads) => { T.txt(title, P, y + 30, T.F(800, 28), '#134e4a'); y += 60; T.fill('#e5e7eb', P, y, W - P * 2, 46, 10); heads.forEach((h, i) => T.txt(h, X[i], y + 23, T.F(800, 19), '#374151', i ? 'right' : 'left')); y += 52; };
+    const row = (cells, bold, bg) => { if (bg) T.fill(bg, P, y, W - P * 2, RH); cells.forEach((t, i) => T.txt(t, X[i], y + RH / 2, T.F(bold ? 800 : 500, 23), '#111827', i ? 'right' : 'left')); c.fillStyle = '#e5e7eb'; c.fillRect(P + 10, y + RH - 1, W - P * 2 - 20, 1); y += RH; };
+    X[1] = P + 470; X[2] = P + 640; X[3] = P + 790;
+    sec('1. CÂN NHẬP KHO', ['LÔ / PALLET', 'CÂN TỔNG', 'XÁC + VỎ', 'THÙNG', 'KÝ THỰC']);
+    let tN = 0;
+    if (!lots.length) row(['Không có lô cân nhập ngày này', '', '', '', ''], false);
+    lots.forEach(l => {
+      row([`${T.ten(String(l.loai_dua || '').replace(/^dưa (lưới )?/i, ''))} L${l.hang_dua} · ${l.ten_vuon || ''} · ${khTen(lotKh(l))}`, '', '', String(l.tong_so_thung || 0), fmtNum(l.tong_ky_thuc)], true, '#f0fdfa');
+      const ps = pals.filter(x => x.lo_nhap_id === l.id).sort((a, b) => (a.stt_pallet || 0) - (b.stt_pallet || 0));
+      ps.forEach(x => row([`   Pallet ${x.stt_pallet}`, fmtNum(x.can_tong), fmtNum(Number(x.can_pallet || 0) + Number(x.bi_thung || 0)), String(x.so_thung || 0), fmtNum(x.ky_thuc)]));
+      tN += Number(l.tong_ky_thuc || 0);
+    });
+    row(['Tổng cân nhập', '', '', String(lots.reduce((a, l) => a + Number(l.tong_so_thung || 0), 0)), fmtNum(r1(tN))], true, '#ccfbf1');
+    y += 20;
+    sec('2. CÂN THÀNH PHẨM (ĐÓNG RỔ)', ['HUB / GIỜ', 'CÂN TỔNG', 'XÁC + RỔ', 'SỐ RỔ', 'THÀNH PHẨM']);
+    let tT = 0;
+    if (!tp.length) row(['Chưa có pallet thành phẩm ngày này', '', '', '', ''], false);
+    hubs.forEach(h => {
+      const ps = tp.filter(x => x.hub === h); const sum = ps.reduce((a, x) => a + (x.tong - x.xac - x.ro * kyRo), 0);
+      row([`${h}`, '', '', String(ps.reduce((a, x) => a + x.ro, 0)), fmtNum(r1(sum))], true, '#f0fdfa');
+      ps.forEach(x => row([`   ${x.gio}`, fmtNum(x.tong), fmtNum(r1(x.xac + x.ro * kyRo)), String(x.ro), fmtNum(r1(x.tong - x.xac - x.ro * kyRo))]));
+      tT += sum;
+    });
+    row(['Tổng thành phẩm', '', '', String(tp.reduce((a, x) => a + x.ro, 0)), fmtNum(r1(tT))], true, '#ccfbf1');
+    rpTen = `Bao cao cac lan can ${d}.png`;
+    // cắt bớt phần thừa
+    const out = rpCanvas(y + 30); const oc = out.getContext('2d'); oc.drawImage(cv, 0, 0); return out;
+  }
+  async function veRp() {
+    try { const k = document.getElementById('rpKho').value.trim(); if (k) localStorage.setItem('kho_tenkho', k); } catch (_) {}
+    const box = document.getElementById('rpBc');
+    const cv = rpLoai === 'hao' ? veHaoHut() : await veCan();
+    if (!cv) { rpBlob = null; box.innerHTML = '<div class="pallet-row">Chưa có số liệu hao hụt cho khách này.</div>'; return; }
+    box.innerHTML = `<img class="ton-img" alt="Báo cáo" src="${cv.toDataURL('image/png')}" />`;
+    rpBlob = null; cv.toBlob(b => { rpBlob = b; }, 'image/png');
+  }
+  function rpChiaSe() {
+    if (!rpBlob) return showMsg('Ảnh đang tạo, bấm lại sau 1 giây', true);
+    const file = new File([rpBlob], rpTen, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: rpTen }).catch(e => { if (!e || e.name !== 'AbortError') rpTaiVe(); }); return; }
+    rpTaiVe();
+  }
+  function rpTaiVe() {
+    if (!rpBlob) return;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(rpBlob); a.download = rpTen; document.body.appendChild(a); a.click(); a.remove();
   }
 
   // ===================== REALTIME: máy này làm gì, máy khác thấy ngay =====================
@@ -3951,7 +4122,7 @@ body.role-ql .hdr-ls { display:inline-block; }
         const list = await fetchGuiKhoLatest();
         const dd = todayStr();
         const lineId = `${eid}_0`;
-        list.unshift({ id: eid, ngay: dd, noi_bo: true, tai_xe: muc === 'ton' ? 'Kho (tồn sau sơ chế)' : 'Anfarm (trả NCC)', vuon: '',
+        list.unshift({ id: eid, ngay: dd, noi_bo: true, tai_xe: muc === 'ton' ? 'Kho (tồn sau sơ chế)' : 'Kho BN trả NCC', loai_nb: muc, vuon: '',
           ghi_chu: (muc === 'ton' ? 'Tồn sau sơ chế ' : 'Trả NCC ') + dd.slice(8, 10) + '/' + dd.slice(5, 7),
           dong: [{ id: lineId, loai_dua: m, hang, thung: ro, ky: net, xong: false }], tao_luc: new Date().toISOString() });
         await writeGuiKho(list);
@@ -3964,7 +4135,7 @@ body.role-ql .hdr-ls { display:inline-block; }
     } catch (e) { return showMsg('Lỗi lưu: ' + (e.message || ''), true); }
     document.getElementById('hhTong').value = ''; hhCans = []; hhCalc();
     renderHaoHut(); renderGuiKhoList(); renderNhuCauPO();
-    showMsg(`Đã thêm ${HH_MUC[muc]} ${fmtNum(net)} kg (${m})` + (muc === 'ton' || muc === 'tra' ? ' — đã đưa về Phiếu Nhập Anfarm' : ''));
+    showMsg(`Đã thêm ${HH_MUC[muc]} ${fmtNum(net)} kg (${m})` + (muc === 'ton' || muc === 'tra' ? (muc === 'tra' ? ' — đã đưa về Phiếu nhập (Kho BN trả NCC, chờ giao tài xế)' : ' — đã đưa về Phiếu nhập (tồn sau sơ chế)') : ''));
     document.getElementById('hhTong').focus();
   }
   // Cân thêm vào 1 dòng đã ghi (VD Test HUB 20 kg, cân thêm 5 kg → 25 kg). Gõ được nhiều lần: 5+3,5
@@ -4056,6 +4227,7 @@ body.role-ql .hdr-ls { display:inline-block; }
     html += line(8, 'Hao hụt', c => c.v.chua ? '<small style="color:var(--muted);">chưa làm</small>' : `<strong style="color:${c.v.hao < -0.05 ? 'var(--red)' : 'inherit'};">${fmtNum(c.v.hao)}</strong>`, 'font-weight:800;');
     html += line(9, 'Tỷ lệ', c => c.v.chua ? '' : `<span style="font-size:1.2rem;font-weight:900;color:${c.v.hao < -0.05 || c.v.tyLe > state.poHao ? 'var(--red)' : 'var(--green-dark)'};">${fmtNum(c.v.tyLe, 2)}%</span>`);
     html += `</tbody></table></div>`;
+    state.hhCol = col;
     const hs = document.getElementById('hhSumLine');
     if (hs) hs.innerHTML = col.map(c => {
       const ten = escHtml(String(c.m).replace(/^dưa (lưới )?/i, ''));
@@ -5045,6 +5217,18 @@ body.role-ql .hdr-ls { display:inline-block; }
     <div style="display:flex;gap:6px;margin-bottom:6px;"><button type="button" class="btn btn-green" style="flex:1;" onclick="datChiaSe()">📤 Gửi ảnh</button><button type="button" class="btn btn-outline" style="flex:1;" onclick="datTaiVe()">⬇ Tải / In ảnh</button></div>
     <div style="font-size:0.72rem;color:var(--muted);margin-bottom:6px;">Giữ ngón tay lên ảnh → Lưu vào Ảnh / Chia sẻ / In.</div>
     <div id="datBc" class="ls-list" style="background:#fff;"></div>
+  </div>
+</div>
+<div id="rpOv" class="ov" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="ov-box ls-box">
+    <div style="display:flex;align-items:center;gap:8px;"><h3 id="rpTitle" style="margin:0;flex:1;color:var(--green-dark);">Báo cáo</h3><button type="button" class="gk-close" onclick="document.getElementById('rpOv').classList.remove('open')" aria-label="Đóng">✕</button></div>
+    <div class="ls-filter" id="rpFilter">
+      <div id="rpNgayWrap"><label for="rpNgay">Ngày</label><input type="date" id="rpNgay" onchange="veRp()" /></div>
+      <div><label for="rpKho">Tên kho</label><input type="text" id="rpKho" placeholder="Bình Nhâm" oninput="veRp()" /></div>
+    </div>
+    <div style="display:flex;gap:6px;margin-bottom:6px;"><button type="button" class="btn btn-green" style="flex:1;" onclick="rpChiaSe()">📤 Gửi ảnh</button><button type="button" class="btn btn-outline" style="flex:1;" onclick="rpTaiVe()">⬇ Tải / In ảnh</button></div>
+    <div style="font-size:0.72rem;color:var(--muted);margin-bottom:6px;">Giữ ngón tay lên ảnh → Lưu vào Ảnh / Chia sẻ / In.</div>
+    <div id="rpBc" class="ls-list" style="background:#fff;"></div>
   </div>
 </div>
 <div id="lsOv" class="ov" onclick="if(event.target===this)dongLichSu()">
