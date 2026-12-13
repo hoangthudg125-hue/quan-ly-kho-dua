@@ -452,6 +452,39 @@ body.gk-sheet-on { overflow:hidden; }
 .lo-act .btn { padding:3px 8px; font-size:0.75rem; }
 .lo-kh { position:relative; display:inline-flex; align-items:center; margin:0 0 0 4px; border:1px solid #bae6fd; background:#f0f9ff; color:#075985; border-radius:8px; padding:3px 8px; font-size:0.75rem; font-weight:700; cursor:pointer; }
 .lo-kh select { position:absolute; inset:0; opacity:0; width:100%; cursor:pointer; }
+.hdr-right { display:flex; align-items:center; gap:6px; }
+.hdr-ic, .hdr-user { border:0; background:rgba(255,255,255,0.18); color:#fff; border-radius:99px; height:32px; min-width:32px; padding:0 10px; font:inherit; font-size:0.95rem; font-weight:700; cursor:pointer; }
+.hdr-ic:hover, .hdr-user:hover { background:rgba(255,255,255,0.3); }
+.hdr-user { font-size:0.8rem; max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ov { display:none; position:fixed; inset:0; z-index:300; background:rgba(17,24,39,.55); align-items:center; justify-content:center; padding:16px; }
+.ov.open { display:flex; }
+.ov-box { background:#fff; border-radius:16px; padding:20px; width:min(380px, 100%); box-shadow:0 10px 30px rgba(0,0,0,.25); text-align:center; max-height:92vh; overflow:auto; box-sizing:border-box; }
+.ov-box label { display:block; text-align:left; margin-top:8px; }
+.ov-box input { width:100%; box-sizing:border-box; }
+#loginOv { background:linear-gradient(135deg, #14532d, #15803d); z-index:400; }
+.ls-box { width:min(760px, 100%); text-align:left; height:88vh; display:flex; flex-direction:column; }
+.ls-filter { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px; margin:10px 0; }
+.ls-filter input, .ls-filter select { width:100%; }
+.ls-list { flex:1; overflow:auto; border-top:1px solid #e5e7eb; }
+.ls-day { position:sticky; top:0; background:#f3f4f6; font-weight:800; font-size:0.78rem; color:#374151; padding:5px 8px; }
+.ls-row { display:flex; gap:10px; padding:8px; border-bottom:1px solid #f1f1f1; }
+.ls-gio { font-weight:800; color:#6b7280; font-size:0.82rem; flex:none; width:42px; }
+.ls-m { font-size:0.88rem; font-weight:600; }
+.ls-s { font-size:0.75rem; color:#6b7280; margin-top:2px; }
+.tk-form { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)) auto; gap:8px; align-items:end; margin-top:10px; background:#f9fafb; border-radius:10px; padding:10px; }
+.tk-form input, .tk-form select { width:100%; }
+.tk-b { padding:4px 8px !important; font-size:0.78rem !important; margin-left:4px; }
+.role-kho nav .tab-btn:nth-child(4), .role-kho .m-tab[data-tab="tab-quanly"] { display:none !important; }
+.role-kho .po-del, .role-kho .lo-act .btn, .role-kho .kh-menu { display:none !important; }
+@media (max-width:760px) {
+  .role-kho #mNav { grid-template-columns:repeat(3, minmax(0,1fr)); }
+  .hdr-right { gap:4px; }
+  .hdr-ic, .hdr-user { height:28px; min-width:28px; padding:0 7px; font-size:0.85rem; }
+  .hdr-user { max-width:80px; font-size:0.72rem; }
+  #connStatus { max-width:22px; overflow:hidden; white-space:nowrap; padding:3px 4px !important; }
+  .ls-filter { grid-template-columns:1fr 1fr; }
+  .tk-form { grid-template-columns:1fr 1fr; }
+}
 .po-del:hover { background:#fdecea; }
 </style>
 </head>
@@ -459,8 +492,13 @@ body.gk-sheet-on { overflow:hidden; }
 
 <header>
   <div class="header-top">
-    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-10</small></div>
-    <div id="connStatus" class="status-badge">Đang kết nối kho dữ liệu...</div>
+    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-11</small></div>
+    <div class="hdr-right">
+      <button type="button" class="hdr-ic" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
+      <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
+      <button type="button" id="userChip" class="hdr-user" title="Tài khoản" onclick="moMenuUser()">👤</button>
+      <div id="connStatus" class="status-badge">Đang kết nối kho dữ liệu...</div>
+    </div>
   </div>
 </header>
 
@@ -803,6 +841,18 @@ body.gk-sheet-on { overflow:hidden; }
   <!-- TAB 6: QUẢN LÝ GIÁ, BÁO CÁO LÃI LỖ (KHÓA PIN) & CÀI ĐẶT -->
   <div id="tab-quanly" class="tab-panel">
     <div class="card">
+      <div class="card-title"><span>👥 Tài Khoản Người Dùng</span></div>
+      <div id="tkList" style="overflow-x:auto;"></div>
+      <div class="tk-form">
+        <div><label for="tkTen">Họ tên</label><input type="text" id="tkTen" placeholder="VD: Anh Tâm" /></div>
+        <div><label for="tkTk">Tên đăng nhập</label><input type="text" id="tkTk" autocapitalize="none" placeholder="VD: tam" /></div>
+        <div><label for="tkMk">Mật khẩu</label><input type="text" id="tkMk" autocomplete="off" placeholder="ít nhất 4 ký tự" /></div>
+        <div><label for="tkVai">Vai trò</label><select id="tkVai"><option value="kho">Nhân viên kho</option><option value="quanly">Quản lý</option></select></div>
+        <button type="button" class="btn btn-green" onclick="tkThem()">+ Tạo tài khoản</button>
+      </div>
+      <div style="font-size:0.75rem;color:var(--muted);margin-top:6px;"><b>Nhân viên kho</b>: dùng Phiếu nhập, Cân nhập, Sơ chế; không xoá/huỷ phiếu, không vào Lãi Lỗ & Cài Đặt. <b>Quản lý</b>: dùng tất cả, tạo / khoá tài khoản. Mọi thao tác được ghi vào 🕘 Lịch sử kèm tên người làm.</div>
+    </div>
+    <div class="card">
       <div class="card-title">
         <span>Cài Đặt Giống Dưa • Hạng Dưa • Ký Rổ Mặc Định</span>
         <button class="btn btn-outline" style="padding:6px 12px;font-size:0.82rem;" onclick="resetStandardGrades()">Đặt lại 10 hạng chuẩn (1..3L)</button>
@@ -937,7 +987,9 @@ body.gk-sheet-on { overflow:hidden; }
     khachList: [],
     khach: (localStorage.getItem('kho_khach') || 'BHX'),
     poNgayMap: {},
-    khachTen: {}
+    khachTen: {},
+    taiKhoan: [],
+    user: null
   };
   let gxLines = [];
   let gkLines = [];
@@ -982,6 +1034,7 @@ body.gk-sheet-on { overflow:hidden; }
   }
 
   function showMsg(text, isErr = false) {
+    if (!isErr && /^Đã /.test(String(text))) ghiLichSu(String(text));
     const box = document.getElementById('msgBox');
     box.innerHTML = `<div class="alert ${isErr ? 'alert-err' : 'alert-ok'}">${text}</div>`;
     setTimeout(() => { box.innerHTML = ''; }, 6500);
@@ -989,6 +1042,7 @@ body.gk-sheet-on { overflow:hidden; }
   }
 
   function switchTab(id) {
+    if (id === 'tab-quanly' && laNhanVienKho()) { showMsg('Mục Lãi Lỗ & Cài Đặt chỉ dành cho Quản lý', true); return; }
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.getElementById(id).classList.add('active');
@@ -1080,6 +1134,7 @@ body.gk-sheet-on { overflow:hidden; }
         }
         if (row.ma_cai_dat === 'PO_HUB_NGAY') state.poNgay = row.gia_tri || '';
         if (row.ma_cai_dat === 'DANH_SACH_KHACH' && row.gia_tri) { try { const a = JSON.parse(row.gia_tri); if (Array.isArray(a)) state.khachList = a; } catch (_) {} }
+        if (row.ma_cai_dat === 'TAI_KHOAN' && row.gia_tri) { try { const a = JSON.parse(row.gia_tri); if (Array.isArray(a)) state.taiKhoan = a; } catch (_) {} }
         if (row.ma_cai_dat === 'KHACH_TEN' && row.gia_tri) { try { const o = JSON.parse(row.gia_tri); if (o && typeof o === 'object') state.khachTen = o; } catch (_) {} }
         if (row.ma_cai_dat === 'PO_NGAY_THEO_KHACH' && row.gia_tri) { try { const o = JSON.parse(row.gia_tri); if (o && typeof o === 'object') state.poNgayMap = o; } catch (_) {} }
         if (row.ma_cai_dat === 'GUI_KHO_XUAT' && row.gia_tri) {
@@ -1147,6 +1202,7 @@ body.gk-sheet-on { overflow:hidden; }
       renderScMelonPills();
       renderScSourceLots();
       renderKhachBar();
+      kiemTraDangNhap();
       setGkSub('kho');
       nhOptsSum();
       { const d = document.getElementById('ncDet'); let v = null; try { v = localStorage.getItem('kho_nc_open'); } catch (_) {} if (d) d.open = v ? v === '1' : window.innerWidth > 760; }
@@ -1332,6 +1388,7 @@ body.gk-sheet-on { overflow:hidden; }
 
   // Huỷ lô cân nhầm: lô mất đi, phiếu tài xế tự cộng lại phần còn (vì còn = ký phiếu − kho cân lại)
   async function huyLoNhap(id) {
+    if (!chiQuanLy()) return;
     const l = state.loNhap.find(x => x.id === id);
     if (!l) return;
     const daDung = (state.soCheDauVao || []).some(dv => dv.lo_nhap_id === id) || Number(l.ton_ky_thuc || 0) < Number(l.tong_ky_thuc || 0) - 0.05;
@@ -1362,6 +1419,7 @@ body.gk-sheet-on { overflow:hidden; }
   }
 
   async function deleteUnusedLot(id, maLo) {
+    if (!chiQuanLy()) return;
     if (!confirm(`Bạn có chắc muốn xoá lô "${maLo}" vừa nhập nhầm / nhập thử không?`)) return;
     const { error } = await db.from('kho_lo_nhap').delete().eq('id', id);
     if (error) return showMsg('Không thể xoá lô này vì đã gắn với phiếu sơ chế: ' + error.message, true);
@@ -1788,6 +1846,7 @@ body.gk-sheet-on { overflow:hidden; }
   function pvClose() { document.getElementById('printPreview').classList.remove('open'); }
 
   async function huyGkXuat(id) {
+    if (!chiQuanLy()) return;
     const px = state.gkXuat.find(x => x.id === id);
     if (!px || !confirm(`Huỷ phiếu xuất cho ${px.khach} (${fmtNum((px.dong || []).reduce((a, d) => a + Number(d.ky || 0), 0))} kg)?\nHàng sẽ được cộng lại vào phiếu nhập.`)) return;
     try {
@@ -1795,6 +1854,7 @@ body.gk-sheet-on { overflow:hidden; }
       await writeGkXuat(list.filter(x => x.id !== id));
     } catch (e) { return showMsg('Lỗi huỷ: ' + (e.message || ''), true); }
     renderGkXuatForm(); renderGuiKhoList(); renderNhuCauPO();
+    showMsg(`Đã huỷ phiếu bán cho ${px.khach} (${fmtNum((px.dong || []).reduce((a, d) => a + Number(d.ky || 0), 0))} kg) — hàng cộng lại vào phiếu nhập`);
   }
   function renderGkXuatHistory() {
     const box = document.getElementById('gxHistory');
@@ -1874,16 +1934,20 @@ body.gk-sheet-on { overflow:hidden; }
       await writeGuiKho(list);
     } catch (e) { return showMsg('Lỗi cập nhật: ' + (e.message || ''), true); }
     renderGuiKhoList(); renderNhuCauPO();
+    showMsg(`Đã ${xong ? 'chốt (đã lấy hết)' : 'mở lại'} dòng phiếu ${gkLineLabel(id)}`);
   }
   async function gkXoaDong(id) {
+    if (!chiQuanLy()) return;
     if (gkBan(id).ky > 0) return showMsg('Dòng này đã có phiếu xuất bán — huỷ phiếu xuất trước.', true);
     if (!confirm('Xoá dòng phiếu nhập này?')) return;
+    const nhan = gkLineLabel(id), kyX = (gkFindLine(id) || { l: {} }).l.ky;
     try {
       const list = await fetchGuiKhoLatest();
       list.forEach(ph => { ph.dong = (ph.dong || []).filter(l => l.id !== id); });
       await writeGuiKho(list.filter(ph => ph.dong.length));
     } catch (e) { return showMsg('Lỗi xoá: ' + (e.message || ''), true); }
     renderGuiKhoList(); renderNhuCauPO();
+    showMsg(`Đã xoá dòng phiếu nhập ${nhan} (${fmtNum(kyX || 0)} kg)`);
   }
 
   // Pallet lấy theo phiếu: giống/hạng phải đúng dòng trên phiếu. Đổi giống/hạng thì tự chuyển sang dòng khớp của cùng phiếu; phiếu không có thì không cho đổi.
@@ -2311,6 +2375,7 @@ body.gk-sheet-on { overflow:hidden; }
     if (el) el.focus();
   }
   async function xoaPalletDaCan(id) {
+    if (!chiQuanLy()) return;
     const g = poGroupFor(document.getElementById('scMaPO').value);
     if (!g || !confirm('Xoá pallet đã lưu này?')) return;
     try {
@@ -2322,6 +2387,7 @@ body.gk-sheet-on { overflow:hidden; }
     syncDraftRows();
     renderPoHub();
     renderHaoHut();
+    showMsg(`Đã xoá 1 pallet thành phẩm của ${g.hub}`);
   }
   async function clearDraftFor(maPoText) {
     const g = poGroupFor(maPoText);
@@ -2476,6 +2542,226 @@ body.gk-sheet-on { overflow:hidden; }
   function escHtml(t) { return String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
   function r1(x) { return Math.round((Number(x) + 1e-9) * 10) / 10; }
   function poMinMax(slpo) { const t = state.poTol / 100; return { mn: r1(slpo * (1 - t)), mx: r1(slpo * (1 + t)) }; }
+
+  // ===================== TÀI KHOẢN (đơn giản, trong app) =====================
+  // Mật khẩu lưu dạng mã băm SHA-256, không lưu chữ thật. Vai: 'quanly' | 'kho'
+  async function bamMk(tk, mk) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`kho-dua|${String(tk).toLowerCase()}|${mk}`));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  function laNhanVienKho() { return !!(state.user && state.user.vai === 'kho'); }
+  function chiQuanLy() {
+    if (!laNhanVienKho()) return true;
+    showMsg('Chỉ Quản lý mới được xoá / huỷ. Nhờ Quản lý làm giúp.', true);
+    return false;
+  }
+  async function fetchTaiKhoan() {
+    const { data, error } = await db.from('kho_cai_dat').select('*').eq('ma_cai_dat', 'TAI_KHOAN');
+    if (error) throw error;
+    const row = (data || [])[0];
+    try { const a = row && row.gia_tri ? JSON.parse(row.gia_tri) : []; return Array.isArray(a) ? a : []; } catch (_) { return []; }
+  }
+  async function writeTaiKhoan(list) {
+    const { error } = await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'TAI_KHOAN', gia_tri: JSON.stringify(list), ghi_chu: 'Tài khoản đăng nhập app (mật khẩu đã mã hoá)' });
+    if (error) throw error;
+    state.taiKhoan = list;
+  }
+  let lgMode = 'login';
+  function moDangNhap(mode) {
+    lgMode = mode;
+    const setup = mode === 'setup';
+    document.getElementById('lgTitle').textContent = setup ? 'Tạo tài khoản Quản lý' : 'Đăng nhập';
+    document.getElementById('lgSub').textContent = setup ? 'Lần đầu dùng: tạo tài khoản Quản lý để quản lý các tài khoản khác' : 'Kho Dưa Anfarm';
+    document.getElementById('lgTenWrap').style.display = setup ? '' : 'none';
+    document.getElementById('lgMk2Wrap').style.display = setup ? '' : 'none';
+    document.getElementById('lgBtn').textContent = setup ? 'Tạo tài khoản & vào app' : 'Đăng nhập';
+    document.getElementById('lgErr').textContent = '';
+    document.getElementById('loginOv').classList.add('open');
+    setTimeout(() => document.getElementById(setup ? 'lgTen' : 'lgTk').focus(), 50);
+  }
+  function apDungVaiTro() {
+    const u = state.user;
+    document.body.classList.toggle('role-kho', laNhanVienKho());
+    const chip = document.getElementById('userChip');
+    if (chip) chip.textContent = u ? '👤 ' + (u.ten || u.tk) : '👤';
+    if (u && u.vai === 'quanly') {
+      state.adminUnlocked = true;
+      const lock = document.getElementById('pinLockCard'); if (lock) lock.style.display = 'none';
+      const fin = document.getElementById('adminFinancePanel'); if (fin) fin.style.display = 'block';
+    }
+    if (laNhanVienKho() && document.getElementById('tab-quanly').classList.contains('active')) switchTab('tab-guikho');
+    renderTaiKhoan();
+  }
+  function kiemTraDangNhap() {
+    const ds = state.taiKhoan.filter(a => !a.khoa);
+    if (!state.taiKhoan.length) return moDangNhap('setup');
+    let s0 = null; try { s0 = JSON.parse(localStorage.getItem('kho_user') || 'null'); } catch (_) {}
+    const a = s0 && ds.find(x => x.tk === s0.tk && x.phien === s0.phien);
+    if (!a) { state.user = null; apDungVaiTro(); return moDangNhap('login'); }
+    state.user = { tk: a.tk, ten: a.ten, vai: a.vai };
+    document.getElementById('loginOv').classList.remove('open');
+    apDungVaiTro();
+  }
+  async function lgSubmit() {
+    const err = document.getElementById('lgErr');
+    const tk = document.getElementById('lgTk').value.trim().toLowerCase();
+    const mk = document.getElementById('lgMk').value;
+    if (!tk || !mk) { err.textContent = 'Nhập tên đăng nhập và mật khẩu'; return; }
+    try {
+      const list = await fetchTaiKhoan();
+      if (lgMode === 'setup') {
+        if (list.length) { state.taiKhoan = list; return moDangNhap('login'); }
+        const ten = document.getElementById('lgTen').value.trim() || tk;
+        if (mk.length < 4) { err.textContent = 'Mật khẩu ít nhất 4 ký tự'; return; }
+        if (mk !== document.getElementById('lgMk2').value) { err.textContent = 'Hai lần nhập mật khẩu chưa giống nhau'; return; }
+        const phien = Date.now().toString(36);
+        await writeTaiKhoan([{ tk, ten, vai: 'quanly', hash: await bamMk(tk, mk), phien, tao: new Date().toISOString() }]);
+        localStorage.setItem('kho_user', JSON.stringify({ tk, phien }));
+      } else {
+        const a = list.find(x => x.tk === tk);
+        if (!a || a.hash !== await bamMk(tk, mk)) { err.textContent = 'Sai tên đăng nhập hoặc mật khẩu'; return; }
+        if (a.khoa) { err.textContent = 'Tài khoản đang bị khoá — liên hệ Quản lý'; return; }
+        state.taiKhoan = list;
+        localStorage.setItem('kho_user', JSON.stringify({ tk, phien: a.phien }));
+      }
+      document.getElementById('lgMk').value = ''; document.getElementById('lgMk2').value = '';
+      kiemTraDangNhap();
+      showMsg(`Đã đăng nhập: ${state.user ? state.user.ten : tk}`);
+    } catch (e) { err.textContent = 'Lỗi kết nối: ' + (e.message || ''); }
+  }
+  function moMenuUser() {
+    if (!state.user) return kiemTraDangNhap();
+    document.getElementById('umInfo').innerHTML = `${escHtml(state.user.ten)} <small style="color:var(--muted);font-weight:600;">(${escHtml(state.user.tk)} · ${state.user.vai === 'quanly' ? 'Quản lý' : 'Nhân viên kho'})</small>`;
+    document.getElementById('userMenu').classList.add('open');
+  }
+  function dangXuat() {
+    try { localStorage.removeItem('kho_user'); } catch (_) {}
+    state.user = null;
+    document.getElementById('userMenu').classList.remove('open');
+    apDungVaiTro();
+    moDangNhap('login');
+  }
+  async function doiMatKhauCuaToi() {
+    const u = state.user; if (!u) return;
+    const cu = prompt('Mật khẩu hiện tại:'); if (cu === null) return;
+    const moi = prompt('Mật khẩu mới (ít nhất 4 ký tự):'); if (moi === null) return;
+    if (moi.length < 4) return showMsg('Mật khẩu mới ít nhất 4 ký tự', true);
+    try {
+      const list = await fetchTaiKhoan();
+      const a = list.find(x => x.tk === u.tk);
+      if (!a || a.hash !== await bamMk(u.tk, cu)) return showMsg('Mật khẩu hiện tại chưa đúng', true);
+      a.hash = await bamMk(u.tk, moi);
+      await writeTaiKhoan(list);
+      document.getElementById('userMenu').classList.remove('open');
+      showMsg('Đã đổi mật khẩu của bạn');
+    } catch (e) { showMsg('Lỗi: ' + (e.message || ''), true); }
+  }
+  // ----- Quản lý tài khoản (tab Cài đặt) -----
+  function renderTaiKhoan() {
+    const box = document.getElementById('tkList'); if (!box) return;
+    box.innerHTML = state.taiKhoan.length ? `<table class="sc-table"><thead><tr><th>Họ tên</th><th>Tên đăng nhập</th><th>Vai trò</th><th>Trạng thái</th><th></th></tr></thead><tbody>${state.taiKhoan.map(a => `<tr>
+      <td><b>${escHtml(a.ten || '')}</b>${state.user && state.user.tk === a.tk ? ' <small style="color:var(--green-dark);">(bạn)</small>' : ''}</td><td>${escHtml(a.tk)}</td>
+      <td>${a.vai === 'quanly' ? 'Quản lý' : 'Nhân viên kho'}</td>
+      <td>${a.khoa ? '<span class="tag" style="background:#fee2e2;color:#991b1b;">Đã khoá</span>' : '<span class="tag" style="background:#dcfce7;color:#166534;">Đang dùng</span>'}</td>
+      <td style="white-space:nowrap;"><button type="button" class="btn btn-outline tk-b" onclick="tkDatLaiMk('${escHtml(a.tk)}')">Đặt lại MK</button>${state.user && state.user.tk === a.tk ? '' : `<button type="button" class="btn btn-outline tk-b" onclick="tkKhoa('${escHtml(a.tk)}')">${a.khoa ? 'Mở khoá' : 'Khoá'}</button><button type="button" class="btn tk-b" style="background:#fee2e2;color:#991b1b;" onclick="tkXoa('${escHtml(a.tk)}')">Xoá</button>`}</td></tr>`).join('')}</tbody></table>` : '<div class="pallet-row">Chưa có tài khoản.</div>';
+  }
+  async function tkThem() {
+    const ten = document.getElementById('tkTen').value.trim();
+    const tk = document.getElementById('tkTk').value.trim().toLowerCase().replace(/\s+/g, '');
+    const mk = document.getElementById('tkMk').value;
+    const vai = document.getElementById('tkVai').value;
+    if (!ten || !tk || !mk) return showMsg('Nhập đủ Họ tên, Tên đăng nhập, Mật khẩu', true);
+    if (mk.length < 4) return showMsg('Mật khẩu ít nhất 4 ký tự', true);
+    try {
+      const list = await fetchTaiKhoan();
+      if (list.some(x => x.tk === tk)) return showMsg(`Tên đăng nhập "${tk}" đã có`, true);
+      list.push({ tk, ten, vai, hash: await bamMk(tk, mk), phien: Date.now().toString(36), tao: new Date().toISOString() });
+      await writeTaiKhoan(list);
+      ['tkTen', 'tkTk', 'tkMk'].forEach(id => document.getElementById(id).value = '');
+      renderTaiKhoan();
+      showMsg(`Đã tạo tài khoản ${ten} (${tk}) — ${vai === 'quanly' ? 'Quản lý' : 'Nhân viên kho'}`);
+    } catch (e) { showMsg('Lỗi: ' + (e.message || ''), true); }
+  }
+  async function tkSua(tk, fn, msg) {
+    try {
+      const list = await fetchTaiKhoan();
+      const a = list.find(x => x.tk === tk); if (!a) return;
+      const r = await fn(a, list); if (r === false) return;
+      await writeTaiKhoan(r || list);
+      renderTaiKhoan(); showMsg(msg(a));
+    } catch (e) { showMsg('Lỗi: ' + (e.message || ''), true); }
+  }
+  function conQuanLy(list, boTk) { return list.some(x => x.vai === 'quanly' && !x.khoa && x.tk !== boTk); }
+  async function tkDatLaiMk(tk) {
+    const moi = prompt(`Mật khẩu mới cho ${tk} (ít nhất 4 ký tự):`); if (moi === null) return;
+    if (moi.length < 4) return showMsg('Mật khẩu ít nhất 4 ký tự', true);
+    await tkSua(tk, async a => { a.hash = await bamMk(tk, moi); a.phien = Date.now().toString(36); }, a => `Đã đặt lại mật khẩu cho ${a.ten} — máy đang đăng nhập tài khoản này sẽ phải đăng nhập lại`);
+    if (state.user && state.user.tk === tk) { const a = state.taiKhoan.find(x => x.tk === tk); localStorage.setItem('kho_user', JSON.stringify({ tk, phien: a.phien })); }
+  }
+  async function tkKhoa(tk) {
+    await tkSua(tk, (a, list) => { if (!a.khoa && a.vai === 'quanly' && !conQuanLy(list, tk)) { showMsg('Phải còn ít nhất 1 Quản lý đang dùng', true); return false; } a.khoa = !a.khoa; }, a => `Đã ${a.khoa ? 'khoá' : 'mở khoá'} tài khoản ${a.ten}`);
+  }
+  async function tkXoa(tk) {
+    if (!confirm(`Xoá tài khoản ${tk}? Lịch sử cũ vẫn giữ tên người này.`)) return;
+    await tkSua(tk, (a, list) => { if (a.vai === 'quanly' && !conQuanLy(list, tk)) { showMsg('Phải còn ít nhất 1 Quản lý đang dùng', true); return false; } return list.filter(x => x.tk !== tk); }, a => `Đã xoá tài khoản ${a.ten}`);
+  }
+
+  // ===================== LỊCH SỬ HÀNG HOÁ =====================
+  // Mỗi ngày 1 dòng LICH_SU_YYYY-MM-DD trong kho_cai_dat; tự ghi khi app báo "Đã ..." (lưu, bán, huỷ, chuyển...)
+  const LS_TAB = { 'tab-guikho': 'Phiếu nhập', 'tab-nhap': 'Cân nhập', 'tab-soche': 'Sơ chế PO', 'tab-quanly': 'Cài đặt' };
+  let lsQueue = Promise.resolve();
+  function ghiLichSu(text) {
+    const tab = (document.querySelector('.tab-panel.active') || {}).id || '';
+    const e = { t: new Date().toISOString(), gio: new Date().toTimeString().slice(0, 5), u: state.user ? state.user.ten : 'Chưa đăng nhập', tk: state.user ? state.user.tk : '',
+      kv: LS_TAB[tab] || '', kh: (tab === 'tab-nhap' || tab === 'tab-soche') ? khTen(state.khach) : '', m: String(text).replace(/<[^>]+>/g, '').slice(0, 300) };
+    const key = 'LICH_SU_' + todayStr();
+    lsQueue = lsQueue.then(async () => {
+      try {
+        const { data } = await db.from('kho_cai_dat').select('*').eq('ma_cai_dat', key);
+        let arr = []; try { arr = JSON.parse(((data || [])[0] || {}).gia_tri || '[]'); } catch (_) {}
+        if (!Array.isArray(arr)) arr = [];
+        arr.push(e);
+        await db.from('kho_cai_dat').upsert({ ma_cai_dat: key, gia_tri: JSON.stringify(arr), ghi_chu: 'Lịch sử thao tác trong ngày' });
+      } catch (_) {}
+    });
+  }
+  let lsData = [];
+  function moLichSu() {
+    const t = document.getElementById('lsTu'), d = document.getElementById('lsDen');
+    if (!t.value) t.value = todayStr(); if (!d.value) d.value = todayStr();
+    document.getElementById('lsOv').classList.add('open');
+    taiLichSu();
+  }
+  function dongLichSu() { document.getElementById('lsOv').classList.remove('open'); }
+  async function taiLichSu() {
+    const tu = document.getElementById('lsTu').value || todayStr(), den = document.getElementById('lsDen').value || tu;
+    const box = document.getElementById('lsList'); box.innerHTML = '<div class="pallet-row">Đang tải...</div>';
+    await lsQueue;
+    const { data, error } = await db.from('kho_cai_dat').select('*').gte('ma_cai_dat', 'LICH_SU_' + tu).lte('ma_cai_dat', 'LICH_SU_' + den);
+    if (error) { box.innerHTML = '<div class="pallet-row">Lỗi tải lịch sử: ' + escHtml(error.message) + '</div>'; return; }
+    lsData = [];
+    (data || []).filter(r => /^LICH_SU_\d{4}-\d{2}-\d{2}$/.test(r.ma_cai_dat)).forEach(r => { try { const a = JSON.parse(r.gia_tri || '[]'); if (Array.isArray(a)) lsData.push(...a); } catch (_) {} });
+    lsData.sort((a, b) => String(b.t).localeCompare(String(a.t)));
+    renderLichSu();
+  }
+  function renderLichSu() {
+    const loai = document.getElementById('lsLoai').value, tim = document.getElementById('lsTim').value.trim().toLowerCase();
+    const ds = lsData.filter(e => (!loai || e.kv === loai) && (!tim || `${e.m} ${e.u} ${e.kh}`.toLowerCase().includes(tim)));
+    const box = document.getElementById('lsList');
+    if (!ds.length) { box.innerHTML = '<div class="pallet-row">Chưa có thao tác nào trong khoảng ngày này.</div>'; return; }
+    let ngay = '';
+    box.innerHTML = ds.map(e => {
+      const d = String(e.t).slice(0, 10), dl = new Date(e.t); const dd = isNaN(dl) ? d : `${String(dl.getDate()).padStart(2, '0')}/${String(dl.getMonth() + 1).padStart(2, '0')}/${dl.getFullYear()}`;
+      const head = dd !== ngay ? `<div class="ls-day">${dd}</div>` : ''; ngay = dd;
+      const xoa = /huỷ|hủy|xoá|bỏ/i.test(e.m);
+      return head + `<div class="ls-row"><span class="ls-gio">${escHtml(e.gio || '')}</span><div style="flex:1;min-width:0;"><div class="ls-m" style="${xoa ? 'color:#b91c1c;' : ''}">${escHtml(e.m)}</div><div class="ls-s">👤 ${escHtml(e.u || '')}${e.kv ? ' · ' + escHtml(e.kv) : ''}${e.kh ? ' · khách ' + escHtml(e.kh) : ''}</div></div></div>`;
+    }).join('');
+  }
+  function taiLai() {
+    const u = new URL(location.href); u.searchParams.set('r', Date.now().toString(36));
+    location.replace(u.toString());
+  }
+
   // ===== NHIỀU KHÁCH (BHX, Jeny, ...): mỗi khách có lô nhập, PO, cân thành phẩm, hao hụt riêng =====
   function khOf(p) { return p.kh || 'BHX'; }
   function lotKh(l) { const m = String(l.ghi_chu || '').match(/\[KH:([^\]]+)\]/); return m ? m[1] : 'BHX'; }
@@ -2532,6 +2818,7 @@ body.gk-sheet-on { overflow:hidden; }
     };
   }
   async function themKhach() {
+    if (!chiQuanLy()) return;
     const ten = (prompt('Tên khách mới (VD: Jeny, Coop...)') || '').trim();
     if (!ten) return;
     const co = khTimTheoTen(ten);
@@ -2545,6 +2832,7 @@ body.gk-sheet-on { overflow:hidden; }
     setKhach(id);
   }
   async function doiTenKhach() {
+    if (!chiQuanLy()) return;
     const id = state.khach, cu = khTen(id);
     const ten = (prompt(`Đổi tên khách "${cu}" thành:`, cu) || '').trim();
     if (!ten || ten === cu) return;
@@ -2557,6 +2845,7 @@ body.gk-sheet-on { overflow:hidden; }
     showMsg(`Đã đổi tên khách: ${cu} → ${ten} (dữ liệu giữ nguyên)`);
   }
   async function xoaKhach() {
+    if (!chiQuanLy()) return;
     const id = state.khach, ten = khTen(id);
     if (state.khachList.length <= 1) return showMsg('Phải còn ít nhất 1 khách', true);
     const d = khachCoDuLieu(id);
@@ -2794,6 +3083,7 @@ body.gk-sheet-on { overflow:hidden; }
     document.getElementById('hhTong').focus();
   }
   async function hhDel(m, id) {
+    if (!chiQuanLy()) return;
     const k = hhKey();
     const ent = ((state.doiSoat[k] || {})[m] || []).find(x => x.id === id);
     if (ent && ent.gk_line && gkCanLai(ent.gk_line).ky > 0) return showMsg('Hàng này đã được cân nhập lại từ Phiếu Nhập Anfarm — không xoá được.', true);
@@ -2809,6 +3099,7 @@ body.gk-sheet-on { overflow:hidden; }
       await writeDoiSoat(o);
     } catch (e) { return showMsg('Lỗi xoá: ' + (e.message || ''), true); }
     renderHaoHut(); renderGuiKhoList(); renderNhuCauPO();
+    showMsg(`Đã xoá dòng ${ent ? (HH_MUC[ent.muc] || ent.muc) + ' ' + fmtNum(ent.ky) + ' kg' : ''} (${m})`);
   }
   function renderHaoHut() {
     const box = document.getElementById('hhTable');
@@ -3047,6 +3338,7 @@ body.gk-sheet-on { overflow:hidden; }
   }
   // Xoá cả HUB (mọi PO của HUB đó, đúng khách + loại dưa) khỏi danh sách — dùng khi HUB ít quá, bỏ qua không làm
   async function xoaPoHub(i) {
+    if (!chiQuanLy()) return;
     const g = poGroups()[i];
     if (!g) return;
     const dk = poDone(g.codes).ky + poDraftSum(g.maPo).ky;
@@ -3065,6 +3357,7 @@ body.gk-sheet-on { overflow:hidden; }
   }
 
   async function xoaPoTay(ma) {
+    if (!chiQuanLy()) return;
     const p = state.poHub.find(x => x.po === ma);
     if (!p) return;
     const coLam = poDone([ma]).ky > 0 || Object.values(state.scDraft || {}).length && Object.keys(state.scDraft).some(k => k.includes(ma) && (state.scDraft[k] || []).length);
@@ -3072,6 +3365,7 @@ body.gk-sheet-on { overflow:hidden; }
     if (!coLam && !confirm(`Xoá PO ${ma} (${p.hub} · ${fmtNum(p.slpo)} kg)?`)) return;
     if (!(await savePoList(state.poHub.filter(x => x.po !== ma)))) return;
     renderPoTay(); renderPoHub(); renderNhuCauPO(); renderHaoHut();
+    showMsg(`Đã xoá PO tay: ${p.hub} · ${fmtNum(p.slpo)} kg`);
   }
   function togglePoImport() {
     const b = document.getElementById('poImportBox');
@@ -3118,6 +3412,7 @@ body.gk-sheet-on { overflow:hidden; }
     await setPoNgayCur(todayStr());
     msg.style.color = 'var(--green-dark)';
     msg.textContent = `Đã đọc và lưu ${out.length - manual.length - khac.length} PO cho ${khTen(state.khach)}` + (manual.length ? ` (giữ ${manual.length} PO nhập tay).` : '.');
+    ghiLichSu(msg.textContent);
     document.getElementById('poPaste').value = '';
     document.getElementById('poImportBox').style.display = 'none';
     renderPoHub(); renderNhuCauPO(); renderHaoHut(); renderPoTay();
@@ -3249,16 +3544,19 @@ body.gk-sheet-on { overflow:hidden; }
   }
 
   async function huyChuyenDu(i) {
+    if (!chiQuanLy()) return;
     const mv = state.poMoves[i];
     if (!mv || !confirm(`Bỏ lần chuyển ${fmtNum(mv.ky)} kg từ ${mv.tu_hub} sang ${mv.den_hub}?`)) return;
     state.poMoves.splice(i, 1);
     if (!(await savePoMoves())) { state.poMoves.splice(i, 0, mv); return; }
     renderPoHub(); recalcSoChe();
+    showMsg(`Đã bỏ lần chuyển ${fmtNum(mv.ky)} kg từ ${mv.tu_hub} sang ${mv.den_hub}`);
   }
 
   // Huỷ phiếu sơ chế lưu nhầm: trả số thùng/ký về các lô nhập, xoá phụ phẩm & phiếu
   let huyBusy = false;
   async function huyPhieuSoChe(id) {
+    if (!chiQuanLy()) return;
     if (huyBusy) return;   // chặn bấm 2 lần liên tiếp làm trả hàng về lô nhiều lần
     const p = state.phieuSoChe.find(x => x.id === id);
     if (!p) return;
@@ -3770,6 +4068,39 @@ body.gk-sheet-on { overflow:hidden; }
     loadAllData();
   });
 </script>
+<div id="loginOv" class="ov">
+  <div class="ov-box">
+    <div style="font-size:1.6rem;">🍈</div>
+    <h2 id="lgTitle" style="margin:4px 0 2px;color:var(--green-dark);">Đăng nhập</h2>
+    <div id="lgSub" style="font-size:0.85rem;color:var(--muted);margin-bottom:12px;">Kho Dưa Anfarm</div>
+    <div id="lgTenWrap" style="display:none;"><label for="lgTen">Họ tên</label><input type="text" id="lgTen" placeholder="VD: Nguyễn Văn A" autocomplete="name" /></div>
+    <label for="lgTk">Tên đăng nhập</label><input type="text" id="lgTk" autocomplete="username" autocapitalize="none" placeholder="VD: quanly" />
+    <label for="lgMk">Mật khẩu</label><input type="password" id="lgMk" autocomplete="current-password" onkeydown="if(event.key==='Enter'){event.preventDefault();lgSubmit();}" />
+    <div id="lgMk2Wrap" style="display:none;"><label for="lgMk2">Nhập lại mật khẩu</label><input type="password" id="lgMk2" autocomplete="new-password" onkeydown="if(event.key==='Enter'){event.preventDefault();lgSubmit();}" /></div>
+    <div id="lgErr" style="color:#b91c1c;font-weight:700;font-size:0.85rem;min-height:1.2em;margin-top:6px;"></div>
+    <button type="button" id="lgBtn" class="btn btn-green btn-block" style="margin-top:6px;" onclick="lgSubmit()">Đăng nhập</button>
+  </div>
+</div>
+<div id="userMenu" class="ov" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="ov-box" style="text-align:left;">
+    <div id="umInfo" style="font-weight:800;margin-bottom:10px;"></div>
+    <button type="button" class="btn btn-outline btn-block" onclick="doiMatKhauCuaToi()">🔑 Đổi mật khẩu</button>
+    <button type="button" class="btn btn-block" style="margin-top:8px;background:#fee2e2;color:#991b1b;" onclick="dangXuat()">Đăng xuất</button>
+    <button type="button" class="btn btn-block" style="margin-top:8px;background:#f3f4f6;" onclick="document.getElementById('userMenu').classList.remove('open')">Đóng</button>
+  </div>
+</div>
+<div id="lsOv" class="ov" onclick="if(event.target===this)dongLichSu()">
+  <div class="ov-box ls-box">
+    <div style="display:flex;align-items:center;gap:8px;"><h3 style="margin:0;flex:1;color:var(--green-dark);">🕘 Lịch sử hàng hoá</h3><button type="button" class="gk-close" onclick="dongLichSu()" aria-label="Đóng">✕</button></div>
+    <div class="ls-filter">
+      <div><label for="lsTu">Từ ngày</label><input type="date" id="lsTu" onchange="taiLichSu()" /></div>
+      <div><label for="lsDen">Đến ngày</label><input type="date" id="lsDen" onchange="taiLichSu()" /></div>
+      <div><label for="lsLoai">Khu vực</label><select id="lsLoai" onchange="renderLichSu()"><option value="">Tất cả</option><option>Phiếu nhập</option><option>Cân nhập</option><option>Sơ chế PO</option><option>Cài đặt</option></select></div>
+      <div><label for="lsTim">Tìm</label><input type="text" id="lsTim" placeholder="tài xế, HUB, người..." oninput="renderLichSu()" /></div>
+    </div>
+    <div id="lsList" class="ls-list"></div>
+  </div>
+</div>
 <div id="printArea"></div>
 <div id="printPreview"><div class="pv-bar"><button type="button" class="btn btn-green" onclick="pvPrint()">🖨 In phiếu</button><span class="pv-hint" style="display:none;">App mở từ màn hình chính có thể không in được — mở bằng Safari/Chrome để in, hoặc chụp màn hình phiếu.</span><span style="flex:1;"></span><button type="button" class="btn btn-outline" onclick="pvClose()">Đóng</button></div><div class="pv-body"></div></div>
 </body>
