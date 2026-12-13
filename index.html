@@ -269,14 +269,14 @@
 
 <header>
   <div class="header-top">
-    <div class="header-title">🍈 QUẢN LÝ KHO DƯA <span class="hdr-sub">(GỬI KHO • NHẬP • SƠ CHẾ PO)</span></div>
+    <div class="header-title">🍈 QUẢN LÝ KHO DƯA <span class="hdr-sub">(PHIẾU NHẬP • CÂN NHẬP • SƠ CHẾ PO)</span></div>
     <div id="connStatus" class="status-badge">Đang kết nối kho dữ liệu...</div>
   </div>
 </header>
 
 <nav>
   <div class="nav-inner">
-    <button class="tab-btn active" onclick="switchTab('tab-guikho')">1. Hàng Gửi Kho</button>
+    <button class="tab-btn active" onclick="switchTab('tab-guikho')">1. Phiếu Nhập Anfarm</button>
     <button class="tab-btn" onclick="switchTab('tab-nhap')">2. Cân Nhập Kho</button>
     <button class="tab-btn" onclick="switchTab('tab-soche')">3. Sơ Chế PO</button>
     <button class="tab-btn" onclick="switchTab('tab-quanly')">4. Lãi Lỗ & Cài Đặt</button>
@@ -285,7 +285,7 @@
 
 <div id="sheetBackdrop" onclick="closeScSheet()"></div>
 <div id="mNav" role="navigation" aria-label="Tab chính">
-  <button type="button" class="m-tab active" data-tab="tab-guikho" onclick="switchTab('tab-guikho')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18M5 7v12h14V7M9 11h6"/></svg>Gửi kho</button>
+  <button type="button" class="m-tab active" data-tab="tab-guikho" onclick="switchTab('tab-guikho')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18M5 7v12h14V7M9 11h6"/></svg>Phiếu nhập</button>
   <button type="button" class="m-tab" data-tab="tab-nhap" onclick="switchTab('tab-nhap')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M7 16l5-10 5 10"/></svg>Cân nhập</button>
   <button type="button" class="m-tab" data-tab="tab-soche" onclick="switchTab('tab-soche')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>Sơ chế</button>
   <button type="button" class="m-tab" data-tab="tab-quanly" onclick="switchTab('tab-quanly')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18l6-6 4 4 6-8"/></svg>Cài đặt</button>
@@ -298,7 +298,7 @@
   <!-- TAB: HÀNG TÀI XẾ GỬI KHO -->
   <div id="tab-guikho" class="tab-panel active">
     <div class="card">
-      <div class="card-title"><span>Thêm Phiếu Tài Xế Gửi Kho (gõ lại từ phiếu)</span></div>
+      <div class="card-title"><span>Thêm Phiếu Nhập Anfarm (gõ lại từ phiếu tài xế)</span></div>
       <div class="grid-4">
         <div><label>Ngày phiếu</label><input type="date" id="gkNgay" /></div>
         <div><label>Tài xế</label><input type="text" id="gkTaiXe" placeholder="VD: Tiến" /></div>
@@ -315,12 +315,12 @@
         <button class="btn btn-outline" onclick="addGkLine()">+ Thêm dòng</button>
         <span style="flex:1;"></span>
         <strong id="gkTotal" style="align-self:center;">Tổng: 0,0 kg</strong>
-        <button class="btn btn-green" onclick="saveGuiKho()">💾 Lưu phiếu gửi kho</button>
+        <button class="btn btn-green" onclick="saveGuiKho()">💾 Lưu phiếu nhập</button>
       </div>
     </div>
 
     <div class="card" id="gxCard">
-      <div class="card-title"><span>Xuất Bán Hàng Gửi Kho Cho Khách</span></div>
+      <div class="card-title"><span>Xuất Bán Hàng Theo Phiếu Cho Khách</span></div>
       <div class="grid-4">
         <div><label for="gxNgay">Ngày giao</label><input type="date" id="gxNgay" /></div>
         <div><label for="gxKhach">Khách hàng</label><input type="text" id="gxKhach" placeholder="VD: Chợ Bình Điền" /></div>
@@ -345,7 +345,7 @@
 
     <div class="card">
       <div class="card-title">
-        <span>Hàng Gửi Kho Theo Tài Xế</span>
+        <span>Phiếu Nhập Anfarm Theo Tài Xế</span>
         <span class="pill-group"><button type="button" id="gkFilterOpen" class="pill-btn active-grade" onclick="setGkFilter('open')">Còn hàng</button><button type="button" id="gkFilterAll" class="pill-btn" onclick="setGkFilter('all')">Tất cả</button></span>
       </div>
       <div id="gkList"></div>
@@ -363,7 +363,7 @@
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;background:#f9fafb;border-radius:10px;padding:10px;">
         <div style="flex:1 1 320px;min-width:0;">
-          <label for="nhapNguon">Nguồn hàng (pallet đang chọn)</label>
+          <label for="nhapNguon">Lấy từ phiếu nhập (pallet đang chọn)</label>
           <select id="nhapNguon" onchange="setPalletNguon(nhapActive, this.value)"></select>
         </div>
         <div id="nhapVuonWrap" style="flex:1 1 200px;">
@@ -413,7 +413,7 @@
         <span style="display:flex;gap:4px;align-items:center;"><span style="font-size:0.8rem;color:var(--muted);">Làm theo</span><span id="ncTargetBtns" class="pill-group"></span></span>
       </div>
       <div id="ncTable"></div>
-      <div style="font-size:0.78rem;color:var(--muted);margin-top:8px;">Hàng gửi kho còn = phiếu tài xế gửi chưa cân lại (tab Hàng Gửi Kho). Đã nhập = ký kho cân lại trên pallet từ ngày dán PO. Cần nhập thêm = (PO − Đã nhập × (1 − %)) ÷ (1 − %).</div>
+      <div style="font-size:0.78rem;color:var(--muted);margin-top:8px;">Phiếu nhập còn = hàng trên phiếu nhập chưa cân lại (tab Phiếu Nhập Anfarm). Đã nhập = ký kho cân lại trên pallet từ ngày dán PO. Cần nhập thêm = (PO − Đã nhập × (1 − %)) ÷ (1 − %).</div>
     </div>
     </div>
   </div>
@@ -490,7 +490,7 @@
         <div style="flex:0 0 8rem;"><label>Ký thực</label><div id="hhNet" style="padding:10px;background:#dcfce7;border-radius:8px;font-weight:900;color:var(--green-dark);">0,0 kg</div></div>
         <button class="btn btn-green" onclick="hhAdd()">+ Thêm</button>
       </div>
-      <div style="font-size:0.78rem;color:var(--muted);margin-top:6px;">Tồn và Trả NCC tự quay về tab <b>Hàng Gửi Kho</b> để làm PO sau hoặc bán tiếp. Dạt ghi hạ loại và xe tài xế bốc ra chợ.</div>
+      <div style="font-size:0.78rem;color:var(--muted);margin-top:6px;">Tồn và Trả NCC tự quay về tab <b>Phiếu Nhập Anfarm</b> để làm PO sau hoặc bán tiếp. Dạt ghi hạ loại và xe tài xế bốc ra chợ.</div>
       <div id="hhEntries" style="margin-top:10px;"></div>
     </div>
   </div>
@@ -1285,11 +1285,11 @@
       const list = await fetchGuiKhoLatest();
       list.unshift({ id: id0, ngay, tai_xe: taiXe, vuon, ghi_chu: ghiChu, dong, tao_luc: new Date().toISOString() });
       await writeGuiKho(list);
-    } catch (e) { return showMsg('Lỗi lưu phiếu gửi kho: ' + (e.message || ''), true); }
+    } catch (e) { return showMsg('Lỗi lưu phiếu nhập: ' + (e.message || ''), true); }
     gkLines = [];
     ['gkTaiXe', 'gkVuon', 'gkGhiChu'].forEach(id => document.getElementById(id).value = '');
     renderGuiKhoForm(); renderGuiKhoList(); renderNhuCauPO();
-    showMsg(`Đã lưu phiếu gửi kho của ${taiXe}: ${fmtNum(dong.reduce((a, l) => a + l.ky, 0))} kg`);
+    showMsg(`Đã lưu phiếu nhập của ${taiXe}: ${fmtNum(dong.reduce((a, l) => a + l.ky, 0))} kg`);
   }
   // ===== XUẤT BÁN HÀNG GỬI KHO CHO KHÁCH =====
   function newGxLine(id) { return { gk_line: id || '', thung: '', ky: '', ghi_chu: '', canMode: false, auto: false, dat: '', can: [] }; }
@@ -1469,7 +1469,7 @@
     gxLines = [];
     ['gxKhach', 'gxTaiXe', 'gxGhiChu'].forEach(id => document.getElementById(id).value = '');
     renderGkXuatForm(); renderGuiKhoList(); renderNhuCauPO();
-    showMsg(`Đã xuất bán ${fmtNum(dong.reduce((a, d) => a + d.ky, 0))} kg cho ${khach} — đã trừ hàng gửi kho`);
+    showMsg(`Đã xuất bán ${fmtNum(dong.reduce((a, d) => a + d.ky, 0))} kg cho ${khach} — đã trừ vào phiếu nhập`);
     if (andPrint && newId) inPhieuXuat(newId);
   }
   // In phiếu cân hàng giao khách (giống mẫu phiếu ANFARM)
@@ -1483,7 +1483,7 @@
     const daCan = dong.reduce((a, x) => a + (x.can || []).length, 0);
     const rows = dong.map((x, i) => {
       const f = gkFindLine(x.gk_line);
-      const mat = f ? `${f.l.loai_dua} — Loại ${f.l.hang}` : 'Hàng gửi kho';
+      const mat = f ? `${f.l.loai_dua} — Loại ${f.l.hang}` : 'Hàng theo phiếu nhập';
       return `<tr><td style="text-align:center;">${i + 1}</td><td><b>${escHtml(mat)}</b>${x.ghi_chu ? `<br><span style="color:#b91c1c;">${escHtml(x.ghi_chu)}</span>` : ''}</td>
         <td style="text-align:center;font-weight:700;">${x.thung || ''}</td>
         <td style="font-size:12px;color:#374151;">${(x.can || []).map(v => String(v).replace('.', ',')).join(' · ')}</td>
@@ -1511,7 +1511,7 @@
 
   async function huyGkXuat(id) {
     const px = state.gkXuat.find(x => x.id === id);
-    if (!px || !confirm(`Huỷ phiếu xuất cho ${px.khach} (${fmtNum((px.dong || []).reduce((a, d) => a + Number(d.ky || 0), 0))} kg)?\nHàng sẽ được cộng lại vào hàng gửi kho.`)) return;
+    if (!px || !confirm(`Huỷ phiếu xuất cho ${px.khach} (${fmtNum((px.dong || []).reduce((a, d) => a + Number(d.ky || 0), 0))} kg)?\nHàng sẽ được cộng lại vào phiếu nhập.`)) return;
     try {
       const list = await fetchGkXuatLatest();
       await writeGkXuat(list.filter(x => x.id !== id));
@@ -1570,7 +1570,7 @@
           ${c.ky <= 0 ? ` <button class="btn btn-red" onclick="gkXoaDong('${l.id}')">✕</button>` : ''}</td>
       </tr>`);
     }));
-    if (!rows.length) { box.innerHTML = '<div class="pallet-row">Chưa có hàng gửi kho.</div>'; return; }
+    if (!rows.length) { box.innerHTML = '<div class="pallet-row">Chưa có phiếu nhập.</div>'; return; }
     box.innerHTML = `<div style="overflow-x:auto;"><table class="sc-table" style="min-width:840px;">
       <thead><tr><th>Ngày</th><th>Tài xế</th><th>Hàng</th><th class="num">Ký phiếu</th><th class="num">Kho cân lại</th><th class="num">Đã bán</th><th class="num">Còn gửi</th><th class="num">Chênh lệch</th><th></th></tr></thead>
       <tbody>${rows.join('')}</tbody>
@@ -1591,7 +1591,7 @@
   }
   async function gkXoaDong(id) {
     if (gkBan(id).ky > 0) return showMsg('Dòng này đã có phiếu xuất bán — huỷ phiếu xuất trước.', true);
-    if (!confirm('Xoá dòng hàng gửi kho này?')) return;
+    if (!confirm('Xoá dòng phiếu nhập này?')) return;
     try {
       const list = await fetchGuiKhoLatest();
       list.forEach(ph => { ph.dong = (ph.dong || []).filter(l => l.id !== id); });
@@ -1655,7 +1655,7 @@
       const sel = document.getElementById('nhapNguon');
       if (sel) {
         const open = gkOpenLines();
-        sel.innerHTML = `<option value="">Xe ngoài / không theo phiếu gửi kho</option>` + open.map(l =>
+        sel.innerHTML = `<option value="">Xe ngoài / không theo phiếu nhập</option>` + open.map(l =>
           `<option value="${l.id}" ${ap.nguon === l.id ? 'selected' : ''}>${escHtml(gkLineLabel(l.id))} — còn ${fmtNum(l.con)} kg</option>`).join('')
           + (ap.nguon && !open.some(l => l.id === ap.nguon) ? `<option value="${ap.nguon}" selected>${escHtml(gkLineLabel(ap.nguon))} (đã đóng)</option>` : '');
       }
@@ -2357,14 +2357,14 @@
     } catch (e) { return showMsg('Lỗi lưu: ' + (e.message || ''), true); }
     document.getElementById('hhTong').value = ''; document.getElementById('hhRo').value = ''; hhCalc();
     renderHaoHut(); renderGuiKhoList(); renderNhuCauPO();
-    showMsg(`Đã thêm ${HH_MUC[muc]} ${fmtNum(net)} kg (${m})` + (muc === 'ton' || muc === 'tra' ? ' — đã đưa về Hàng Gửi Kho' : ''));
+    showMsg(`Đã thêm ${HH_MUC[muc]} ${fmtNum(net)} kg (${m})` + (muc === 'ton' || muc === 'tra' ? ' — đã đưa về Phiếu Nhập Anfarm' : ''));
     document.getElementById('hhTong').focus();
   }
   async function hhDel(m, id) {
     const k = hhKey();
     const ent = ((state.doiSoat[k] || {})[m] || []).find(x => x.id === id);
-    if (ent && ent.gk_line && gkCanLai(ent.gk_line).ky > 0) return showMsg('Hàng này đã được cân nhập lại từ Hàng Gửi Kho — không xoá được.', true);
-    if (!confirm('Xoá dòng này?' + (ent && ent.gk_line ? ' Dòng tương ứng ở Hàng Gửi Kho cũng bị xoá.' : ''))) return;
+    if (ent && ent.gk_line && gkCanLai(ent.gk_line).ky > 0) return showMsg('Hàng này đã được cân nhập lại từ Phiếu Nhập Anfarm — không xoá được.', true);
+    if (!confirm('Xoá dòng này?' + (ent && ent.gk_line ? ' Dòng tương ứng ở Phiếu Nhập Anfarm cũng bị xoá.' : ''))) return;
     try {
       if (ent && ent.gk_line) {
         const list = await fetchGuiKhoLatest();
@@ -2430,7 +2430,7 @@
     const list = [];
     Object.keys(entries).forEach(m => (entries[m] || []).forEach(x => list.push({ m, ...x })));
     const chiTiet = x => x.muc === 'dat' ? `L${escHtml(x.hang || '')} → <b>L${escHtml(x.ha_loai || '')}</b> · xe ${escHtml(x.tai_xe || '')}`
-      : (x.muc === 'ton' || x.muc === 'tra') ? `L${escHtml(x.hang || '')} · <span style="color:var(--green-dark);">về Hàng Gửi Kho</span>` : '';
+      : (x.muc === 'ton' || x.muc === 'tra') ? `L${escHtml(x.hang || '')} · <span style="color:var(--green-dark);">về Phiếu Nhập</span>` : '';
     let eh = list.length ? `<div style="overflow-x:auto;"><table class="sc-table"><thead><tr><th>Giờ</th><th>Loại dưa</th><th>Mục</th><th>Chi tiết</th><th class="num">Cân tổng</th><th class="num">Rổ</th><th class="num">Ký thực</th><th></th></tr></thead><tbody>${list.map(x =>
       `<tr><td>${escHtml(x.gio || '')}</td><td>${escHtml(x.m)}</td><td>${escHtml(HH_MUC[x.muc] || x.muc)}</td><td><small>${chiTiet(x)}</small></td><td class="num">${fmtNum(x.tong)}</td><td class="num">${Number(x.ro || 0)}</td><td class="num"><strong>${fmtNum(x.ky)}</strong></td><td class="num"><button class="btn btn-red" onclick="hhDel(${JSON.stringify(x.m).replace(/"/g, '&quot;')}, '${x.id}')">✕</button></td></tr>`).join('')}</tbody></table></div>` : '';
     // Tổng dạt đã bốc xe theo tài xế + hạng sau hạ loại
@@ -2491,7 +2491,7 @@
     let html = `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;"><label for="ncTuNgay" style="margin:0;font-weight:700;">Tính "Đã nhập" từ ngày</label><input type="date" id="ncTuNgay" value="${tuNgayV}" style="width:auto;" onchange="setNcTuNgay(this.value)" /></div>`;
     html += `<div style="overflow-x:auto;"><table class="sc-table"><thead><tr><th style="width:40%;"></th>${col.map(c => `<th class="num" style="${hdr(c.m)}border-left:0;border-right:0;border-top:0;">${escHtml(c.m)}</th>`).join('')}</tr></thead><tbody>`;
     html += sec('NGUYÊN LIỆU');
-    html += row('Hàng gửi kho còn', c => c.ton);
+    html += row('Phiếu nhập còn', c => c.ton);
     html += `<tr><td>Đã nhập (kho cân lại)<br><small style="color:var(--muted);">bấm số để xem các lô</small></td>${col.map(c => `<td class="num"><button type="button" onclick="toggleNcLots(${JSON.stringify(c.m).replace(/"/g, '&quot;')})" style="background:none;border:0;padding:0;font:inherit;font-weight:800;color:var(--green-dark);text-decoration:underline;cursor:pointer;">${fmtNum(c.daLay)}</button><br><small style="color:var(--muted);">${c.lots.length} lô</small></td>`).join('')}</tr>`;
     html += `<tr><td>% Dạt + Trả + Hủy</td><td class="num" colspan="${melons.length}"><input type="number" step="0.5" inputmode="decimal" value="${state.poHao}" style="width:70px;height:32px;text-align:right;" onchange="setPoHao(this.value)" /> %</td></tr>`;
     html += row('Khả dụng', c => c.kd);
@@ -2518,11 +2518,11 @@
     // Kết luận từng loại dưa
     html += `<div style="display:flex;flex-direction:column;gap:6px;margin-top:10px;">${col.map(c => {
       let t, bg, fg;
-      if (c.po <= 0) { t = `Chưa có PO — hàng gửi kho ${fmtNum(c.ton)} kg có thể bán`; bg = '#f3f4f6'; fg = '#374151'; }
-      else if (c.nTg > 0.05 && c.nTg <= c.ton + 1e-9) { t = `Nhập thêm ${fmtNum(c.nTg)} kg từ hàng gửi kho → còn ${fmtNum(c.ton - c.nTg)} kg có thể bán`; bg = '#dcfce7'; fg = '#166534'; }
-      else if (c.nTg > 0.05) { t = `Cần nhập thêm ${fmtNum(c.nTg)} kg — hàng gửi kho chỉ còn ${fmtNum(c.ton)} kg, thiếu ${fmtNum(c.nTg - c.ton)} kg → cần Anfarm gửi thêm`; bg = '#fee2e2'; fg = '#991b1b'; }
-      else if (c.nTg < -0.05) { t = `Đã nhập dư ${fmtNum(-c.nTg)} kg · hàng gửi kho ${fmtNum(c.ton)} kg có thể bán`; bg = '#fef3c7'; fg = '#92400e'; }
-      else { t = `Đã nhập đủ · hàng gửi kho ${fmtNum(c.ton)} kg có thể bán`; bg = '#dcfce7'; fg = '#166534'; }
+      if (c.po <= 0) { t = `Chưa có PO — hàng theo phiếu ${fmtNum(c.ton)} kg có thể bán`; bg = '#f3f4f6'; fg = '#374151'; }
+      else if (c.nTg > 0.05 && c.nTg <= c.ton + 1e-9) { t = `Nhập thêm ${fmtNum(c.nTg)} kg từ phiếu nhập → còn ${fmtNum(c.ton - c.nTg)} kg có thể bán`; bg = '#dcfce7'; fg = '#166534'; }
+      else if (c.nTg > 0.05) { t = `Cần nhập thêm ${fmtNum(c.nTg)} kg — phiếu nhập chỉ còn ${fmtNum(c.ton)} kg, thiếu ${fmtNum(c.nTg - c.ton)} kg → cần Anfarm gửi thêm`; bg = '#fee2e2'; fg = '#991b1b'; }
+      else if (c.nTg < -0.05) { t = `Đã nhập dư ${fmtNum(-c.nTg)} kg · hàng theo phiếu ${fmtNum(c.ton)} kg có thể bán`; bg = '#fef3c7'; fg = '#92400e'; }
+      else { t = `Đã nhập đủ · hàng theo phiếu ${fmtNum(c.ton)} kg có thể bán`; bg = '#dcfce7'; fg = '#166534'; }
       return `<div style="background:${bg};color:${fg};border-radius:8px;padding:8px 10px;font-weight:800;font-size:0.9rem;">${escHtml(c.m)}: ${t}</div>`;
     }).join('')}</div>`;
     box.innerHTML = html;
