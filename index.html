@@ -263,6 +263,8 @@
     }
   .po-del { margin-left:6px; border:1px solid #e3b4b4; background:#fff; color:#c0392b; border-radius:6px; padding:1px 7px; font:inherit; font-size:0.85rem; line-height:1.4; cursor:pointer; vertical-align:middle; }
 .gk-kh-sel { margin-top:4px; font-size:0.8rem; padding:2px 4px; border-radius:6px; border:1px solid #bae6fd; background:#f0f9ff; color:#075985; max-width:120px; }
+.kh-tool { border:1px solid var(--border, #d1d5db); background:#fff; color:#374151; border-radius:8px; padding:4px 10px; font:inherit; font-size:0.8rem; cursor:pointer; }
+.kh-tool.del { color:#c0392b; border-color:#e3b4b4; }
 .po-del:hover { background:#fdecea; }
 </style>
 </head>
@@ -738,7 +740,8 @@
     gkXuat: [],
     khachList: [],
     khach: (localStorage.getItem('kho_khach') || 'BHX'),
-    poNgayMap: {}
+    poNgayMap: {},
+    khachTen: {}
   };
   let gxLines = [];
   let gkLines = [];
@@ -881,6 +884,7 @@
         }
         if (row.ma_cai_dat === 'PO_HUB_NGAY') state.poNgay = row.gia_tri || '';
         if (row.ma_cai_dat === 'DANH_SACH_KHACH' && row.gia_tri) { try { const a = JSON.parse(row.gia_tri); if (Array.isArray(a)) state.khachList = a; } catch (_) {} }
+        if (row.ma_cai_dat === 'KHACH_TEN' && row.gia_tri) { try { const o = JSON.parse(row.gia_tri); if (o && typeof o === 'object') state.khachTen = o; } catch (_) {} }
         if (row.ma_cai_dat === 'PO_NGAY_THEO_KHACH' && row.gia_tri) { try { const o = JSON.parse(row.gia_tri); if (o && typeof o === 'object') state.poNgayMap = o; } catch (_) {} }
         if (row.ma_cai_dat === 'GUI_KHO_XUAT' && row.gia_tri) {
           try { const x = JSON.parse(row.gia_tri); if (Array.isArray(x)) state.gkXuat = x; } catch (_) {}
@@ -1234,7 +1238,7 @@
       await writeGuiKho(list);
     } catch (e) { return showMsg('Lỗi đổi khách: ' + (e.message || ''), true); }
     renderGuiKhoList(); renderNhapPallets(); renderNhuCauPO();
-    showMsg(kh ? `Phiếu đã chuyển cho khách ${kh}` : 'Phiếu chuyển về Lưu kho');
+    showMsg(kh ? `Phiếu đã chuyển cho khách ${khTen(kh)}` : 'Phiếu chuyển về Lưu kho');
   }
   function setPalletNguon(idx, id) {
     const p = nhapPallets[idx];
@@ -1255,7 +1259,7 @@
     if (!document.getElementById('gkNgay').value) document.getElementById('gkNgay').value = todayStr();
     if (!gkLines.length) gkLines = [newGkLine()];
     const cho = document.getElementById('gkCho');
-    if (cho) { const v = cho.value; cho.innerHTML = `<option value="">Lưu kho (chưa định khách)</option>` + (state.khachList.length ? state.khachList : ['BHX', 'Jeny']).map(k => `<option value="${escHtml(k)}" ${k === v ? 'selected' : ''}>Khách ${escHtml(k)}</option>`).join(''); }
+    if (cho) { const v = cho.value; cho.innerHTML = `<option value="">Lưu kho (chưa định khách)</option>` + (state.khachList.length ? state.khachList : ['BHX', 'Jeny']).map(k => `<option value="${escHtml(k)}" ${k === v ? 'selected' : ''}>Khách ${escHtml(khTen(k))}</option>`).join(''); }
     document.getElementById('gkLines').innerHTML = gkLines.map((l, i) => `<tr>
       <td><select onchange="gkLines[${i}].loai_dua=this.value">${state.loaiDua.map(d => `<option ${d.ten_loai === l.loai_dua ? 'selected' : ''}>${escHtml(d.ten_loai)}</option>`).join('')}</select></td>
       <td><select onchange="gkLines[${i}].hang=this.value">${state.hangDuaList.map(h => `<option value="${h}" ${h === l.hang ? 'selected' : ''}>Loại ${h}</option>`).join('')}</select></td>
@@ -1574,7 +1578,7 @@
         : '<small style="color:var(--muted);">chưa cân</small>';
       rows.push(`<tr>
         <td>${escHtml((ph.ngay || '').slice(8, 10) + '/' + (ph.ngay || '').slice(5, 7))}</td>
-        <td><strong>${escHtml(ph.tai_xe)}</strong>${ph.vuon ? `<br><small style="color:var(--muted);">${escHtml(ph.vuon)}</small>` : ''}<br><select class="gk-kh-sel" title="Phiếu này cho khách nào" onchange="gkDoiKhach('${ph.id}', this.value)"><option value="">Lưu kho</option>${(state.khachList.length ? state.khachList : ['BHX', 'Jeny']).map(k => `<option value="${escHtml(k)}" ${k === (ph.kh || '') ? 'selected' : ''}>cho ${escHtml(k)}</option>`).join('')}</select></td>
+        <td><strong>${escHtml(ph.tai_xe)}</strong>${ph.vuon ? `<br><small style="color:var(--muted);">${escHtml(ph.vuon)}</small>` : ''}<br><select class="gk-kh-sel" title="Phiếu này cho khách nào" onchange="gkDoiKhach('${ph.id}', this.value)"><option value="">Lưu kho</option>${(state.khachList.length ? state.khachList : ['BHX', 'Jeny']).map(k => `<option value="${escHtml(k)}" ${k === (ph.kh || '') ? 'selected' : ''}>cho ${escHtml(khTen(k))}</option>`).join('')}</select></td>
         <td>${escHtml(l.loai_dua)} · L${escHtml(l.hang)}${l.thung ? ` <small style="color:var(--muted);">· ${l.thung} th</small>` : ''}</td>
         <td class="num">${fmtNum(l.ky)}</td>
         <td class="num">${fmtNum(c0.ky)}</td>
@@ -1673,7 +1677,7 @@
       if (sel) {
         const open = gkOpenLines().filter(gkChoKhach).sort((a, b) => (b.kh ? 1 : 0) - (a.kh ? 1 : 0));
         sel.innerHTML = `<option value="">Xe ngoài / không theo phiếu nhập</option>` + open.map(l =>
-          `<option value="${l.id}" ${ap.nguon === l.id ? 'selected' : ''}>${l.kh ? '[' + escHtml(l.kh) + '] ' : '[Lưu kho] '}${escHtml(gkLineLabel(l.id))} — còn ${fmtNum(l.con)} kg</option>`).join('')
+          `<option value="${l.id}" ${ap.nguon === l.id ? 'selected' : ''}>${l.kh ? '[' + escHtml(khTen(l.kh)) + '] ' : '[Lưu kho] '}${escHtml(gkLineLabel(l.id))} — còn ${fmtNum(l.con)} kg</option>`).join('')
           + (ap.nguon && !open.some(l => l.id === ap.nguon) ? `<option value="${ap.nguon}" selected>${escHtml(gkLineLabel(ap.nguon))} (đã đóng)</option>` : '');
       }
     }
@@ -1794,7 +1798,7 @@
     document.getElementById('nhapTenVuon').value = '';
     document.getElementById('nhapGhiChu').value = '';
     await loadAllData();
-    showMsg(`Đã lưu nhập kho cho khách ${state.khach} — ${totalSavedLots} lô (Tổng ${fmtNum(grandNet)} kg)!`);
+    showMsg(`Đã lưu nhập kho cho khách ${khTen(state.khach)} — ${totalSavedLots} lô (Tổng ${fmtNum(grandNet)} kg)!`);
     switchTab('tab-nhap');
   }
 
@@ -2149,10 +2153,11 @@
     if (!bar) return;
     if (!state.khachList.length) state.khachList = ['BHX', 'Jeny'];
     if (!state.khachList.includes(state.khach)) state.khach = state.khachList[0];
-    const lb = document.getElementById('nhapKhLbl'); if (lb) lb.textContent = '· cho khách ' + state.khach;
+    const lb = document.getElementById('nhapKhLbl'); if (lb) lb.textContent = '· cho khách ' + khTen(state.khach);
     bar.innerHTML = `<span style="font-weight:800;color:var(--muted);font-size:0.85rem;">Khách:</span>` + state.khachList.map(k =>
-      `<button type="button" class="pill-btn ${k === state.khach ? 'active-grade' : ''}" onclick="setKhach(${JSON.stringify(k).replace(/"/g, '&quot;')})">${escHtml(k)}</button>`).join('')
-      + `<button type="button" class="pill-btn" style="border-style:dashed;" onclick="themKhach()">+ Thêm khách</button>`;
+      `<button type="button" class="pill-btn ${k === state.khach ? 'active-grade' : ''}" onclick="setKhach(${JSON.stringify(k).replace(/"/g, '&quot;')})">${escHtml(khTen(k))}</button>`).join('')
+      + `<button type="button" class="pill-btn" style="border-style:dashed;" onclick="themKhach()">+ Thêm khách</button>`
+      + `<span style="flex:1;"></span><button type="button" class="kh-tool" title="Đổi tên khách đang chọn" onclick="doiTenKhach()">✎ Đổi tên</button><button type="button" class="kh-tool del" title="Xoá khách đang chọn" onclick="xoaKhach()">🗑 Xoá</button>`;
   }
   function setKhach(k) {
     if (k === state.khach) return;
@@ -2163,17 +2168,74 @@
     scTpPallets = scTpPallets.filter(p => !p.saved);
     closeScSheet();
     renderKhachBar(); renderPoHub(); syncDraftRows(); renderNhuCauPO(); renderHaoHut(); renderPoTay(); renderNhapPallets(); renderGuiKhoForm(); renderGuiKhoList();
-    showMsg(`Đang làm cho khách: ${k}`);
+    showMsg(`Đang làm cho khách: ${khTen(k)}`);
+  }
+  // Tên hiển thị của khách (mã khách bên trong giữ nguyên để không mất dữ liệu khi đổi tên)
+  function khTen(id) { return (state.khachTen && state.khachTen[id]) || id; }
+  function khTimTheoTen(ten) { const t = ten.toLowerCase(); return state.khachList.find(k => khTen(k).toLowerCase() === t || k.toLowerCase() === t); }
+  async function saveKhachList(list) {
+    const { error } = await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'DANH_SACH_KHACH', gia_tri: JSON.stringify(list), ghi_chu: 'Danh sách khách của kho' });
+    if (error) { showMsg('Lỗi lưu khách: ' + error.message, true); return false; }
+    state.khachList = list;
+    return true;
+  }
+  async function saveKhachTen(map) {
+    const { error } = await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'KHACH_TEN', gia_tri: JSON.stringify(map), ghi_chu: 'Tên hiển thị của khách' });
+    if (error) { showMsg('Lỗi lưu tên khách: ' + error.message, true); return false; }
+    state.khachTen = map;
+    return true;
+  }
+  function khachCoDuLieu(id) {
+    return {
+      lo: state.loNhap.filter(l => lotKh(l) === id).length,
+      po: state.poHub.filter(p => khOf(p) === id).length,
+      phieu: state.guiKho.filter(ph => ph.kh === id).length
+    };
   }
   async function themKhach() {
     const ten = (prompt('Tên khách mới (VD: Jeny, Coop...)') || '').trim();
     if (!ten) return;
-    if (state.khachList.some(k => k.toLowerCase() === ten.toLowerCase())) return setKhach(ten);
-    const list = [...state.khachList, ten];
-    const { error } = await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'DANH_SACH_KHACH', gia_tri: JSON.stringify(list), ghi_chu: 'Danh sách khách của kho' });
-    if (error) return showMsg('Lỗi lưu khách: ' + error.message, true);
-    state.khachList = list;
-    setKhach(ten);
+    const co = khTimTheoTen(ten);
+    if (co) return setKhach(co);
+    let id = ten.replace(/[\[\]|"'<>]/g, '').trim() || 'Khach';
+    // Mã khách mới không được trùng mã khách đang có
+    let n = 2; const base = id;
+    while (state.khachList.some(k => k.toLowerCase() === id.toLowerCase())) id = `${base}_${n++}`;
+    if (!(await saveKhachList([...state.khachList, id]))) return;
+    if (id !== ten && !(await saveKhachTen({ ...state.khachTen, [id]: ten }))) return;
+    setKhach(id);
+  }
+  async function doiTenKhach() {
+    const id = state.khach, cu = khTen(id);
+    const ten = (prompt(`Đổi tên khách "${cu}" thành:`, cu) || '').trim();
+    if (!ten || ten === cu) return;
+    const trung = khTimTheoTen(ten);
+    if (trung && trung !== id) return showMsg(`Đã có khách tên "${ten}"`, true);
+    const map = { ...state.khachTen };
+    if (ten === id) delete map[id]; else map[id] = ten;
+    if (!(await saveKhachTen(map))) return;
+    renderKhachBar(); renderGuiKhoForm(); renderGuiKhoList(); renderNhapPallets(); renderHaoHut();
+    showMsg(`Đã đổi tên khách: ${cu} → ${ten} (dữ liệu giữ nguyên)`);
+  }
+  async function xoaKhach() {
+    const id = state.khach, ten = khTen(id);
+    if (state.khachList.length <= 1) return showMsg('Phải còn ít nhất 1 khách', true);
+    const d = khachCoDuLieu(id);
+    if (d.lo > 0) return showMsg(`Khách ${ten} đã có ${d.lo} lô nhập kho — không xoá được (để giữ số liệu hao hụt). Có thể đổi tên thay vì xoá.`, true);
+    const them = [d.po ? `${d.po} PO sẽ bị xoá` : '', d.phieu ? `${d.phieu} phiếu nhập chuyển về Lưu kho` : ''].filter(Boolean).join(', ');
+    if (!confirm(`Xoá khách ${ten}?` + (them ? `\n${them}.` : ''))) return;
+    if (d.po && !(await savePoList(state.poHub.filter(p => khOf(p) !== id)))) return;
+    if (d.phieu) {
+      try {
+        const list = await fetchGuiKhoLatest();
+        list.forEach(ph => { if (ph.kh === id) ph.kh = ''; });
+        await writeGuiKho(list);
+      } catch (e) { return showMsg('Lỗi chuyển phiếu về Lưu kho: ' + (e.message || ''), true); }
+    }
+    if (!(await saveKhachList(state.khachList.filter(k => k !== id)))) return;
+    state.khach = '';
+    setKhach(state.khachList[0]);
+    showMsg(`Đã xoá khách ${ten}`);
   }
 
   // Gộp các PO trùng HUB thành 1 nhóm (SLPO cộng dồn)
@@ -2398,7 +2460,7 @@
     const box = document.getElementById('hhTable');
     if (!box) return;
     const k = hhKey(), kd = poNgayCur();
-    document.getElementById('hhTuNgay').textContent = `Khách ${state.khach} · tính từ ngày ${kd.slice(8, 10)}/${kd.slice(5, 7)}/${kd.slice(0, 4)} (đổi ở tab Cân Nhập Kho)`;
+    document.getElementById('hhTuNgay').textContent = `Khách ${khTen(state.khach)} · tính từ ngày ${kd.slice(8, 10)}/${kd.slice(5, 7)}/${kd.slice(0, 4)} (đổi ở tab Cân Nhập Kho)`;
     const groups = poGroups();
     const entries = (state.doiSoat[k] || {});
     const melons = state.loaiDua.map(d => d.ten_loai).filter(m =>
@@ -2683,7 +2745,7 @@
     state.poHub = out;
     await setPoNgayCur(todayStr());
     msg.style.color = 'var(--green-dark)';
-    msg.textContent = `Đã đọc và lưu ${out.length - manual.length - khac.length} PO cho ${state.khach}` + (manual.length ? ` (giữ ${manual.length} PO nhập tay).` : '.');
+    msg.textContent = `Đã đọc và lưu ${out.length - manual.length - khac.length} PO cho ${khTen(state.khach)}` + (manual.length ? ` (giữ ${manual.length} PO nhập tay).` : '.');
     document.getElementById('poPaste').value = '';
     document.getElementById('poImportBox').style.display = 'none';
     renderPoHub();
