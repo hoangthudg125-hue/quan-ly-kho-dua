@@ -425,7 +425,20 @@
           <span style="font-size:0.85rem;color:var(--muted);font-weight:700;">Làm theo:</span>
           <span id="poTargetBtns" class="pill-group"></span>
           <button class="btn btn-green" onclick="togglePoImport()">Nhập PO hôm nay</button>
+          <button class="btn btn-outline" onclick="togglePoTay()">+ Thêm PO tay</button>
         </span>
+      </div>
+      <div id="poTayBox" style="display:none;margin-bottom:12px;background:#f9fafb;border-radius:10px;padding:10px;">
+        <div style="font-weight:800;margin-bottom:6px;">Thêm PO tay (HUB không có file Excel)</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;">
+          <div style="flex:1 1 180px;"><label for="ptHub">HUB / khách</label><input type="text" id="ptHub" list="ptHubList" placeholder="VD: Kho Thuận An" /><datalist id="ptHubList"></datalist></div>
+          <div style="flex:1 1 160px;"><label for="ptMelon">Loại dưa</label><select id="ptMelon"></select></div>
+          <div style="flex:0 0 7.5rem;"><label for="ptKg">PO (kg)</label><input type="number" step="0.1" inputmode="decimal" id="ptKg" class="num-big" placeholder="0" onkeydown="if(event.key==='Enter'){event.preventDefault();addPoTay();}" /></div>
+          <div style="flex:1 1 150px;"><label for="ptMa">Mã PO (không bắt buộc)</label><input type="text" id="ptMa" placeholder="Để trống: tự tạo" /></div>
+          <div style="flex:0 0 8rem;"><label for="ptGio">Khung giờ</label><input type="text" id="ptGio" placeholder="VD: 13-22h" /></div>
+          <button class="btn btn-green" onclick="addPoTay()">+ Thêm</button>
+        </div>
+        <div id="ptList" style="margin-top:8px;"></div>
       </div>
       <div id="poImportBox" style="display:none;margin-bottom:12px;">
         <label for="poPaste">Dán các dòng PO từ Excel (bôi đen các dòng PO trong Excel → Ctrl+C → bấm vào ô dưới → Ctrl+V)</label>
@@ -2485,6 +2498,61 @@
     else if (window.innerWidth < 960) document.getElementById('scTpCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
+  // ===== PO nhập tay =====
+  function togglePoTay() {
+    const b = document.getElementById('poTayBox');
+    b.style.display = b.style.display === 'none' ? 'block' : 'none';
+    renderPoTay();
+    if (b.style.display === 'block') document.getElementById('ptHub').focus();
+  }
+  function renderPoTay() {
+    const sel = document.getElementById('ptMelon');
+    if (sel) { const cur = sel.value; sel.innerHTML = state.loaiDua.map(d => `<option ${d.ten_loai === cur ? 'selected' : ''}>${escHtml(d.ten_loai)}</option>`).join(''); }
+    const dl = document.getElementById('ptHubList');
+    if (dl) dl.innerHTML = [...new Set(state.poHub.map(p => p.hub))].map(h => `<option value="${escHtml(h)}">`).join('');
+    const box = document.getElementById('ptList');
+    if (!box) return;
+    const tay = state.poHub.filter(p => p.tay);
+    box.innerHTML = tay.length ? `<table class="sc-table"><thead><tr><th>HUB</th><th>Loại dưa</th><th>Mã PO</th><th class="num">PO (kg)</th><th></th></tr></thead><tbody>${tay.map(p =>
+      `<tr><td>${escHtml(p.hub)}</td><td>${escHtml(p.ten_hang)}</td><td><small>${escHtml(p.po)}</small></td><td class="num"><strong>${fmtNum(p.slpo)}</strong></td><td class="num"><button class="btn btn-red" onclick="xoaPoTay('${escHtml(p.po)}')">✕</button></td></tr>`).join('')}</tbody></table>` : '';
+  }
+  async function savePoList(list, note) {
+    const { error } = await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'PO_HUB_DANH_SACH', gia_tri: JSON.stringify(list), ghi_chu: note || 'Danh sách PO theo HUB (Excel + nhập tay)' });
+    if (error) { showMsg('Lỗi lưu PO: ' + error.message, true); return false; }
+    state.poHub = list;
+    return true;
+  }
+  async function addPoTay() {
+    const hub = document.getElementById('ptHub').value.trim();
+    const melon = document.getElementById('ptMelon').value;
+    const kg = r1(parseFloat(document.getElementById('ptKg').value) || 0);
+    let ma = document.getElementById('ptMa').value.trim();
+    if (!hub) return showMsg('Nhập tên HUB / khách', true);
+    if (kg <= 0) return showMsg('Nhập số ký PO', true);
+    const d = todayStr();
+    if (!ma) {
+      let n = 1; const pre = `PO-TAY-${d.slice(8, 10)}${d.slice(5, 7)}-`;
+      while (state.poHub.some(p => p.po === pre + n)) n++;
+      ma = pre + n;
+    }
+    if (state.poHub.some(p => p.po === ma)) return showMsg('Mã PO này đã có trong danh sách', true);
+    const list = [...state.poHub, { po: ma, hub, area: '', time: document.getElementById('ptGio').value.trim(), ten_hang: melon, ngay_giao: d, slpo: kg, tay: true }];
+    if (!(await savePoList(list))) return;
+    if (!state.poNgay) { state.poNgay = d; await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'PO_HUB_NGAY', gia_tri: d, ghi_chu: 'Ngày dán danh sách PO' }); }
+    ['ptKg', 'ptMa'].forEach(id => document.getElementById(id).value = '');
+    renderPoTay(); renderPoHub(); renderNhuCauPO(); renderHaoHut();
+    showMsg(`Đã thêm PO ${ma}: ${hub} · ${melon} · ${fmtNum(kg)} kg`);
+    document.getElementById('ptHub').focus();
+  }
+  async function xoaPoTay(ma) {
+    const p = state.poHub.find(x => x.po === ma);
+    if (!p) return;
+    const coLam = poDone([ma]).ky > 0 || Object.values(state.scDraft || {}).length && Object.keys(state.scDraft).some(k => k.includes(ma) && (state.scDraft[k] || []).length);
+    if (coLam && !confirm(`PO ${ma} đã có thành phẩm cân. Vẫn xoá PO khỏi danh sách? (pallet đã cân vẫn giữ)`)) return;
+    if (!coLam && !confirm(`Xoá PO ${ma} (${p.hub} · ${fmtNum(p.slpo)} kg)?`)) return;
+    if (!(await savePoList(state.poHub.filter(x => x.po !== ma)))) return;
+    renderPoTay(); renderPoHub(); renderNhuCauPO(); renderHaoHut();
+  }
   function togglePoImport() {
     const b = document.getElementById('poImportBox');
     b.style.display = b.style.display === 'none' ? 'block' : 'none';
@@ -2519,13 +2587,16 @@
     });
     const msg = document.getElementById('poImportMsg');
     if (!out.length) { msg.style.color = 'var(--red)'; msg.textContent = 'Không đọc được dòng PO nào — kiểm tra đã copy cả cột Mã PO và SLPO chưa.'; return; }
-    const { error } = await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'PO_HUB_DANH_SACH', gia_tri: JSON.stringify(out), ghi_chu: 'Danh sách PO theo HUB (dán từ Excel)' });
+    // Giữ lại các PO nhập tay, chỉ thay phần dán từ Excel
+    const manual = state.poHub.filter(p => p.tay && !out.some(o => o.po === p.po));
+    out.push(...manual);
+    const { error } = await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'PO_HUB_DANH_SACH', gia_tri: JSON.stringify(out), ghi_chu: 'Danh sách PO theo HUB (Excel + nhập tay)' });
     if (error) { msg.style.color = 'var(--red)'; msg.textContent = 'Lỗi lưu PO: ' + error.message; return; }
     state.poHub = out;
     state.poNgay = todayStr();
     await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'PO_HUB_NGAY', gia_tri: state.poNgay, ghi_chu: 'Ngày dán danh sách PO' });
     msg.style.color = 'var(--green-dark)';
-    msg.textContent = `Đã đọc và lưu ${out.length} PO.`;
+    msg.textContent = `Đã đọc và lưu ${out.length - manual.length} PO từ Excel` + (manual.length ? ` (giữ ${manual.length} PO nhập tay).` : '.');
     document.getElementById('poPaste').value = '';
     document.getElementById('poImportBox').style.display = 'none';
     renderPoHub();
