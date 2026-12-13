@@ -612,6 +612,9 @@ body.role-ql .hdr-ls { display:inline-block; }
 .hh-add[open] > summary .hh-tg::after { content:'▴ Thu gọn'; }
 .hh-sua-note { font-size:0.8rem; font-weight:700; color:#1d4ed8; margin-top:6px; }
 .hh-sua-note:empty { display:none; }
+.hh-add.hh-editing { outline:2px solid #f59e0b; border-radius:10px; background:#fffbeb; }
+.hh-add.hh-editing .hh-sua-note { color:#b45309; }
+.hh-row.hh-dang-sua td { background:#fef3c7 !important; font-weight:700; }
 .hh-gop-bar { display:flex; gap:6px; margin:4px 0 6px; }
 .hh-grp td { background:#f3f4f6; cursor:pointer; font-size:0.85rem; padding:7px 8px !important; }
 .hh-grp small { color:#6b7280; font-weight:500; }
@@ -639,7 +642,7 @@ body.role-ql .hdr-ls { display:inline-block; }
 
 <header>
   <div class="header-top">
-    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-34</small></div>
+    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-35</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -876,8 +879,8 @@ body.role-ql .hdr-ls { display:inline-block; }
       <details class="hh-add" open ontoggle="try{localStorage.setItem('kho_hhadd', this.open?'1':'0')}catch(_){}"><summary><span>＋ Ghi Trả NCC / Tồn / Dạt / Test / Hủy</span><span class="hh-tg"></span></summary>
       <div id="hhSuaNote" class="hh-sua-note"></div>
       <div class="hh-form">
-        <div><label for="hhMelon">Loại dưa</label><select id="hhMelon"></select></div>
-        <div><label for="hhMuc">Mục</label><select id="hhMuc" onchange="hhToggleFields()">
+        <div><label for="hhMelon">Loại dưa</label><select id="hhMelon" onchange="hhDoiChon()"></select></div>
+        <div><label for="hhMuc">Mục</label><select id="hhMuc" onchange="hhDoiChon()">
           <option value="tra">Trả NCC</option><option value="ton">Tồn (chưa làm)</option><option value="dat">Dạt (size không đạt, gãy cuống, hàng xấu)</option><option value="test">Test HUB</option><option value="huy">Hủy (hư, cuống, lá...)</option>
         </select></div>
         <div id="hhHangWrap"><label for="hhHang">Hạng</label><select id="hhHang"></select></div>
@@ -4256,6 +4259,7 @@ body.role-ql .hdr-ls { display:inline-block; }
   // Bấm vào 1 dòng đã ghi → nạp lên khung để sửa (tài xế, lý do, hạ loại, hạng, các lần cân...)
   let hhEdit = null;
   function hhSua(m, id) {
+    if (hhEdit && hhEdit.id === id) return hhHuySua(); // bấm lại dòng đang sửa = thôi sửa
     const k = hhKey();
     const e = ((state.doiSoat[k] || {})[m] || []).find(x => x.id === id);
     if (!e) return;
@@ -4274,12 +4278,27 @@ body.role-ql .hdr-ls { display:inline-block; }
     document.getElementById('hhMuc').disabled = khoa; document.getElementById('hhMelon').disabled = khoa;
     document.querySelector('.hh-save').textContent = '💾 Lưu sửa';
     document.getElementById('hhHuySua').style.display = '';
-    document.getElementById('hhSuaNote').textContent = `Đang sửa dòng ${HH_MUC[e.muc] || e.muc} ${fmtNum(e.ky)} kg (${e.gio || ''}). Bấm × trên từng lần cân để bỏ, gõ số rồi Enter để thêm lần.`;
-    hhCalc();
+    document.getElementById('hhMuc').disabled = true; document.getElementById('hhMelon').disabled = true;
+    document.getElementById('hhSuaNote').textContent = `✎ ĐANG SỬA dòng ${HH_MUC[e.muc] || e.muc} · ${String(m).replace(/^dưa (lưới )?/i, '')} · ${fmtNum(e.ky)} kg (${e.gio || ''}). Muốn ghi dòng mới thì bấm "Huỷ sửa". Bấm × trên từng lần cân để bỏ, gõ số rồi Enter để thêm lần.`;
+    document.querySelector('.hh-add')?.classList.add('hh-editing');
+    hhCalc(); renderHaoHut();
     document.querySelector('.hh-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
+  // Đổi Mục / Loại dưa khi đang sửa = muốn ghi dòng MỚI → thoát chế độ sửa, không đụng dòng cũ
+  function hhDoiChon() {
+    if (hhEdit) {
+      const m = document.getElementById('hhMelon').value, muc = document.getElementById('hhMuc').value;
+      hhHuySua();
+      document.getElementById('hhMelon').value = m; document.getElementById('hhMuc').value = muc;
+      showMsg('Thoát chế độ sửa — đang ghi dòng MỚI, dòng cũ giữ nguyên');
+    }
+    hhToggleFields();
+  }
   function hhHuySua() {
+    const coSua = !!hhEdit;
     hhEdit = null; hhCans = [];
+    document.querySelector('.hh-add')?.classList.remove('hh-editing');
+    if (coSua) { document.getElementById('hhTaiXe').value = ''; renderHaoHut(); }
     document.getElementById('hhMuc').disabled = false; document.getElementById('hhMelon').disabled = false;
     document.querySelector('.hh-save').textContent = 'Lưu';
     document.getElementById('hhHuySua').style.display = 'none';
@@ -4368,6 +4387,8 @@ body.role-ql .hdr-ls { display:inline-block; }
     const box = document.getElementById('hhTable');
     if (!box) return;
     const k = hhKey(), kd = poNgayCur();
+    // Đổi khách / ngày / dòng bị xoá ở máy khác → thôi sửa, tránh lưu nhầm vào dòng cũ
+    if (hhEdit && (hhEdit.k !== k || !(((state.doiSoat[hhEdit.k] || {})[hhEdit.m]) || []).some(x => x.id === hhEdit.id))) { hhEdit = null; hhHuySua(); }
     document.getElementById('hhTuNgay').textContent = `Khách ${khTen(state.khach)} · tính từ ngày ${kd.slice(8, 10)}/${kd.slice(5, 7)}/${kd.slice(0, 4)} (đổi ở tab Cân Nhập Kho)`;
     const groups = poGroups(true);
     const entries = (state.doiSoat[k] || {});
@@ -4431,7 +4452,7 @@ body.role-ql .hdr-ls { display:inline-block; }
     let lastMuc = '';
     list.forEach(x => { x._hdr = x.muc !== lastMuc ? nhomHdr(x.muc) : ''; lastMuc = x.muc; });
     let eh = list.length ? `<div class="hh-gop-bar"><button type="button" class="pill-btn" onclick="hhGopTat(true)">▸ Gộp tất cả</button><button type="button" class="pill-btn" onclick="hhGopTat(false)">▾ Mở tất cả</button></div><div style="overflow-x:auto;"><table class="sc-table"><thead><tr><th>Giờ</th><th>Loại dưa</th><th>Mục</th><th>Chi tiết</th><th class="num">Các lần cân</th><th class="num">Ký</th><th></th></tr></thead><tbody>${list.map(x =>
-      x._hdr + `<tr class="hh-row hh-g-${x.muc}" ${hhGop[x.muc] ? 'style="display:none;"' : ''} title="Bấm để sửa dòng này" onclick="hhSua(${JSON.stringify(x.m).replace(/"/g, '&quot;')}, '${x.id}')"><td>${escHtml(x.gio || '')}</td><td>${escHtml(x.m)}</td><td><b>${escHtml(HH_MUC[x.muc] || x.muc)}</b> <span class="hh-plus">✎ sửa</span></td><td><small>${chiTiet(x)}</small></td><td class="num"><small>${Array.isArray(x.can) && x.can.length > 1 ? x.can.map(v => fmtNum(v)).join(' + ') : (Number(x.ro || 0) ? fmtNum(x.tong) + ' − ' + Number(x.ro) + ' rổ' : '')}</small></td><td class="num"><strong>${fmtNum(x.ky)}</strong></td><td class="num"><button class="btn btn-red" onclick="event.stopPropagation();hhDel(${JSON.stringify(x.m).replace(/"/g, '&quot;')}, '${x.id}')">✕</button></td></tr>`).join('')}</tbody></table></div>` : '';
+      x._hdr + `<tr class="hh-row hh-g-${x.muc}${hhEdit && hhEdit.id === x.id ? ' hh-dang-sua' : ''}" ${hhGop[x.muc] ? 'style="display:none;"' : ''} title="Bấm để sửa dòng này" onclick="hhSua(${JSON.stringify(x.m).replace(/"/g, '&quot;')}, '${x.id}')"><td>${escHtml(x.gio || '')}</td><td>${escHtml(x.m)}</td><td><b>${escHtml(HH_MUC[x.muc] || x.muc)}</b> <span class="hh-plus">✎ sửa</span></td><td><small>${chiTiet(x)}</small></td><td class="num"><small>${Array.isArray(x.can) && x.can.length > 1 ? x.can.map(v => fmtNum(v)).join(' + ') : (Number(x.ro || 0) ? fmtNum(x.tong) + ' − ' + Number(x.ro) + ' rổ' : '')}</small></td><td class="num"><strong>${fmtNum(x.ky)}</strong></td><td class="num"><button class="btn btn-red" onclick="event.stopPropagation();hhDel(${JSON.stringify(x.m).replace(/"/g, '&quot;')}, '${x.id}')">✕</button></td></tr>`).join('')}</tbody></table></div>` : '';
     // Tổng dạt đã bốc xe theo tài xế + hạng sau hạ loại
     const dat = {};
     list.filter(x => x.muc === 'dat').forEach(x => { const kk = `${x.tai_xe}||${x.m}||${x.ha_loai}`; dat[kk] = (dat[kk] || 0) + Number(x.ky || 0); });
