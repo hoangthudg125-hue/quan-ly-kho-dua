@@ -573,7 +573,7 @@ body.role-ql .hdr-ls { display:inline-block; }
 
 <header>
   <div class="header-top">
-    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-20</small></div>
+    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-21</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -608,7 +608,7 @@ body.role-ql .hdr-ls { display:inline-block; }
   <div id="tab-guikho" class="tab-panel active">
     <div class="gk-sheet-bg" id="gkSheetBg" onclick="setGkSub('kho')"></div>
     <div class="card gk-sub gk-sheet" data-sub="kiem">
-      <div class="gk-h"><span>⚖ Cân kiểm xe <small>(chỉ để báo cáo — không cộng vào hàng nhập làm PO)</small></span><button type="button" class="gk-close" onclick="setGkSub('kho')" aria-label="Đóng">✕</button></div>
+      <div class="gk-h"><span>⚖ Cân kiểm <small>(chỉ để báo cáo — không cộng vào hàng nhập làm PO)</small></span><button type="button" class="gk-close" onclick="setGkSub('kho')" aria-label="Đóng">✕</button></div>
       <div id="ckHead" class="nh-src on" style="margin:8px 0;"></div>
       <div class="ck-vo"><label for="ckVo">Vỏ thùng (kg)</label><input type="number" step="0.01" inputmode="decimal" id="ckVo" value="0.9" oninput="ckTinh()" /></div>
       <div class="nh-mhead ck-mhead"><span>#</span><span>CÂN TỔNG</span><span>XÁC PALLET</span><span>THÙNG</span><span>KÝ THỰC</span><span></span></div>
@@ -2154,7 +2154,7 @@ body.role-ql .hdr-ls { display:inline-block; }
         <div class="gk-c3"><span class="gk-con">${fmtNum(con)}</span> <span>kg còn / ${fmtNum(ky)}<span class="m-hide"> phiếu</span></span></div>
         <div class="gk-pbar"><i style="width:${pc(c0.ky)};background:#15803d;"></i><i style="width:${pc(b.ky)};background:#f59e0b;"></i></div>
         <div class="gk-c2" style="margin-top:4px;">Kho cân lại <b>${fmtNum(c0.ky)}</b> · Đã bán <b>${fmtNum(b.ky)}</b> ${chTxt}</div>
-        ${ph.noi_bo ? '' : ckDongThe(ph)}
+        ${ph.noi_bo ? '' : ckDongThe(ph, l)}
         <div class="gk-act">${l.xong
           ? `<button type="button" class="btn btn-outline" onclick="gkSetXong('${l.id}', false)">Mở lại</button>`
           : `<button type="button" class="btn btn-outline" onclick="gkCanNhap('${l.id}')">△ Cân<span class="m-hide"> nhập</span></button><button type="button" class="btn gk-ban" onclick="gxBanTu('${l.id}')">↑ Bán</button>`}
@@ -2810,25 +2810,26 @@ body.role-ql .hdr-ls { display:inline-block; }
 
 
 
-  // ===================== CÂN KIỂM XE (chỉ báo cáo, không cộng vào hàng nhập PO) =====================
-  let ckPhId = '', ckPallets = [];
+  // ===================== CÂN KIỂM (từng dòng phiếu = từng loại/hạng; chỉ báo cáo, không cộng vào hàng nhập PO) =====================
+  let ckLineId = '', ckPallets = [];
   function phKy(ph) { return r1((ph.dong || []).reduce((a, l) => a + Number(l.ky || 0), 0)); }
-  function ckDongThe(ph) {
-    const ck = ph.can_kiem;
-    if (!ck) return `<button type="button" class="ck-btn" onclick="moCanKiem('${ph.id}')">⚖ Cân kiểm<span class="m-hide"> xe <small>(báo cáo)</small></span></button>`;
-    const ch = r1(ck.ky - phKy(ph));
-    return `<button type="button" class="ck-btn done" onclick="moCanKiem('${ph.id}')">⚖ <span class="m-hide">Cân kiểm cả xe: </span><b>${fmtNum(ck.ky)}</b><span class="m-hide"> / phiếu ${fmtNum(phKy(ph))}</span> · <b style="color:${ch < -0.05 ? '#b91c1c' : '#166534'};">${ch >= 0 ? '+' : ''}${fmtNum(ch)} kg</b></button>`;
+  function ckDongThe(ph, l) {
+    const ck = l.can_kiem;
+    if (!ck) return `<button type="button" class="ck-btn" onclick="moCanKiem('${l.id}')">⚖ Cân kiểm<span class="m-hide"> L${escHtml(l.hang)} <small>(báo cáo)</small></span></button>`;
+    const ch = r1(ck.ky - Number(l.ky || 0));
+    return `<button type="button" class="ck-btn done" onclick="moCanKiem('${l.id}')">⚖ <span class="m-hide">Cân kiểm: </span><b>${fmtNum(ck.ky)}</b><span class="m-hide"> / phiếu ${fmtNum(l.ky)}</span> · <b style="color:${ch < -0.05 ? '#b91c1c' : '#166534'};">${ch >= 0 ? '+' : ''}${fmtNum(ch)} kg</b></button>`;
   }
-  function moCanKiem(phId) {
-    const ph = state.guiKho.find(x => x.id === phId); if (!ph) return;
-    ckPhId = phId;
-    const ck = ph.can_kiem;
+  function moCanKiem(lineId) {
+    const f = gkFindLine(lineId); if (!f) return;
+    const { ph, l } = f;
+    ckLineId = lineId;
+    const ck = l.can_kiem;
     document.getElementById('ckVo').value = ck ? ck.vo : (document.getElementById('nhapKyVoThung').value || 0.9);
     ckPallets = ck && ck.pallets && ck.pallets.length ? ck.pallets.map(x => ({ ...x })) : [{ can_tong: '', can_pallet: '', so_thung: '' }];
     document.getElementById('ckXoaBtn').style.display = ck ? '' : 'none';
     const d = (ph.ngay || '').slice(8, 10) + '/' + (ph.ngay || '').slice(5, 7);
-    document.getElementById('ckHead').innerHTML = `<div class="nh-src-t">TX ${escHtml(ph.tai_xe)} · ${d}${ph.vuon ? ' <small>' + escHtml(ph.vuon) + '</small>' : ''}</div>
-      <div class="nh-src-s">${(ph.dong || []).map(l => `${escHtml(String(l.loai_dua).replace(/^dưa (lưới )?/i, ''))} L${escHtml(l.hang)}: ${fmtNum(l.ky)}`).join(' · ')} — <b>phiếu ${fmtNum(phKy(ph))} kg</b>${ck ? ` · cân kiểm lúc ${escHtml(ck.gio || '')} bởi ${escHtml(ck.u || '')}` : ''}</div>`;
+    document.getElementById('ckHead').innerHTML = `<div class="nh-src-t">${escHtml(l.loai_dua)} · Loại ${escHtml(l.hang)}</div>
+      <div class="nh-src-s">TX ${escHtml(ph.tai_xe)} · ${d}${ph.vuon ? ' · ' + escHtml(ph.vuon) : ''}${l.thung ? ' · ' + l.thung + ' thùng' : ''} — <b>phiếu ${fmtNum(l.ky)} kg</b>${ck ? ` · cân kiểm lúc ${escHtml(ck.gio || '')} bởi ${escHtml(ck.u || '')}` : ''}</div>`;
     ckRender();
     setGkSub('kiem');
   }
@@ -2852,8 +2853,8 @@ body.role-ql .hdr-ls { display:inline-block; }
       const el = document.getElementById('ckNet_' + i); if (el) el.textContent = fmtNum(net);
     });
     tong = r1(tong);
-    const ph = state.guiKho.find(x => x.id === ckPhId);
-    const pk = ph ? phKy(ph) : 0, ch = r1(tong - pk);
+    const f = gkFindLine(ckLineId);
+    const pk = f ? Number(f.l.ky || 0) : 0, ch = r1(tong - pk);
     document.getElementById('ckKq').innerHTML = `<div><small>KHO CÂN KIỂM</small><b>${fmtNum(tong)}</b></div><div><small>PHIẾU TÀI XẾ</small><b>${fmtNum(pk)}</b></div><div class="${ch < -0.05 ? 'am' : 'duong'}"><small>CHÊNH</small><b>${ch >= 0 ? '+' : ''}${fmtNum(ch)}</b><small>${pk > 0 ? (ch / pk * 100).toFixed(2).replace('.', ',') + '%' : ''}</small></div><div><small>${n} PALLET · ${thung} THÙNG</small></div>`;
     return { tong, thung, n };
   }
@@ -2862,28 +2863,29 @@ body.role-ql .hdr-ls { display:inline-block; }
     if (!kq.n) return showMsg('Nhập cân tổng ít nhất 1 pallet', true);
     const vo = parseFloat(document.getElementById('ckVo').value) || 0;
     const pallets = ckPallets.filter(p => (parseFloat(p.can_tong) || 0) > 0).map(p => ({ can_tong: parseFloat(p.can_tong) || 0, can_pallet: parseFloat(p.can_pallet) || 0, so_thung: parseInt(p.so_thung) || 0 }));
-    let ph0 = null;
+    let ph0 = null, l0 = null;
     try {
       const list = await fetchGuiKhoLatest();
-      const ph = list.find(x => x.id === ckPhId); if (!ph) return showMsg('Không tìm thấy phiếu', true);
-      ph.can_kiem = { ky: kq.tong, thung: kq.thung, vo, pallets, gio: new Date().toTimeString().slice(0, 5), ngay: todayStr(), u: state.user ? state.user.ten : '' };
-      await writeGuiKho(list); ph0 = ph;
+      list.forEach(ph => (ph.dong || []).forEach(l => { if (l.id === ckLineId) { ph0 = ph; l0 = l; } }));
+      if (!l0) return showMsg('Không tìm thấy dòng phiếu', true);
+      l0.can_kiem = { ky: kq.tong, thung: kq.thung, vo, pallets, gio: new Date().toTimeString().slice(0, 5), ngay: todayStr(), u: state.user ? state.user.ten : '' };
+      await writeGuiKho(list);
     } catch (e) { return showMsg('Lỗi lưu: ' + (e.message || ''), true); }
     setGkSub('kho'); renderGuiKhoList();
-    const ch = r1(kq.tong - phKy(ph0));
-    showMsg(`Đã cân kiểm xe TX ${ph0.tai_xe}: kho cân ${fmtNum(kq.tong)} kg / phiếu ${fmtNum(phKy(ph0))} kg · chênh ${ch >= 0 ? '+' : ''}${fmtNum(ch)} kg`);
+    const ch = r1(kq.tong - Number(l0.ky || 0));
+    showMsg(`Đã cân kiểm TX ${ph0.tai_xe} · ${l0.loai_dua} L${l0.hang}: kho cân ${fmtNum(kq.tong)} kg / phiếu ${fmtNum(l0.ky)} kg · chênh ${ch >= 0 ? '+' : ''}${fmtNum(ch)} kg`);
   }
   async function ckXoa() {
     if (!chiQuanLy()) return;
-    if (!confirm('Xoá kết quả cân kiểm của xe này?')) return;
-    let tx = '';
+    if (!confirm('Xoá kết quả cân kiểm của dòng này?')) return;
+    let nhan = '';
     try {
       const list = await fetchGuiKhoLatest();
-      const ph = list.find(x => x.id === ckPhId); if (!ph) return;
-      delete ph.can_kiem; tx = ph.tai_xe; await writeGuiKho(list);
+      list.forEach(ph => (ph.dong || []).forEach(l => { if (l.id === ckLineId) { delete l.can_kiem; nhan = `TX ${ph.tai_xe} · ${l.loai_dua} L${l.hang}`; } }));
+      await writeGuiKho(list);
     } catch (e) { return showMsg('Lỗi: ' + (e.message || ''), true); }
     setGkSub('kho'); renderGuiKhoList();
-    showMsg(`Đã xoá cân kiểm xe TX ${tx}`);
+    showMsg(`Đã xoá cân kiểm ${nhan}`);
   }
   // ----- Báo cáo -----
   function moBaoCaoCk() {
@@ -2898,9 +2900,18 @@ body.role-ql .hdr-ls { display:inline-block; }
   }
   function ckDuLieu() {
     const tu = document.getElementById('ckTu').value || '0000', den = document.getElementById('ckDen').value || '9999', tx = document.getElementById('ckTx').value;
-    return state.guiKho.filter(p => !p.noi_bo && String(p.ngay || '') >= tu && String(p.ngay || '') <= den && (!tx || p.tai_xe === tx))
+    const out = [];
+    state.guiKho.filter(p => !p.noi_bo && String(p.ngay || '') >= tu && String(p.ngay || '') <= den && (!tx || p.tai_xe === tx))
       .sort((a, b) => String(a.ngay).localeCompare(String(b.ngay)))
-      .map(p => ({ ngay: p.ngay, tx: p.tai_xe, vuon: p.vuon || '', hang: (p.dong || []).map(l => `${String(l.loai_dua).replace(/^dưa (lưới )?/i, '')} L${l.hang}`).join(', '), phieu: phKy(p), kiem: p.can_kiem ? p.can_kiem.ky : null, nguoi: p.can_kiem ? p.can_kiem.u : '' }));
+      .forEach(p => {
+        const coDong = (p.dong || []).some(l => l.can_kiem);
+        if (p.can_kiem && !coDong) {   // dữ liệu cũ: cân kiểm gộp cả xe
+          out.push({ ngay: p.ngay, tx: p.tai_xe, vuon: p.vuon || '', hang: 'Cả xe: ' + (p.dong || []).map(l => `${String(l.loai_dua).replace(/^dưa (lưới )?/i, '')} L${l.hang}`).join(', '), phieu: phKy(p), kiem: p.can_kiem.ky, nguoi: p.can_kiem.u || '' });
+          return;
+        }
+        (p.dong || []).forEach(l => out.push({ ngay: p.ngay, tx: p.tai_xe, vuon: p.vuon || '', hang: `${String(l.loai_dua).replace(/^dưa (lưới )?/i, '')} L${l.hang}`, phieu: r1(Number(l.ky || 0)), kiem: l.can_kiem ? l.can_kiem.ky : null, nguoi: l.can_kiem ? (l.can_kiem.u || '') : '' }));
+      });
+    return out;
   }
   function renderBaoCaoCk() {
     const rows = ckDuLieu(), box = document.getElementById('ckBc');
@@ -2911,11 +2922,11 @@ body.role-ql .hdr-ls { display:inline-block; }
     const chs = (a, b) => { const c = r1(a - b); return `<b style="color:${c < -0.05 ? '#b91c1c' : '#166534'};">${c >= 0 ? '+' : ''}${fmtNum(c)}</b>`; };
     const tP = r1(da.reduce((a, r) => a + r.phieu, 0)), tK = r1(da.reduce((a, r) => a + r.kiem, 0));
     box.innerHTML = `<div id="ckBcIn" style="padding:6px;background:#fff;">
-      <div style="font-weight:800;margin:4px 0 6px;">Từ ${escHtml(document.getElementById('ckTu').value.split('-').reverse().join('/'))} đến ${escHtml(document.getElementById('ckDen').value.split('-').reverse().join('/'))} · ${da.length}/${rows.length} xe đã cân kiểm</div>
-      <table class="sc-table"><thead><tr><th>Tài xế</th><th class="num">Số xe</th><th class="num">Phiếu</th><th class="num">Kho cân</th><th class="num">Chênh</th><th class="num">%</th></tr></thead><tbody>
+      <div style="font-weight:800;margin:4px 0 6px;">Từ ${escHtml(document.getElementById('ckTu').value.split('-').reverse().join('/'))} đến ${escHtml(document.getElementById('ckDen').value.split('-').reverse().join('/'))} · ${da.length}/${rows.length} dòng hàng đã cân kiểm</div>
+      <table class="sc-table"><thead><tr><th>Tài xế</th><th class="num">Số dòng</th><th class="num">Phiếu</th><th class="num">Kho cân</th><th class="num">Chênh</th><th class="num">%</th></tr></thead><tbody>
       ${Object.keys(byTx).sort().map(t => { const x = byTx[t]; return `<tr><td><b>${escHtml(t)}</b></td><td class="num">${x.n}</td><td class="num">${fmtNum(x.phieu)}</td><td class="num">${fmtNum(x.kiem)}</td><td class="num">${chs(x.kiem, x.phieu)}</td><td class="num">${x.phieu ? ((x.kiem - x.phieu) / x.phieu * 100).toFixed(2).replace('.', ',') : ''}</td></tr>`; }).join('')}
       <tr style="background:#f0fdf4;"><td><b>TỔNG</b></td><td class="num"><b>${da.length}</b></td><td class="num"><b>${fmtNum(tP)}</b></td><td class="num"><b>${fmtNum(tK)}</b></td><td class="num">${chs(tK, tP)}</td><td class="num">${tP ? ((tK - tP) / tP * 100).toFixed(2).replace('.', ',') : ''}</td></tr></tbody></table>
-      <div style="font-weight:800;margin:12px 0 6px;">Chi tiết từng xe</div>
+      <div style="font-weight:800;margin:12px 0 6px;">Chi tiết từng loại hàng</div>
       <table class="sc-table"><thead><tr><th>Ngày</th><th>Tài xế</th><th>Hàng</th><th class="num">Phiếu</th><th class="num">Kho cân</th><th class="num">Chênh</th></tr></thead><tbody>
       ${rows.map(r => `<tr><td>${escHtml(String(r.ngay || '').slice(8, 10) + '/' + String(r.ngay || '').slice(5, 7))}</td><td>${escHtml(r.tx)}${r.vuon ? '<br><small style="color:var(--muted);">' + escHtml(r.vuon) + '</small>' : ''}</td><td><small>${escHtml(r.hang)}</small></td><td class="num">${fmtNum(r.phieu)}</td><td class="num">${r.kiem === null ? '<small style="color:#9ca3af;">chưa cân</small>' : fmtNum(r.kiem)}</td><td class="num">${r.kiem === null ? '' : chs(r.kiem, r.phieu)}</td></tr>`).join('')}
       </tbody></table></div>`;
