@@ -386,6 +386,22 @@ body.gk-sheet-on { overflow:hidden; }
   .nh-foot-t small { color:#6b7280; font-size:0.7rem; }
   .nh-foot .btn { flex:0 0 auto; padding:10px 14px; font-size:0.85rem; }
 }
+.nh-pick { margin-top:12px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.nh-hang { display:flex; align-items:center; gap:6px; }
+.nh-hang-l { display:none; }
+.nh-short { display:none; }
+@media (max-width:760px) {
+  .nh-pick { gap:6px 6px; }
+  .nh-pick #nhapActiveLabel { font-size:0.85rem; }
+  .nh-full { display:none; } .nh-short { display:inline; text-transform:capitalize; }
+  #nhapMelonPills .pill-btn { padding:5px 10px; font-size:0.8rem; }
+  .nh-hang { flex-basis:100%; min-width:0; }
+  .nh-hang-l { display:inline; font-size:0.72rem; font-weight:800; color:#6b7280; flex:none; }
+  #nhapGradePills { flex-wrap:nowrap; overflow-x:auto; gap:4px; padding-bottom:2px; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+  #nhapGradePills::-webkit-scrollbar { display:none; }
+  #nhapGradePills { flex:1; min-width:0; }
+  #nhapGradePills .pill-btn { flex:1 1 0; min-width:0; padding:5px 0; font-size:0.74rem; height:auto; text-align:center; }
+}
 .po-del:hover { background:#fdecea; }
 </style>
 </head>
@@ -393,7 +409,7 @@ body.gk-sheet-on { overflow:hidden; }
 
 <header>
   <div class="header-top">
-    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-2</small></div>
+    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-3</small></div>
     <div id="connStatus" class="status-badge">Đang kết nối kho dữ liệu...</div>
   </div>
 </header>
@@ -513,11 +529,10 @@ body.gk-sheet-on { overflow:hidden; }
         <input type="hidden" id="nhapGhiChu" />
       </div>
 
-      <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+      <div class="nh-pick">
         <span id="nhapActiveLabel" style="font-weight:800;color:var(--green-dark);margin-right:4px;">Pallet #1:</span>
         <div id="nhapMelonPills" class="pill-group"></div>
-        <span style="width:6px;"></span>
-        <div id="nhapGradePills" class="pill-group"></div>
+        <div class="nh-hang"><span class="nh-hang-l">Hạng</span><div id="nhapGradePills" class="pill-group"></div></div>
       </div>
 
 
@@ -1833,7 +1848,7 @@ body.gk-sheet-on { overflow:hidden; }
       document.getElementById('nhapActiveLabel').textContent = `Pallet #${nhapActive + 1}:`;
       document.getElementById('nhapMelonPills').innerHTML = state.loaiDua.map(d => {
         const isAct = ap.loai_dua === d.ten_loai;
-        return `<button type="button" class="pill-btn ${isAct ? 'active-melon-' + melonIndex(d.ten_loai) : ''}" onclick="setPalletMelon(${nhapActive}, '${d.ten_loai}')">${d.ten_loai}</button>`;
+        return `<button type="button" class="pill-btn ${isAct ? 'active-melon-' + melonIndex(d.ten_loai) : ''}" onclick="setPalletMelon(${nhapActive}, '${d.ten_loai}')"><span class="nh-full">${d.ten_loai}</span><span class="nh-short">${escHtml(String(d.ten_loai).replace(/^dưa (lưới )?/i, ''))}</span></button>`;
       }).join('');
       document.getElementById('nhapGradePills').innerHTML = state.hangDuaList.map(h =>
         `<button type="button" class="pill-btn ${ap.hang_dua === h ? 'active-grade' : ''}" onclick="setPalletGrade(${nhapActive}, '${h}')">${h}</button>`).join('');
