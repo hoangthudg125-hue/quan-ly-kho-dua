@@ -596,7 +596,7 @@ body.role-ql .hdr-ls { display:inline-block; }
 
 <header>
   <div class="header-top">
-    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-25</small></div>
+    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-26</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1747,13 +1747,21 @@ body.role-ql .hdr-ls { display:inline-block; }
     if (error) throw error;
     state.guiKho = list;
   }
+  let gkSaving = false;
   async function saveGuiKho() {
+    if (gkSaving) return;
+    gkSaving = true;
+    const btn = document.querySelector('.gk-save'); if (btn) btn.disabled = true;
+    try { await saveGuiKhoCore(); } finally { gkSaving = false; if (btn) btn.disabled = false; }
+  }
+  async function saveGuiKhoCore() {
+    const editId = gkEditId;   // chốt ngay lúc bấm, tránh bấm 2 lần sinh phiếu trùng
     const ngay = document.getElementById('gkNgay').value || todayStr();
     const taiXe = document.getElementById('gkTaiXe').value.trim();
     const vuon = document.getElementById('gkVuon').value.trim();
     const ghiChu = document.getElementById('gkGhiChu').value.trim();
     if (!taiXe) return showMsg('Nhập tên tài xế', true);
-    const id0 = gkEditId || Date.now().toString(36);
+    const id0 = editId || Date.now().toString(36);
     let k0 = 0;
     const dong = gkLines.filter(l => (parseFloat(l.ky) || 0) > 0).map(l => ({
       id: l.id || `${id0}_${Date.now().toString(36)}${k0++}`, loai_dua: l.loai_dua, hang: l.hang, thung: parseInt(l.thung) || 0, ky: r1(parseFloat(l.ky)), xong: !!l.xong, ...(l.can_kiem ? { can_kiem: l.can_kiem } : {})
@@ -1763,8 +1771,8 @@ body.role-ql .hdr-ls { display:inline-block; }
     let sua = false;
     try {
       const list = await fetchGuiKhoLatest();
-      if (gkEditId) {
-        const cu = list.find(x => x.id === gkEditId);
+      if (editId) {
+        const cu = list.find(x => x.id === editId);
         if (!cu) return showMsg('Phiếu này vừa bị xoá ở máy khác', true);
         // Dòng đã có hàng lấy ra (cân nhập / bán) thì không được xoá, đổi loại/hạng hay giảm dưới số đã lấy
         for (const l of (cu.dong || [])) {
@@ -1777,6 +1785,7 @@ body.role-ql .hdr-ls { display:inline-block; }
         Object.assign(cu, { ngay, tai_xe: taiXe, vuon, ghi_chu: ghiChu, kh: cho, dong, sua_luc: new Date().toISOString() });
         sua = true;
       } else {
+        if (list.some(x => x.id === id0)) return showMsg('Phiếu này đã lưu rồi', true);
         list.unshift({ id: id0, ngay, tai_xe: taiXe, vuon, ghi_chu: ghiChu, kh: cho, dong, tao_luc: new Date().toISOString() });
       }
       await writeGuiKho(list);
@@ -3051,7 +3060,9 @@ body.role-ql .hdr-ls { display:inline-block; }
 
 
   // ===================== BÁO CÁO TỒN (gửi sếp / chào khách): gom theo lô ngày hoặc vườn =====================
-  let tonBy = 'ngay';
+  let tonBy = 'ngay', tonCua = '*';
+  function tonCuaNhan(k) { return k === '' ? 'Lưu kho' : khTen(k); }
+  function setTonCua(k) { tonCua = k; renderBaoCaoTon(); }
   function moBaoCaoTon() {
     try { const k = localStorage.getItem('kho_tenkho'); if (k && !document.getElementById('tonKho').value) document.getElementById('tonKho').value = k; } catch (_) {}
     renderBaoCaoTon();
@@ -3064,13 +3075,17 @@ body.role-ql .hdr-ls { display:inline-block; }
       const c0 = gkCanLai(l.id), b = gkBan(l.id);
       const con = l.xong ? 0 : Math.max(0, r1(Number(l.ky || 0) - c0.ky - b.ky));
       if (con <= 0.05) return;
-      const key = tonBy === 'vuon' ? (dbNorm(ph.vuon) || '(chưa ghi vườn)') : (ph.ngay || '');
-      const grp = g[key] = g[key] || { key, dong: {}, kg: 0, thung: 0 };
+      const cua = ph.kh || '';
+      if (tonCua !== '*' && cua !== tonCua) return;
+      const key0 = tonBy === 'vuon' ? (dbNorm(ph.vuon) || '(chưa ghi vườn)') : (ph.ngay || '');
+      const key = tonCua === '*' ? cua + '\u0001' + key0 : key0;
+      const grp = g[key] = g[key] || { key: key0, cua, dong: {}, kg: 0, thung: 0 };
       const dk = `${l.loai_dua}|${l.hang}|${tonBy === 'vuon' ? ph.ngay : (dbNorm(ph.vuon) || '')}`;
       const d = grp.dong[dk] = grp.dong[dk] || { m: l.loai_dua, h: l.hang, phu: tonBy === 'vuon' ? ph.ngay : dbNorm(ph.vuon), kg: 0, thung: 0 };
       d.kg = r1(d.kg + con); d.thung += thungCon(l); grp.kg = r1(grp.kg + con); grp.thung += thungCon(l);
     }));
-    return Object.values(g).sort((a, b) => tonBy === 'ngay' ? a.key.localeCompare(b.key) : a.key.localeCompare(b.key, 'vi'));
+    const thuTu = k => k === '' ? '0' : '1' + k;
+    return Object.values(g).sort((a, b) => thuTu(a.cua).localeCompare(thuTu(b.cua)) || (tonBy === 'ngay' ? a.key.localeCompare(b.key) : a.key.localeCompare(b.key, 'vi')));
   }
   function tonText() {
     const kho = document.getElementById('tonKho').value.trim();
@@ -3110,7 +3125,7 @@ body.role-ql .hdr-ls { display:inline-block; }
     const gr = c.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, '#14532d'); gr.addColorStop(1, '#15803d');
     c.fillStyle = gr; c.fillRect(0, 0, W, 150);
     txt('BÁO CÁO TỒN HÀNG ANFARM', P, 52, F(800, 42), '#fff');
-    txt(`${kho ? 'Kho ' + kho + ' · ' : ''}${tonBy === 'vuon' ? 'gom theo vườn' : 'gom theo lô ngày'}`, P, 104, F(500, 28), '#d1fae5');
+    txt(`${kho ? 'Kho ' + kho + ' · ' : ''}${tonCua === '*' ? 'tất cả (tách Lưu kho / từng khách)' : 'hàng của ' + tonCuaNhan(tonCua)} · ${tonBy === 'vuon' ? 'theo vườn' : 'theo lô ngày'}`, P, 104, F(500, 26), '#d1fae5');
     txt('Ngày ' + nd(todayStr()), W - P, 52, F(700, 30), '#fde68a', 'right');
     let y = 170;
     // tổng theo loại dưa
@@ -3134,7 +3149,7 @@ body.role-ql .hdr-ls { display:inline-block; }
     rows.forEach((r, i) => {
       if (r.g) {
         fill('#ecfdf5', P, y, W - P * 2, GH);
-        const nhan = tonBy === 'vuon' ? 'Vườn ' + r.g.key : 'Lô ngày ' + nd(r.g.key);
+        const nhan = (tonCua === '*' ? '[' + tonCuaNhan(r.g.cua) + '] ' : '') + (tonBy === 'vuon' ? 'Vườn ' + r.g.key : 'Lô ngày ' + nd(r.g.key));
         txt(nhan, col[0], y + GH / 2, F(800, 26), '#14532d');
         txt(`${r.g.thung ? r.g.thung + ' thùng · ' : ''}${fmtNum(r.g.kg)} kg`, col[3], y + GH / 2, F(800, 26), '#14532d', 'right');
         y += GH; return;
@@ -3157,10 +3172,12 @@ body.role-ql .hdr-ls { display:inline-block; }
   }
   let tonBlob = null;
   function renderBaoCaoTon() {
+    const cuas = ['', ...(state.khachList.length ? state.khachList : ['BHX', 'Jeny'])].filter((k, i, a) => a.indexOf(k) === i);
+    document.getElementById('tonCua').innerHTML = [['*', 'Tất cả']].concat(cuas.map(k => [k, tonCuaNhan(k)])).map(([k, t]) => `<button type="button" class="pill-btn ${tonCua === k ? 'active-grade' : ''}" onclick="setTonCua(${JSON.stringify(k).replace(/"/g, '&quot;')})">${escHtml(t)}</button>`).join('');
     document.getElementById('tonSeg').innerHTML = [['ngay', 'Lô ngày'], ['vuon', 'Vườn']].map(([v, t]) => `<button type="button" class="${tonBy === v ? 'on' : ''}" onclick="setTonBy('${v}')">${t}</button>`).join('');
     try { localStorage.setItem('kho_tenkho', document.getElementById('tonKho').value.trim()); } catch (_) {}
     const box = document.getElementById('tonBc');
-    if (!tonDuLieu().length) { tonBlob = null; box.innerHTML = '<div class="pallet-row">Kho không còn hàng Anfarm.</div>'; return; }
+    if (!tonDuLieu().length) { tonBlob = null; box.innerHTML = `<div class="pallet-row">Không còn hàng ${tonCua === '*' ? 'Anfarm' : 'của ' + escHtml(tonCuaNhan(tonCua))}.</div>`; return; }
     const cv = veBaoCaoTon();
     box.innerHTML = `<img id="tonImg" class="ton-img" alt="Báo cáo tồn" src="${cv.toDataURL('image/png')}" />`;
     tonBlob = null; cv.toBlob(b => { tonBlob = b; }, 'image/png');
@@ -3168,7 +3185,7 @@ body.role-ql .hdr-ls { display:inline-block; }
   // Bấm thẳng (không chờ) để điện thoại cho mở bảng chia sẻ
   function tonChiaSe() {
     if (!tonBlob) return showMsg('Ảnh đang tạo, bấm lại sau 1 giây', true);
-    const ten = `Bao cao ton ${todayStr()}.png`, file = new File([tonBlob], ten, { type: 'image/png' });
+    const ten = `Bao cao ton ${tonCua === '*' ? '' : tonCuaNhan(tonCua) + ' '}${todayStr()}.png`, file = new File([tonBlob], ten, { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       navigator.share({ files: [file], title: 'Báo cáo tồn' }).catch(e => { if (!e || e.name !== 'AbortError') tonTaiVe(); });
       return;
@@ -4875,6 +4892,7 @@ body.role-ql .hdr-ls { display:inline-block; }
       <div class="gx-seg" id="tonSeg" style="flex:1;min-width:200px;"></div>
       <input type="text" id="tonKho" placeholder="Tên kho (VD: Bình Nhâm)" style="flex:1;min-width:140px;" oninput="renderBaoCaoTon()" />
     </div>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px;"><span style="font-size:0.8rem;font-weight:700;color:var(--muted);">Hàng của:</span><span id="tonCua" class="pill-group"></span></div>
     <div style="display:flex;gap:6px;margin-bottom:6px;"><button type="button" class="btn btn-green" style="flex:1;" onclick="tonChiaSe()">📤 Gửi ảnh (Zalo…)</button><button type="button" class="btn btn-outline" style="flex:1;" onclick="tonTaiVe()">⬇ Tải ảnh về</button></div>
     <div style="font-size:0.72rem;color:var(--muted);margin-bottom:6px;">Nếu nút không mở: giữ ngón tay lên ảnh bên dưới → <b>Lưu vào Ảnh</b> hoặc <b>Chia sẻ</b>.</div>
     <div id="tonBc" class="ls-list" style="background:#fff;"></div>
