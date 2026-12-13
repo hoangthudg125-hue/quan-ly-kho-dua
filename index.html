@@ -543,7 +543,7 @@ body.gk-sheet-on { overflow:hidden; }
 .tk-form { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)) auto; gap:8px; align-items:end; margin-top:10px; background:#f9fafb; border-radius:10px; padding:10px; }
 .tk-form input, .tk-form select { width:100%; }
 .tk-b { padding:4px 8px !important; font-size:0.78rem !important; margin-left:4px; }
-.role-kho nav .tab-btn[onclick*="tab-quanly"], .role-kho .m-tab[data-tab="tab-quanly"] { display:none !important; }
+.role-kho nav .tab-btn[onclick*="tab-quanly"], .role-kho .m-tab[data-tab="tab-quanly"], .role-kho nav .tab-btn[onclick*="tab-po"], .role-kho .m-tab[data-tab="tab-po"], .role-kho #tab-po { display:none !important; }
 .hdr-ls { display:none; }
 body.role-ql .hdr-ls { display:inline-block; }
 .role-kho .po-del, .role-kho .lo-act .btn, .role-kho .kh-menu { display:none !important; }
@@ -706,7 +706,7 @@ body.role-ql .hdr-ls { display:inline-block; }
 
 <header>
   <div class="header-top">
-    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-42</small></div>
+    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-43</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1316,6 +1316,7 @@ body.role-ql .hdr-ls { display:inline-block; }
 
   function switchTab(id) {
     if (id === 'tab-quanly' && laNhanVienKho()) { showMsg('Mục Lãi Lỗ & Cài Đặt chỉ dành cho Quản lý', true); return; }
+    if (id === 'tab-po' && laNhanVienKho()) { showMsg('Mục Lịch sử PO chỉ dành cho Quản lý', true); return; }
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.getElementById(id).classList.add('active');
@@ -3784,7 +3785,7 @@ body.role-ql .hdr-ls { display:inline-block; }
   const ngayTuId = id => { const t = parseInt(String(id).slice(0, 8), 36), d = new Date(isNaN(t) ? Date.now() : t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
   function hubTraCua(kh, dot, hub, melon) { return (state.hubTra || []).filter(x => x.khach === kh && x.dot === dot && x.hub === hub && x.melon === melon); }
   let plView = 'dot';
-  function moPoLs(v) { switchTab('tab-po'); if (v) plSet(v); }
+  function moPoLs(v) { if (laNhanVienKho()) return; switchTab('tab-po'); if (v) plSet(v); }
   function plMoTab() {
     const v = plView;
     const t = document.getElementById('plThang'); if (!t.value) t.value = todayStr().slice(0, 7);
