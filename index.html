@@ -261,7 +261,9 @@
       padding: 9px 12px; border-radius: 8px; font-weight: 900; font-size: 0.96rem;
       margin: 14px 0 8px 0; display: flex; justify-content: space-between; align-items: center;
     }
-  </style>
+  .po-del { margin-left:6px; border:1px solid #e3b4b4; background:#fff; color:#c0392b; border-radius:6px; padding:1px 7px; font:inherit; font-size:0.85rem; line-height:1.4; cursor:pointer; vertical-align:middle; }
+.po-del:hover { background:#fdecea; }
+</style>
 </head>
 <body>
 
@@ -2263,7 +2265,7 @@
         <td class="num">${fmtNum(p.slpo)}</td>
         <td class="num"><strong>${fmtNum(d.ky)}</strong><small class="m-po"> / ${fmtNum(p.slpo)}</small></td>
         <td class="num" style="color:var(--muted);">${d.ro}</td>
-        <td class="num"><span class="tag" style="background:${S.bg};color:${S.fg};white-space:nowrap;">${s === 'gan' ? 'Chưa tới' : s === 'vuot' ? 'Vượt ' + poTargetName() : S.label}${diff}</span></td>
+        <td class="num"><span class="tag" style="background:${S.bg};color:${S.fg};white-space:nowrap;">${s === 'gan' ? 'Chưa tới' : s === 'vuot' ? 'Vượt ' + poTargetName() : S.label}${diff}</span><button type="button" class="po-del" title="Xoá HUB này khỏi danh sách PO" onclick="event.stopPropagation();xoaPoHub(${i})">✕</button></td>
       </tr>`);
     });
     const orderOf = k => { const i = state.loaiDua.findIndex(d => d.ten_loai === k); return i < 0 ? 999 : i; };
@@ -2592,6 +2594,25 @@
     showMsg(`Đã thêm PO ${ma}: ${hub} · ${melon} · ${fmtNum(kg)} kg`);
     document.getElementById('ptHub').focus();
   }
+  // Xoá cả HUB (mọi PO của HUB đó, đúng khách + loại dưa) khỏi danh sách — dùng khi HUB ít quá, bỏ qua không làm
+  async function xoaPoHub(i) {
+    const g = poGroups()[i];
+    if (!g) return;
+    const dk = poDone(g.codes).ky + poDraftSum(g.maPo).ky;
+    const msg = dk > 0
+      ? `HUB ${g.hub} (${g.melon}) đã cân ${fmtNum(dk)} kg thành phẩm.\nVẫn xoá HUB khỏi danh sách PO? (số đã cân vẫn giữ, không mất)`
+      : `Bỏ qua HUB ${g.hub} (${g.melon} · ${fmtNum(g.slpo)} kg${g.items.length > 1 ? ' · ' + g.items.length + ' PO' : ''})?\nHUB sẽ bị xoá khỏi danh sách PO hôm nay.`;
+    if (!confirm(msg)) return;
+    const del = new Set(g.items);
+    if (!(await savePoList(state.poHub.filter(x => !del.has(x))))) return;
+    if (document.getElementById('scMaPO').value === g.maPo) {
+      document.getElementById('scMaPO').value = ''; document.getElementById('scKhachPO').value = '';
+      closeScSheet();
+    }
+    renderPoTay(); renderPoHub(); syncDraftRows(); renderNhuCauPO(); renderHaoHut();
+    showMsg(`Đã bỏ HUB ${g.hub} khỏi danh sách PO`);
+  }
+
   async function xoaPoTay(ma) {
     const p = state.poHub.find(x => x.po === ma);
     if (!p) return;
