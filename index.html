@@ -502,6 +502,10 @@ body.role-ql .hdr-ls { display:inline-block; }
 .hh-row { cursor:pointer; }
 .hh-row:hover td { background:#f0fdf4; }
 .hh-plus { display:inline-block; font-size:0.72rem; font-weight:800; color:#15803d; border:1px dashed #86efac; border-radius:10px; padding:1px 7px; margin-left:4px; }
+#rtToast { position:fixed; right:14px; bottom:18px; z-index:350; display:flex; flex-direction:column; gap:6px; max-width:min(380px, calc(100vw - 28px)); pointer-events:none; }
+.rt-t { background:#111827; color:#fff; font-size:0.82rem; padding:9px 12px; border-radius:10px; box-shadow:0 6px 18px rgba(0,0,0,.25); animation:rtIn .25s ease; }
+@keyframes rtIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+@media (max-width:760px) { #rtToast { bottom:calc(76px + env(safe-area-inset-bottom)); left:14px; right:14px; max-width:none; } }
 .po-del:hover { background:#fdecea; }
 </style>
 </head>
@@ -509,7 +513,7 @@ body.role-ql .hdr-ls { display:inline-block; }
 
 <header>
   <div class="header-top">
-    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-16</small></div>
+    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-17</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1052,7 +1056,7 @@ body.role-ql .hdr-ls { display:inline-block; }
   }
 
   function showMsg(text, isErr = false) {
-    if (!isErr && /^Đã /.test(String(text))) ghiLichSu(String(text));
+    if (!isErr && /^Đã /.test(String(text))) { ghiLichSu(String(text)); rtBao(String(text)); }
     const box = document.getElementById('msgBox');
     box.innerHTML = `<div class="alert ${isErr ? 'alert-err' : 'alert-ok'}">${text}</div>`;
     setTimeout(() => { box.innerHTML = ''; }, 6500);
@@ -1213,7 +1217,7 @@ body.role-ql .hdr-ls { display:inline-block; }
         });
       }
 
-      badge.textContent = '🟢 Đã kết nối Supabase';
+      badge.textContent = rtOn ? '🟢 Trực tiếp' : '🟢 Đã kết nối Supabase';
       renderDropdowns();
       if (document.getElementById('tab-ton')) renderInventoryTab();
       renderNhapPallets();
@@ -2593,6 +2597,52 @@ body.role-ql .hdr-ls { display:inline-block; }
   function escHtml(t) { return String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
   function r1(x) { return Math.round((Number(x) + 1e-9) * 10) / 10; }
   function poMinMax(slpo) { const t = state.poTol / 100; return { mn: r1(slpo * (1 - t)), mx: r1(slpo * (1 + t)) }; }
+
+
+  // ===================== REALTIME: máy này làm gì, máy khác thấy ngay =====================
+  // Dùng kênh phát sóng của Supabase (không cần cài đặt thêm trên Supabase). Mỗi khi 1 máy báo "Đã ..." → các máy khác tải lại số liệu.
+  let rtKenh = null, rtOn = false, rtCho = false, rtHen = null;
+  const rtMay = Math.random().toString(36).slice(2, 8);
+  function rtKetNoi() {
+    if (rtKenh || !db.channel) return;
+    try {
+      rtKenh = db.channel('kho-dua-anfarm', { config: { broadcast: { self: false } } });
+      rtKenh.on('broadcast', { event: 'doi' }, ({ payload }) => {
+        if (!payload || payload.may === rtMay) return;
+        rtToast(`🔔 ${payload.u || 'Máy khác'}: ${payload.m || 'vừa cập nhật'}`);
+        rtLamMoi();
+      }).subscribe(st => {
+        rtOn = st === 'SUBSCRIBED';
+        const b = document.getElementById('connStatus');
+        if (b && b.textContent.startsWith('🟢')) b.textContent = rtOn ? '🟢 Trực tiếp' : '🟢 Đã kết nối Supabase';
+      });
+    } catch (_) {}
+    // Mở lại app (điện thoại bật màn hình) thì tải số liệu mới
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') rtLamMoi(); });
+    document.addEventListener('focusout', () => { if (rtCho) setTimeout(rtLamMoi, 300); });
+  }
+  function rtBao(text) {
+    if (!rtKenh || !rtOn) return;
+    try { rtKenh.send({ type: 'broadcast', event: 'doi', payload: { may: rtMay, u: state.user ? state.user.ten : '', m: String(text).replace(/<[^>]+>/g, '').slice(0, 200) } }); } catch (_) {}
+  }
+  function dangGo() {
+    const a = document.activeElement;
+    return !!a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT') && a.type !== 'button';
+  }
+  // Đang gõ dở thì chờ gõ xong mới tải lại, để không mất chữ đang nhập
+  function rtLamMoi() {
+    if (dangGo() || document.querySelector('.ov.open') || document.querySelector('.gk-sheet.open')) { rtCho = true; clearTimeout(rtHen); rtHen = setTimeout(rtLamMoi, 4000); return; }
+    rtCho = false; clearTimeout(rtHen);
+    rtHen = setTimeout(() => { const y = window.scrollY; loadAllData().then(() => window.scrollTo(0, y)); }, 400);
+  }
+  function rtToast(t) {
+    let box = document.getElementById('rtToast');
+    if (!box) { box = document.createElement('div'); box.id = 'rtToast'; document.body.appendChild(box); }
+    const el = document.createElement('div'); el.className = 'rt-t'; el.textContent = t;
+    box.appendChild(el);
+    while (box.children.length > 3) box.firstChild.remove();
+    setTimeout(() => el.remove(), 6000);
+  }
 
   // ===================== TÀI KHOẢN (đơn giản, trong app) =====================
   // Mật khẩu lưu dạng mã băm SHA-256, không lưu chữ thật. Vai: 'quanly' | 'kho'
@@ -4199,7 +4249,7 @@ body.role-ql .hdr-ls { display:inline-block; }
     restoreNhapDraft();
     scTpPallets = [{ can_tong: '', can_pallet: '', so_ro: '' }];
     renderScTpPallets();
-    loadAllData();
+    loadAllData().then(rtKetNoi);
   });
 </script>
 <div id="loginOv" class="ov">
