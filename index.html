@@ -432,6 +432,16 @@ body.gk-sheet-on { overflow:hidden; }
 .pt-row .btn { height:2.6rem; padding:0 12px; white-space:nowrap; }
 @media (max-width:760px) { .pt-row { gap:5px; } .pt-row label { font-size:0.7rem; } .pt-row input, .pt-row select { font-size:0.85rem !important; padding-left:6px !important; padding-right:4px !important; } .pt-row .btn { padding:0 8px; font-size:0.8rem; } }
 .hh-add { margin-top:10px; border:1px solid #e5e7eb; border-radius:12px; padding:0 10px 10px; background:#fff; }
+.hh-form > .hh-anh { flex:1 1 100%; }
+.hh-anh-in { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.hh-anh-btn { display:inline-flex; align-items:center; gap:4px; border:1.5px dashed #15803d; color:#15803d; background:#f0fdf4; border-radius:10px; padding:8px 12px; font-weight:700; cursor:pointer; font-size:0.85rem; }
+.hh-anh-list { display:flex; gap:6px; flex-wrap:wrap; }
+.hh-anh-list span { position:relative; width:56px; height:56px; border-radius:8px; overflow:hidden; border:1px solid #d1d5db; background:#f3f4f6; }
+.hh-anh-list img { width:100%; height:100%; object-fit:cover; display:block; }
+.hh-anh-list button { position:absolute; top:2px; right:2px; width:20px; height:20px; border-radius:50%; border:0; background:rgba(0,0,0,.6); color:#fff; font-size:12px; line-height:20px; padding:0; cursor:pointer; }
+.hh-anh-xem { border:1px solid #bbf7d0; background:#f0fdf4; color:#166534; border-radius:12px; padding:1px 8px; font-size:0.75rem; font-weight:700; cursor:pointer; margin-left:4px; }
+.anh-box { display:flex; flex-direction:column; gap:10px; margin-top:10px; }
+.anh-box img { width:100%; border-radius:10px; display:block; }
 .hh-muc5 { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:8px; margin-top:10px; }
 .hh-muc5 button { border:1.5px solid #e5e7eb; background:#fff; border-radius:10px; padding:8px 6px; cursor:pointer; text-align:center; font:inherit; color:#374151; }
 .hh-muc5 button b { display:block; font-size:0.9rem; color:#111827; }
@@ -673,7 +683,7 @@ body.role-ql .hdr-ls { display:inline-block; }
 
 <header>
   <div class="header-top">
-    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-39</small></div>
+    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-40</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -919,6 +929,7 @@ body.role-ql .hdr-ls { display:inline-block; }
         <div id="hhLyDoWrap" style="display:none;"><label for="hhLyDo">Lý do dạt</label><select id="hhLyDo"><option>Size không đạt</option><option>Gãy cuống</option><option>Hàng xấu</option><option>Khác</option></select></div>
         <div id="hhHaWrap" style="display:none;"><label for="hhHaLoai">Hạ loại thành</label><select id="hhHaLoai"></select></div>
         <div id="hhXeWrap" style="display:none;"><label for="hhTaiXe">Bốc lên xe tài xế</label><input type="text" id="hhTaiXe" placeholder="VD: Tiến" /></div>
+        <div id="hhAnhWrap" class="hh-anh" style="display:none;"><label>Hình <small>(tuỳ chọn)</small></label><div class="hh-anh-in"><label class="hh-anh-btn">📷 Chụp hình<input type="file" accept="image/*" multiple hidden onchange="hhChonAnh(this)" /></label><div id="hhAnhList" class="hh-anh-list"></div></div></div>
         <div class="hh-can"><label for="hhTong">Cân (kg) <small>Enter = thêm thùng</small></label><div class="hh-can-in"><input type="number" step="0.01" inputmode="decimal" id="hhTong" oninput="hhCalc()" onkeydown="if(event.key==='Enter'){event.preventDefault();hhThemLan();}" placeholder="0" /><span id="hhNet" class="hh-net">0,0 kg</span><button type="button" title="Thêm thùng cân" onclick="hhThemLan()">＋</button></div></div>
         <button class="btn btn-green hh-save" onclick="hhAdd()">Lưu</button>
         <button type="button" id="hhHuySua" class="btn btn-outline" style="display:none;" onclick="hhHuySua()">Huỷ sửa</button>
@@ -3394,7 +3405,7 @@ body.role-ql .hdr-ls { display:inline-block; }
         const ngay = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         if (ngay < tu || ngay > den) return;
         out.push({ ngay, gio: x.gio || '', kh, m, hang: x.hang || '', ha: x.ha_loai || '', ly: x.ly_do || 'Size không đạt', ky: Number(x.ky || 0), tx: x.tai_xe || '',
-          can: Array.isArray(x.can) && x.can.length ? x.can.map(Number) : [Number(x.ky || 0)] });
+          can: Array.isArray(x.can) && x.can.length ? x.can.map(Number) : [Number(x.ky || 0)], anh: x.anh || [] });
       }));
     });
     return out.sort((a, b) => (a.ngay + a.gio).localeCompare(b.ngay + b.gio));
@@ -3409,13 +3420,14 @@ body.role-ql .hdr-ls { display:inline-block; }
     document.getElementById('datOv').classList.add('open');
   }
   let datBlob = null;
-  function veBaoCaoDat(rows) {
+  function veBaoCaoDat(rows, anhs) {
+    anhs = anhs || [];
     const W = 1080, P = 40, RH = 84;
     // Mỗi lần cân = 1 thùng
     const byLy = {}, thLy = {}; rows.forEach(r => { byLy[r.ly] = r1((byLy[r.ly] || 0) + r.ky); thLy[r.ly] = (thLy[r.ly] || 0) + r.can.length; });
     const tongThung = rows.reduce((a, r) => a + r.can.length, 0);
     const lys = Object.keys(byLy);
-    const H = 170 + (lys.length ? 130 : 0) + 64 + rows.length * RH + 130;
+    const H = 170 + (lys.length ? 130 : 0) + 64 + rows.length * RH + 130 + (anhs.length ? anhLuoiCao(anhs.length) + 20 : 0);
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
     const F = (w, sz) => `${w} ${sz}px "Be Vietnam Pro", "Segoe UI", Roboto, Arial, sans-serif`;
     const fill = (col, x, y, w, h, r) => { c.fillStyle = col; c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r || 0) : c.rect(x, y, w, h); c.fill(); };
@@ -3463,13 +3475,20 @@ body.role-ql .hdr-ls { display:inline-block; }
     fill('#7c2d12', P, y, W - P * 2, 80, 18);
     txt('TỔNG HÀNG DẠT', P + 24, y + 40, F(800, 30), '#fff');
     txt(`${tongThung} thùng · ${fmtNum(r1(rows.reduce((a, r) => a + r.ky, 0)))} kg`, W - P - 24, y + 40, F(800, 36), '#fde68a', 'right');
+    if (anhs.length) veAnhLuoi(c, { F, fill, txt }, y + 110, W, anhs, 'HÌNH ẢNH HÀNG DẠT');
     return cv;
   }
-  function renderBaoCaoDat() {
+  let datLan = 0;
+  async function renderBaoCaoDat() {
     try { const k = document.getElementById('datKho').value.trim(); if (k) localStorage.setItem('kho_tenkho', k); } catch (_) {}
     const rows = datDuLieu(), box = document.getElementById('datBc');
     if (!rows.length) { datBlob = null; box.innerHTML = '<div class="pallet-row">Chưa có hàng dạt trong khoảng ngày này.</div>'; return; }
-    const cv = veBaoCaoDat(rows);
+    const lan = ++datLan;
+    const ds = []; rows.forEach(r => (r.anh || []).forEach(p => ds.push({ path: p, cap: `${r.gio} · ${r.ly} · ${fmtNum(r.ky)} kg` })));
+    if (ds.length) box.innerHTML = '<div class="pallet-row">Đang tải hình…</div>';
+    const anhs = ds.length ? await anhTaiDs(ds) : [];
+    if (lan !== datLan) return;
+    const cv = veBaoCaoDat(rows, anhs);
     box.innerHTML = `<img class="ton-img" alt="Báo cáo hàng dạt" src="${cv.toDataURL('image/png')}" />`;
     datBlob = null; cv.toBlob(b => { datBlob = b; }, 'image/png');
   }
@@ -3510,11 +3529,17 @@ body.role-ql .hdr-ls { display:inline-block; }
     const gr = c.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, c1); gr.addColorStop(1, c2); c.fillStyle = gr; c.fillRect(0, 0, W, 150);
     T.txt(title, 40, 52, T.F(800, 42), '#fff'); T.txt(sub, 40, 104, T.F(500, 26), '#e5e7eb'); T.txt(right, W - 40, 52, T.F(700, 28), '#fde68a', 'right');
   }
-  function veHaoHut() {
+  function hhAnhBaoCao() {
+    const ds = [], en = state.doiSoat[hhKey()] || {};
+    Object.entries(en).forEach(([m, arr]) => (arr || []).forEach(x => { if (['huy', 'test'].includes(x.muc)) (x.anh || []).forEach(p => ds.push({ path: p, cap: `${x.gio || ''} · ${HH_MUC[x.muc] || x.muc} · ${fmtNum(x.ky)} kg` })); }));
+    return ds;
+  }
+  function veHaoHut(anhs) {
+    anhs = anhs || [];
     const col = state.hhCol || [], kho = document.getElementById('rpKho').value.trim();
     const rows = [['Nhập (kho cân lại)', 'nhap', 1], ['Sơ chế (thành phẩm)', 'soChe', 0], ['Trả NCC', 'tra', 0], ['Tồn sau sơ chế', 'ton', 0], ['Dạt', 'dat', 0], ['Test HUB', 'test', 0], ['Hủy', 'huy', 0], ['HAO HỤT', 'hao', 2], ['TỶ LỆ HAO HỤT', 'tyLe', 3]];
     const W = 1080, P = 40, RH = 62, n = Math.max(1, col.length);
-    const H = 170 + 70 + rows.length * RH + 60;
+    const H = 170 + 70 + rows.length * RH + 60 + (anhs.length ? anhLuoiCao(anhs.length) + 10 : 0);
     const cv = rpCanvas(H), c = cv.getContext('2d'), T = rpTools(c);
     c.fillStyle = '#f3f4f6'; c.fillRect(0, 0, W, H);
     const kd = poNgayCur();
@@ -3537,6 +3562,7 @@ body.role-ql .hdr-ls { display:inline-block; }
       });
       y += RH;
     });
+    if (anhs.length) veAnhLuoi(c, T, y + 30, W, anhs, 'HÌNH ẢNH HỦY / TEST');
     rpTen = `Bao cao hao hut ${khTen(state.khach)} ${todayStr()}.png`;
     return col.length ? cv : null;
   }
@@ -3594,7 +3620,9 @@ body.role-ql .hdr-ls { display:inline-block; }
   async function veRp() {
     try { const k = document.getElementById('rpKho').value.trim(); if (k) localStorage.setItem('kho_tenkho', k); } catch (_) {}
     const box = document.getElementById('rpBc');
-    const cv = rpLoai === 'hao' ? veHaoHut() : await veCan();
+    let cv;
+    if (rpLoai === 'hao') { const ds = hhAnhBaoCao(); if (ds.length && !box.querySelector('img')) box.innerHTML = '<div class="pallet-row">Đang tải hình…</div>'; cv = veHaoHut(ds.length ? await anhTaiDs(ds) : []); }
+    else cv = await veCan();
     if (!cv) { rpBlob = null; box.innerHTML = '<div class="pallet-row">Chưa có số liệu hao hụt cho khách này.</div>'; return; }
     box.innerHTML = `<img class="ton-img" alt="Báo cáo" src="${cv.toDataURL('image/png')}" />`;
     rpBlob = null; cv.toBlob(b => { rpBlob = b; }, 'image/png');
@@ -4227,10 +4255,99 @@ body.role-ql .hdr-ls { display:inline-block; }
   function hhToggleFields() {
     const muc = document.getElementById('hhMuc').value;
     renderHhMucBar();
+    { const aw = document.getElementById('hhAnhWrap'); if (aw) aw.style.display = ANH_MUC.includes(muc) ? '' : 'none'; }
     document.getElementById('hhHangWrap').style.display = ['tra', 'ton', 'dat'].includes(muc) ? '' : 'none';
     document.getElementById('hhHaWrap').style.display = muc === 'dat' ? '' : 'none';
     document.getElementById('hhXeWrap').style.display = muc === 'dat' ? '' : 'none';
     document.getElementById('hhLyDoWrap').style.display = muc === 'dat' ? '' : 'none';
+  }
+  // ===== HÌNH CHỤP cho Hủy / Test / Dạt (lưu ở Supabase Storage, bucket kho-anh) =====
+  const ANH_BUCKET = 'kho-anh', ANH_MUC = ['dat', 'test', 'huy'];
+  let hhAnhMoi = [], hhAnhCu = [];
+  const anhUrl = path => `${SUPABASE_URL}/storage/v1/object/public/${ANH_BUCKET}/${String(path).split('/').map(encodeURIComponent).join('/')}`;
+  async function anhNen(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+      const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight));
+      const cv = document.createElement('canvas'); cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      return await new Promise(ok => cv.toBlob(ok, 'image/jpeg', 0.72));
+    } finally { URL.revokeObjectURL(url); }
+  }
+  async function hhChonAnh(inp) {
+    const files = [...(inp.files || [])]; inp.value = '';
+    for (const f of files) {
+      try { const b = await anhNen(f); if (b) hhAnhMoi.push({ blob: b, url: URL.createObjectURL(b) }); } catch (_) { showMsg('Không đọc được hình ' + (f.name || ''), true); }
+    }
+    renderHhAnh();
+  }
+  function hhBoAnh(loai, i) {
+    if (loai === 'moi') { const x = hhAnhMoi.splice(i, 1)[0]; if (x) URL.revokeObjectURL(x.url); } else hhAnhCu.splice(i, 1);
+    renderHhAnh();
+  }
+  function renderHhAnh() {
+    const box = document.getElementById('hhAnhList'); if (!box) return;
+    box.innerHTML = hhAnhCu.map((p, i) => `<span><img src="${escHtml(anhUrl(p))}" alt="" /><button type="button" title="Bỏ hình" onclick="hhBoAnh('cu',${i})">×</button></span>`).join('')
+      + hhAnhMoi.map((x, i) => `<span><img src="${x.url}" alt="" /><button type="button" title="Bỏ hình" onclick="hhBoAnh('moi',${i})">×</button></span>`).join('');
+  }
+  function hhXoaAnhTam() { hhAnhMoi.forEach(x => URL.revokeObjectURL(x.url)); hhAnhMoi = []; hhAnhCu = []; renderHhAnh(); }
+  // Gửi hình mới lên; trả về danh sách đường dẫn, hoặc null nếu người dùng chọn không lưu
+  async function hhGuiAnh(eid) {
+    if (!hhAnhMoi.length) return [];
+    const kh = String(state.khach || 'kh').replace(/[^a-zA-Z0-9_-]/g, '_'), d = todayStr();
+    const out = [];
+    showMsg(`Đang gửi ${hhAnhMoi.length} hình…`);
+    try {
+      for (let i = 0; i < hhAnhMoi.length; i++) {
+        const path = `${kh}/${d}/${eid}_${Date.now().toString(36)}_${i}.jpg`;
+        const { error } = await db.storage.from(ANH_BUCKET).upload(path, hhAnhMoi[i].blob, { contentType: 'image/jpeg', upsert: false });
+        if (error) throw error;
+        out.push(path);
+      }
+      return out;
+    } catch (e) {
+      if (out.length) db.storage.from(ANH_BUCKET).remove(out).catch(() => {});
+      return confirm('Không gửi được hình (' + (e.message || 'lỗi mạng') + ').\nVẫn lưu số liệu KHÔNG kèm hình?') ? [] : null;
+    }
+  }
+  function moXemAnh(m, id) {
+    const e = ((state.doiSoat[hhKey()] || {})[m] || []).find(x => x.id === id);
+    if (!e || !(e.anh || []).length) return;
+    document.getElementById('anhTit').textContent = `${HH_MUC[e.muc] || e.muc} · ${String(m).replace(/^dưa (lưới )?/i, '')} · ${fmtNum(e.ky)} kg · ${e.gio || ''}`;
+    document.getElementById('anhBox').innerHTML = e.anh.map(p => `<a href="${escHtml(anhUrl(p))}" target="_blank" rel="noopener"><img src="${escHtml(anhUrl(p))}" alt="Hình" loading="lazy" /></a>`).join('');
+    document.getElementById('anhOv').classList.add('open');
+  }
+  // Tải hình cho báo cáo ảnh (có bộ nhớ đệm)
+  const anhCache = {};
+  function anhTai(path) {
+    const u = anhUrl(path);
+    if (!anhCache[u]) anhCache[u] = new Promise(ok => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = u; });
+    return anhCache[u];
+  }
+  async function anhTaiDs(items) { // items: [{path, cap}]
+    const imgs = await Promise.all(items.map(x => anhTai(x.path)));
+    return items.map((x, i) => ({ ...x, img: imgs[i] }));
+  }
+  const ANH_MAX = 12;
+  function anhLuoiCao(n) { const k = Math.min(n, ANH_MAX); return k ? 70 + Math.ceil(k / 3) * 300 + (n > ANH_MAX ? 40 : 0) : 0; }
+  function veAnhLuoi(c, T, y, W, items, title) {
+    if (!items.length) return y;
+    const P = 40, G = 20, cw = (W - P * 2 - G * 2) / 3, ch = 240;
+    T.txt(title, P, y + 34, T.F(800, 26), '#111827'); y += 70;
+    items.slice(0, ANH_MAX).forEach((x, i) => {
+      const cx = P + (i % 3) * (cw + G), cy = y + Math.floor(i / 3) * 300;
+      T.fill('#e5e7eb', cx, cy, cw, ch, 12);
+      if (x.img) {
+        const iw = x.img.naturalWidth, ih = x.img.naturalHeight, sc = Math.max(cw / iw, ch / ih), sw = cw / sc, sh = ch / sc;
+        c.save(); c.beginPath(); c.roundRect ? c.roundRect(cx, cy, cw, ch, 12) : c.rect(cx, cy, cw, ch); c.clip();
+        c.drawImage(x.img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, cx, cy, cw, ch); c.restore();
+      } else T.txt('Không tải được hình', cx + cw / 2, cy + ch / 2, T.F(600, 18), '#6b7280', 'center');
+      T.txt(x.cap, cx + 4, cy + ch + 24, T.F(600, 18), '#374151');
+    });
+    y += Math.ceil(Math.min(items.length, ANH_MAX) / 3) * 300;
+    if (items.length > ANH_MAX) { T.txt(`+ ${items.length - ANH_MAX} hình nữa — xem trong app`, P, y + 16, T.F(600, 20), '#6b7280'); y += 40; }
+    return y;
   }
   // 5 ô mục: bấm ô nào là ghi vào mục đó (thay cho danh sách chọn)
   function hhChonMuc(k) { const sel = document.getElementById('hhMuc'); if (sel.disabled) return; sel.value = k; hhDoiChon(); }
@@ -4272,7 +4389,13 @@ body.role-ql .hdr-ls { display:inline-block; }
     if (error) throw error;
     state.doiSoat = o;
   }
+  let hhDangLuu = false;
   async function hhAdd() {
+    if (hhDangLuu) return;
+    hhDangLuu = true; const nut = document.querySelector('.hh-save'); if (nut) nut.disabled = true;
+    try { await hhAddCore(); } finally { hhDangLuu = false; if (nut) nut.disabled = false; }
+  }
+  async function hhAddCore() {
     const m = document.getElementById('hhMelon').value, muc = document.getElementById('hhMuc').value;
     const ro = 0;
     const net = hhCalc();
@@ -4289,6 +4412,7 @@ body.role-ql .hdr-ls { display:inline-block; }
     const entry = { id: eid, muc, tong, ro, ky: net, can: cans, gio: new Date().toTimeString().slice(0, 5) };
     if (['tra', 'ton', 'dat'].includes(muc)) entry.hang = hang;
     if (muc === 'dat') { entry.ha_loai = haLoai; entry.tai_xe = taiXe; entry.ly_do = document.getElementById('hhLyDo').value; }
+    if (ANH_MUC.includes(muc) && hhAnhMoi.length) { const anh = await hhGuiAnh(eid); if (anh === null) return; if (anh.length) entry.anh = anh; }
     try {
       // Tồn / Trả NCC: tạo dòng trong Hàng Gửi Kho để làm PO sau hoặc bán tiếp
       if (muc === 'ton' || muc === 'tra') {
@@ -4306,9 +4430,9 @@ body.role-ql .hdr-ls { display:inline-block; }
       o[k][m].push(entry);
       await writeDoiSoat(o);
     } catch (e) { return showMsg('Lỗi lưu: ' + (e.message || ''), true); }
-    document.getElementById('hhTong').value = ''; hhCans = []; hhCalc();
+    document.getElementById('hhTong').value = ''; hhCans = []; hhCalc(); hhXoaAnhTam();
     renderHaoHut(); renderGuiKhoList(); renderNhuCauPO();
-    showMsg(`Đã thêm ${HH_MUC[muc]} ${fmtNum(net)} kg (${m})` + (muc === 'ton' || muc === 'tra' ? (muc === 'tra' ? ' — đã đưa về Phiếu nhập (Kho BN trả Anfarm)' : ' — đã đưa về Phiếu nhập (tồn sau sơ chế)') : ''));
+    showMsg(`Đã thêm ${HH_MUC[muc]}${entry.anh ? ' (' + entry.anh.length + ' hình)' : ''} ${fmtNum(net)} kg (${m})` + (muc === 'ton' || muc === 'tra' ? (muc === 'tra' ? ' — đã đưa về Phiếu nhập (Kho BN trả Anfarm)' : ' — đã đưa về Phiếu nhập (tồn sau sơ chế)') : ''));
     document.getElementById('hhTong').focus();
   }
   // Cân thêm vào 1 dòng đã ghi (VD Test HUB 20 kg, cân thêm 5 kg → 25 kg). Gõ được nhiều lần: 5+3,5
@@ -4329,6 +4453,7 @@ body.role-ql .hdr-ls { display:inline-block; }
     if (e.ly_do) document.getElementById('hhLyDo').value = e.ly_do;
     document.getElementById('hhTaiXe').value = e.tai_xe || '';
     hhCans = Array.isArray(e.can) && e.can.length ? [...e.can] : [Number(e.ky || 0)];
+    hhXoaAnhTam(); hhAnhCu = [...(e.anh || [])]; renderHhAnh();
     document.getElementById('hhTong').value = '';
     const khoa = !!e.gk_line;
     document.getElementById('hhMuc').disabled = khoa; document.getElementById('hhMelon').disabled = khoa;
@@ -4352,7 +4477,7 @@ body.role-ql .hdr-ls { display:inline-block; }
   }
   function hhHuySua() {
     const coSua = !!hhEdit;
-    hhEdit = null; hhCans = [];
+    hhEdit = null; hhCans = []; if (coSua) hhXoaAnhTam();
     document.querySelector('.hh-add')?.classList.remove('hh-editing');
     if (coSua) { document.getElementById('hhTaiXe').value = ''; renderHaoHut(); }
     document.getElementById('hhMuc').disabled = false; document.getElementById('hhMelon').disabled = false; renderHhMucBar();
@@ -4378,6 +4503,13 @@ body.role-ql .hdr-ls { display:inline-block; }
         await writeGuiKho(list);
       }
       const truoc = `${HH_MUC[e.muc] || e.muc} ${fmtNum(e.ky)} kg${e.tai_xe ? ' · TX ' + e.tai_xe : ''}`;
+      if (ANH_MUC.includes(e.muc)) {
+        const moi = await hhGuiAnh(id); if (moi === null) return;
+        const bo = (e.anh || []).filter(p => !hhAnhCu.includes(p));
+        const ds = [...hhAnhCu, ...moi];
+        if (ds.length) e.anh = ds; else delete e.anh;
+        if (bo.length) db.storage.from(ANH_BUCKET).remove(bo).catch(() => {});
+      }
       Object.assign(e, { ky: v.net, tong: v.net, can: v.cans, sua_luc: new Date().toISOString() });
       if (!e.gk_line) e.muc = v.muc;
       if (['tra', 'ton', 'dat'].includes(e.muc)) e.hang = v.hang; else delete e.hang;
@@ -4432,6 +4564,7 @@ body.role-ql .hdr-ls { display:inline-block; }
       const o = await fetchDoiSoat();
       if (o[k] && o[k][m]) o[k][m] = o[k][m].filter(x => x.id !== id);
       await writeDoiSoat(o);
+      if (ent && (ent.anh || []).length) db.storage.from(ANH_BUCKET).remove(ent.anh).catch(() => {});
     } catch (e) { return showMsg('Lỗi xoá: ' + (e.message || ''), true); }
     renderHaoHut(); renderGuiKhoList(); renderNhuCauPO();
     showMsg(`Đã xoá dòng ${ent ? (HH_MUC[ent.muc] || ent.muc) + ' ' + fmtNum(ent.ky) + ' kg' : ''} (${m})`);
@@ -4518,7 +4651,7 @@ body.role-ql .hdr-ls { display:inline-block; }
     let lastMuc = '';
     list.forEach(x => { x._hdr = x.muc !== lastMuc ? nhomHdr(x.muc) : ''; lastMuc = x.muc; });
     let eh = list.length ? `<div class="hh-gop-bar"><button type="button" class="pill-btn" onclick="hhGopTat(true)">▸ Gộp tất cả</button><button type="button" class="pill-btn" onclick="hhGopTat(false)">▾ Mở tất cả</button></div><div style="overflow-x:auto;"><table class="sc-table"><thead><tr><th>Giờ</th><th>Loại dưa</th><th>Mục</th><th>Chi tiết</th><th class="num">Các lần cân</th><th class="num">Ký</th><th></th></tr></thead><tbody>${list.map(x =>
-      x._hdr + `<tr class="hh-row hh-g-${x.muc}${hhEdit && hhEdit.id === x.id ? ' hh-dang-sua' : ''}" ${hhGop[x.muc] ? 'style="display:none;"' : ''} title="Bấm để sửa dòng này" onclick="hhSua(${JSON.stringify(x.m).replace(/"/g, '&quot;')}, '${x.id}')"><td>${escHtml(x.gio || '')}</td><td>${escHtml(x.m)}</td><td><b>${escHtml(HH_MUC[x.muc] || x.muc)}</b> <span class="hh-plus">✎ sửa</span></td><td><small>${chiTiet(x)}</small></td><td class="num"><small>${Array.isArray(x.can) && x.can.length > 1 ? x.can.map(v => fmtNum(v)).join(' + ') : (Number(x.ro || 0) ? fmtNum(x.tong) + ' − ' + Number(x.ro) + ' rổ' : '')}</small></td><td class="num"><strong>${fmtNum(x.ky)}</strong></td><td class="num"><button class="btn btn-red" onclick="event.stopPropagation();hhDel(${JSON.stringify(x.m).replace(/"/g, '&quot;')}, '${x.id}')">✕</button></td></tr>`).join('')}</tbody></table></div>` : '';
+      x._hdr + `<tr class="hh-row hh-g-${x.muc}${hhEdit && hhEdit.id === x.id ? ' hh-dang-sua' : ''}" ${hhGop[x.muc] ? 'style="display:none;"' : ''} title="Bấm để sửa dòng này" onclick="hhSua(${JSON.stringify(x.m).replace(/"/g, '&quot;')}, '${x.id}')"><td>${escHtml(x.gio || '')}</td><td>${escHtml(x.m)}</td><td><b>${escHtml(HH_MUC[x.muc] || x.muc)}</b> <span class="hh-plus">✎ sửa</span>${(x.anh || []).length ? `<button type="button" class="hh-anh-xem" onclick="event.stopPropagation();moXemAnh(${JSON.stringify(x.m).replace(/"/g, '&quot;')}, '${x.id}')">🖼 ${x.anh.length}</button>` : ''}</td><td><small>${chiTiet(x)}</small></td><td class="num"><small>${Array.isArray(x.can) && x.can.length > 1 ? x.can.map(v => fmtNum(v)).join(' + ') : (Number(x.ro || 0) ? fmtNum(x.tong) + ' − ' + Number(x.ro) + ' rổ' : '')}</small></td><td class="num"><strong>${fmtNum(x.ky)}</strong></td><td class="num"><button class="btn btn-red" onclick="event.stopPropagation();hhDel(${JSON.stringify(x.m).replace(/"/g, '&quot;')}, '${x.id}')">✕</button></td></tr>`).join('')}</tbody></table></div>` : '';
     // Tổng dạt đã bốc xe theo tài xế + hạng sau hạ loại
     const dat = {};
     list.filter(x => x.muc === 'dat').forEach(x => { const kk = `${x.tai_xe}||${x.m}||${x.ha_loai}`; dat[kk] = (dat[kk] || 0) + Number(x.ky || 0); });
@@ -5490,6 +5623,9 @@ body.role-ql .hdr-ls { display:inline-block; }
     <div style="font-size:0.72rem;color:var(--muted);margin-bottom:6px;">Giữ ngón tay lên ảnh → Lưu vào Ảnh / Chia sẻ / In.</div>
     <div id="datBc" class="ls-list" style="background:#fff;"></div>
   </div>
+</div>
+ <div id="anhOv" class="ov" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="ov-box ls-box"><div style="display:flex;align-items:center;gap:8px;"><h3 id="anhTit" style="margin:0;flex:1;color:var(--green-dark);text-align:left;">Hình</h3><button type="button" class="gk-close" onclick="document.getElementById('anhOv').classList.remove('open')" aria-label="Đóng">✕</button></div><div id="anhBox" class="anh-box"></div></div>
 </div>
 <div id="rpOv" class="ov" onclick="if(event.target===this)this.classList.remove('open')">
   <div class="ov-box ls-box">
