@@ -642,7 +642,7 @@ body.role-ql .hdr-ls { display:inline-block; }
 
 <header>
   <div class="header-top">
-    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-35</small></div>
+    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-36</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -3360,7 +3360,8 @@ body.role-ql .hdr-ls { display:inline-block; }
         const t = parseInt(String(x.id).slice(0, 8), 36), d = new Date(isNaN(t) ? Date.now() : t);
         const ngay = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         if (ngay < tu || ngay > den) return;
-        out.push({ ngay, gio: x.gio || '', kh, m, hang: x.hang || '', ha: x.ha_loai || '', ly: x.ly_do || 'Size không đạt', ky: Number(x.ky || 0), tx: x.tai_xe || '' });
+        out.push({ ngay, gio: x.gio || '', kh, m, hang: x.hang || '', ha: x.ha_loai || '', ly: x.ly_do || 'Size không đạt', ky: Number(x.ky || 0), tx: x.tai_xe || '',
+          can: Array.isArray(x.can) && x.can.length ? x.can.map(Number) : [Number(x.ky || 0)] });
       }));
     });
     return out.sort((a, b) => (a.ngay + a.gio).localeCompare(b.ngay + b.gio));
@@ -3376,8 +3377,10 @@ body.role-ql .hdr-ls { display:inline-block; }
   }
   let datBlob = null;
   function veBaoCaoDat(rows) {
-    const W = 1080, P = 40, RH = 62;
-    const byLy = {}; rows.forEach(r => { byLy[r.ly] = r1((byLy[r.ly] || 0) + r.ky); });
+    const W = 1080, P = 40, RH = 84;
+    // Mỗi lần cân = 1 thùng
+    const byLy = {}, thLy = {}; rows.forEach(r => { byLy[r.ly] = r1((byLy[r.ly] || 0) + r.ky); thLy[r.ly] = (thLy[r.ly] || 0) + r.can.length; });
+    const tongThung = rows.reduce((a, r) => a + r.can.length, 0);
     const lys = Object.keys(byLy);
     const H = 170 + (lys.length ? 130 : 0) + 64 + rows.length * RH + 130;
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
@@ -3397,27 +3400,36 @@ body.role-ql .hdr-ls { display:inline-block; }
     if (lys.length) {
       const cw = (W - P * 2 - (lys.length - 1) * 14) / lys.length;
       lys.forEach((ly, i) => { const x = P + i * (cw + 14); fill('#fff', x, y, cw, 110, 16); fill(MAU[ly] || '#6b7280', x, y, cw, 8, 4);
-        txt(ly.toUpperCase(), x + 18, y + 40, F(800, 22), '#6b7280'); txt(fmtNum(byLy[ly]) + ' kg', x + 18, y + 80, F(800, 34), '#111827'); });
+        txt(ly.toUpperCase(), x + 18, y + 36, F(800, 22), '#6b7280'); txt(fmtNum(byLy[ly]) + ' kg', x + 18, y + 76, F(800, 34), '#111827');
+        c.font = F(800, 34); const wk = c.measureText(fmtNum(byLy[ly]) + ' kg').width; txt(' · ' + thLy[ly] + ' thùng', x + 18 + wk, y + 78, F(700, 22), '#6b7280'); });
       y += 130;
     }
-    const X = [P + 18, P + 170, P + 520, P + 660, W - P - 18];
+    const X = [P + 18, P + 150, P + 440, P + 560, P + 860, W - P - 18];
     fill('#fff', P, y, W - P * 2, 64 + rows.length * RH, 18);
     ['GIỜ', 'MẶT HÀNG', 'HẠ LOẠI', 'LÝ DO'].forEach((h, i) => txt(h, X[i], y + 32, F(800, 21), '#6b7280'));
-    txt('SỐ KÝ', X[4], y + 32, F(800, 21), '#6b7280', 'right');
+    txt('THÙNG', X[4], y + 32, F(800, 21), '#6b7280', 'right');
+    txt('SỐ KÝ', X[5], y + 32, F(800, 21), '#6b7280', 'right');
     y += 64;
     rows.forEach(r => {
+      const y1 = y + 28, y2 = y + 60;
       c.fillStyle = '#e5e7eb'; c.fillRect(P + 16, y + RH - 1, W - P * 2 - 32, 1);
-      txt(r.gio, X[0], y + RH / 2 - 10, F(700, 24), '#111827'); txt(nd(r.ngay).slice(0, 5) + (r.tx ? ' · ' + r.tx : ''), X[0], y + RH / 2 + 16, F(500, 18), '#6b7280');
-      txt(ten(r.m), X[1], y + RH / 2 - 8, F(600, 24), '#111827'); if (!khSel) txt(khTen(r.kh), X[1], y + RH / 2 + 17, F(500, 18), '#6b7280');
-      txt(`L${r.hang} → L${r.ha}`, X[2], y + RH / 2, F(700, 24), '#9a3412');
-      fill((MAU[r.ly] || '#6b7280') + '22', X[3] - 6, y + 14, 210, RH - 28, 10); txt(r.ly, X[3] + 4, y + RH / 2, F(700, 21), MAU[r.ly] || '#374151');
-      txt(fmtNum(r.ky), X[4], y + RH / 2, F(800, 28), '#111827', 'right');
+      txt(r.gio, X[0], y1, F(700, 24), '#111827'); txt(nd(r.ngay).slice(0, 5) + (r.tx ? ' · ' + r.tx : ''), X[0], y2, F(500, 18), '#6b7280');
+      txt(ten(r.m), X[1], y1, F(600, 24), '#111827'); if (!khSel) txt(khTen(r.kh), X[1], y2, F(500, 18), '#6b7280');
+      txt(`L${r.hang} → L${r.ha}`, X[2], y1, F(700, 24), '#9a3412');
+      fill((MAU[r.ly] || '#6b7280') + '22', X[3] - 6, y1 - 18, 200, 36, 10); txt(r.ly, X[3] + 4, y1, F(700, 21), MAU[r.ly] || '#374151');
+      // Các lần cân (mỗi lần = 1 thùng)
+      let ds = 'Cân: ' + r.can.map(v => fmtNum(v)).join(' + ');
+      c.font = F(600, 18); const maxW = X[4] - 60 - X[2];
+      if (c.measureText(ds).width > maxW) { while (ds.length > 8 && c.measureText(ds + '…').width > maxW) ds = ds.slice(0, -1); ds += '…'; }
+      txt(ds, X[2], y2, F(600, 18), '#374151');
+      txt(String(r.can.length), X[4], y1, F(800, 28), '#111827', 'right');
+      txt(fmtNum(r.ky), X[5], y1, F(800, 28), '#111827', 'right');
       y += RH;
     });
     y += 20;
     fill('#7c2d12', P, y, W - P * 2, 80, 18);
     txt('TỔNG HÀNG DẠT', P + 24, y + 40, F(800, 30), '#fff');
-    txt(fmtNum(r1(rows.reduce((a, r) => a + r.ky, 0))) + ' kg', W - P - 24, y + 40, F(800, 36), '#fde68a', 'right');
+    txt(`${tongThung} thùng · ${fmtNum(r1(rows.reduce((a, r) => a + r.ky, 0)))} kg`, W - P - 24, y + 40, F(800, 36), '#fde68a', 'right');
     return cv;
   }
   function renderBaoCaoDat() {
