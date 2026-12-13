@@ -628,6 +628,10 @@ body.role-ql .hdr-ls { display:inline-block; }
 .lx-huy { background:#fee2e2; color:#991b1b; border:0; }
 .role-kho .lx-huy { display:none; }
 .gk-het { font-size:0.75rem; font-weight:800; color:#166534; background:#dcfce7; border-radius:8px; padding:3px 8px; margin-top:4px; display:inline-block; }
+.gk-het-note { flex:1; font-size:0.75rem; color:#6b7280; align-self:center; }
+.gk-het-bar { grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; background:#f3f4f6; border-radius:10px; padding:8px 10px; font-size:0.85rem; }
+.gk-het-bar .btn { padding:6px 10px; font-size:0.8rem; }
+.gk-het-link { border:0; background:none; color:#6b7280; font:inherit; font-size:0.8rem; text-decoration:underline; cursor:pointer; padding:6px; }
 .po-del:hover { background:#fdecea; }
 </style>
 </head>
@@ -635,7 +639,7 @@ body.role-ql .hdr-ls { display:inline-block; }
 
 <header>
   <div class="header-top">
-    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-31</small></div>
+    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-32</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -726,7 +730,6 @@ body.role-ql .hdr-ls { display:inline-block; }
       <div class="gk-bar-row">
         <span class="gk-leg"><b style="color:#15803d;">■</b> Kho cân lại <b style="color:#f59e0b;">■</b> Đã bán <b style="color:#d1d5db;">■</b> Còn</span>
         <span style="flex:1;"></span>
-        <span class="pill-group"><button type="button" id="gkFilterOpen" class="pill-btn active-grade" onclick="setGkFilter('open')" title="Chỉ phiếu còn hàng trong kho">Còn hàng</button><button type="button" id="gkFilterAll" class="pill-btn" onclick="setGkFilter('all')" title="Cả phiếu đã bán / lấy hết">Cả phiếu đã hết</button></span>
         <button type="button" class="pill-btn" onclick="moLsXuat()">📜 Lịch sử xuất kho</button>
         <button type="button" class="pill-btn" onclick="moBaoCaoCk()">⚖ Báo cáo cân kiểm</button>
       </div>
@@ -735,6 +738,7 @@ body.role-ql .hdr-ls { display:inline-block; }
       <div id="gkTxBar" class="gk-txbar"></div>
       <div id="gkLocSum" class="gk-locsum"></div>
       <div id="gkList" class="gk-cards"></div>
+      <div id="gkHetLink" style="text-align:center;margin-top:8px;"></div>
       <datalist id="dbKhachList"></datalist><datalist id="dbTaiXeList"></datalist>
       <div style="font-size:0.78rem;color:var(--muted);margin:8px 2px 90px;">Bấm <b>Cân nhập</b> trên thẻ để sang tab Cân Nhập Kho, nguồn hàng chọn sẵn. Lấy hết hàng thì bấm <b>⋯ → Đã lấy hết</b> để chốt chênh lệch = ký cân lại + bán − ký phiếu.</div>
       <div class="gk-fabs"><button type="button" class="gk-fab gk-fab-x" onclick="gxMoiPhieu()">↑ Phiếu xuất mới</button><button type="button" class="gk-fab" onclick="gkMoiPhieu()">＋ Phiếu nhập mới</button></div>
@@ -2222,8 +2226,7 @@ body.role-ql .hdr-ls { display:inline-block; }
 
   function setGkFilter(f) {
     gkFilter = f;
-    document.getElementById('gkFilterOpen').classList.toggle('active-grade', f === 'open');
-    document.getElementById('gkFilterAll').classList.toggle('active-grade', f === 'all');
+
     renderGuiKhoList();
   }
   // Lọc thẻ phiếu theo Ngày lô / Vườn / Tài xế (sếp hay hỏi theo lô ngày hoặc vườn)
@@ -2328,7 +2331,7 @@ body.role-ql .hdr-ls { display:inline-block; }
     const box = document.getElementById('gkList');
     if (!box) return;
     const kl = state.khachList.length ? state.khachList : ['BHX', 'Jeny'];
-    const cards = [], tong = {}, txDem = {}, cuaDem = {};
+    const cards = [], tong = {}, txDem = {}, cuaDem = {}; let soHet = 0;
     state.guiKho.forEach(ph => (ph.dong || []).forEach(l => {
       const c0 = gkCanLai(l.id), b = gkBan(l.id);
       const ky = Number(l.ky) || 0, ra = r1(c0.ky + b.ky);
@@ -2338,7 +2341,9 @@ body.role-ql .hdr-ls { display:inline-block; }
       const cd = cuaDem[cuaL] = cuaDem[cuaL] || 0; cuaDem[cuaL] = r1(cd + con);
       if (gkCua !== '*' && cuaL !== gkCua) return;
       if (!l.xong) tong[l.loai_dua] = r1((tong[l.loai_dua] || 0) + con);
+      if (het) soHet++;
       if (gkFilter === 'open' && het) return;
+      if (gkFilter === 'het' && !het) return;
       const lk = gkLocKey(ph);
       const td = txDem[lk] = txDem[lk] || { n: 0, kg: 0, thung: 0, ph: new Set(), loai: {} };
       td.n++; td.kg = r1(td.kg + con); td.thung += thungCon(l); td.ph.add(ph.id);
@@ -2359,6 +2364,7 @@ body.role-ql .hdr-ls { display:inline-block; }
         ${ph.noi_bo ? '' : ckDongThe(ph, l)}
         <div class="gk-act">${l.xong
           ? `<button type="button" class="btn btn-outline" onclick="gkSetXong('${l.id}', false)">Mở lại</button>`
+          : het ? `<span class="gk-het-note">Đã hết — không bán / cân nữa</span>`
           : `<button type="button" class="btn btn-outline" onclick="gkCanNhap('${l.id}')">△ Cân<span class="m-hide"> nhập</span></button><button type="button" class="btn gk-ban" onclick="gxBanTu('${l.id}')">↑ Bán</button>`}
           <details class="gk-more"><summary>⋯</summary><div>
             ${ph.noi_bo ? '' : `<button type="button" onclick="this.closest('details').open=false;gkSuaPhieu('${ph.id}')">✎ Sửa phiếu (ngày, tài xế, vườn, số ký…)</button>`}
@@ -2395,7 +2401,10 @@ body.role-ql .hdr-ls { display:inline-block; }
         + Object.values(x.loai).filter(o => o.kg > 0.05 || gkFilter !== 'open').map(o => `<div class="gls-r"><span>${escHtml(String(o.m).replace(/^dưa (lưới )?/i, ''))} · L${escHtml(o.h)}</span><span>${o.thung ? o.thung + ' thùng · ' : ''}<b>${fmtNum(o.kg)} kg</b></span></div>`).join('') : '';
     }
     capNhatDanhBaList();
-    box.innerHTML = cards.length ? cards.join('') : `<div class="pallet-row">${gkFilter === 'open' ? 'Không có phiếu nào còn hàng. Bấm <b>＋ Phiếu nhập mới</b> khi tài xế giao phiếu.' : 'Chưa có phiếu nhập.'}</div>`;
+    box.innerHTML = (gkFilter === 'het' ? `<div class="gk-het-bar">📁 Đang xem <b>phiếu đã hết</b> (chỉ để sửa / cân kiểm / xem chênh) <button type="button" class="btn btn-green" onclick="setGkFilter('open')">‹ Về hàng còn trong kho</button></div>` : '')
+      + (cards.length ? cards.join('') : `<div class="pallet-row">${gkFilter === 'open' ? 'Không có phiếu nào còn hàng. Bấm <b>＋ Phiếu nhập mới</b> khi tài xế giao phiếu.' : 'Chưa có phiếu đã hết.'}</div>`);
+    const lk = document.getElementById('gkHetLink');
+    if (lk) lk.innerHTML = gkFilter === 'open' && soHet ? `<button type="button" class="gk-het-link" onclick="setGkFilter('het')">📁 Xem phiếu đã hết (${soHet})</button>` : '';
   }
   // Từ thẻ phiếu sang tab Cân Nhập Kho: chọn đúng khách, chọn sẵn nguồn cho pallet đang làm
   function gkCanNhap(id) {
