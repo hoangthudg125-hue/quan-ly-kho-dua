@@ -432,6 +432,15 @@ body.gk-sheet-on { overflow:hidden; }
 .pt-row .btn { height:2.6rem; padding:0 12px; white-space:nowrap; }
 @media (max-width:760px) { .pt-row { gap:5px; } .pt-row label { font-size:0.7rem; } .pt-row input, .pt-row select { font-size:0.85rem !important; padding-left:6px !important; padding-right:4px !important; } .pt-row .btn { padding:0 8px; font-size:0.8rem; } }
 .hh-add { margin-top:10px; border:1px solid #e5e7eb; border-radius:12px; padding:0 10px 10px; background:#fff; }
+.hh-muc5 { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:8px; margin-top:10px; }
+.hh-muc5 button { border:1.5px solid #e5e7eb; background:#fff; border-radius:10px; padding:8px 6px; cursor:pointer; text-align:center; font:inherit; color:#374151; }
+.hh-muc5 button b { display:block; font-size:0.9rem; color:#111827; }
+.hh-muc5 button span { display:block; font-size:0.78rem; color:#6b7280; margin-top:2px; }
+.hh-muc5 button.on { border-color:#15803d; background:#f0fdf4; box-shadow:0 0 0 1px #15803d inset; }
+.hh-muc5 button.on b { color:#166534; }
+.hh-muc5 button:disabled { opacity:0.45; cursor:not-allowed; }
+.hh-muc5 button.on:disabled { opacity:1; }
+@media (max-width:760px) { .hh-muc5 { gap:4px; } .hh-muc5 button { padding:7px 2px; } .hh-muc5 button b { font-size:0.78rem; } .hh-muc5 button span { font-size:0.68rem; } }
 .hh-add-h { padding-top:10px; border-bottom:1px solid #e5e7eb; }
 .hh-add > summary { border:0 !important; background:none !important; padding:10px 0 0 !important; border-bottom:1px solid #e5e7eb !important; border-radius:0 !important; }
 .hh-tab { display:inline-block; color:#111827; font-weight:700; padding-bottom:8px; border-bottom:3px solid #15803d; margin-bottom:-1px; font-size:0.88rem; }
@@ -664,7 +673,7 @@ body.role-ql .hdr-ls { display:inline-block; }
 
 <header>
   <div class="header-top">
-    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-38</small></div>
+    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-39</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -897,14 +906,13 @@ body.role-ql .hdr-ls { display:inline-block; }
       <details id="hhDet" class="nc-det" ontoggle="try{localStorage.setItem('kho_hh_open', this.open ? '1' : '0')}catch(_){}">
       <summary class="nc-sum"><div class="nc-sum-t"><span>Hao Hụt</span><span class="nc-chev">▾</span></div><div id="hhSumLine" class="nc-sum-line"></div></summary>
       <small id="hhTuNgay" style="display:block;color:var(--muted);font-weight:600;margin:8px 0 4px;font-size:0.75rem;"></small>
-      <div id="hhTiles" class="hh-tiles"></div>
       <div id="hhWarn"></div>
       <div id="hhTable" hidden></div>
-      <div class="hh-add"><div class="hh-add-h"><span class="hh-tab">Nhập dữ liệu: Trả NCC / Tồn / Dạt / Test / Hủy</span></div>
+      <div class="hh-add"><div class="hh-add-h"><span class="hh-tab">Nhập dữ liệu</span></div><div id="hhMucBar" class="hh-muc5"></div>
       <div id="hhSuaNote" class="hh-sua-note"></div>
       <div class="hh-form">
         <div><label for="hhMelon">Loại dưa</label><select id="hhMelon" onchange="hhDoiChon()"></select></div>
-        <div><label for="hhMuc">Mục</label><select id="hhMuc" onchange="hhDoiChon()">
+        <div hidden><label for="hhMuc">Mục</label><select id="hhMuc" onchange="hhDoiChon()">
           <option value="tra">Trả NCC</option><option value="ton">Tồn (chưa làm)</option><option value="dat">Dạt (size không đạt, gãy cuống, hàng xấu)</option><option value="test">Test HUB</option><option value="huy">Hủy (hư, cuống, lá...)</option>
         </select></div>
         <div id="hhHangWrap"><label for="hhHang">Hạng</label><select id="hhHang"></select></div>
@@ -4218,10 +4226,21 @@ body.role-ql .hdr-ls { display:inline-block; }
   const HH_MUC = { tra: 'Trả NCC', ton: 'Tồn (chưa làm)', dat: 'Dạt (hạ loại)', test: 'Test HUB', huy: 'Hủy (hư, cuống, lá...)' };
   function hhToggleFields() {
     const muc = document.getElementById('hhMuc').value;
+    renderHhMucBar();
     document.getElementById('hhHangWrap').style.display = ['tra', 'ton', 'dat'].includes(muc) ? '' : 'none';
     document.getElementById('hhHaWrap').style.display = muc === 'dat' ? '' : 'none';
     document.getElementById('hhXeWrap').style.display = muc === 'dat' ? '' : 'none';
     document.getElementById('hhLyDoWrap').style.display = muc === 'dat' ? '' : 'none';
+  }
+  // 5 ô mục: bấm ô nào là ghi vào mục đó (thay cho danh sách chọn)
+  function hhChonMuc(k) { const sel = document.getElementById('hhMuc'); if (sel.disabled) return; sel.value = k; hhDoiChon(); }
+  function renderHhMucBar() {
+    const bar = document.getElementById('hhMucBar'); if (!bar) return;
+    const sel = document.getElementById('hhMuc'), cur = sel.value, khoa = sel.disabled;
+    const en = state.doiSoat[hhKey()] || {};
+    const tong = k => r1(Object.values(en).flat().filter(x => x && x.muc === k).reduce((a, x) => a + Number(x.ky || 0), 0));
+    const TEN = { tra: 'Trả NCC', ton: 'Tồn', dat: 'Dạt', test: 'Test', huy: 'Hủy' };
+    bar.innerHTML = ['tra', 'ton', 'dat', 'test', 'huy'].map(k => `<button type="button" class="${k === cur ? 'on' : ''}" ${khoa && k !== cur ? 'disabled' : ''} onclick="hhChonMuc('${k}')"><b>${TEN[k]}</b><span>${fmtNum(tong(k))} kg</span></button>`).join('');
   }
   function hhKey() { const d = poNgayCur(); return state.khach === 'BHX' ? d : `${state.khach}|${d}`; }
   // Nhiều lần cân: mỗi lần gõ số rồi Enter/＋, tổng = cộng các lần + số đang gõ (không trừ rổ)
@@ -4315,7 +4334,7 @@ body.role-ql .hdr-ls { display:inline-block; }
     document.getElementById('hhMuc').disabled = khoa; document.getElementById('hhMelon').disabled = khoa;
     document.querySelector('.hh-save').textContent = '💾 Lưu sửa';
     document.getElementById('hhHuySua').style.display = '';
-    document.getElementById('hhMuc').disabled = true; document.getElementById('hhMelon').disabled = true;
+    document.getElementById('hhMuc').disabled = true; document.getElementById('hhMelon').disabled = true; renderHhMucBar();
     document.getElementById('hhSuaNote').textContent = `✎ ĐANG SỬA dòng ${HH_MUC[e.muc] || e.muc} · ${String(m).replace(/^dưa (lưới )?/i, '')} · ${fmtNum(e.ky)} kg (${e.gio || ''}). Muốn ghi dòng mới thì bấm "Huỷ sửa". Bấm × trên từng lần cân để bỏ, gõ số rồi Enter để thêm lần.`;
     document.querySelector('.hh-add')?.classList.add('hh-editing');
     hhCalc(); renderHaoHut();
@@ -4336,7 +4355,7 @@ body.role-ql .hdr-ls { display:inline-block; }
     hhEdit = null; hhCans = [];
     document.querySelector('.hh-add')?.classList.remove('hh-editing');
     if (coSua) { document.getElementById('hhTaiXe').value = ''; renderHaoHut(); }
-    document.getElementById('hhMuc').disabled = false; document.getElementById('hhMelon').disabled = false;
+    document.getElementById('hhMuc').disabled = false; document.getElementById('hhMelon').disabled = false; renderHhMucBar();
     document.querySelector('.hh-save').textContent = 'Lưu';
     document.getElementById('hhHuySua').style.display = 'none';
     document.getElementById('hhSuaNote').textContent = '';
