@@ -432,6 +432,7 @@ body.gk-sheet-on { overflow:hidden; }
 .pt-row .btn { height:2.6rem; padding:0 12px; white-space:nowrap; }
 @media (max-width:760px) { .pt-row { gap:5px; } .pt-row label { font-size:0.7rem; } .pt-row input, .pt-row select { font-size:0.85rem !important; padding-left:6px !important; padding-right:4px !important; } .pt-row .btn { padding:0 8px; font-size:0.8rem; } }
 .hh-add { margin-top:10px; border:1px solid #e5e7eb; border-radius:12px; padding:0 10px 10px; background:#fff; }
+.hh-add-h { padding-top:10px; border-bottom:1px solid #e5e7eb; }
 .hh-add > summary { border:0 !important; background:none !important; padding:10px 0 0 !important; border-bottom:1px solid #e5e7eb !important; border-radius:0 !important; }
 .hh-tab { display:inline-block; color:#111827; font-weight:700; padding-bottom:8px; border-bottom:3px solid #15803d; margin-bottom:-1px; font-size:0.88rem; }
 .hh-tiles { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); border:1px solid #bbf7d0; background:#f0fdf4; border-radius:12px; overflow:hidden; margin:8px 0; }
@@ -448,7 +449,7 @@ body.gk-sheet-on { overflow:hidden; }
 .hh-sub > summary::-webkit-details-marker { display:none; }
 .hh-sub .hh-chev { transition:transform .15s; } .hh-sub[open] .hh-chev { transform:rotate(180deg); }
 .hh-add > summary .hh-tg::after { white-space:nowrap; }
-@media (max-width:760px) { .hh-tab small { display:none; } }
+@media (max-width:760px) { .hh-tab { font-size:0.8rem; } }
 .hh-sub > summary > span:first-child { flex:1; }
 .hh-sub[open] { padding-bottom:10px; }
 .hh-chev { color:#9ca3af; font-size:0.8rem; }
@@ -663,7 +664,7 @@ body.role-ql .hdr-ls { display:inline-block; }
 
 <header>
   <div class="header-top">
-    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-37</small></div>
+    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-38</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -898,8 +899,8 @@ body.role-ql .hdr-ls { display:inline-block; }
       <small id="hhTuNgay" style="display:block;color:var(--muted);font-weight:600;margin:8px 0 4px;font-size:0.75rem;"></small>
       <div id="hhTiles" class="hh-tiles"></div>
       <div id="hhWarn"></div>
-      <details id="hhBangDet" class="hh-sub"><summary><span>📊 Bảng hao hụt theo loại dưa</span><span class="hh-chev">▾</span></summary><div id="hhTable"></div></details>
-      <details class="hh-add" open ontoggle="try{localStorage.setItem('kho_hhadd', this.open?'1':'0')}catch(_){}"><summary><span class="hh-tab">Nhập dữ liệu<small>: Trả NCC / Tồn / Dạt / Test / Hủy</small></span><span class="hh-tg"></span></summary>
+      <div id="hhTable" hidden></div>
+      <div class="hh-add"><div class="hh-add-h"><span class="hh-tab">Nhập dữ liệu: Trả NCC / Tồn / Dạt / Test / Hủy</span></div>
       <div id="hhSuaNote" class="hh-sua-note"></div>
       <div class="hh-form">
         <div><label for="hhMelon">Loại dưa</label><select id="hhMelon" onchange="hhDoiChon()"></select></div>
@@ -914,7 +915,7 @@ body.role-ql .hdr-ls { display:inline-block; }
         <button class="btn btn-green hh-save" onclick="hhAdd()">Lưu</button>
         <button type="button" id="hhHuySua" class="btn btn-outline" style="display:none;" onclick="hhHuySua()">Huỷ sửa</button>
         <div id="hhLan" class="hh-lan"></div>
-      </div></details>
+      </div></div>
 <details id="hhLsDet" class="hh-sub"><summary><span id="hhLsTit">Lịch sử chi tiết</span><span class="hh-chev">▾</span></summary><div id="hhEntries" style="margin-top:8px;"></div></details>
       <div class="rp-btns"><button type="button" class="btn btn-outline" onclick="moRp('hao')">📷 Báo cáo hao hụt</button><button type="button" class="btn btn-outline" onclick="moRp('can')">📷 Báo cáo các lần cân</button><button type="button" class="btn btn-outline" onclick="moBaoCaoDat()">📷 Báo cáo hàng dạt</button></div>
       <div style="font-size:0.72rem;color:var(--muted);margin-top:6px;">Tồn và Trả NCC tự quay về tab <b>Phiếu Nhập Anfarm</b> để làm PO sau hoặc bán tiếp. Dạt ghi hạ loại và xe tài xế bốc ra chợ.</div>
