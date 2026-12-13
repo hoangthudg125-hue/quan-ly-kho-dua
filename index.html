@@ -410,6 +410,10 @@ body.gk-sheet-on { overflow:hidden; }
 .nc-sum-line { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
 .nc-chip { font-size:0.8rem; border-radius:20px; padding:4px 10px; font-weight:600; }
 .nc-tools { display:flex; align-items:center; gap:6px; margin:10px 0 4px; }
+.pt-row { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1.3fr) minmax(0,.8fr) auto; gap:8px; align-items:end; }
+.pt-row input, .pt-row select { width:100%; }
+.pt-row .btn { height:2.6rem; padding:0 12px; white-space:nowrap; }
+@media (max-width:760px) { .pt-row { gap:5px; } .pt-row label { font-size:0.7rem; } .pt-row input, .pt-row select { font-size:0.85rem !important; padding-left:6px !important; padding-right:4px !important; } .pt-row .btn { padding:0 8px; font-size:0.8rem; } }
 .po-del:hover { background:#fdecea; }
 </style>
 </head>
@@ -417,7 +421,7 @@ body.gk-sheet-on { overflow:hidden; }
 
 <header>
   <div class="header-top">
-    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-4</small></div>
+    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-5</small></div>
     <div id="connStatus" class="status-badge">Đang kết nối kho dữ liệu...</div>
   </div>
 </header>
@@ -589,12 +593,10 @@ body.gk-sheet-on { overflow:hidden; }
       </div>
       <div id="poTayBox" style="display:none;margin-bottom:12px;background:#f9fafb;border-radius:10px;padding:10px;">
         <div style="font-weight:800;margin-bottom:6px;">Thêm PO tay (HUB không có file Excel)</div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;">
-          <div style="flex:1 1 180px;"><label for="ptHub">HUB / khách</label><input type="text" id="ptHub" list="ptHubList" placeholder="VD: Kho Thuận An" /><datalist id="ptHubList"></datalist></div>
-          <div style="flex:1 1 160px;"><label for="ptMelon">Loại dưa</label><select id="ptMelon"></select></div>
-          <div style="flex:0 0 7.5rem;"><label for="ptKg">PO (kg)</label><input type="number" step="0.1" inputmode="decimal" id="ptKg" class="num-big" placeholder="0" onkeydown="if(event.key==='Enter'){event.preventDefault();addPoTay();}" /></div>
-          <div style="flex:1 1 150px;"><label for="ptMa">Mã PO (không bắt buộc)</label><input type="text" id="ptMa" placeholder="Để trống: tự tạo" /></div>
-          <div style="flex:0 0 8rem;"><label for="ptGio">Khung giờ</label><input type="text" id="ptGio" placeholder="VD: 13-22h" /></div>
+        <div class="pt-row">
+          <div><label for="ptHub">HUB</label><input type="text" id="ptHub" list="ptHubList" placeholder="VD: Thuận An" /><datalist id="ptHubList"></datalist></div>
+          <div><label for="ptMelon">Loại dưa</label><select id="ptMelon"></select></div>
+          <div><label for="ptKg">PO (kg)</label><input type="number" step="0.1" inputmode="decimal" id="ptKg" class="num-big" placeholder="0" onkeydown="if(event.key==='Enter'){event.preventDefault();addPoTay();}" /></div>
           <button class="btn btn-green" onclick="addPoTay()">+ Thêm</button>
         </div>
         <div id="ptList" style="margin-top:8px;"></div>
@@ -2877,14 +2879,14 @@ body.gk-sheet-on { overflow:hidden; }
   }
   function renderPoTay() {
     const sel = document.getElementById('ptMelon');
-    if (sel) { const cur = sel.value; sel.innerHTML = state.loaiDua.map(d => `<option ${d.ten_loai === cur ? 'selected' : ''}>${escHtml(d.ten_loai)}</option>`).join(''); }
+    if (sel) { const cur = sel.value; sel.innerHTML = state.loaiDua.map(d => `<option value="${escHtml(d.ten_loai)}" ${d.ten_loai === cur ? 'selected' : ''}>${escHtml(String(d.ten_loai).replace(/^dưa (lưới )?/i, '').replace(/^./, c => c.toUpperCase()))}</option>`).join(''); }
     const dl = document.getElementById('ptHubList');
     if (dl) dl.innerHTML = [...new Set(state.poHub.filter(p => khOf(p) === state.khach).map(p => p.hub))].map(h => `<option value="${escHtml(h)}">`).join('');
     const box = document.getElementById('ptList');
     if (!box) return;
     const tay = state.poHub.filter(p => p.tay && khOf(p) === state.khach);
-    box.innerHTML = tay.length ? `<table class="sc-table"><thead><tr><th>HUB</th><th>Loại dưa</th><th>Mã PO</th><th class="num">PO (kg)</th><th></th></tr></thead><tbody>${tay.map(p =>
-      `<tr><td>${escHtml(p.hub)}</td><td>${escHtml(p.ten_hang)}</td><td><small>${escHtml(p.po)}</small></td><td class="num"><strong>${fmtNum(p.slpo)}</strong></td><td class="num"><button class="btn btn-red" onclick="xoaPoTay('${escHtml(p.po)}')">✕</button></td></tr>`).join('')}</tbody></table>` : '';
+    box.innerHTML = tay.length ? `<table class="sc-table"><thead><tr><th>HUB</th><th>Loại dưa</th><th class="num">PO (kg)</th><th></th></tr></thead><tbody>${tay.map(p =>
+      `<tr><td>${escHtml(p.hub)}</td><td>${escHtml(p.ten_hang)}</td><td class="num"><strong>${fmtNum(p.slpo)}</strong></td><td class="num"><button class="btn btn-red" onclick="xoaPoTay('${escHtml(p.po)}')">✕</button></td></tr>`).join('')}</tbody></table>` : '';
   }
   async function savePoList(list, note) {
     const { error } = await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'PO_HUB_DANH_SACH', gia_tri: JSON.stringify(list), ghi_chu: note || 'Danh sách PO theo HUB (Excel + nhập tay)' });
@@ -2896,7 +2898,7 @@ body.gk-sheet-on { overflow:hidden; }
     const hub = document.getElementById('ptHub').value.trim();
     const melon = document.getElementById('ptMelon').value;
     const kg = r1(parseFloat(document.getElementById('ptKg').value) || 0);
-    let ma = document.getElementById('ptMa').value.trim();
+    let ma = '';
     if (!hub) return showMsg('Nhập tên HUB / khách', true);
     if (kg <= 0) return showMsg('Nhập số ký PO', true);
     const d = todayStr();
@@ -2906,12 +2908,12 @@ body.gk-sheet-on { overflow:hidden; }
       ma = pre + n;
     }
     if (state.poHub.some(p => p.po === ma)) return showMsg('Mã PO này đã có trong danh sách', true);
-    const list = [...state.poHub, { po: ma, hub, area: '', time: document.getElementById('ptGio').value.trim(), ten_hang: melon, ngay_giao: d, slpo: kg, tay: true, kh: state.khach }];
+    const list = [...state.poHub, { po: ma, hub, area: '', time: '', ten_hang: melon, ngay_giao: d, slpo: kg, tay: true, kh: state.khach }];
     if (!(await savePoList(list))) return;
     if (!state.poNgayMap[state.khach]) await setPoNgayCur(d);
-    ['ptKg', 'ptMa'].forEach(id => document.getElementById(id).value = '');
+    ['ptKg'].forEach(id => document.getElementById(id).value = '');
     renderPoTay(); renderPoHub(); renderNhuCauPO(); renderHaoHut();
-    showMsg(`Đã thêm PO ${ma}: ${hub} · ${melon} · ${fmtNum(kg)} kg`);
+    showMsg(`Đã thêm PO: ${hub} · ${melon} · ${fmtNum(kg)} kg`);
     document.getElementById('ptHub').focus();
   }
   // Xoá cả HUB (mọi PO của HUB đó, đúng khách + loại dưa) khỏi danh sách — dùng khi HUB ít quá, bỏ qua không làm
