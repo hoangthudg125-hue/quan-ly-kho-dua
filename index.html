@@ -432,6 +432,9 @@ body.gk-sheet-on { overflow:hidden; }
 .pt-row .btn { height:2.6rem; padding:0 12px; white-space:nowrap; }
 @media (max-width:760px) { .pt-row { gap:5px; } .pt-row label { font-size:0.7rem; } .pt-row input, .pt-row select { font-size:0.85rem !important; padding-left:6px !important; padding-right:4px !important; } .pt-row .btn { padding:0 8px; font-size:0.8rem; } }
 .hh-add { margin-top:10px; border:1px solid #e5e7eb; border-radius:12px; padding:0 10px 10px; background:#fff; }
+.gk-btns2 { display:flex; gap:6px; margin-left:auto; flex-wrap:nowrap; }
+.gk-btns2 .pill-btn { white-space:nowrap; }
+@media (max-width:760px) { .gk-btns2 { flex:1 1 100%; margin-left:0; } .gk-btns2 .pill-btn { flex:1 1 0; min-width:0; padding-left:4px; padding-right:4px; font-size:0.8rem; overflow:hidden; text-overflow:ellipsis; } }
 .po-ls-btns { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0; }
 .po-ls-btns .btn { flex:1 1 200px; font-size:0.85rem; padding:8px; }
 .pl-seg { display:flex; background:#f3f4f6; border-radius:10px; padding:3px; margin:10px 0 4px; }
@@ -706,7 +709,7 @@ body.role-ql .hdr-ls { display:inline-block; }
 
 <header>
   <div class="header-top">
-    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-43</small></div>
+    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-44</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -798,9 +801,7 @@ body.role-ql .hdr-ls { display:inline-block; }
       <div id="gkTong" class="gk-tong"></div>
       <div class="gk-bar-row">
         <span class="gk-leg"><b style="color:#15803d;">■</b> Kho cân lại <b style="color:#f59e0b;">■</b> Đã bán <b style="color:#d1d5db;">■</b> Còn</span>
-        <span style="flex:1;"></span>
-        <button type="button" class="pill-btn" onclick="moLsXuat()">📜 Lịch sử xuất kho</button>
-        <button type="button" class="pill-btn" onclick="moBaoCaoCk()">⚖ Báo cáo cân kiểm</button>
+        <span class="gk-btns2"><button type="button" class="pill-btn" onclick="moLsXuat()">📜 Lịch sử xuất kho</button><button type="button" class="pill-btn" onclick="moBaoCaoCk()">⚖ Báo cáo cân kiểm</button></span>
       </div>
       <div class="gk-cua"><span id="gkCuaBar" class="gk-cua-bar"></span></div>
       <div class="gk-locby"><span>Xem theo:</span><div class="gx-seg" id="gkLocSeg"></div><button type="button" class="pill-btn" onclick="moBaoCaoTon()">📋 Báo cáo tồn</button></div>
