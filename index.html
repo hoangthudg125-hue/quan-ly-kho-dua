@@ -639,7 +639,7 @@ body.role-ql .hdr-ls { display:inline-block; }
 
 <header>
   <div class="header-top">
-    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-32</small></div>
+    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-33</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1770,6 +1770,7 @@ body.role-ql .hdr-ls { display:inline-block; }
   // Trang chính = thẻ kho theo phiếu; Nhập phiếu / Xuất bán mở dạng khung trượt lên
   function setGkSub(k) {
     if (!['nhap', 'xuat', 'kho', 'kiem'].includes(k)) k = 'kho';
+    if (k === 'kho') donDongTrong();
     document.querySelectorAll('#tab-guikho .gk-sheet').forEach(c => c.classList.toggle('open', c.dataset.sub === k));
     const bg = document.getElementById('gkSheetBg'); if (bg) bg.classList.toggle('open', k !== 'kho');
     document.body.classList.toggle('gk-sheet-on', k !== 'kho');
@@ -1879,6 +1880,7 @@ body.role-ql .hdr-ls { display:inline-block; }
   function gkMoiPhieu() {
     if (gkEditId) { gkEditId = ''; gkLines = []; ['gkTaiXe', 'gkVuon', 'gkGhiChu'].forEach(id => document.getElementById(id).value = ''); document.getElementById('gkNgay').value = todayStr(); renderGuiKhoForm(); }
     document.getElementById('gkFormTitle').textContent = 'Phiếu nhập mới';
+    renderGuiKhoForm();
     setGkSub('nhap');
   }
   // ===== XUẤT BÁN HÀNG GỬI KHO CHO KHÁCH =====
@@ -2051,9 +2053,19 @@ body.role-ql .hdr-ls { display:inline-block; }
     setGkSub('xuat');
     setTimeout(() => document.getElementById('gxKhach').focus(), 250);
   }
+  // Dòng chưa gõ gì (chưa có số ký, số thùng, số cân, xuống loại)
+  function gxTrong(l) { return !(parseFloat(l.ky) > 0) && !(parseInt(l.thung) > 0) && !(l.can || []).some(x => x !== '' && x != null) && !String(l.dat || '').trim() && !String(l.ghi_chu || '').trim(); }
+  function gkTrong(l) { return !(parseFloat(l.ky) > 0) && !(parseInt(l.thung) > 0); }
+  // Dọn các dòng trống còn sót lại khi đóng / mở lại phiếu (tránh mỗi lần mở lại thêm 1 hàng)
+  function donDongTrong() {
+    gxLines = gxLines.filter(l => !gxTrong(l));
+    if (!gkEditId) gkLines = gkLines.filter(l => !gkTrong(l));
+  }
   function gxBanTu(id) {
-    const empty = gxLines.find(l => !l.gk_line && !l.ky);
-    if (empty) empty.gk_line = id; else gxLines.push(newGxLine(id));
+    // Bỏ các hàng trống còn sót từ lần mở trước, chỉ giữ hàng đã gõ số
+    gxLines = gxLines.filter(l => !gxTrong(l));
+    // Hàng này đã có trong phiếu đang làm thì không thêm nữa
+    if (!gxLines.some(l => l.gk_line === id)) gxLines.push(newGxLine(id));
     // Hàng Kho BN trả Anfarm: khách nhận là Anfarm
     const f0 = gkFindLine(id);
     if (f0 && f0.ph.noi_bo && f0.ph.loai_nb === 'tra' && !document.getElementById('gxKhach').value.trim()) document.getElementById('gxKhach').value = 'Anfarm';
