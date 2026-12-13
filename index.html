@@ -521,6 +521,27 @@ body.role-ql .hdr-ls { display:inline-block; }
 .ck-kq b { font-size:1.1rem; }
 .ck-kq .am b { color:#b91c1c; } .ck-kq .duong b { color:#166534; }
 .role-kho #ckXoaBtn { display:none !important; }
+.m-hide { }
+@media (max-width:760px) {
+  .m-hide { display:none; }
+  .gk-cards { grid-template-columns:repeat(2, minmax(0,1fr)) !important; gap:8px; }
+  .gk-card { padding:9px 10px; border-radius:12px; }
+  .gk-c1 { flex-direction:column; align-items:stretch; gap:4px; }
+  .gk-c1 b { font-size:0.82rem; line-height:1.2; }
+  .gk-c1 .gk-kh-sel { max-width:none; width:100%; font-size:0.72rem; padding:2px 4px; }
+  .gk-c2 { font-size:0.7rem; line-height:1.3; }
+  .gk-c3 { font-size:0.7rem; margin-top:2px; }
+  .gk-con { font-size:1.3rem; }
+  .gk-pbar { height:6px; margin-top:4px; }
+  .gk-act { gap:4px; margin-top:8px; }
+  .gk-act > .btn { padding:7px 2px; font-size:0.75rem; white-space:nowrap; }
+  .gk-more summary { padding:6px 8px; }
+  .gk-more > div { min-width:180px; }
+  .gk-card .ck-btn { margin-top:6px; padding:5px 6px; font-size:0.72rem; text-align:center; }
+  .gk-tong { gap:6px; }
+  .gk-tile { flex:1 1 40%; padding:8px 10px; }
+  .gk-tile div { font-size:0.62rem; }
+}
 .po-del:hover { background:#fdecea; }
 </style>
 </head>
@@ -528,7 +549,7 @@ body.role-ql .hdr-ls { display:inline-block; }
 
 <header>
   <div class="header-top">
-    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-18</small></div>
+    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-19</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1975,13 +1996,13 @@ body.role-ql .hdr-ls { display:inline-block; }
         <div class="gk-c1"><b>${ph.noi_bo ? escHtml(ph.tai_xe) : 'TX ' + escHtml(ph.tai_xe)} · ${d}</b>
           <select class="gk-kh-sel" title="Phiếu này cho khách nào" onchange="gkDoiKhach('${ph.id}', this.value)"><option value="">Lưu kho</option>${kl.map(k => `<option value="${escHtml(k)}" ${k === (ph.kh || '') ? 'selected' : ''}>cho ${escHtml(khTen(k))}</option>`).join('')}</select></div>
         <div class="gk-c2">${ph.vuon ? escHtml(ph.vuon) + ' · ' : ''}${escHtml(l.loai_dua)} L${escHtml(l.hang)}${l.thung ? ' · ' + l.thung + ' thùng' : ''}${ph.ghi_chu ? ' · ' + escHtml(ph.ghi_chu) : ''}</div>
-        <div class="gk-c3"><span class="gk-con">${fmtNum(con)}</span> <span>kg còn / ${fmtNum(ky)} phiếu</span></div>
+        <div class="gk-c3"><span class="gk-con">${fmtNum(con)}</span> <span>kg còn / ${fmtNum(ky)}<span class="m-hide"> phiếu</span></span></div>
         <div class="gk-pbar"><i style="width:${pc(c0.ky)};background:#15803d;"></i><i style="width:${pc(b.ky)};background:#f59e0b;"></i></div>
         <div class="gk-c2" style="margin-top:4px;">Kho cân lại <b>${fmtNum(c0.ky)}</b> · Đã bán <b>${fmtNum(b.ky)}</b> ${chTxt}</div>
         ${ph.noi_bo ? '' : ckDongThe(ph)}
         <div class="gk-act">${l.xong
           ? `<button type="button" class="btn btn-outline" onclick="gkSetXong('${l.id}', false)">Mở lại</button>`
-          : `<button type="button" class="btn btn-outline" onclick="gkCanNhap('${l.id}')">△ Cân nhập</button><button type="button" class="btn gk-ban" onclick="gxBanTu('${l.id}')">↑ Bán</button>`}
+          : `<button type="button" class="btn btn-outline" onclick="gkCanNhap('${l.id}')">△ Cân<span class="m-hide"> nhập</span></button><button type="button" class="btn gk-ban" onclick="gxBanTu('${l.id}')">↑ Bán</button>`}
           <details class="gk-more"><summary>⋯</summary><div>
             ${l.xong ? '' : `<button type="button" onclick="gkSetXong('${l.id}', true)">✓ Đã lấy hết (chốt chênh lệch)</button>`}
             ${ra <= 0 ? `<button type="button" style="color:#c0392b;" onclick="gkXoaDong('${l.id}')">✕ Xoá dòng này</button>` : ''}
@@ -2632,9 +2653,9 @@ body.role-ql .hdr-ls { display:inline-block; }
   function phKy(ph) { return r1((ph.dong || []).reduce((a, l) => a + Number(l.ky || 0), 0)); }
   function ckDongThe(ph) {
     const ck = ph.can_kiem;
-    if (!ck) return `<button type="button" class="ck-btn" onclick="moCanKiem('${ph.id}')">⚖ Cân kiểm xe <small>(báo cáo)</small></button>`;
+    if (!ck) return `<button type="button" class="ck-btn" onclick="moCanKiem('${ph.id}')">⚖ Cân kiểm<span class="m-hide"> xe <small>(báo cáo)</small></span></button>`;
     const ch = r1(ck.ky - phKy(ph));
-    return `<button type="button" class="ck-btn done" onclick="moCanKiem('${ph.id}')">⚖ Cân kiểm cả xe: <b>${fmtNum(ck.ky)}</b> / phiếu ${fmtNum(phKy(ph))} · <b style="color:${ch < -0.05 ? '#b91c1c' : '#166534'};">${ch >= 0 ? '+' : ''}${fmtNum(ch)} kg</b></button>`;
+    return `<button type="button" class="ck-btn done" onclick="moCanKiem('${ph.id}')">⚖ <span class="m-hide">Cân kiểm cả xe: </span><b>${fmtNum(ck.ky)}</b><span class="m-hide"> / phiếu ${fmtNum(phKy(ph))}</span> · <b style="color:${ch < -0.05 ? '#b91c1c' : '#166534'};">${ch >= 0 ? '+' : ''}${fmtNum(ch)} kg</b></button>`;
   }
   function moCanKiem(phId) {
     const ph = state.guiKho.find(x => x.id === phId); if (!ph) return;
