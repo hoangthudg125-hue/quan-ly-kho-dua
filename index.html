@@ -506,6 +506,21 @@ body.role-ql .hdr-ls { display:inline-block; }
 .rt-t { background:#111827; color:#fff; font-size:0.82rem; padding:9px 12px; border-radius:10px; box-shadow:0 6px 18px rgba(0,0,0,.25); animation:rtIn .25s ease; }
 @keyframes rtIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
 @media (max-width:760px) { #rtToast { bottom:calc(76px + env(safe-area-inset-bottom)); left:14px; right:14px; max-width:none; } }
+.ck-btn { display:block; width:100%; margin-top:8px; text-align:left; border:1px dashed #93c5fd; background:#eff6ff; color:#1e3a8a; border-radius:8px; padding:6px 10px; font:inherit; font-size:0.8rem; cursor:pointer; }
+.ck-btn.done { border-style:solid; background:#f8fafc; color:#334155; border-color:#cbd5e1; }
+.ck-vo { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+.ck-vo label { margin:0; font-size:0.8rem; } .ck-vo input { width:90px; }
+.ck-mhead { display:grid !important; grid-template-columns:28px repeat(2,minmax(0,1fr)) minmax(0,.7fr) minmax(0,1fr) 28px; gap:6px; font-size:0.68rem; font-weight:800; color:#6b7280; }
+.ck-row { display:grid; grid-template-columns:28px repeat(2,minmax(0,1fr)) minmax(0,.7fr) minmax(0,1fr) 28px; gap:6px; align-items:center; margin-top:6px; }
+.ck-row input { width:100%; min-width:0; box-sizing:border-box; }
+.ck-net { text-align:right; font-weight:900; color:var(--green-dark); }
+.ck-x { border:1px solid #e3b4b4; background:#fff; color:#c0392b; border-radius:8px; height:32px; cursor:pointer; }
+.ck-kq { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-top:12px; }
+.ck-kq > div { background:#f9fafb; border-radius:10px; padding:8px; text-align:center; }
+.ck-kq small { display:block; font-size:0.65rem; font-weight:800; color:#6b7280; }
+.ck-kq b { font-size:1.1rem; }
+.ck-kq .am b { color:#b91c1c; } .ck-kq .duong b { color:#166534; }
+.role-kho #ckXoaBtn { display:none !important; }
 .po-del:hover { background:#fdecea; }
 </style>
 </head>
@@ -513,7 +528,7 @@ body.role-ql .hdr-ls { display:inline-block; }
 
 <header>
   <div class="header-top">
-    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-17</small></div>
+    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-18</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -547,6 +562,16 @@ body.role-ql .hdr-ls { display:inline-block; }
   <!-- TAB: HÀNG TÀI XẾ GỬI KHO -->
   <div id="tab-guikho" class="tab-panel active">
     <div class="gk-sheet-bg" id="gkSheetBg" onclick="setGkSub('kho')"></div>
+    <div class="card gk-sub gk-sheet" data-sub="kiem">
+      <div class="gk-h"><span>⚖ Cân kiểm xe <small>(chỉ để báo cáo — không cộng vào hàng nhập làm PO)</small></span><button type="button" class="gk-close" onclick="setGkSub('kho')" aria-label="Đóng">✕</button></div>
+      <div id="ckHead" class="nh-src on" style="margin:8px 0;"></div>
+      <div class="ck-vo"><label for="ckVo">Vỏ thùng (kg)</label><input type="number" step="0.01" inputmode="decimal" id="ckVo" value="0.9" oninput="ckTinh()" /></div>
+      <div class="nh-mhead ck-mhead"><span>#</span><span>CÂN TỔNG</span><span>XÁC PALLET</span><span>THÙNG</span><span>KÝ THỰC</span><span></span></div>
+      <div id="ckRows"></div>
+      <button type="button" class="btn btn-outline" style="margin-top:8px;" onclick="ckThemPallet()">＋ Thêm pallet</button>
+      <div id="ckKq" class="ck-kq"></div>
+      <div class="gk-foot"><button type="button" class="btn" style="background:#fee2e2;color:#991b1b;display:none;" id="ckXoaBtn" onclick="ckXoa()">Xoá cân kiểm</button><span style="flex:1;"></span><button type="button" class="btn btn-green ck-save" onclick="ckLuu()">💾 Lưu cân kiểm</button></div>
+    </div>
 
     <div class="card gk-sub gk-sheet gk-form" data-sub="nhap">
       <div class="gk-h"><span>Phiếu nhập mới <small>(gõ lại từ phiếu tài xế Anfarm)</small></span><button type="button" class="gk-close" onclick="setGkSub('kho')" aria-label="Đóng">✕</button></div>
@@ -600,6 +625,7 @@ body.role-ql .hdr-ls { display:inline-block; }
         <span style="flex:1;"></span>
         <span class="pill-group"><button type="button" id="gkFilterOpen" class="pill-btn active-grade" onclick="setGkFilter('open')">Còn hàng</button><button type="button" id="gkFilterAll" class="pill-btn" onclick="setGkFilter('all')">Tất cả</button></span>
         <button type="button" class="pill-btn" onclick="setGkSub('xuat')">↑ Phiếu xuất</button>
+        <button type="button" class="pill-btn" onclick="moBaoCaoCk()">⚖ Báo cáo cân kiểm</button>
       </div>
       <div id="gkList" class="gk-cards"></div>
       <div style="font-size:0.78rem;color:var(--muted);margin:8px 2px 90px;">Bấm <b>Cân nhập</b> trên thẻ để sang tab Cân Nhập Kho, nguồn hàng chọn sẵn. Lấy hết hàng thì bấm <b>⋯ → Đã lấy hết</b> để chốt chênh lệch = ký cân lại + bán − ký phiếu.</div>
@@ -1591,7 +1617,7 @@ body.role-ql .hdr-ls { display:inline-block; }
   }
   // Trang chính = thẻ kho theo phiếu; Nhập phiếu / Xuất bán mở dạng khung trượt lên
   function setGkSub(k) {
-    if (!['nhap', 'xuat', 'kho'].includes(k)) k = 'kho';
+    if (!['nhap', 'xuat', 'kho', 'kiem'].includes(k)) k = 'kho';
     document.querySelectorAll('#tab-guikho .gk-sheet').forEach(c => c.classList.toggle('open', c.dataset.sub === k));
     const bg = document.getElementById('gkSheetBg'); if (bg) bg.classList.toggle('open', k !== 'kho');
     document.body.classList.toggle('gk-sheet-on', k !== 'kho');
@@ -1952,6 +1978,7 @@ body.role-ql .hdr-ls { display:inline-block; }
         <div class="gk-c3"><span class="gk-con">${fmtNum(con)}</span> <span>kg còn / ${fmtNum(ky)} phiếu</span></div>
         <div class="gk-pbar"><i style="width:${pc(c0.ky)};background:#15803d;"></i><i style="width:${pc(b.ky)};background:#f59e0b;"></i></div>
         <div class="gk-c2" style="margin-top:4px;">Kho cân lại <b>${fmtNum(c0.ky)}</b> · Đã bán <b>${fmtNum(b.ky)}</b> ${chTxt}</div>
+        ${ph.noi_bo ? '' : ckDongThe(ph)}
         <div class="gk-act">${l.xong
           ? `<button type="button" class="btn btn-outline" onclick="gkSetXong('${l.id}', false)">Mở lại</button>`
           : `<button type="button" class="btn btn-outline" onclick="gkCanNhap('${l.id}')">△ Cân nhập</button><button type="button" class="btn gk-ban" onclick="gxBanTu('${l.id}')">↑ Bán</button>`}
@@ -2598,6 +2625,135 @@ body.role-ql .hdr-ls { display:inline-block; }
   function r1(x) { return Math.round((Number(x) + 1e-9) * 10) / 10; }
   function poMinMax(slpo) { const t = state.poTol / 100; return { mn: r1(slpo * (1 - t)), mx: r1(slpo * (1 + t)) }; }
 
+
+
+  // ===================== CÂN KIỂM XE (chỉ báo cáo, không cộng vào hàng nhập PO) =====================
+  let ckPhId = '', ckPallets = [];
+  function phKy(ph) { return r1((ph.dong || []).reduce((a, l) => a + Number(l.ky || 0), 0)); }
+  function ckDongThe(ph) {
+    const ck = ph.can_kiem;
+    if (!ck) return `<button type="button" class="ck-btn" onclick="moCanKiem('${ph.id}')">⚖ Cân kiểm xe <small>(báo cáo)</small></button>`;
+    const ch = r1(ck.ky - phKy(ph));
+    return `<button type="button" class="ck-btn done" onclick="moCanKiem('${ph.id}')">⚖ Cân kiểm cả xe: <b>${fmtNum(ck.ky)}</b> / phiếu ${fmtNum(phKy(ph))} · <b style="color:${ch < -0.05 ? '#b91c1c' : '#166534'};">${ch >= 0 ? '+' : ''}${fmtNum(ch)} kg</b></button>`;
+  }
+  function moCanKiem(phId) {
+    const ph = state.guiKho.find(x => x.id === phId); if (!ph) return;
+    ckPhId = phId;
+    const ck = ph.can_kiem;
+    document.getElementById('ckVo').value = ck ? ck.vo : (document.getElementById('nhapKyVoThung').value || 0.9);
+    ckPallets = ck && ck.pallets && ck.pallets.length ? ck.pallets.map(x => ({ ...x })) : [{ can_tong: '', can_pallet: '', so_thung: '' }];
+    document.getElementById('ckXoaBtn').style.display = ck ? '' : 'none';
+    const d = (ph.ngay || '').slice(8, 10) + '/' + (ph.ngay || '').slice(5, 7);
+    document.getElementById('ckHead').innerHTML = `<div class="nh-src-t">TX ${escHtml(ph.tai_xe)} · ${d}${ph.vuon ? ' <small>' + escHtml(ph.vuon) + '</small>' : ''}</div>
+      <div class="nh-src-s">${(ph.dong || []).map(l => `${escHtml(String(l.loai_dua).replace(/^dưa (lưới )?/i, ''))} L${escHtml(l.hang)}: ${fmtNum(l.ky)}`).join(' · ')} — <b>phiếu ${fmtNum(phKy(ph))} kg</b>${ck ? ` · cân kiểm lúc ${escHtml(ck.gio || '')} bởi ${escHtml(ck.u || '')}` : ''}</div>`;
+    ckRender();
+    setGkSub('kiem');
+  }
+  function ckRender() {
+    document.getElementById('ckRows').innerHTML = ckPallets.map((p, i) => `<div class="ck-row">
+      <b>#${i + 1}</b>
+      <input type="number" step="0.1" inputmode="decimal" value="${p.can_tong}" placeholder="0" oninput="ckPallets[${i}].can_tong=this.value;ckTinh()" />
+      <input type="number" step="0.1" inputmode="decimal" value="${p.can_pallet}" placeholder="0" oninput="ckPallets[${i}].can_pallet=this.value;ckTinh()" />
+      <input type="number" inputmode="numeric" value="${p.so_thung}" placeholder="0" oninput="ckPallets[${i}].so_thung=this.value;ckTinh()" onkeydown="if(event.key==='Enter'){event.preventDefault();ckThemPallet();}" />
+      <span class="ck-net" id="ckNet_${i}">0,0</span>
+      ${ckPallets.length > 1 ? `<button type="button" class="ck-x" onclick="ckPallets.splice(${i},1);ckRender()">✕</button>` : '<span></span>'}</div>`).join('');
+    ckTinh();
+  }
+  function ckThemPallet() { ckPallets.push({ can_tong: '', can_pallet: ckPallets.length ? ckPallets[ckPallets.length - 1].can_pallet : '', so_thung: '' }); ckRender(); const r = document.querySelectorAll('#ckRows .ck-row'); const el = r[r.length - 1]; if (el) el.querySelector('input').focus(); }
+  function ckTinh() {
+    const vo = parseFloat(document.getElementById('ckVo').value) || 0;
+    let tong = 0, thung = 0, n = 0;
+    ckPallets.forEach((p, i) => {
+      const g = parseFloat(p.can_tong) || 0, net = Math.max(0, g - (parseFloat(p.can_pallet) || 0) - (parseInt(p.so_thung) || 0) * vo);
+      if (g > 0) { n++; tong += net; thung += parseInt(p.so_thung) || 0; }
+      const el = document.getElementById('ckNet_' + i); if (el) el.textContent = fmtNum(net);
+    });
+    tong = r1(tong);
+    const ph = state.guiKho.find(x => x.id === ckPhId);
+    const pk = ph ? phKy(ph) : 0, ch = r1(tong - pk);
+    document.getElementById('ckKq').innerHTML = `<div><small>KHO CÂN KIỂM</small><b>${fmtNum(tong)}</b></div><div><small>PHIẾU TÀI XẾ</small><b>${fmtNum(pk)}</b></div><div class="${ch < -0.05 ? 'am' : 'duong'}"><small>CHÊNH</small><b>${ch >= 0 ? '+' : ''}${fmtNum(ch)}</b><small>${pk > 0 ? (ch / pk * 100).toFixed(2).replace('.', ',') + '%' : ''}</small></div><div><small>${n} PALLET · ${thung} THÙNG</small></div>`;
+    return { tong, thung, n };
+  }
+  async function ckLuu() {
+    const kq = ckTinh();
+    if (!kq.n) return showMsg('Nhập cân tổng ít nhất 1 pallet', true);
+    const vo = parseFloat(document.getElementById('ckVo').value) || 0;
+    const pallets = ckPallets.filter(p => (parseFloat(p.can_tong) || 0) > 0).map(p => ({ can_tong: parseFloat(p.can_tong) || 0, can_pallet: parseFloat(p.can_pallet) || 0, so_thung: parseInt(p.so_thung) || 0 }));
+    let ph0 = null;
+    try {
+      const list = await fetchGuiKhoLatest();
+      const ph = list.find(x => x.id === ckPhId); if (!ph) return showMsg('Không tìm thấy phiếu', true);
+      ph.can_kiem = { ky: kq.tong, thung: kq.thung, vo, pallets, gio: new Date().toTimeString().slice(0, 5), ngay: todayStr(), u: state.user ? state.user.ten : '' };
+      await writeGuiKho(list); ph0 = ph;
+    } catch (e) { return showMsg('Lỗi lưu: ' + (e.message || ''), true); }
+    setGkSub('kho'); renderGuiKhoList();
+    const ch = r1(kq.tong - phKy(ph0));
+    showMsg(`Đã cân kiểm xe TX ${ph0.tai_xe}: kho cân ${fmtNum(kq.tong)} kg / phiếu ${fmtNum(phKy(ph0))} kg · chênh ${ch >= 0 ? '+' : ''}${fmtNum(ch)} kg`);
+  }
+  async function ckXoa() {
+    if (!chiQuanLy()) return;
+    if (!confirm('Xoá kết quả cân kiểm của xe này?')) return;
+    let tx = '';
+    try {
+      const list = await fetchGuiKhoLatest();
+      const ph = list.find(x => x.id === ckPhId); if (!ph) return;
+      delete ph.can_kiem; tx = ph.tai_xe; await writeGuiKho(list);
+    } catch (e) { return showMsg('Lỗi: ' + (e.message || ''), true); }
+    setGkSub('kho'); renderGuiKhoList();
+    showMsg(`Đã xoá cân kiểm xe TX ${tx}`);
+  }
+  // ----- Báo cáo -----
+  function moBaoCaoCk() {
+    const t = document.getElementById('ckTu'), d = document.getElementById('ckDen');
+    if (!t.value) { const x = new Date(); x.setDate(1); t.value = `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-01`; }
+    if (!d.value) d.value = todayStr();
+    const txs = [...new Set(state.guiKho.filter(p => !p.noi_bo).map(p => p.tai_xe))].sort();
+    const sel = document.getElementById('ckTx'), cur = sel.value;
+    sel.innerHTML = '<option value="">Tất cả</option>' + txs.map(t2 => `<option ${t2 === cur ? 'selected' : ''}>${escHtml(t2)}</option>`).join('');
+    renderBaoCaoCk();
+    document.getElementById('ckOv').classList.add('open');
+  }
+  function ckDuLieu() {
+    const tu = document.getElementById('ckTu').value || '0000', den = document.getElementById('ckDen').value || '9999', tx = document.getElementById('ckTx').value;
+    return state.guiKho.filter(p => !p.noi_bo && String(p.ngay || '') >= tu && String(p.ngay || '') <= den && (!tx || p.tai_xe === tx))
+      .sort((a, b) => String(a.ngay).localeCompare(String(b.ngay)))
+      .map(p => ({ ngay: p.ngay, tx: p.tai_xe, vuon: p.vuon || '', hang: (p.dong || []).map(l => `${String(l.loai_dua).replace(/^dưa (lưới )?/i, '')} L${l.hang}`).join(', '), phieu: phKy(p), kiem: p.can_kiem ? p.can_kiem.ky : null, nguoi: p.can_kiem ? p.can_kiem.u : '' }));
+  }
+  function renderBaoCaoCk() {
+    const rows = ckDuLieu(), box = document.getElementById('ckBc');
+    if (!rows.length) { box.innerHTML = '<div class="pallet-row">Không có phiếu tài xế trong khoảng ngày này.</div>'; return; }
+    const da = rows.filter(r => r.kiem !== null);
+    const byTx = {};
+    da.forEach(r => { const t = byTx[r.tx] = byTx[r.tx] || { n: 0, phieu: 0, kiem: 0 }; t.n++; t.phieu += r.phieu; t.kiem += r.kiem; });
+    const chs = (a, b) => { const c = r1(a - b); return `<b style="color:${c < -0.05 ? '#b91c1c' : '#166534'};">${c >= 0 ? '+' : ''}${fmtNum(c)}</b>`; };
+    const tP = r1(da.reduce((a, r) => a + r.phieu, 0)), tK = r1(da.reduce((a, r) => a + r.kiem, 0));
+    box.innerHTML = `<div id="ckBcIn" style="padding:6px;background:#fff;">
+      <div style="font-weight:800;margin:4px 0 6px;">Từ ${escHtml(document.getElementById('ckTu').value.split('-').reverse().join('/'))} đến ${escHtml(document.getElementById('ckDen').value.split('-').reverse().join('/'))} · ${da.length}/${rows.length} xe đã cân kiểm</div>
+      <table class="sc-table"><thead><tr><th>Tài xế</th><th class="num">Số xe</th><th class="num">Phiếu</th><th class="num">Kho cân</th><th class="num">Chênh</th><th class="num">%</th></tr></thead><tbody>
+      ${Object.keys(byTx).sort().map(t => { const x = byTx[t]; return `<tr><td><b>${escHtml(t)}</b></td><td class="num">${x.n}</td><td class="num">${fmtNum(x.phieu)}</td><td class="num">${fmtNum(x.kiem)}</td><td class="num">${chs(x.kiem, x.phieu)}</td><td class="num">${x.phieu ? ((x.kiem - x.phieu) / x.phieu * 100).toFixed(2).replace('.', ',') : ''}</td></tr>`; }).join('')}
+      <tr style="background:#f0fdf4;"><td><b>TỔNG</b></td><td class="num"><b>${da.length}</b></td><td class="num"><b>${fmtNum(tP)}</b></td><td class="num"><b>${fmtNum(tK)}</b></td><td class="num">${chs(tK, tP)}</td><td class="num">${tP ? ((tK - tP) / tP * 100).toFixed(2).replace('.', ',') : ''}</td></tr></tbody></table>
+      <div style="font-weight:800;margin:12px 0 6px;">Chi tiết từng xe</div>
+      <table class="sc-table"><thead><tr><th>Ngày</th><th>Tài xế</th><th>Hàng</th><th class="num">Phiếu</th><th class="num">Kho cân</th><th class="num">Chênh</th></tr></thead><tbody>
+      ${rows.map(r => `<tr><td>${escHtml(String(r.ngay || '').slice(8, 10) + '/' + String(r.ngay || '').slice(5, 7))}</td><td>${escHtml(r.tx)}${r.vuon ? '<br><small style="color:var(--muted);">' + escHtml(r.vuon) + '</small>' : ''}</td><td><small>${escHtml(r.hang)}</small></td><td class="num">${fmtNum(r.phieu)}</td><td class="num">${r.kiem === null ? '<small style="color:#9ca3af;">chưa cân</small>' : fmtNum(r.kiem)}</td><td class="num">${r.kiem === null ? '' : chs(r.kiem, r.phieu)}</td></tr>`).join('')}
+      </tbody></table></div>`;
+  }
+  async function ckTaiAnh() {
+    try {
+      await napHtml2Canvas();
+      const el = document.getElementById('ckBcIn'); if (!el) return;
+      const cv = await window.html2canvas(el, { backgroundColor: '#ffffff', scale: 2 });
+      const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+      const ten = `Bao cao can kiem ${todayStr()}.png`, file = new File([blob], ten, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: ten }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = ten; document.body.appendChild(a); a.click(); a.remove();
+    } catch (e) { showMsg('Không tạo được ảnh: ' + (e.message || ''), true); }
+  }
+  function ckTaiExcel() {
+    if (!window.XLSX || !XLSX.utils) return showMsg('Chưa tải được công cụ Excel, thử lại sau', true);
+    const rows = ckDuLieu().map(r => ({ 'Ngày': r.ngay, 'Tài xế': r.tx, 'Nhà vườn': r.vuon, 'Hàng': r.hang, 'Ký phiếu': r.phieu, 'Kho cân kiểm': r.kiem === null ? '' : r.kiem, 'Chênh (kg)': r.kiem === null ? '' : r1(r.kiem - r.phieu), 'Người cân': r.nguoi }));
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Can_Kiem');
+    XLSX.writeFile(wb, `Bao_Cao_Can_Kiem_${todayStr()}.xlsx`);
+  }
 
   // ===================== REALTIME: máy này làm gì, máy khác thấy ngay =====================
   // Dùng kênh phát sóng của Supabase (không cần cài đặt thêm trên Supabase). Mỗi khi 1 máy báo "Đã ..." → các máy khác tải lại số liệu.
@@ -4271,6 +4427,18 @@ body.role-ql .hdr-ls { display:inline-block; }
     <button type="button" class="btn btn-outline btn-block" onclick="doiMatKhauCuaToi()">🔑 Đổi mật khẩu</button>
     <button type="button" class="btn btn-block" style="margin-top:8px;background:#fee2e2;color:#991b1b;" onclick="dangXuat()">Đăng xuất</button>
     <button type="button" class="btn btn-block" style="margin-top:8px;background:#f3f4f6;" onclick="document.getElementById('userMenu').classList.remove('open')">Đóng</button>
+  </div>
+</div>
+<div id="ckOv" class="ov" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="ov-box ls-box">
+    <div style="display:flex;align-items:center;gap:8px;"><h3 style="margin:0;flex:1;color:var(--green-dark);">⚖ Báo cáo cân kiểm hàng tài xế</h3><button type="button" class="gk-close" onclick="document.getElementById('ckOv').classList.remove('open')" aria-label="Đóng">✕</button></div>
+    <div class="ls-filter">
+      <div><label for="ckTu">Từ ngày</label><input type="date" id="ckTu" onchange="renderBaoCaoCk()" /></div>
+      <div><label for="ckDen">Đến ngày</label><input type="date" id="ckDen" onchange="renderBaoCaoCk()" /></div>
+      <div><label for="ckTx">Tài xế</label><select id="ckTx" onchange="renderBaoCaoCk()"></select></div>
+      <div style="display:flex;gap:6px;align-items:flex-end;"><button type="button" class="btn btn-outline" style="flex:1;" onclick="ckTaiAnh()">📷 Ảnh</button><button type="button" class="btn btn-outline" style="flex:1;" onclick="ckTaiExcel()">⬇ Excel</button></div>
+    </div>
+    <div id="ckBc" class="ls-list" style="background:#fff;"></div>
   </div>
 </div>
 <div id="lsOv" class="ov" onclick="if(event.target===this)dongLichSu()">
