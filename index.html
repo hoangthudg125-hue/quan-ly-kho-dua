@@ -349,7 +349,7 @@
 .gk-more > div button { text-align:left; border:0; background:none; padding:9px 10px; font:inherit; font-size:0.85rem; cursor:pointer; border-radius:6px; }
 .gk-more > div button:hover { background:#f3f4f6; }
 .gk-fab { position:fixed; right:18px; bottom:22px; z-index:45; border:0; border-radius:28px; padding:13px 18px; background:#15803d; color:#fff; font:inherit; font-weight:800; box-shadow:0 6px 16px rgba(0,0,0,.25); cursor:pointer; }
-.gk-sheet { display:none; position:fixed; left:50%; transform:translateX(-50%); bottom:0; width:min(760px, 100%); max-height:88vh; overflow:auto; z-index:90; margin:0 !important; border-radius:16px 16px 0 0 !important; box-sizing:border-box; }
+.gk-sheet { display:none; position:fixed; left:50%; transform:translateX(-50%); top:10px; width:min(760px, calc(100% - 12px)); max-height:calc(100dvh - 20px); overflow:auto; z-index:90; margin:0 !important; border-radius:16px !important; box-sizing:border-box; overscroll-behavior:contain; }
 .gk-sheet.open { display:block; }
 .gk-sheet-bg { display:none; position:fixed; inset:0; background:rgba(17,24,39,.45); z-index:85; }
 .gk-sheet-bg.open { display:block; }
@@ -360,7 +360,7 @@ body.gk-sheet-on { overflow:hidden; }
   .gk-fab { bottom:calc(78px + env(safe-area-inset-bottom)); right:14px; }
   .gk-cards { grid-template-columns:1fr; }
   .gk-tile b { font-size:1.15rem; }
-  .gk-sheet { max-height:92vh; padding-bottom:calc(16px + env(safe-area-inset-bottom)) !important; }
+  .gk-sheet { top:calc(6px + env(safe-area-inset-top)); max-height:calc(100dvh - 12px - env(safe-area-inset-top)); padding-bottom:16px !important; }
 }
 .kh-menu { position:relative; }
 .kh-menu summary { list-style:none; cursor:pointer; border:1px solid #d1d5db; background:#fff; border-radius:8px; padding:4px 12px; font-weight:800; }
@@ -588,6 +588,7 @@ body.role-ql .hdr-ls { display:inline-block; }
 .gls-r { display:flex; justify-content:space-between; gap:8px; font-size:0.82rem; padding:2px 0; }
 .gls-r span:first-child { text-transform:capitalize; }
 .ton-pre { white-space:pre-wrap; font-family:inherit; font-size:0.95rem; line-height:1.55; margin:0; padding:12px; background:#fff; color:#111827; }
+.ton-img { display:block; width:100%; height:auto; border-radius:10px; -webkit-touch-callout:default; }
 .po-del:hover { background:#fdecea; }
 </style>
 </head>
@@ -595,7 +596,7 @@ body.role-ql .hdr-ls { display:inline-block; }
 
 <header>
   <div class="header-top">
-    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-23</small></div>
+    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-24</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -641,7 +642,7 @@ body.role-ql .hdr-ls { display:inline-block; }
     </div>
 
     <div class="card gk-sub gk-sheet gk-form" data-sub="nhap">
-      <div class="gk-h"><span>Phiếu nhập mới <small>(gõ lại từ phiếu tài xế Anfarm)</small></span><button type="button" class="gk-close" onclick="setGkSub('kho')" aria-label="Đóng">✕</button></div>
+      <div class="gk-h"><span><span id="gkFormTitle">Phiếu nhập mới</span> <small>(gõ lại từ phiếu tài xế Anfarm)</small></span><button type="button" class="gk-close" onclick="setGkSub('kho')" aria-label="Đóng">✕</button></div>
       <div class="gk-hrow">
         <div class="gx-f"><label for="gkNgay">Ngày</label><input type="date" id="gkNgay" /></div>
         <div class="gx-f"><label for="gkTaiXe">Tài xế</label><input type="text" id="gkTaiXe" list="dbTaiXeList" autocomplete="off" placeholder="VD: Tiến" /></div>
@@ -696,7 +697,7 @@ body.role-ql .hdr-ls { display:inline-block; }
       <div id="gkList" class="gk-cards"></div>
       <datalist id="dbKhachList"></datalist><datalist id="dbTaiXeList"></datalist>
       <div style="font-size:0.78rem;color:var(--muted);margin:8px 2px 90px;">Bấm <b>Cân nhập</b> trên thẻ để sang tab Cân Nhập Kho, nguồn hàng chọn sẵn. Lấy hết hàng thì bấm <b>⋯ → Đã lấy hết</b> để chốt chênh lệch = ký cân lại + bán − ký phiếu.</div>
-      <button type="button" class="gk-fab" onclick="setGkSub('nhap')">＋ Phiếu nhập mới</button>
+      <button type="button" class="gk-fab" onclick="gkMoiPhieu()">＋ Phiếu nhập mới</button>
     </div>
   </div>
 
@@ -1752,20 +1753,58 @@ body.role-ql .hdr-ls { display:inline-block; }
     const vuon = document.getElementById('gkVuon').value.trim();
     const ghiChu = document.getElementById('gkGhiChu').value.trim();
     if (!taiXe) return showMsg('Nhập tên tài xế', true);
-    const id0 = Date.now().toString(36);
-    const dong = gkLines.filter(l => (parseFloat(l.ky) || 0) > 0).map((l, i) => ({
-      id: `${id0}_${i}`, loai_dua: l.loai_dua, hang: l.hang, thung: parseInt(l.thung) || 0, ky: r1(parseFloat(l.ky)), xong: false
+    const id0 = gkEditId || Date.now().toString(36);
+    let k0 = 0;
+    const dong = gkLines.filter(l => (parseFloat(l.ky) || 0) > 0).map(l => ({
+      id: l.id || `${id0}_${Date.now().toString(36)}${k0++}`, loai_dua: l.loai_dua, hang: l.hang, thung: parseInt(l.thung) || 0, ky: r1(parseFloat(l.ky)), xong: !!l.xong, ...(l.can_kiem ? { can_kiem: l.can_kiem } : {})
     }));
     if (!dong.length) return showMsg('Nhập tổng ký ít nhất 1 dòng', true);
+    const cho = (document.getElementById('gkCho') || {}).value || '';
+    let sua = false;
     try {
       const list = await fetchGuiKhoLatest();
-      list.unshift({ id: id0, ngay, tai_xe: taiXe, vuon, ghi_chu: ghiChu, kh: (document.getElementById('gkCho') || {}).value || '', dong, tao_luc: new Date().toISOString() });
+      if (gkEditId) {
+        const cu = list.find(x => x.id === gkEditId);
+        if (!cu) return showMsg('Phiếu này vừa bị xoá ở máy khác', true);
+        // Dòng đã có hàng lấy ra (cân nhập / bán) thì không được xoá, đổi loại/hạng hay giảm dưới số đã lấy
+        for (const l of (cu.dong || [])) {
+          const da = r1(gkCanLai(l.id).ky + gkBan(l.id).ky); if (da <= 0) continue;
+          const m = dong.find(x => x.id === l.id);
+          if (!m) return showMsg(`Dòng ${l.loai_dua} L${l.hang} đã lấy ra ${fmtNum(da)} kg — không xoá được`, true);
+          if (m.loai_dua !== l.loai_dua || String(m.hang) !== String(l.hang)) return showMsg(`Dòng ${l.loai_dua} L${l.hang} đã có hàng lấy ra — không đổi loại/hạng được`, true);
+          if (m.ky < da) return showMsg(`Dòng ${l.loai_dua} L${l.hang} đã lấy ra ${fmtNum(da)} kg — số ký không được nhỏ hơn`, true);
+        }
+        Object.assign(cu, { ngay, tai_xe: taiXe, vuon, ghi_chu: ghiChu, kh: cho, dong, sua_luc: new Date().toISOString() });
+        sua = true;
+      } else {
+        list.unshift({ id: id0, ngay, tai_xe: taiXe, vuon, ghi_chu: ghiChu, kh: cho, dong, tao_luc: new Date().toISOString() });
+      }
       await writeGuiKho(list);
     } catch (e) { return showMsg('Lỗi lưu phiếu nhập: ' + (e.message || ''), true); }
+    gkEditId = ''; document.getElementById('gkFormTitle').textContent = 'Phiếu nhập mới';
     gkLines = [];
     ['gkTaiXe', 'gkVuon', 'gkGhiChu'].forEach(id => document.getElementById(id).value = '');
     renderGuiKhoForm(); renderGuiKhoList(); renderNhuCauPO(); setGkSub('kho');
-    showMsg(`Đã lưu phiếu nhập của ${taiXe}: ${fmtNum(dong.reduce((a, l) => a + l.ky, 0))} kg`);
+    showMsg(`Đã ${sua ? 'sửa' : 'lưu'} phiếu nhập của ${taiXe} (ngày ${ngay.slice(8, 10)}/${ngay.slice(5, 7)}): ${fmtNum(dong.reduce((a, l) => a + l.ky, 0))} kg`);
+  }
+  let gkEditId = '';
+  function gkSuaPhieu(phId) {
+    const ph = state.guiKho.find(x => x.id === phId); if (!ph) return;
+    gkEditId = phId;
+    document.getElementById('gkFormTitle').textContent = '✎ Sửa phiếu';
+    document.getElementById('gkNgay').value = ph.ngay || todayStr();
+    document.getElementById('gkTaiXe').value = ph.tai_xe || '';
+    document.getElementById('gkVuon').value = ph.vuon || '';
+    document.getElementById('gkGhiChu').value = ph.ghi_chu || '';
+    gkLines = (ph.dong || []).map(l => ({ ...l, thung: l.thung || '', ky: l.ky }));
+    renderGuiKhoForm();
+    const cho = document.getElementById('gkCho'); if (cho) cho.value = ph.kh || '';
+    setGkSub('nhap');
+  }
+  function gkMoiPhieu() {
+    if (gkEditId) { gkEditId = ''; gkLines = []; ['gkTaiXe', 'gkVuon', 'gkGhiChu'].forEach(id => document.getElementById(id).value = ''); document.getElementById('gkNgay').value = todayStr(); renderGuiKhoForm(); }
+    document.getElementById('gkFormTitle').textContent = 'Phiếu nhập mới';
+    setGkSub('nhap');
   }
   // ===== XUẤT BÁN HÀNG GỬI KHO CHO KHÁCH =====
   function newGxLine(id) { return { gk_line: id || '', thung: '', ky: '', ghi_chu: '', canMode: false, auto: false, dat: '', can: [] }; }
@@ -1999,6 +2038,8 @@ body.role-ql .hdr-ls { display:inline-block; }
     pv.querySelector('.pv-hint').style.display = (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) ? '' : 'none';
     pv.dataset.ten = `Phieu ${String(px.khach || 'khach').replace(/[^\p{L}\p{N} _-]/gu, '').trim()} ${ngay.replace(/\//g, '-')}`;
     pv.classList.add('open');
+    document.getElementById('pvImgWrap').style.display = 'none';
+    pvTaoAnh();
   }
   // In phải bấm trực tiếp (iPhone chặn lệnh in tự động sau khi lưu)
   function pvPrint() {
@@ -2014,27 +2055,39 @@ body.role-ql .hdr-ls { display:inline-block; }
       document.head.appendChild(sc);
     });
   }
-  async function pvTaiAnh() {
-    const btn = document.getElementById('pvAnhBtn'), t0 = btn.textContent;
+  // Tạo sẵn ảnh phiếu ngay khi mở xem trước → bấm nút là chia sẻ liền (iPhone chặn chia sẻ nếu phải chờ)
+  let pvBlob = null;
+  async function pvTaoAnh() {
+    pvBlob = null;
+    const btn = document.getElementById('pvAnhBtn');
     btn.disabled = true; btn.textContent = '⏳ Đang tạo ảnh...';
     try {
       await napHtml2Canvas();
       const el = document.querySelector('#printPreview .pv-body');
       const canvas = await window.html2canvas(el, { backgroundColor: '#ffffff', scale: 2, useCORS: true, windowWidth: Math.max(el.scrollWidth, 700) });
-      const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
-      const ten = (document.getElementById('printPreview').dataset.ten || 'Phieu can hang') + '.png';
-      const file = new File([blob], ten, { type: 'image/png' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ files: [file], title: ten }); showMsg('Đã tạo ảnh phiếu: ' + ten); return; }
-        catch (e) { if (e && e.name === 'AbortError') return; }
-      }
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = ten;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      showMsg('Đã tải ảnh phiếu: ' + ten);
-    } catch (e) { showMsg('Không tạo được ảnh: ' + (e.message || ''), true); }
-    finally { btn.disabled = false; btn.textContent = t0; }
+      pvBlob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+      document.getElementById('pvImg').src = URL.createObjectURL(pvBlob);
+      document.getElementById('pvImgWrap').style.display = '';
+      btn.textContent = '📤 Gửi ảnh phiếu';
+    } catch (e) { btn.textContent = '📷 Thử tạo ảnh lại'; showMsg('Không tạo được ảnh: ' + (e.message || ''), true); }
+    finally { btn.disabled = false; }
+  }
+  function pvTaiAnh() {
+    if (!pvBlob) return pvTaoAnh();
+    const ten = (document.getElementById('printPreview').dataset.ten || 'Phieu can hang') + '.png';
+    const file = new File([pvBlob], ten, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: ten }).catch(e => { if (!e || e.name !== 'AbortError') pvTaiVe(); });
+      return;
+    }
+    pvTaiVe();
+  }
+  function pvTaiVe() {
+    if (!pvBlob) return;
+    const ten = (document.getElementById('printPreview').dataset.ten || 'Phieu can hang') + '.png';
+    const a = document.createElement('a'); a.href = URL.createObjectURL(pvBlob); a.download = ten;
+    document.body.appendChild(a); a.click(); a.remove();
+    showMsg('Đã tải ảnh phiếu: ' + ten);
   }
   function pvClose() { document.getElementById('printPreview').classList.remove('open'); }
 
@@ -2196,6 +2249,7 @@ body.role-ql .hdr-ls { display:inline-block; }
           ? `<button type="button" class="btn btn-outline" onclick="gkSetXong('${l.id}', false)">Mở lại</button>`
           : `<button type="button" class="btn btn-outline" onclick="gkCanNhap('${l.id}')">△ Cân<span class="m-hide"> nhập</span></button><button type="button" class="btn gk-ban" onclick="gxBanTu('${l.id}')">↑ Bán</button>`}
           <details class="gk-more"><summary>⋯</summary><div>
+            ${ph.noi_bo ? '' : `<button type="button" onclick="this.closest('details').open=false;gkSuaPhieu('${ph.id}')">✎ Sửa phiếu (ngày, tài xế, vườn, số ký…)</button>`}
             ${l.xong ? '' : `<button type="button" onclick="gkSetXong('${l.id}', true)">✓ Đã lấy hết (chốt chênh lệch)</button>`}
             ${ra <= 0 ? `<button type="button" style="color:#c0392b;" onclick="gkXoaDong('${l.id}')">✕ Xoá dòng này</button>` : ''}
             ${b.ky > 0 ? `<button type="button" onclick="setGkSub('xuat')">Xem phiếu xuất đã bán</button>` : ''}
@@ -3036,33 +3090,97 @@ body.role-ql .hdr-ls { display:inline-block; }
     t += `=================\nTổng: ${tt ? tt + 't · ' : ''}${fmtNum(r1(tk))}kg`;
     return t;
   }
+  // Vẽ báo cáo tồn thành ẢNH (canvas) — bảng có màu, gửi Zalo đẹp
+  function veBaoCaoTon() {
+    const ds = tonDuLieu(), kho = document.getElementById('tonKho').value.trim();
+    const W = 1080, P = 40, RH = 58, GH = 54;
+    const rows = []; ds.forEach(g => { rows.push({ g }); Object.values(g.dong).sort((a, b) => String(a.m).localeCompare(String(b.m)) || String(a.h).localeCompare(String(b.h))).forEach(x => rows.push({ x })); });
+    const tongMelon = {}; ds.forEach(g => Object.values(g.dong).forEach(x => { const t = tongMelon[x.m] = tongMelon[x.m] || { kg: 0, thung: 0 }; t.kg = r1(t.kg + x.kg); t.thung += x.thung; }));
+    const nM = Object.keys(tongMelon).length;
+    const H = 170 + (nM ? 120 : 0) + 64 + rows.reduce((a, r) => a + (r.g ? GH : RH), 0) + 120;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const c = cv.getContext('2d');
+    const F = (w, sz) => `${w} ${sz}px "Be Vietnam Pro", "Segoe UI", Roboto, Arial, sans-serif`;
+    const nd = x => x ? x.slice(8, 10) + '/' + x.slice(5, 7) + '/' + x.slice(0, 4) : '';
+    const ten = m => { const t = String(m).replace(/^dưa (lưới )?/i, ''); return t.charAt(0).toUpperCase() + t.slice(1); };
+    const fill = (col, x, y, w, h, r) => { c.fillStyle = col; c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r || 0) : c.rect(x, y, w, h); c.fill(); };
+    const txt = (t, x, y, f, col, al) => { c.font = f; c.fillStyle = col; c.textAlign = al || 'left'; c.textBaseline = 'middle'; c.fillText(t, x, y); };
+    c.fillStyle = '#f3f4f6'; c.fillRect(0, 0, W, H);
+    // header
+    const gr = c.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, '#14532d'); gr.addColorStop(1, '#15803d');
+    c.fillStyle = gr; c.fillRect(0, 0, W, 150);
+    txt('BÁO CÁO TỒN HÀNG ANFARM', P, 52, F(800, 42), '#fff');
+    txt(`${kho ? 'Kho ' + kho + ' · ' : ''}${tonBy === 'vuon' ? 'gom theo vườn' : 'gom theo lô ngày'}`, P, 104, F(500, 28), '#d1fae5');
+    txt('Ngày ' + nd(todayStr()), W - P, 52, F(700, 30), '#fde68a', 'right');
+    let y = 170;
+    // tổng theo loại dưa
+    if (nM) {
+      const cw = (W - P * 2 - (nM - 1) * 16) / nM;
+      Object.entries(tongMelon).forEach(([m, t], i) => {
+        const x = P + i * (cw + 16), col = melonIndex(m) % 2 ? '#ca8a04' : '#ea580c';
+        fill('#fff', x, y, cw, 100, 16); fill(col, x, y, cw, 8, 4);
+        txt(ten(m).toUpperCase() + ' CÒN', x + 20, y + 36, F(800, 22), '#6b7280');
+        txt(fmtNum(t.kg) + ' kg', x + 20, y + 72, F(800, 36), '#111827');
+        if (t.thung) txt(t.thung + ' thùng', x + cw - 20, y + 72, F(600, 26), '#6b7280', 'right');
+      });
+      y += 120;
+    }
+    // bảng
+    const col = [P + 20, P + 470, P + 610, W - P - 20];
+    fill('#fff', P, y, W - P * 2, 64 + rows.reduce((a, r) => a + (r.g ? GH : RH), 0), 18);
+    txt('LOẠI DƯA', col[0], y + 32, F(800, 22), '#6b7280'); txt('HẠNG', col[1], y + 32, F(800, 22), '#6b7280');
+    txt('THÙNG', col[2] + 90, y + 32, F(800, 22), '#6b7280', 'right'); txt('SỐ KÝ', col[3], y + 32, F(800, 22), '#6b7280', 'right');
+    y += 64;
+    rows.forEach((r, i) => {
+      if (r.g) {
+        fill('#ecfdf5', P, y, W - P * 2, GH);
+        const nhan = tonBy === 'vuon' ? 'Vườn ' + r.g.key : 'Lô ngày ' + nd(r.g.key);
+        txt(nhan, col[0], y + GH / 2, F(800, 26), '#14532d');
+        txt(`${r.g.thung ? r.g.thung + ' thùng · ' : ''}${fmtNum(r.g.kg)} kg`, col[3], y + GH / 2, F(800, 26), '#14532d', 'right');
+        y += GH; return;
+      }
+      const x = r.x;
+      c.fillStyle = '#e5e7eb'; c.fillRect(P + 16, y + RH - 1, W - P * 2 - 32, 1);
+      txt(ten(x.m), col[0], y + RH / 2 - (x.phu ? 9 : 0), F(600, 28), '#111827');
+      if (x.phu) txt(tonBy === 'vuon' ? 'lô ' + nd(x.phu).slice(0, 5) : x.phu, col[0], y + RH / 2 + 17, F(500, 20), '#6b7280');
+      fill('#f3f4f6', col[1] - 4, y + 12, 74, RH - 24, 10); txt('L' + x.h, col[1] + 33, y + RH / 2, F(800, 26), '#14532d', 'center');
+      txt(x.thung ? String(x.thung) : '—', col[2] + 90, y + RH / 2, F(600, 28), '#374151', 'right');
+      txt(fmtNum(x.kg), col[3], y + RH / 2, F(800, 30), '#111827', 'right');
+      y += RH;
+    });
+    y += 20;
+    const tk = r1(ds.reduce((a, g) => a + g.kg, 0)), tt = ds.reduce((a, g) => a + g.thung, 0);
+    fill('#14532d', P, y, W - P * 2, 76, 18);
+    txt('TỔNG TỒN', P + 24, y + 38, F(800, 30), '#fff');
+    txt(`${tt ? tt + ' thùng · ' : ''}${fmtNum(tk)} kg`, W - P - 24, y + 38, F(800, 34), '#fde68a', 'right');
+    return cv;
+  }
+  let tonBlob = null;
   function renderBaoCaoTon() {
     document.getElementById('tonSeg').innerHTML = [['ngay', 'Lô ngày'], ['vuon', 'Vườn']].map(([v, t]) => `<button type="button" class="${tonBy === v ? 'on' : ''}" onclick="setTonBy('${v}')">${t}</button>`).join('');
     try { localStorage.setItem('kho_tenkho', document.getElementById('tonKho').value.trim()); } catch (_) {}
-    const ds = tonDuLieu();
-    document.getElementById('tonBc').innerHTML = ds.length ? `<pre id="tonPre" class="ton-pre">${escHtml(tonText())}</pre>` : '<div class="pallet-row">Kho không còn hàng Anfarm.</div>';
+    const box = document.getElementById('tonBc');
+    if (!tonDuLieu().length) { tonBlob = null; box.innerHTML = '<div class="pallet-row">Kho không còn hàng Anfarm.</div>'; return; }
+    const cv = veBaoCaoTon();
+    box.innerHTML = `<img id="tonImg" class="ton-img" alt="Báo cáo tồn" src="${cv.toDataURL('image/png')}" />`;
+    tonBlob = null; cv.toBlob(b => { tonBlob = b; }, 'image/png');
   }
-  async function tonCopy() {
-    const t = tonText();
-    try { await navigator.clipboard.writeText(t); showMsg('Đã sao chép báo cáo tồn — mở Zalo và dán (giữ ô chat → Dán)'); }
-    catch (_) {
-      const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); showMsg('Đã sao chép báo cáo tồn — mở Zalo và dán'); } catch (e) { showMsg('Máy không cho sao chép tự động — giữ ngón tay lên chữ để chọn & sao chép', true); }
-      ta.remove();
+  // Bấm thẳng (không chờ) để điện thoại cho mở bảng chia sẻ
+  function tonChiaSe() {
+    if (!tonBlob) return showMsg('Ảnh đang tạo, bấm lại sau 1 giây', true);
+    const ten = `Bao cao ton ${todayStr()}.png`, file = new File([tonBlob], ten, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: 'Báo cáo tồn' }).catch(e => { if (!e || e.name !== 'AbortError') tonTaiVe(); });
+      return;
     }
+    tonTaiVe();
   }
-  async function tonAnh() {
-    try {
-      await napHtml2Canvas();
-      const el = document.getElementById('tonPre'); if (!el) return;
-      const cv = await window.html2canvas(el, { backgroundColor: '#ffffff', scale: 2 });
-      const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
-      const ten = `Ton kho ${todayStr()}.png`, file = new File([blob], ten, { type: 'image/png' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: ten }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = ten; document.body.appendChild(a); a.click(); a.remove();
-    } catch (e) { showMsg('Không tạo được ảnh: ' + (e.message || ''), true); }
+  function tonTaiVe() {
+    if (!tonBlob) return;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(tonBlob); a.download = `Bao cao ton ${todayStr()}.png`;
+    document.body.appendChild(a); a.click(); a.remove();
+    showMsg('Đã tải ảnh báo cáo tồn. Trên iPhone: giữ ngón tay lên ảnh → Lưu vào Ảnh / Chia sẻ');
   }
-
   // ===================== REALTIME: máy này làm gì, máy khác thấy ngay =====================
   // Dùng kênh phát sóng của Supabase (không cần cài đặt thêm trên Supabase). Mỗi khi 1 máy báo "Đã ..." → các máy khác tải lại số liệu.
   let rtKenh = null, rtOn = false, rtCho = false, rtHen = null;
@@ -4757,7 +4875,8 @@ body.role-ql .hdr-ls { display:inline-block; }
       <div class="gx-seg" id="tonSeg" style="flex:1;min-width:200px;"></div>
       <input type="text" id="tonKho" placeholder="Tên kho (VD: Bình Nhâm)" style="flex:1;min-width:140px;" oninput="renderBaoCaoTon()" />
     </div>
-    <div style="display:flex;gap:6px;margin-bottom:8px;"><button type="button" class="btn btn-green" style="flex:1;" onclick="tonCopy()">📋 Sao chép gửi Zalo</button><button type="button" class="btn btn-outline" style="flex:1;" onclick="tonAnh()">📷 Ảnh</button></div>
+    <div style="display:flex;gap:6px;margin-bottom:6px;"><button type="button" class="btn btn-green" style="flex:1;" onclick="tonChiaSe()">📤 Gửi ảnh (Zalo…)</button><button type="button" class="btn btn-outline" style="flex:1;" onclick="tonTaiVe()">⬇ Tải ảnh về</button></div>
+    <div style="font-size:0.72rem;color:var(--muted);margin-bottom:6px;">Nếu nút không mở: giữ ngón tay lên ảnh bên dưới → <b>Lưu vào Ảnh</b> hoặc <b>Chia sẻ</b>.</div>
     <div id="tonBc" class="ls-list" style="background:#fff;"></div>
   </div>
 </div>
@@ -4774,6 +4893,6 @@ body.role-ql .hdr-ls { display:inline-block; }
   </div>
 </div>
 <div id="printArea"></div>
-<div id="printPreview"><div class="pv-bar"><button type="button" id="pvAnhBtn" class="btn btn-green" onclick="pvTaiAnh()">📷 Tải ảnh phiếu</button><button type="button" class="btn btn-outline" onclick="pvPrint()">🖨 In</button><span class="pv-hint" style="display:none;">App mở từ màn hình chính có thể không in được — mở bằng Safari/Chrome để in, hoặc chụp màn hình phiếu.</span><span style="flex:1;"></span><button type="button" class="btn btn-outline" onclick="pvClose()">Đóng</button></div><div class="pv-body"></div></div>
+<div id="printPreview"><div class="pv-bar"><button type="button" id="pvAnhBtn" class="btn btn-green" onclick="pvTaiAnh()">📷 Tải ảnh phiếu</button><button type="button" class="btn btn-outline" onclick="pvPrint()">🖨 In</button><span class="pv-hint" style="display:none;">App mở từ màn hình chính có thể không in được — mở bằng Safari/Chrome để in, hoặc chụp màn hình phiếu.</span><span style="flex:1;"></span><button type="button" class="btn btn-outline" onclick="pvClose()">Đóng</button></div><div id="pvImgWrap" style="display:none;max-width:780px;margin:0 auto 10px;background:#fff;border-radius:12px;padding:8px;"><div style="font-size:0.75rem;color:#6b7280;margin-bottom:4px;">Ảnh phiếu — giữ ngón tay lên ảnh để Lưu / Chia sẻ:</div><img id="pvImg" alt="Ảnh phiếu" style="width:100%;height:auto;display:block;-webkit-touch-callout:default;" /></div><div class="pv-body"></div></div>
 </body>
 </html>
