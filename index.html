@@ -402,6 +402,14 @@ body.gk-sheet-on { overflow:hidden; }
   #nhapGradePills { flex:1; min-width:0; }
   #nhapGradePills .pill-btn { flex:1 1 0; min-width:0; padding:5px 0; font-size:0.74rem; height:auto; text-align:center; }
 }
+.nc-sum { list-style:none; cursor:pointer; }
+.nc-sum::-webkit-details-marker { display:none; }
+.nc-sum-t { display:flex; align-items:center; justify-content:space-between; font-weight:800; color:var(--green-dark); font-size:1.05rem; }
+.nc-chev { display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:50%; background:#f3f4f6; color:#374151; transition:transform .2s; font-size:0.9rem; }
+.nc-det[open] .nc-chev { transform:rotate(180deg); }
+.nc-sum-line { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+.nc-chip { font-size:0.8rem; border-radius:20px; padding:4px 10px; font-weight:600; }
+.nc-tools { display:flex; align-items:center; gap:6px; margin:10px 0 4px; }
 .po-del:hover { background:#fdecea; }
 </style>
 </head>
@@ -409,7 +417,7 @@ body.gk-sheet-on { overflow:hidden; }
 
 <header>
   <div class="header-top">
-    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-3</small></div>
+    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-4</small></div>
     <div id="connStatus" class="status-badge">Đang kết nối kho dữ liệu...</div>
   </div>
 </header>
@@ -555,13 +563,13 @@ body.gk-sheet-on { overflow:hidden; }
         <button class="btn btn-green" onclick="savePhieuNhap()">💾 LƯU NHẬP KHO CẢ XE</button></div>
     </div>
 
-    <div class="card" style="flex:1 1 380px;">
-      <div class="card-title">
-        <span>Hàng Cần Nhập Cho PO</span>
-        <span style="display:flex;gap:4px;align-items:center;"><span style="font-size:0.8rem;color:var(--muted);">Làm theo</span><span id="ncTargetBtns" class="pill-group"></span></span>
-      </div>
-      <div id="ncTable"></div>
-      <div style="font-size:0.78rem;color:var(--muted);margin-top:8px;">Phiếu nhập còn = hàng trên phiếu nhập chưa cân lại, gồm phiếu của khách này + phiếu Lưu kho (tab Phiếu Nhập Anfarm). Đã nhập = ký kho cân lại trên pallet từ ngày dán PO. Cần nhập thêm = (PO − Đã nhập × (1 − %)) ÷ (1 − %).</div>
+    <div class="card nc-card" style="flex:1 1 380px;">
+      <details id="ncDet" class="nc-det" ontoggle="try{localStorage.setItem('kho_nc_open', this.open ? '1' : '0')}catch(_){}">
+        <summary class="nc-sum"><div class="nc-sum-t"><span>Hàng Cần Nhập Cho PO</span><span class="nc-chev">▾</span></div><div id="ncSumLine" class="nc-sum-line"></div></summary>
+        <div class="nc-tools"><span style="font-size:0.8rem;color:var(--muted);">Làm theo</span><span id="ncTargetBtns" class="pill-group"></span></div>
+        <div id="ncTable"></div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:8px;">Phiếu nhập còn = hàng trên phiếu nhập chưa cân lại, gồm phiếu của khách này + phiếu Lưu kho (tab Phiếu Nhập Anfarm). Đã nhập = ký kho cân lại trên pallet từ ngày dán PO. Cần nhập thêm = (PO − Đã nhập × (1 − %)) ÷ (1 − %).</div>
+      </details>
     </div>
     </div>
   </div>
@@ -1097,6 +1105,7 @@ body.gk-sheet-on { overflow:hidden; }
       renderKhachBar();
       setGkSub('kho');
       nhOptsSum();
+      { const d = document.getElementById('ncDet'); let v = null; try { v = localStorage.getItem('kho_nc_open'); } catch (_) {} if (d) d.open = v ? v === '1' : window.innerWidth > 760; }
       if (window.innerWidth > 760) { const o = document.getElementById('nhapOpts'); if (o) o.open = true; }
       renderPoHub();
       syncDraftRows();
@@ -2761,7 +2770,7 @@ body.gk-sheet-on { overflow:hidden; }
       `<button type="button" class="pill-btn ${state.poTarget === v ? 'active-grade' : ''}" style="padding:4px 9px;font-size:0.8rem;" onclick="setPoTarget('${v}')">${l}</button>`).join('');
     const groups = poGroups();
     const melons = state.loaiDua.map(d => d.ten_loai).filter(m => groups.some(g => g.melonApp === m) || gkOpenLines().some(l => l.loai_dua === m && gkChoKhach(l)));
-    if (!melons.length) { box.innerHTML = '<div class="pallet-row">Chưa có PO và chưa có tồn kho.</div>'; return; }
+    if (!melons.length) { box.innerHTML = '<div class="pallet-row">Chưa có PO và chưa có tồn kho.</div>'; const sl0 = document.getElementById('ncSumLine'); if (sl0) sl0.innerHTML = '<span class="nc-chip" style="background:#f3f4f6;color:#374151;">Chưa có PO</span>'; return; }
     const p = state.poHao / 100;
     const col = melons.map(m => {
       const gs = groups.filter(g => g.melonApp === m);
@@ -2815,6 +2824,17 @@ body.gk-sheet-on { overflow:hidden; }
         }).join('')}</tbody></table>` : '<div style="font-size:0.88rem;color:var(--muted);margin-top:6px;">Chưa có lô nào.</div>'}
       </div>`;
     }
+    // Dòng tóm tắt trên thanh thu gọn
+    const sl = document.getElementById('ncSumLine');
+    if (sl) sl.innerHTML = col.map(c => {
+      const ten = escHtml(String(c.m).replace(/^dưa (lưới )?/i, ''));
+      let t, bg, fg;
+      if (c.po <= 0) { t = 'chưa có PO'; bg = '#f3f4f6'; fg = '#374151'; }
+      else if (c.nTg > 0.05) { t = `cần nhập ${fmtNum(c.nTg)} kg${c.nTg > c.ton + 1e-9 ? ' · thiếu phiếu' : ''}`; bg = c.nTg > c.ton + 1e-9 ? '#fee2e2' : '#dcfce7'; fg = c.nTg > c.ton + 1e-9 ? '#991b1b' : '#166534'; }
+      else if (c.nTg < -0.05) { t = `dư ${fmtNum(-c.nTg)} kg`; bg = '#fef3c7'; fg = '#92400e'; }
+      else { t = 'đủ'; bg = '#dcfce7'; fg = '#166534'; }
+      return `<span class="nc-chip" style="background:${bg};color:${fg};"><b style="text-transform:capitalize;">${ten}</b> ${t}</span>`;
+    }).join('');
     // Kết luận từng loại dưa
     html += `<div style="display:flex;flex-direction:column;gap:6px;margin-top:10px;">${col.map(c => {
       let t, bg, fg;
