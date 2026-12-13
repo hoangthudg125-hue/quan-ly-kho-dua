@@ -343,6 +343,47 @@ body.gk-sheet-on { overflow:hidden; }
   .gk-tile b { font-size:1.15rem; }
   .gk-sheet { max-height:92vh; padding-bottom:calc(16px + env(safe-area-inset-bottom)) !important; }
 }
+.kh-menu { position:relative; }
+.kh-menu summary { list-style:none; cursor:pointer; border:1px solid #d1d5db; background:#fff; border-radius:8px; padding:4px 12px; font-weight:800; }
+.kh-menu summary::-webkit-details-marker { display:none; }
+.kh-menu > div { position:absolute; right:0; top:calc(100% + 4px); background:#fff; border:1px solid #e5e7eb; border-radius:10px; box-shadow:0 6px 18px rgba(0,0,0,.15); padding:4px; min-width:210px; z-index:60; display:flex; flex-direction:column; }
+.kh-menu > div button { text-align:left; border:0; background:none; padding:10px; font:inherit; font-size:0.9rem; cursor:pointer; border-radius:6px; }
+.kh-menu > div button:hover { background:#f3f4f6; }
+.nh-src { border:1.5px solid #e5e7eb; border-radius:12px; padding:10px 12px; background:#fff; }
+.nh-src.on { border:2px solid #15803d; }
+.nh-src-h { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:0.72rem; font-weight:800; color:#6b7280; }
+.nh-src-h small { font-weight:600; text-transform:none; }
+.nh-src-doi { position:relative; display:inline-flex; align-items:center; border:1px solid #d1d5db; border-radius:8px; padding:4px 10px; font-size:0.8rem; color:#111827; background:#fff; cursor:pointer; margin:0; }
+.nh-src-doi select { position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer; }
+.nh-src-t { font-weight:800; font-size:1rem; margin-top:4px; }
+.nh-src-t small { font-weight:500; color:#6b7280; font-size:0.78rem; }
+.nh-src-n { display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap; font-size:0.78rem; color:#6b7280; margin-top:4px; }
+.nh-src-s { font-size:0.78rem; color:#6b7280; margin-top:3px; }
+.nh-opts summary { cursor:pointer; font-size:0.82rem; color:#4b5563; padding:6px 0; }
+.nh-mhead { display:none; }
+@media (min-width:761px) { .nh-opts > summary { display:none; } .nh-opts > div { margin-top:0 !important; } }
+.nh-lbl { display:none; }
+.nh-foot { display:flex; align-items:center; gap:10px; margin-top:12px; }
+.nh-foot-t { display:none; }
+.nh-foot .btn { flex:1; }
+@media (max-width:760px) {
+  .nh-mhead { display:grid; grid-template-columns:22px repeat(2,minmax(0,1fr)) minmax(0,.7fr) minmax(0,1fr) 26px; gap:5px; font-size:0.62rem; font-weight:800; color:#6b7280; padding:0 2px 2px; }
+  .nh-mhead span:nth-child(5) { text-align:right; }
+  .nhap-tbl tbody tr { grid-template-columns:22px repeat(2,minmax(0,1fr)) minmax(0,.7fr) minmax(0,1fr) 26px !important; gap:5px !important; padding:6px 2px !important; align-items:center; }
+  .nhap-tbl tbody td:nth-child(2), .nhap-tbl tbody td:nth-child(3), .nhap-tbl tbody td:nth-child(7) { display:none !important; }
+  .nhap-tbl tbody td { grid-row:1 !important; grid-column:auto !important; }
+  .nhap-tbl tbody td[data-label]::before { display:none !important; }
+  .nhap-tbl tbody td.nh-net { text-align:right; align-self:center !important; padding:0 !important; line-height:1.15; font-size:0.85rem; }
+  .nh-lbl { display:block; font-size:0.62rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .nhap-tbl tbody td:nth-child(9) .btn { padding:4px 6px; min-width:0; font-size:0.75rem; }
+  .nhap-tbl tfoot { display:none !important; }
+  .nh-foot { position:sticky; bottom:calc(62px + env(safe-area-inset-bottom)); z-index:20; background:#fff; margin:12px -14px -14px; padding:10px 14px; border-top:1px solid #e5e7eb; box-shadow:0 -4px 10px rgba(0,0,0,.05); border-radius:0 0 12px 12px; }
+  .nh-foot-t { display:block; flex:1; }
+  .nh-foot-t div { font-size:0.62rem; font-weight:800; color:#6b7280; }
+  .nh-foot-t b { font-size:1.15rem; }
+  .nh-foot-t small { color:#6b7280; font-size:0.7rem; }
+  .nh-foot .btn { flex:0 0 auto; padding:10px 14px; font-size:0.85rem; }
+}
 .po-del:hover { background:#fdecea; }
 </style>
 </head>
@@ -447,24 +488,26 @@ body.gk-sheet-on { overflow:hidden; }
         <span>Cân Nhập Kho <small id="nhapKhLbl" style="color:var(--green-dark);"></small></span>
         <button type="button" class="btn btn-red" onclick="clearNhapDraft()">Xoá nháp làm lại</button>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;background:#f9fafb;border-radius:10px;padding:10px;">
-        <div style="flex:1 1 320px;min-width:0;">
-          <label for="nhapNguon">Lấy từ phiếu nhập (pallet đang chọn)</label>
-          <select id="nhapNguon" onchange="setPalletNguon(nhapActive, this.value)"></select>
-        </div>
+      <div id="nhapSrcCard" class="nh-src">
+        <div class="nh-src-h"><span>LẤY TỪ PHIẾU <small id="nhapSrcPal"></small></span><label class="nh-src-doi">Đổi ▾<select id="nhapNguon" aria-label="Chọn phiếu nhập cho pallet đang chọn" onchange="setPalletNguon(nhapActive, this.value)"></select></label></div>
+        <div id="nhapSrcBody"></div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:8px;">
         <div id="nhapVuonWrap" style="flex:1 1 200px;">
           <label for="nhapTenVuon">Nhà vườn (xe ngoài)</label>
           <input type="text" id="nhapTenVuon" list="listNhaVuon" placeholder="VD: Tân Vũng Tàu..." onchange="autoFillTareBox();saveNhapDraft();" oninput="saveNhapDraft()" />
           <datalist id="listNhaVuon"></datalist>
         </div>
+        <details id="nhapOpts" class="nh-opts"><summary id="nhapOptsSum">Vỏ 0,9 kg/thùng · ngày hôm nay ✎</summary>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;">
         <div style="flex:0 0 11rem;">
           <label for="nhapNgay">Ngày nhập</label>
-          <input type="date" id="nhapNgay" onchange="saveNhapDraft()" />
+          <input type="date" id="nhapNgay" onchange="saveNhapDraft();nhOptsSum()" />
         </div>
         <div style="flex:0 0 7rem;">
           <label for="nhapKyVoThung">Vỏ thùng (kg)</label>
-          <input type="number" step="0.01" inputmode="decimal" id="nhapKyVoThung" value="0.9" oninput="syncDefaultBoxTare(this.value);saveNhapDraft();" />
-        </div>
+          <input type="number" step="0.01" inputmode="decimal" id="nhapKyVoThung" value="0.9" oninput="syncDefaultBoxTare(this.value);saveNhapDraft();nhOptsSum()" />
+        </div></div></details>
         <input type="hidden" id="nhapGhiChu" />
       </div>
 
@@ -477,6 +520,7 @@ body.gk-sheet-on { overflow:hidden; }
 
 
       <div style="overflow-x:auto;margin-top:10px;">
+        <div class="nh-mhead"><span></span><span>CÂN TỔNG</span><span>XÁC PALLET</span><span>THÙNG</span><span>KÝ THỰC</span><span></span></div>
         <table class="sc-table nhap-tbl" style="min-width:700px;">
           <thead><tr><th style="width:5%;">#</th><th style="width:20%;">Nguồn · Giống</th><th style="width:7%;">Hạng</th><th class="num" style="width:16%;">Cân tổng</th><th class="num" style="width:14%;">Xác pallet</th><th class="num" style="width:11%;">Thùng</th><th class="num" style="width:12%;">Vỏ</th><th class="num" style="width:13%;">Ký thực</th><th style="width:6%;"></th></tr></thead>
           <tbody id="nhapPalletList"></tbody>
@@ -490,7 +534,8 @@ body.gk-sheet-on { overflow:hidden; }
         <div id="nhapGroupPreview">Chưa có số cân pallet.</div>
       </div>
 
-      <button class="btn btn-green btn-block" style="margin-top:12px;" onclick="savePhieuNhap()">💾 LƯU NHẬP KHO CẢ XE</button>
+      <div class="nh-foot"><div class="nh-foot-t"><div id="nhFootSub">0 PALLET · 0 THÙNG</div><b id="nhFootNet">0,0 kg</b> <small>ký thực</small></div>
+        <button class="btn btn-green" onclick="savePhieuNhap()">💾 LƯU NHẬP KHO CẢ XE</button></div>
     </div>
 
     <div class="card" style="flex:1 1 380px;">
@@ -1034,6 +1079,8 @@ body.gk-sheet-on { overflow:hidden; }
       renderScSourceLots();
       renderKhachBar();
       setGkSub('kho');
+      nhOptsSum();
+      if (window.innerWidth > 760) { const o = document.getElementById('nhapOpts'); if (o) o.open = true; }
       renderPoHub();
       syncDraftRows();
       renderNhuCauPO();
@@ -1765,7 +1812,7 @@ body.gk-sheet-on { overflow:hidden; }
         <td data-label="Xác pallet"><input type="number" step="0.01" inputmode="decimal" value="${p.can_pallet}" oninput="updateNhapCell(${i},'can_pallet',this.value)" onfocus="focusNhapRow(${i})" placeholder="0.0" /></td>
         <td data-label="Thùng"><input type="number" inputmode="numeric" value="${p.so_thung}" oninput="updateNhapCell(${i},'so_thung',this.value)" onfocus="focusNhapRow(${i})" placeholder="0" onkeydown="if(event.key==='Enter'){event.preventDefault();addNhapPalletRow();}" /></td>
         <td data-label="Vỏ"><input type="number" step="0.01" inputmode="decimal" id="nhapPalVo_${i}" style="padding:0 4px;min-width:56px;" value="${p.ky_vo}" title="Đổi riêng vỏ thùng cho pallet này" oninput="nhapPallets[${i}].ky_vo=this.value;nhapPallets[${i}].customTare=true;saveNhapDraft();recalcNhapPallets();" /></td>
-        <td class="num" data-label="Ký thực" id="nhapRowNet_${i}" style="font-weight:900;color:var(--green-dark);">0.0 kg</td>
+        <td class="num nh-net" data-label="Ký thực" style="font-weight:900;color:var(--green-dark);"><span id="nhapRowNet_${i}">0.0 kg</span><small class="nh-lbl" style="color:${melonIndex(p.loai_dua) % 2 ? '#a16207' : '#c2410c'};">L${escHtml(p.hang_dua)} · ${escHtml(String(p.loai_dua || '').replace(/^dưa (lưới )?/i, ''))}</small></td>
         <td class="num">${nhapPallets.length > 1 ? `<button type="button" class="btn btn-red" aria-label="Xoá pallet ${i + 1}" onclick="event.stopPropagation();removeNhapPallet(${i})">✕</button>` : ''}</td>
       </tr>`;
     }).join('');
@@ -1775,6 +1822,7 @@ body.gk-sheet-on { overflow:hidden; }
     if (nhapActive === i) return;
     nhapActive = i;
     renderNhapPills();
+    renderNhapSrc();
     document.querySelectorAll('#nhapPalletList tr').forEach((tr, k) => { tr.style.background = k === i ? 'var(--green-soft)' : ''; });
   }
   function renderNhapPills() {
@@ -1848,6 +1896,44 @@ body.gk-sheet-on { overflow:hidden; }
     document.getElementById('sumNhapGross').textContent = fmtNum(sumGross) + ' kg';
     document.getElementById('sumNhapTare').textContent = fmtNum(sumPallet + sumBi) + ' kg';
     document.getElementById('sumNhapNet').textContent = fmtNum(sumNet) + ' kg';
+    const fs = document.getElementById('nhFootSub'); if (fs) fs.textContent = `${validPallets} PALLET · ${sumThung} THÙNG`;
+    const fn = document.getElementById('nhFootNet'); if (fn) fn.textContent = `${fmtNum(sumNet)} kg`;
+    renderNhapSrc();
+  }
+  function nhOptsSum() {
+    const el = document.getElementById('nhapOptsSum'); if (!el) return;
+    const d = document.getElementById('nhapNgay').value || todayStr();
+    const vo = document.getElementById('nhapKyVoThung').value || '0';
+    el.textContent = `Vỏ ${String(vo).replace('.', ',')} kg/thùng · ngày ${d === todayStr() ? 'hôm nay' : d.slice(8, 10) + '/' + d.slice(5, 7)} ✎`;
+  }
+  // Thẻ phiếu nguồn của pallet đang chọn: phiếu bao nhiêu, đang cân (nháp) bao nhiêu, còn bao nhiêu
+  function renderNhapSrc() {
+    const body = document.getElementById('nhapSrcBody'); if (!body) return;
+    const ap = nhapPallets[nhapActive];
+    document.getElementById('nhapSrcPal').textContent = ap ? `· pallet #${nhapActive + 1}` : '';
+    const card = document.getElementById('nhapSrcCard');
+    if (!ap || !ap.nguon) {
+      card.classList.remove('on');
+      body.innerHTML = `<div class="nh-src-t">🚚 Xe ngoài — không theo phiếu</div><div class="nh-src-s">Bấm <b>Đổi ▾</b> để chọn phiếu tài xế Anfarm (phiếu của ${escHtml(khTen(state.khach))} + Lưu kho)</div>`;
+      return;
+    }
+    card.classList.add('on');
+    const f = gkFindLine(ap.nguon);
+    const o = gkOpenLines().find(x => x.id === ap.nguon);
+    const con0 = o ? o.con : 0;
+    const vo = parseFloat(document.getElementById('nhapKyVoThung').value) || 0;
+    const dang = r1(nhapPallets.filter(p => p.nguon === ap.nguon).reduce((a, p) => {
+      const kv = (p.ky_vo !== undefined && p.ky_vo !== '') ? (parseFloat(p.ky_vo) || 0) : vo;
+      return a + Math.max(0, (parseFloat(p.can_tong) || 0) - (parseFloat(p.can_pallet) || 0) - (parseInt(p.so_thung) || 0) * kv);
+    }, 0));
+    const tong = f ? Number(f.l.ky) || 0 : 0;
+    const daLay = r1(tong - con0);
+    const con = r1(con0 - dang);
+    const w = v => tong > 0 ? Math.min(100, Math.max(0, v / tong * 100)).toFixed(1) + '%' : '0%';
+    body.innerHTML = `<div class="nh-src-t">${f ? escHtml(gkLineLabel(ap.nguon, true)) + ' · ' + escHtml(f.l.loai_dua) + ' L' + escHtml(f.l.hang) : 'Phiếu đã xoá'}${f && f.ph.vuon ? ` <small>${escHtml(f.ph.vuon)}</small>` : ''}</div>
+      <div class="nh-src-n"><span>Phiếu ${fmtNum(tong)} kg</span>${daLay > 0.05 ? `<span>Đã nhập ${fmtNum(daLay)}</span>` : ''}<span>Đang cân <b style="color:#15803d;">${fmtNum(dang)}</b></span><span>Còn <b style="color:${con < -0.05 ? '#b91c1c' : '#111827'};">${fmtNum(con)}</b></span></div>
+      <div class="gk-pbar"><i style="width:${w(daLay)};background:#86efac;"></i><i style="width:${w(dang)};background:#15803d;"></i></div>
+      ${con < -0.05 ? `<div class="nh-src-s" style="color:#b91c1c;font-weight:700;">Đang cân vượt phiếu ${fmtNum(-con)} kg — kiểm tra lại hoặc chọn thêm phiếu khác</div>` : ''}`;
   }
 
   async function savePhieuNhap() {
@@ -2272,8 +2358,10 @@ body.gk-sheet-on { overflow:hidden; }
     const lb = document.getElementById('nhapKhLbl'); if (lb) lb.textContent = '· cho khách ' + khTen(state.khach);
     bar.innerHTML = `<span style="font-weight:800;color:var(--muted);font-size:0.85rem;">Khách:</span>` + state.khachList.map(k =>
       `<button type="button" class="pill-btn ${k === state.khach ? 'active-grade' : ''}" onclick="setKhach(${JSON.stringify(k).replace(/"/g, '&quot;')})">${escHtml(khTen(k))}</button>`).join('')
-      + `<button type="button" class="pill-btn" style="border-style:dashed;" onclick="themKhach()">+ Thêm khách</button>`
-      + `<span style="flex:1;"></span><button type="button" class="kh-tool" title="Đổi tên khách đang chọn" onclick="doiTenKhach()">✎ Đổi tên</button><button type="button" class="kh-tool del" title="Xoá khách đang chọn" onclick="xoaKhach()">🗑 Xoá</button>`;
+      + `<span style="flex:1;"></span><details class="kh-menu"><summary title="Thêm / đổi tên / xoá khách">⋯</summary><div>
+          <button type="button" onclick="this.closest('details').open=false;themKhach()">＋ Thêm khách</button>
+          <button type="button" onclick="this.closest('details').open=false;doiTenKhach()">✎ Đổi tên ${escHtml(khTen(state.khach))}</button>
+          <button type="button" style="color:#c0392b;" onclick="this.closest('details').open=false;xoaKhach()">🗑 Xoá ${escHtml(khTen(state.khach))}</button></div></details>`;
   }
   function setKhach(k) {
     if (k === state.khach) return;
