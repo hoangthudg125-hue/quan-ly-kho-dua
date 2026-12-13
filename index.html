@@ -101,8 +101,20 @@
 
     .sc-split { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; margin-bottom: 16px; }
     .sc-split > .card { margin-bottom: 0; min-width: 0; box-sizing: border-box; }
-    .sc-left { flex: 1 1 420px; }
-    .sc-right { flex: 1.4 1 520px; }
+    .sc-left { flex: 1.7 1 460px; }
+    .sc-right { flex: 1 1 360px; max-width: 560px; }
+    .sc-left-title { flex-direction: column; align-items: stretch !important; gap: 8px; }
+    .sc-tools { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .sc-tools .btn { padding: 6px 10px; font-size: 0.82rem; white-space: nowrap; }
+    .sc-tools .pill-btn { padding: 5px 10px; font-size: 0.82rem; }
+    @media (min-width: 761px) { .sc-tools { flex-wrap: nowrap; } .sc-tools > * { flex-shrink: 0; white-space: nowrap; } .sc-tools .pill-group { flex-wrap: nowrap; } }
+    .sc-tp-tbl { width: 100%; table-layout: fixed; font-size: 0.85rem; }
+    .sc-tp-tbl th { white-space: normal; line-height: 1.15; font-size: 0.75rem; padding-left: 4px !important; padding-right: 4px !important; }
+    .sc-tp-tbl td { padding-left: 3px !important; padding-right: 3px !important; overflow: hidden; text-overflow: ellipsis; }
+    .sc-tp-tbl input { width: 100% !important; min-width: 0 !important; box-sizing: border-box; padding: 6px 5px !important; font-size: 0.9rem !important; }
+    .sc-tp-tbl .btn { padding: 5px 6px !important; font-size: 0.78rem !important; min-width: 0; width: 100%; }
+    #scTpCard .sc-hint { font-size: 0.72rem !important; }
+    #scTpCard .card-title .btn { padding: 6px 10px; font-size: 0.82rem; }
     .sc-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.92rem; }
     .sc-table th { font-size: 0.78rem; color: var(--muted); font-weight: 700; text-align: left; padding: 8px; background: #f9fafb; border-bottom: 1px solid #e5e7eb; }
     .sc-table td { padding: 7px 8px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
@@ -447,7 +459,7 @@ body.gk-sheet-on { overflow:hidden; }
 
 <header>
   <div class="header-top">
-    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-9</small></div>
+    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-10</small></div>
     <div id="connStatus" class="status-badge">Đang kết nối kho dữ liệu...</div>
   </div>
 </header>
@@ -608,9 +620,9 @@ body.gk-sheet-on { overflow:hidden; }
   <div id="tab-soche" class="tab-panel">
     <div class="sc-split">
     <div class="card sc-left">
-      <div class="card-title">
+      <div class="card-title sc-left-title">
         <span>PO Theo HUB (Min – Max ±<span id="poTolTxt">5</span>%)</span>
-        <span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        <span class="sc-tools">
           <span style="font-size:0.85rem;color:var(--muted);font-weight:700;">Làm theo:</span>
           <span id="poTargetBtns" class="pill-group"></span>
           <button class="btn btn-green" onclick="togglePoImport()">Nhập PO hôm nay</button>
@@ -645,10 +657,10 @@ body.gk-sheet-on { overflow:hidden; }
         <span style="display:flex;gap:6px;"><button type="button" class="btn m-only" style="background:#e5e7eb;" onclick="closeScSheet()">‹ HUB</button><button class="btn btn-outline" onclick="addScTpPallet()">+ Thêm Pallet</button></span>
       </div>
       <div style="overflow-x:auto;">
-        <table class="sc-table" style="min-width:520px;">
-          <thead><tr><th style="width:9%;">Pallet</th><th class="num" style="width:17%;">Cân tổng</th><th class="num" style="width:15%;">Xác pallet</th><th class="num" style="width:12%;">Số rổ</th><th class="num" style="width:17%;">Thành phẩm</th><th class="num" style="width:20%;">Cộng dồn HUB</th><th style="width:10%;"></th></tr></thead>
+        <table class="sc-table sc-tp-tbl">
+          <thead><tr><th style="width:11%;">#</th><th class="num" style="width:16%;">Cân tổng</th><th class="num" style="width:14%;">Xác</th><th class="num" style="width:11%;">Rổ</th><th class="num" style="width:17%;">Thành phẩm</th><th class="num" style="width:16%;">Cộng dồn</th><th style="width:14%;"></th></tr></thead>
           <tbody id="scTpPalletList"></tbody>
-          <tfoot><tr><td>Phiếu này</td><td></td><td></td><td class="num" id="scTpFootRo">0</td><td class="num" id="scThanhPhamNetTxt">0.0 kg</td><td class="num" id="scTpFootAcc"></td><td></td></tr></tfoot>
+          <tfoot><tr><td>Tổng</td><td></td><td></td><td class="num" id="scTpFootRo">0</td><td class="num" id="scThanhPhamNetTxt">0.0 kg</td><td class="num" id="scTpFootAcc"></td><td></td></tr></tfoot>
         </table>
       </div>
       <div class="sc-hint" style="font-size:0.8rem;color:var(--muted);margin-top:6px;">Thành phẩm = Cân tổng − Xác pallet − Số rổ × Ký rổ. Cân xong pallet nào bấm <b>Lưu</b> (hoặc Enter ở ô Số rổ) — pallet được lưu ngay, máy khác cũng thấy. </div>
