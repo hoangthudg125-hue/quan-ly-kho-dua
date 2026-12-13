@@ -499,7 +499,7 @@ body.role-ql .hdr-ls { display:inline-block; }
 
 <header>
   <div class="header-top">
-    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-13</small></div>
+    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-14</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -573,7 +573,7 @@ body.role-ql .hdr-ls { display:inline-block; }
         <button class="btn btn-outline" onclick="addGxLine()">+ Thêm hàng</button>
         <span style="flex:1;"></span>
         <strong id="gxTotal">Tổng: 0,0 kg</strong>
-        <button class="btn btn-outline" onclick="saveGkXuat(true)">🖨 Lưu &amp; in phiếu</button>
+        <button class="btn btn-outline" onclick="saveGkXuat(true)">📄 Lưu &amp; xem phiếu (ảnh / in)</button>
         <button class="btn btn-green" onclick="saveGkXuat()">💾 Lưu phiếu xuất</button>
       </div>
       <div id="gxHistory" style="margin-top:12px;"></div>
@@ -1844,11 +1844,44 @@ body.role-ql .hdr-ls { display:inline-block; }
     const pv = document.getElementById('printPreview');
     pv.querySelector('.pv-body').innerHTML = document.getElementById('printArea').innerHTML;
     pv.querySelector('.pv-hint').style.display = (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) ? '' : 'none';
+    pv.dataset.ten = `Phieu ${String(px.khach || 'khach').replace(/[^\p{L}\p{N} _-]/gu, '').trim()} ${ngay.replace(/\//g, '-')}`;
     pv.classList.add('open');
   }
   // In phải bấm trực tiếp (iPhone chặn lệnh in tự động sau khi lưu)
   function pvPrint() {
     try { window.print(); } catch (_) { showMsg('Máy này không mở được hộp thoại in — chụp màn hình phiếu để gửi.', true); }
+  }
+  // Chụp phiếu thành ảnh PNG: gửi Zalo / lưu vào Ảnh, không cần máy in
+  function napHtml2Canvas() {
+    if (window.html2canvas) return Promise.resolve();
+    return new Promise((ok, err) => {
+      const sc = document.createElement('script');
+      sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+      sc.onload = () => ok(); sc.onerror = () => err(new Error('Không tải được công cụ chụp ảnh (kiểm tra mạng)'));
+      document.head.appendChild(sc);
+    });
+  }
+  async function pvTaiAnh() {
+    const btn = document.getElementById('pvAnhBtn'), t0 = btn.textContent;
+    btn.disabled = true; btn.textContent = '⏳ Đang tạo ảnh...';
+    try {
+      await napHtml2Canvas();
+      const el = document.querySelector('#printPreview .pv-body');
+      const canvas = await window.html2canvas(el, { backgroundColor: '#ffffff', scale: 2, useCORS: true, windowWidth: Math.max(el.scrollWidth, 700) });
+      const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+      const ten = (document.getElementById('printPreview').dataset.ten || 'Phieu can hang') + '.png';
+      const file = new File([blob], ten, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: ten }); showMsg('Đã tạo ảnh phiếu: ' + ten); return; }
+        catch (e) { if (e && e.name === 'AbortError') return; }
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = ten;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      showMsg('Đã tải ảnh phiếu: ' + ten);
+    } catch (e) { showMsg('Không tạo được ảnh: ' + (e.message || ''), true); }
+    finally { btn.disabled = false; btn.textContent = t0; }
   }
   function pvClose() { document.getElementById('printPreview').classList.remove('open'); }
 
@@ -4112,6 +4145,6 @@ body.role-ql .hdr-ls { display:inline-block; }
   </div>
 </div>
 <div id="printArea"></div>
-<div id="printPreview"><div class="pv-bar"><button type="button" class="btn btn-green" onclick="pvPrint()">🖨 In phiếu</button><span class="pv-hint" style="display:none;">App mở từ màn hình chính có thể không in được — mở bằng Safari/Chrome để in, hoặc chụp màn hình phiếu.</span><span style="flex:1;"></span><button type="button" class="btn btn-outline" onclick="pvClose()">Đóng</button></div><div class="pv-body"></div></div>
+<div id="printPreview"><div class="pv-bar"><button type="button" id="pvAnhBtn" class="btn btn-green" onclick="pvTaiAnh()">📷 Tải ảnh phiếu</button><button type="button" class="btn btn-outline" onclick="pvPrint()">🖨 In</button><span class="pv-hint" style="display:none;">App mở từ màn hình chính có thể không in được — mở bằng Safari/Chrome để in, hoặc chụp màn hình phiếu.</span><span style="flex:1;"></span><button type="button" class="btn btn-outline" onclick="pvClose()">Đóng</button></div><div class="pv-body"></div></div>
 </body>
 </html>
