@@ -429,7 +429,7 @@ body.gk-sheet-on { overflow:hidden; }
 
 <header>
   <div class="header-top">
-    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-6</small></div>
+    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-7</small></div>
     <div id="connStatus" class="status-badge">Đang kết nối kho dữ liệu...</div>
   </div>
 </header>
@@ -1825,13 +1825,28 @@ body.gk-sheet-on { overflow:hidden; }
     renderGuiKhoList(); renderNhuCauPO();
   }
 
+  // Pallet lấy theo phiếu: giống/hạng phải đúng dòng trên phiếu. Đổi giống/hạng thì tự chuyển sang dòng khớp của cùng phiếu; phiếu không có thì không cho đổi.
+  function nhapDoiTheoPhieu(idx, loai, hang) {
+    const p = nhapPallets[idx];
+    if (!p || !p.nguon) return true;
+    const f = gkFindLine(p.nguon);
+    if (!f) return true;
+    if (f.l.loai_dua === loai && String(f.l.hang) === String(hang)) return true;
+    const khop = (f.ph.dong || []).find(l => !l.xong && l.loai_dua === loai && String(l.hang) === String(hang));
+    if (khop) { p.nguon = khop.id; showMsg(`Phiếu này có ${loai} L${hang} — đã chuyển pallet #${idx + 1} sang dòng đó`); return true; }
+    const co = (f.ph.dong || []).filter(l => !l.xong).map(l => `${String(l.loai_dua).replace(/^dưa (lưới )?/i, '')} L${l.hang}`).join(', ');
+    showMsg(`Phiếu ${gkLineLabel(p.nguon, true)} chỉ có: ${co || 'không còn dòng nào'}. Không đổi sang ${String(loai).replace(/^dưa (lưới )?/i, '')} L${hang} được — muốn khác thì bấm Đổi ▾ chọn phiếu khác hoặc Xe ngoài.`, true);
+    return false;
+  }
   function setPalletMelon(idx, tenLoai) {
+    if (!nhapDoiTheoPhieu(idx, tenLoai, nhapPallets[idx].hang_dua)) return;
     nhapPallets[idx].loai_dua = tenLoai;
     saveNhapDraft();
     renderNhapPallets();
   }
 
   function setPalletGrade(idx, hang) {
+    if (!nhapDoiTheoPhieu(idx, nhapPallets[idx].loai_dua, hang)) return;
     nhapPallets[idx].hang_dua = hang;
     saveNhapDraft();
     renderNhapPallets();
@@ -1977,7 +1992,17 @@ body.gk-sheet-on { overflow:hidden; }
       ${con < -0.05 ? `<div class="nh-src-s" style="color:#b91c1c;font-weight:700;">Đang cân vượt phiếu ${fmtNum(-con)} kg — kiểm tra lại hoặc chọn thêm phiếu khác</div>` : ''}`;
   }
 
+  // Chặn bấm 2 lần (lưu trùng lô)
+  let nhapSaving = false;
   async function savePhieuNhap() {
+    if (nhapSaving) return;
+    nhapSaving = true;
+    const btns = document.querySelectorAll('.nh-foot .btn');
+    btns.forEach(b => { b.disabled = true; b.dataset.t = b.textContent; b.textContent = '⏳ Đang lưu...'; });
+    try { await savePhieuNhapCore(); }
+    finally { nhapSaving = false; btns.forEach(b => { b.disabled = false; if (b.dataset.t) b.textContent = b.dataset.t; }); }
+  }
+  async function savePhieuNhapCore() {
     const ngay = document.getElementById('nhapNgay').value || todayStr();
     const tenVuon = document.getElementById('nhapTenVuon').value.trim();
     const defaultVo = parseFloat(document.getElementById('nhapKyVoThung').value) || 0;
@@ -1987,6 +2012,14 @@ body.gk-sheet-on { overflow:hidden; }
     if (!validRows.length) return showMsg('Vui lòng nhập số cân ít nhất 1 pallet!', true);
     const coXeNgoai = validRows.some(p => !p.nguon);
     if (coXeNgoai && !tenVuon) return showMsg('Pallet xe ngoài: vui lòng nhập tên Nhà vườn!', true);
+    // Pallet theo phiếu phải đúng giống & hạng trên phiếu
+    for (let i = 0; i < nhapPallets.length; i++) {
+      const p = nhapPallets[i];
+      if (!p.nguon || !((parseFloat(p.can_tong) || 0) > 0)) continue;
+      const f = gkFindLine(p.nguon);
+      if (f && (f.l.loai_dua !== p.loai_dua || String(f.l.hang) !== String(p.hang_dua)))
+        return showMsg(`Pallet #${i + 1}: phiếu ${gkLineLabel(p.nguon, true)} là ${f.l.loai_dua} L${f.l.hang}, nhưng pallet đang chọn ${p.loai_dua} L${p.hang_dua}. Sửa lại hạng hoặc chọn phiếu khác.`, true);
+    }
     if (coXeNgoai) await db.from('kho_nha_vuon').upsert({ ten_vuon: tenVuon, ky_vo_thung_gan_nhat: defaultVo }, { onConflict: 'ten_vuon' });
     // Tên lô theo nguồn: hàng gửi kho lấy theo vườn/tài xế trên phiếu, xe ngoài lấy theo ô Nhà vườn
     const tenTheoNguon = (id) => { const f = id ? gkFindLine(id) : null; return f ? (f.ph.vuon || (f.ph.noi_bo ? f.ph.tai_xe : 'TX ' + f.ph.tai_xe)) : tenVuon; };
