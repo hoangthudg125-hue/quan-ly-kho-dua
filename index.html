@@ -417,7 +417,21 @@ body.gk-sheet-on { overflow:hidden; }
 .hh-add { margin-top:10px; }
 .hh-add > summary { cursor:pointer; font-weight:800; color:var(--green-dark); font-size:0.88rem; padding:8px 10px; border:1px dashed #86efac; border-radius:10px; background:#f0fdf4; list-style:none; }
 .hh-add > summary::-webkit-details-marker { display:none; }
-.hh-form { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; align-items:end; margin-top:8px; background:#f9fafb; border-radius:10px; padding:10px; }
+.hh-form { display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; margin-top:8px; background:#f9fafb; border-radius:10px; padding:10px; }
+.hh-form > div { flex:1 1 110px; min-width:0; }
+.hh-form > .hh-can { flex:1.4 1 150px; }
+.hh-form > .hh-tong { flex:0 1 100px; }
+.hh-form label small { font-weight:500; color:#9ca3af; font-size:0.68rem; }
+.hh-can-in { display:flex; }
+.hh-can-in input { border-top-right-radius:0 !important; border-bottom-right-radius:0 !important; }
+.hh-can-in button { border:1px solid #15803d; background:#15803d; color:#fff; font-weight:800; padding:0 12px; border-radius:0 8px 8px 0; cursor:pointer; font-size:1rem; }
+#hhNet { padding:8px; background:#dcfce7; border-radius:8px; font-weight:900; color:var(--green-dark); white-space:nowrap; }
+.hh-save { flex:0 0 auto; padding:0 18px; }
+.hh-lan { flex:1 1 100% !important; display:flex; flex-wrap:wrap; gap:6px; }
+.hh-lan:empty { display:none; }
+.hh-chip { background:#fff; border:1px solid #d1d5db; border-radius:16px; padding:3px 4px 3px 10px; font-size:0.8rem; display:inline-flex; align-items:center; gap:4px; }
+.hh-chip button { border:0; background:#f3f4f6; border-radius:50%; width:20px; height:20px; cursor:pointer; color:#b91c1c; }
+@media (max-width:760px) { .hh-form > div { flex-basis:30%; } .hh-form > .hh-can { flex-basis:45%; } .hh-form > .hh-tong { flex-basis:25%; } }
 .hh-form input, .hh-form select { width:100%; }
 .hh-form .btn { height:2.6rem; }
 #hhTable .sc-table td, #hhTable .sc-table th { padding-top:6px; padding-bottom:6px; }
@@ -433,7 +447,7 @@ body.gk-sheet-on { overflow:hidden; }
 
 <header>
   <div class="header-top">
-    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-8</small></div>
+    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-9</small></div>
     <div id="connStatus" class="status-badge">Đang kết nối kho dữ liệu...</div>
   </div>
 </header>
@@ -658,10 +672,10 @@ body.gk-sheet-on { overflow:hidden; }
         <div id="hhHangWrap"><label for="hhHang">Hạng</label><select id="hhHang"></select></div>
         <div id="hhHaWrap" style="display:none;"><label for="hhHaLoai">Hạ loại thành</label><select id="hhHaLoai"></select></div>
         <div id="hhXeWrap" style="display:none;"><label for="hhTaiXe">Bốc lên xe tài xế</label><input type="text" id="hhTaiXe" placeholder="VD: Tiến" /></div>
-        <div><label for="hhTong">Cân tổng (kg)</label><input type="number" step="0.01" inputmode="decimal" id="hhTong" class="num-big" oninput="hhCalc()" /></div>
-        <div><label for="hhRo">Số rổ</label><input type="number" inputmode="numeric" id="hhRo" oninput="hhCalc()" onkeydown="if(event.key==='Enter'){event.preventDefault();hhAdd();}" /></div>
-        <div><label>Ký thực</label><div id="hhNet" style="padding:8px;background:#dcfce7;border-radius:8px;font-weight:900;color:var(--green-dark);">0,0 kg</div></div>
-        <button class="btn btn-green" onclick="hhAdd()">+ Thêm</button>
+        <div class="hh-can"><label for="hhTong">Cân (kg) <small>Enter = thêm lần</small></label><div class="hh-can-in"><input type="number" step="0.01" inputmode="decimal" id="hhTong" oninput="hhCalc()" onkeydown="if(event.key==='Enter'){event.preventDefault();hhThemLan();}" placeholder="0" /><button type="button" title="Thêm lần cân" onclick="hhThemLan()">＋</button></div></div>
+        <div class="hh-tong"><label>Tổng</label><div id="hhNet">0,0 kg</div></div>
+        <button class="btn btn-green hh-save" onclick="hhAdd()">Lưu</button>
+        <div id="hhLan" class="hh-lan"></div>
       </div></details>
       <div style="font-size:0.72rem;color:var(--muted);margin-top:6px;">Tồn và Trả NCC tự quay về tab <b>Phiếu Nhập Anfarm</b> để làm PO sau hoặc bán tiếp. Dạt ghi hạ loại và xe tài xế bốc ra chợ.</div>
       <div id="hhEntries" style="margin-top:10px;"></div>
@@ -2700,11 +2714,23 @@ body.gk-sheet-on { overflow:hidden; }
     document.getElementById('hhXeWrap').style.display = muc === 'dat' ? '' : 'none';
   }
   function hhKey() { const d = poNgayCur(); return state.khach === 'BHX' ? d : `${state.khach}|${d}`; }
+  // Nhiều lần cân: mỗi lần gõ số rồi Enter/＋, tổng = cộng các lần + số đang gõ (không trừ rổ)
+  let hhCans = [];
+  function hhThemLan() {
+    const el = document.getElementById('hhTong');
+    const v = parseFloat(el.value) || 0;
+    if (v <= 0) { if (hhCans.length) hhAdd(); return; }
+    hhCans.push(r1(v)); el.value = ''; el.focus();
+    hhCalc();
+  }
+  function hhXoaLan(i) { hhCans.splice(i, 1); hhCalc(); }
   function hhCalc() {
-    const kyRo = parseFloat(document.getElementById('scKyRo').value) || state.kyRoMacDinh || 1.6;
-    const net = Math.max(0, (parseFloat(document.getElementById('hhTong').value) || 0) - (parseInt(document.getElementById('hhRo').value) || 0) * kyRo);
+    const cur = parseFloat(document.getElementById('hhTong').value) || 0;
+    const net = r1(hhCans.reduce((a, v) => a + v, 0) + Math.max(0, cur));
     document.getElementById('hhNet').textContent = fmtNum(net) + ' kg';
-    return r1(net);
+    const lan = document.getElementById('hhLan');
+    if (lan) lan.innerHTML = hhCans.length ? hhCans.map((v, i) => `<span class="hh-chip">Lần ${i + 1}: <b>${fmtNum(v)}</b><button type="button" title="Bỏ lần cân này" onclick="hhXoaLan(${i})">×</button></span>`).join('') : '';
+    return net;
   }
   async function fetchDoiSoat() {
     const { data, error } = await db.from('kho_cai_dat').select('*').eq('ma_cai_dat', 'DOI_SOAT_HAO_HUT');
@@ -2719,15 +2745,18 @@ body.gk-sheet-on { overflow:hidden; }
   }
   async function hhAdd() {
     const m = document.getElementById('hhMelon').value, muc = document.getElementById('hhMuc').value;
-    const tong = parseFloat(document.getElementById('hhTong').value) || 0, ro = parseInt(document.getElementById('hhRo').value) || 0;
+    const ro = 0;
     const net = hhCalc();
+    const cur = parseFloat(document.getElementById('hhTong').value) || 0;
+    const cans = [...hhCans, ...(cur > 0 ? [r1(cur)] : [])];
+    const tong = net;
     if (!m) return showMsg('Chọn loại dưa', true);
-    if (net <= 0) return showMsg('Nhập cân tổng (và số rổ nếu có)', true);
+    if (net <= 0) return showMsg('Nhập số cân', true);
     const hang = document.getElementById('hhHang').value, haLoai = document.getElementById('hhHaLoai').value;
     const taiXe = document.getElementById('hhTaiXe').value.trim();
     if (muc === 'dat' && !taiXe) return showMsg('Nhập tên tài xế bốc hàng dạt ra chợ', true);
     const eid = Date.now().toString(36);
-    const entry = { id: eid, muc, tong, ro, ky: net, gio: new Date().toTimeString().slice(0, 5) };
+    const entry = { id: eid, muc, tong, ro, ky: net, can: cans, gio: new Date().toTimeString().slice(0, 5) };
     if (['tra', 'ton', 'dat'].includes(muc)) entry.hang = hang;
     if (muc === 'dat') { entry.ha_loai = haLoai; entry.tai_xe = taiXe; }
     try {
@@ -2747,7 +2776,7 @@ body.gk-sheet-on { overflow:hidden; }
       o[k][m].push(entry);
       await writeDoiSoat(o);
     } catch (e) { return showMsg('Lỗi lưu: ' + (e.message || ''), true); }
-    document.getElementById('hhTong').value = ''; document.getElementById('hhRo').value = ''; hhCalc();
+    document.getElementById('hhTong').value = ''; hhCans = []; hhCalc();
     renderHaoHut(); renderGuiKhoList(); renderNhuCauPO();
     showMsg(`Đã thêm ${HH_MUC[muc]} ${fmtNum(net)} kg (${m})` + (muc === 'ton' || muc === 'tra' ? ' — đã đưa về Phiếu Nhập Anfarm' : ''));
     document.getElementById('hhTong').focus();
@@ -2829,8 +2858,8 @@ body.gk-sheet-on { overflow:hidden; }
     Object.keys(entries).forEach(m => (entries[m] || []).forEach(x => list.push({ m, ...x })));
     const chiTiet = x => x.muc === 'dat' ? `L${escHtml(x.hang || '')} → <b>L${escHtml(x.ha_loai || '')}</b> · xe ${escHtml(x.tai_xe || '')}`
       : (x.muc === 'ton' || x.muc === 'tra') ? `L${escHtml(x.hang || '')} · <span style="color:var(--green-dark);">về Phiếu Nhập</span>` : '';
-    let eh = list.length ? `<div style="overflow-x:auto;"><table class="sc-table"><thead><tr><th>Giờ</th><th>Loại dưa</th><th>Mục</th><th>Chi tiết</th><th class="num">Cân tổng</th><th class="num">Rổ</th><th class="num">Ký thực</th><th></th></tr></thead><tbody>${list.map(x =>
-      `<tr><td>${escHtml(x.gio || '')}</td><td>${escHtml(x.m)}</td><td>${escHtml(HH_MUC[x.muc] || x.muc)}</td><td><small>${chiTiet(x)}</small></td><td class="num">${fmtNum(x.tong)}</td><td class="num">${Number(x.ro || 0)}</td><td class="num"><strong>${fmtNum(x.ky)}</strong></td><td class="num"><button class="btn btn-red" onclick="hhDel(${JSON.stringify(x.m).replace(/"/g, '&quot;')}, '${x.id}')">✕</button></td></tr>`).join('')}</tbody></table></div>` : '';
+    let eh = list.length ? `<div style="overflow-x:auto;"><table class="sc-table"><thead><tr><th>Giờ</th><th>Loại dưa</th><th>Mục</th><th>Chi tiết</th><th class="num">Các lần cân</th><th class="num">Ký</th><th></th></tr></thead><tbody>${list.map(x =>
+      `<tr><td>${escHtml(x.gio || '')}</td><td>${escHtml(x.m)}</td><td>${escHtml(HH_MUC[x.muc] || x.muc)}</td><td><small>${chiTiet(x)}</small></td><td class="num"><small>${Array.isArray(x.can) && x.can.length > 1 ? x.can.map(v => fmtNum(v)).join(' + ') : (Number(x.ro || 0) ? fmtNum(x.tong) + ' − ' + Number(x.ro) + ' rổ' : '')}</small></td><td class="num"><strong>${fmtNum(x.ky)}</strong></td><td class="num"><button class="btn btn-red" onclick="hhDel(${JSON.stringify(x.m).replace(/"/g, '&quot;')}, '${x.id}')">✕</button></td></tr>`).join('')}</tbody></table></div>` : '';
     // Tổng dạt đã bốc xe theo tài xế + hạng sau hạ loại
     const dat = {};
     list.filter(x => x.muc === 'dat').forEach(x => { const kk = `${x.tai_xe}||${x.m}||${x.ha_loai}`; dat[kk] = (dat[kk] || 0) + Number(x.ky || 0); });
