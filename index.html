@@ -616,6 +616,17 @@ body.role-ql .hdr-ls { display:inline-block; }
 .hh-grp td { background:#f3f4f6; cursor:pointer; font-size:0.85rem; padding:7px 8px !important; }
 .hh-grp small { color:#6b7280; font-weight:500; }
 .hh-car { display:inline-block; width:14px; color:#15803d; }
+.lx-tong { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; margin-bottom:8px; }
+.lx-tong > div { background:#f0fdf4; border-radius:10px; padding:8px; text-align:center; }
+.lx-tong small { display:block; font-size:0.65rem; font-weight:800; color:#6b7280; }
+.lx-tong b { font-size:1.05rem; color:var(--green-dark); }
+.lx-row { display:flex; gap:10px; padding:10px 8px; border-bottom:1px solid #f1f1f1; }
+.lx-k { font-weight:800; font-size:0.92rem; } .lx-k small { font-weight:500; color:#6b7280; }
+.lx-h { font-size:0.8rem; margin-top:2px; }
+.lx-kg { font-weight:900; font-size:1rem; color:var(--green-dark); }
+.lx-b { padding:4px 8px !important; font-size:0.75rem !important; }
+.lx-huy { background:#fee2e2; color:#991b1b; border:0; }
+.role-kho .lx-huy { display:none; }
 .po-del:hover { background:#fdecea; }
 </style>
 </head>
@@ -623,7 +634,7 @@ body.role-ql .hdr-ls { display:inline-block; }
 
 <header>
   <div class="header-top">
-    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-29</small></div>
+    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-30</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -715,7 +726,7 @@ body.role-ql .hdr-ls { display:inline-block; }
         <span class="gk-leg"><b style="color:#15803d;">■</b> Kho cân lại <b style="color:#f59e0b;">■</b> Đã bán <b style="color:#d1d5db;">■</b> Còn</span>
         <span style="flex:1;"></span>
         <span class="pill-group"><button type="button" id="gkFilterOpen" class="pill-btn active-grade" onclick="setGkFilter('open')">Còn hàng</button><button type="button" id="gkFilterAll" class="pill-btn" onclick="setGkFilter('all')">Tất cả</button></span>
-        <button type="button" class="pill-btn" onclick="setGkSub('xuat')">↑ Phiếu xuất</button>
+        <button type="button" class="pill-btn" onclick="moLsXuat()">📜 Lịch sử xuất kho</button>
         <button type="button" class="pill-btn" onclick="moBaoCaoCk()">⚖ Báo cáo cân kiểm</button>
       </div>
       <div class="gk-cua"><span id="gkCuaBar" class="gk-cua-bar"></span></div>
@@ -2122,6 +2133,7 @@ body.role-ql .hdr-ls { display:inline-block; }
     pv.dataset.ten = `Phieu ${String(px.khach || 'khach').replace(/[^\p{L}\p{N} _-]/gu, '').trim()} ${ngay.replace(/\//g, '-')}`;
     pv.classList.add('open');
     document.getElementById('pvImgWrap').style.display = 'none';
+    pv.querySelector('.pv-body').style.display = '';
     pvTaoAnh();
   }
   // In phải bấm trực tiếp (iPhone chặn lệnh in tự động sau khi lưu)
@@ -2151,6 +2163,7 @@ body.role-ql .hdr-ls { display:inline-block; }
       pvBlob = await new Promise(r => canvas.toBlob(r, 'image/png'));
       document.getElementById('pvImg').src = URL.createObjectURL(pvBlob);
       document.getElementById('pvImgWrap').style.display = '';
+      document.querySelector('#printPreview .pv-body').style.display = 'none';
       btn.textContent = '📤 Gửi ảnh phiếu';
     } catch (e) { btn.textContent = '📷 Thử tạo ảnh lại'; showMsg('Không tạo được ảnh: ' + (e.message || ''), true); }
     finally { btn.disabled = false; }
@@ -3515,6 +3528,60 @@ body.role-ql .hdr-ls { display:inline-block; }
   function rpTaiVe() {
     if (!rpBlob) return;
     const a = document.createElement('a'); a.href = URL.createObjectURL(rpBlob); a.download = rpTen; document.body.appendChild(a); a.click(); a.remove();
+  }
+
+
+  // ===================== LỊCH SỬ XUẤT KHO =====================
+  function moLsXuat() {
+    const t = document.getElementById('lxTu'), d = document.getElementById('lxDen');
+    if (!t.value) { const x = new Date(); t.value = `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-01`; }
+    if (!d.value) d.value = todayStr();
+    const sel = document.getElementById('lxKhach'), cur = sel.value;
+    const ks = [...new Set(state.gkXuat.map(x => dbNorm(x.khach)).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'));
+    sel.innerHTML = '<option value="">Tất cả khách</option>' + ks.map(k => `<option ${k === cur ? 'selected' : ''}>${escHtml(k)}</option>`).join('');
+    renderLsXuat();
+    document.getElementById('lxOv').classList.add('open');
+  }
+  function lsXuatDuLieu() {
+    const tu = document.getElementById('lxTu').value || '0000', den = document.getElementById('lxDen').value || '9999';
+    const kh = document.getElementById('lxKhach').value, tim = document.getElementById('lxTim').value.trim().toLowerCase();
+    return state.gkXuat.filter(px => {
+      const n = px.ngay || '';
+      if (n < tu || n > den) return false;
+      if (kh && dbNorm(px.khach) !== kh) return false;
+      if (tim) { const t = `${px.khach} ${px.tai_xe || ''} ${px.ghi_chu || ''} ${(px.dong || []).map(d => gkLineLabel(d.gk_line)).join(' ')}`.toLowerCase(); if (!t.includes(tim)) return false; }
+      return true;
+    }).sort((a, b) => String(b.ngay + (b.tao_luc || b.id)).localeCompare(String(a.ngay + (a.tao_luc || a.id))));
+  }
+  function renderLsXuat() {
+    const ds = lsXuatDuLieu(), box = document.getElementById('lxList');
+    const tk = r1(ds.reduce((a, px) => a + (px.dong || []).reduce((b, d) => b + Number(d.ky || 0), 0), 0));
+    const tt = ds.reduce((a, px) => a + (px.dong || []).reduce((b, d) => b + Number(d.thung || 0), 0), 0);
+    document.getElementById('lxTong').innerHTML = `<div><small>SỐ PHIẾU</small><b>${ds.length}</b></div><div><small>TỔNG THÙNG</small><b>${tt}</b></div><div><small>TỔNG ĐÃ XUẤT</small><b>${fmtNum(tk)} kg</b></div>`;
+    if (!ds.length) { box.innerHTML = '<div class="pallet-row">Chưa có phiếu xuất trong khoảng ngày này.</div>'; return; }
+    let ngay = '';
+    box.innerHTML = ds.map(px => {
+      const tong = r1((px.dong || []).reduce((a, d) => a + Number(d.ky || 0), 0));
+      const th = (px.dong || []).reduce((a, d) => a + Number(d.thung || 0), 0);
+      const n = px.ngay || ''; const head = n !== ngay ? `<div class="ls-day">${n.slice(8, 10)}/${n.slice(5, 7)}/${n.slice(0, 4)}</div>` : ''; ngay = n;
+      return head + `<div class="lx-row">
+        <div style="flex:1;min-width:0;">
+          <div class="lx-k">${escHtml(px.khach)}${px.tai_xe ? ` <small>· xe ${escHtml(px.tai_xe)}</small>` : ''}</div>
+          ${(px.dong || []).map(d => `<div class="lx-h">${escHtml(gkLineLabel(d.gk_line))}${d.thung ? ' · ' + d.thung + ' thùng' : ''} · <b>${fmtNum(d.ky)} kg</b>${d.ghi_chu ? ' · ' + escHtml(d.ghi_chu) : ''}</div>`).join('')}
+          ${px.ghi_chu ? `<div class="lx-h" style="color:#6b7280;">${escHtml(px.ghi_chu)}</div>` : ''}
+        </div>
+        <div style="text-align:right;flex:none;">
+          <div class="lx-kg">${fmtNum(tong)} kg</div>${th ? `<small style="color:#6b7280;">${th} thùng</small>` : ''}
+          <div style="display:flex;gap:4px;margin-top:4px;justify-content:flex-end;"><button type="button" class="btn btn-outline lx-b" onclick="document.getElementById('lxOv').classList.remove('open');inPhieuXuat('${px.id}')">📄 Phiếu</button><button type="button" class="btn lx-b lx-huy" onclick="huyGkXuat('${px.id}').then(renderLsXuat)">Huỷ</button></div>
+        </div></div>`;
+    }).join('');
+  }
+  function lxExcel() {
+    if (!window.XLSX || !XLSX.utils) return showMsg('Chưa tải được công cụ Excel, thử lại sau', true);
+    const rows = [];
+    lsXuatDuLieu().forEach(px => (px.dong || []).forEach(d => { const f = gkFindLine(d.gk_line); rows.push({ 'Ngày': px.ngay, 'Khách hàng': px.khach, 'Tài xế giao': px.tai_xe || '', 'Mặt hàng': f ? f.l.loai_dua : '', 'Hạng': f ? 'L' + f.l.hang : '', 'Lấy từ phiếu': gkLineLabel(d.gk_line, true), 'Số thùng': Number(d.thung || 0), 'Số ký': Number(d.ky || 0), 'Xuống loại': d.ghi_chu || '', 'Ghi chú': px.ghi_chu || '' }); }));
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Xuat_Kho');
+    XLSX.writeFile(wb, `Lich_Su_Xuat_Kho_${todayStr()}.xlsx`);
   }
 
   // ===================== REALTIME: máy này làm gì, máy khác thấy ngay =====================
@@ -5314,6 +5381,20 @@ body.role-ql .hdr-ls { display:inline-block; }
     <div style="display:flex;gap:6px;margin-bottom:6px;"><button type="button" class="btn btn-green" style="flex:1;" onclick="rpChiaSe()">📤 Gửi ảnh</button><button type="button" class="btn btn-outline" style="flex:1;" onclick="rpTaiVe()">⬇ Tải / In ảnh</button></div>
     <div style="font-size:0.72rem;color:var(--muted);margin-bottom:6px;">Giữ ngón tay lên ảnh → Lưu vào Ảnh / Chia sẻ / In.</div>
     <div id="rpBc" class="ls-list" style="background:#fff;"></div>
+  </div>
+</div>
+<div id="lxOv" class="ov" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="ov-box ls-box">
+    <div style="display:flex;align-items:center;gap:8px;"><h3 style="margin:0;flex:1;color:var(--green-dark);">📜 Lịch sử xuất kho</h3><button type="button" class="gk-close" onclick="document.getElementById('lxOv').classList.remove('open')" aria-label="Đóng">✕</button></div>
+    <div class="ls-filter">
+      <div><label for="lxTu">Từ ngày</label><input type="date" id="lxTu" onchange="renderLsXuat()" /></div>
+      <div><label for="lxDen">Đến ngày</label><input type="date" id="lxDen" onchange="renderLsXuat()" /></div>
+      <div><label for="lxKhach">Khách</label><select id="lxKhach" onchange="renderLsXuat()"></select></div>
+      <div><label for="lxTim">Tìm</label><input type="text" id="lxTim" placeholder="tài xế, mặt hàng..." oninput="renderLsXuat()" /></div>
+    </div>
+    <div id="lxTong" class="lx-tong"></div>
+    <div style="display:flex;gap:6px;margin-bottom:6px;"><button type="button" class="btn btn-outline" style="flex:1;" onclick="lxExcel()">⬇ Tải Excel</button></div>
+    <div id="lxList" class="ls-list"></div>
   </div>
 </div>
 <div id="lsOv" class="ov" onclick="if(event.target===this)dongLichSu()">
