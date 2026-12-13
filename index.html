@@ -499,6 +499,9 @@ body.role-ql .hdr-ls { display:inline-block; }
 .po-dot-bar small { font-weight:600; opacity:.8; }
 .po-dot-xong { margin-left:auto; border-color:#86efac !important; color:#166534 !important; background:#f0fdf4 !important; }
 .role-kho .po-dot-xong { display:none !important; }
+.hh-row { cursor:pointer; }
+.hh-row:hover td { background:#f0fdf4; }
+.hh-plus { display:inline-block; font-size:0.72rem; font-weight:800; color:#15803d; border:1px dashed #86efac; border-radius:10px; padding:1px 7px; margin-left:4px; }
 .po-del:hover { background:#fdecea; }
 </style>
 </head>
@@ -506,7 +509,7 @@ body.role-ql .hdr-ls { display:inline-block; }
 
 <header>
   <div class="header-top">
-    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-15</small></div>
+    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-16</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -3180,6 +3183,34 @@ body.role-ql .hdr-ls { display:inline-block; }
     showMsg(`Đã thêm ${HH_MUC[muc]} ${fmtNum(net)} kg (${m})` + (muc === 'ton' || muc === 'tra' ? ' — đã đưa về Phiếu Nhập Anfarm' : ''));
     document.getElementById('hhTong').focus();
   }
+  // Cân thêm vào 1 dòng đã ghi (VD Test HUB 20 kg, cân thêm 5 kg → 25 kg). Gõ được nhiều lần: 5+3,5
+  async function hhThemKy(m, id) {
+    const k = hhKey();
+    const ent0 = ((state.doiSoat[k] || {})[m] || []).find(x => x.id === id);
+    if (!ent0) return;
+    if (ent0.gk_line && gkCanLai(ent0.gk_line).ky + gkBan(ent0.gk_line).ky > 0) return showMsg('Hàng của dòng này đã được lấy ra từ Phiếu Nhập — ghi dòng mới thay vì cân thêm.', true);
+    const raw = prompt(`Cân thêm cho ${HH_MUC[ent0.muc] || ent0.muc} · ${m} (đang ${fmtNum(ent0.ky)} kg)\nGõ số ký, nhiều lần cân thì gõ 5+3,5:`);
+    if (raw === null) return;
+    const them = String(raw).split(/[+;\s]+/).map(v => parseFloat(v.replace(',', '.'))).filter(v => v > 0).map(r1);
+    if (!them.length) return showMsg('Chưa gõ số ký hợp lệ', true);
+    const cong = r1(them.reduce((a, v) => a + v, 0));
+    let moi = 0;
+    try {
+      const o = await fetchDoiSoat();
+      const e = ((o[k] || {})[m] || []).find(x => x.id === id);
+      if (!e) return showMsg('Không tìm thấy dòng (có thể máy khác vừa xoá)', true);
+      e.can = [...(Array.isArray(e.can) && e.can.length ? e.can : [Number(e.ky || 0)]), ...them];
+      e.ky = r1(Number(e.ky || 0) + cong); e.tong = e.ky; moi = e.ky;
+      if (e.gk_line) {
+        const list = await fetchGuiKhoLatest();
+        list.forEach(ph => (ph.dong || []).forEach(l => { if (l.id === e.gk_line) l.ky = e.ky; }));
+        await writeGuiKho(list);
+      }
+      await writeDoiSoat(o);
+    } catch (e2) { return showMsg('Lỗi lưu: ' + (e2.message || ''), true); }
+    renderHaoHut(); renderGuiKhoList(); renderNhuCauPO();
+    showMsg(`Đã cân thêm ${fmtNum(cong)} kg vào ${HH_MUC[ent0.muc] || ent0.muc} (${m}) → ${fmtNum(moi)} kg`);
+  }
   async function hhDel(m, id) {
     if (!chiQuanLy()) return;
     const k = hhKey();
@@ -3260,7 +3291,7 @@ body.role-ql .hdr-ls { display:inline-block; }
     const chiTiet = x => x.muc === 'dat' ? `L${escHtml(x.hang || '')} → <b>L${escHtml(x.ha_loai || '')}</b> · xe ${escHtml(x.tai_xe || '')}`
       : (x.muc === 'ton' || x.muc === 'tra') ? `L${escHtml(x.hang || '')} · <span style="color:var(--green-dark);">về Phiếu Nhập</span>` : '';
     let eh = list.length ? `<div style="overflow-x:auto;"><table class="sc-table"><thead><tr><th>Giờ</th><th>Loại dưa</th><th>Mục</th><th>Chi tiết</th><th class="num">Các lần cân</th><th class="num">Ký</th><th></th></tr></thead><tbody>${list.map(x =>
-      `<tr><td>${escHtml(x.gio || '')}</td><td>${escHtml(x.m)}</td><td>${escHtml(HH_MUC[x.muc] || x.muc)}</td><td><small>${chiTiet(x)}</small></td><td class="num"><small>${Array.isArray(x.can) && x.can.length > 1 ? x.can.map(v => fmtNum(v)).join(' + ') : (Number(x.ro || 0) ? fmtNum(x.tong) + ' − ' + Number(x.ro) + ' rổ' : '')}</small></td><td class="num"><strong>${fmtNum(x.ky)}</strong></td><td class="num"><button class="btn btn-red" onclick="hhDel(${JSON.stringify(x.m).replace(/"/g, '&quot;')}, '${x.id}')">✕</button></td></tr>`).join('')}</tbody></table></div>` : '';
+      `<tr class="hh-row" title="Bấm để cân thêm ký vào dòng này" onclick="hhThemKy(${JSON.stringify(x.m).replace(/"/g, '&quot;')}, '${x.id}')"><td>${escHtml(x.gio || '')}</td><td>${escHtml(x.m)}</td><td><b>${escHtml(HH_MUC[x.muc] || x.muc)}</b> <span class="hh-plus">＋ ký</span></td><td><small>${chiTiet(x)}</small></td><td class="num"><small>${Array.isArray(x.can) && x.can.length > 1 ? x.can.map(v => fmtNum(v)).join(' + ') : (Number(x.ro || 0) ? fmtNum(x.tong) + ' − ' + Number(x.ro) + ' rổ' : '')}</small></td><td class="num"><strong>${fmtNum(x.ky)}</strong></td><td class="num"><button class="btn btn-red" onclick="event.stopPropagation();hhDel(${JSON.stringify(x.m).replace(/"/g, '&quot;')}, '${x.id}')">✕</button></td></tr>`).join('')}</tbody></table></div>` : '';
     // Tổng dạt đã bốc xe theo tài xế + hạng sau hạ loại
     const dat = {};
     list.filter(x => x.muc === 'dat').forEach(x => { const kk = `${x.tai_xe}||${x.m}||${x.ha_loai}`; dat[kk] = (dat[kk] || 0) + Number(x.ky || 0); });
