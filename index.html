@@ -432,6 +432,29 @@ body.gk-sheet-on { overflow:hidden; }
 .pt-row .btn { height:2.6rem; padding:0 12px; white-space:nowrap; }
 @media (max-width:760px) { .pt-row { gap:5px; } .pt-row label { font-size:0.7rem; } .pt-row input, .pt-row select { font-size:0.85rem !important; padding-left:6px !important; padding-right:4px !important; } .pt-row .btn { padding:0 8px; font-size:0.8rem; } }
 .hh-add { margin-top:10px; border:1px solid #e5e7eb; border-radius:12px; padding:0 10px 10px; background:#fff; }
+.po-ls-btns { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0; }
+.po-ls-btns .btn { flex:1 1 200px; font-size:0.85rem; padding:8px; }
+.pl-seg { display:flex; background:#f3f4f6; border-radius:10px; padding:3px; margin:10px 0 4px; }
+.pl-seg button { flex:1; border:0; background:none; padding:8px; border-radius:8px; font:inherit; font-weight:700; color:#6b7280; cursor:pointer; }
+.pl-seg button.on { background:#fff; color:#166534; box-shadow:0 1px 3px rgba(0,0,0,.1); }
+.pl-dot { border:1px solid #e5e7eb; border-radius:12px; margin-bottom:10px; overflow:hidden; }
+.pl-dot-h { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; background:#f0fdf4; padding:8px 10px; font-weight:800; color:#166534; font-size:0.9rem; }
+.pl-dot-h small { font-weight:600; color:#6b7280; }
+.pl-t { width:100%; border-collapse:collapse; font-size:0.82rem; }
+.pl-t th, .pl-t td { padding:6px 8px; border-top:1px solid #f1f5f9; text-align:right; white-space:nowrap; }
+.pl-t th { color:#6b7280; font-weight:700; font-size:0.75rem; background:#fafafa; }
+.pl-t td:first-child, .pl-t th:first-child { text-align:left; white-space:normal; }
+.pl-t tr.tong td { font-weight:800; background:#f9fafb; }
+.pl-thieu { color:#b91c1c; font-weight:700; } .pl-du { color:#b45309; font-weight:700; } .pl-ok { color:#15803d; font-weight:700; }
+.pl-tra { border:1px solid #fecaca; background:#fff; color:#b91c1c; border-radius:8px; padding:2px 6px; font-size:0.72rem; font-weight:700; cursor:pointer; }
+.pl-gia { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:6px; margin:6px 0 10px; }
+.pl-gia label { font-size:0.72rem; color:#6b7280; font-weight:700; display:block; }
+.pl-gia input { width:100%; }
+.pl-sum { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin:6px 0 10px; }
+.pl-sum div { background:#f9fafb; border:1px solid #e5e7eb; border-radius:10px; padding:8px 10px; }
+.pl-sum b { display:block; font-size:1.05rem; } .pl-sum span { font-size:0.72rem; color:#6b7280; font-weight:700; }
+.pl-wrap { overflow-x:auto; }
+.role-kho .ql-only { display:none !important; }
 .hh-form > .hh-anh { flex:1 1 100%; }
 .hh-anh-in { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
 .hh-anh-btn { display:inline-flex; align-items:center; gap:4px; border:1.5px dashed #15803d; color:#15803d; background:#f0fdf4; border-radius:10px; padding:8px 12px; font-weight:700; cursor:pointer; font-size:0.85rem; }
@@ -683,7 +706,7 @@ body.role-ql .hdr-ls { display:inline-block; }
 
 <header>
   <div class="header-top">
-    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-40</small></div>
+    <div class="header-title">🍈 KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v13.12-41</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -889,6 +912,7 @@ body.role-ql .hdr-ls { display:inline-block; }
         </div>
       </div>
       <div id="poDotBar" class="po-dot-bar"></div>
+      <div class="po-ls-btns"><button type="button" class="btn btn-outline" onclick="moPoLs('dot')">📜 Lịch sử PO (từng đợt)</button><button type="button" class="btn btn-outline ql-only" onclick="moPoLs('thang')">📊 Báo cáo tháng · lãi lỗ</button></div>
       <div id="poHubList"></div>
     </div>
 
@@ -1217,7 +1241,7 @@ body.role-ql .hdr-ls { display:inline-block; }
     guiKho: [],
     poNgay: '',
     ncShowLots: '',
-    doiSoat: {},
+    doiSoat: {}, poLs: [], hubTra: [], giaThang: {},
     gkXuat: [],
     khachList: [],
     khach: (localStorage.getItem('kho_khach') || 'BHX'),
@@ -1362,6 +1386,9 @@ body.role-ql .hdr-ls { display:inline-block; }
         if (row.ma_cai_dat === 'SC_PALLET_DA_CAN' && row.gia_tri) {
           try { const dr = JSON.parse(row.gia_tri); if (dr && typeof dr === 'object') state.scDraft = dr; } catch (_) {}
         }
+        if (row.ma_cai_dat === 'PO_LICH_SU' && row.gia_tri) { try { const a = JSON.parse(row.gia_tri); if (Array.isArray(a)) state.poLs = a; } catch (_) {} }
+        if (row.ma_cai_dat === 'HUB_TRA' && row.gia_tri) { try { const a = JSON.parse(row.gia_tri); if (Array.isArray(a)) state.hubTra = a; } catch (_) {} }
+        if (row.ma_cai_dat === 'GIA_THANG' && row.gia_tri) { try { const o = JSON.parse(row.gia_tri); if (o && typeof o === 'object') state.giaThang = o; } catch (_) {} }
         if (row.ma_cai_dat === 'PO_HUB_CHUYEN' && row.gia_tri) {
           try { const mv = JSON.parse(row.gia_tri); if (Array.isArray(mv)) state.poMoves = mv; } catch (_) {}
         }
@@ -3692,6 +3719,269 @@ body.role-ql .hdr-ls { display:inline-block; }
     XLSX.writeFile(wb, `Lich_Su_Xuat_Kho_${todayStr()}.xlsx`);
   }
 
+  // ===================== LỊCH SỬ PO & BÁO CÁO THÁNG (LÃI LỖ) =====================
+  // PO_LICH_SU: đợt PO đã "Xong đợt" (lưu số đặt + số đã giao lúc xong). HUB_TRA: hàng HUB trả về kho. GIA_THANG: giá theo tháng.
+  const poMelonTen = m => String(m || '').replace(/^dưa (lưới )?/i, '').replace(/^./, c => c.toUpperCase());
+  function poNhom(ds) { // ds: các dòng PO cùng khách + đợt → nhóm theo HUB + loại dưa
+    const map = new Map();
+    ds.forEach(p => {
+      const melon = poMelonOf(p.ten_hang) || String(p.ten_hang || '').trim();
+      const key = String(p.hub || '').trim().toLowerCase() + '|' + normVi(melon);
+      if (!map.has(key)) map.set(key, { hub: String(p.hub || '').trim(), melon, codes: [], slpo: 0 });
+      const g = map.get(key); g.codes.push(p.po); g.slpo = r1(g.slpo + Number(p.slpo || 0));
+    });
+    return [...map.values()].map(g => {
+      const maPo = g.codes.join(' + '), d1 = poDone(g.codes), d2 = poDraftSum(maPo), mm = poMinMax(g.slpo);
+      return { ...g, mn: mm.mn, mx: mm.mx, ky: r1(d1.ky + d2.ky), ro: (d1.ro || 0) + (d2.ro || 0) };
+    });
+  }
+  async function fetchKey(key, macDinh) {
+    const { data, error } = await db.from('kho_cai_dat').select('*').eq('ma_cai_dat', key);
+    if (error) throw error;
+    const row = (data || []).find(r => r.ma_cai_dat === key);
+    try { const v = row && row.gia_tri ? JSON.parse(row.gia_tri) : macDinh; return v == null ? macDinh : v; } catch (_) { return macDinh; }
+  }
+  async function writeKey(key, v, note) {
+    const { error } = await db.from('kho_cai_dat').upsert({ ma_cai_dat: key, gia_tri: JSON.stringify(v), ghi_chu: note || '' });
+    if (error) throw error;
+  }
+  async function poLuuLichSu(kh, dot, ds) {
+    const list = await fetchKey('PO_LICH_SU', []);
+    const id = `${kh}|${dot}`;
+    const rec = { id, khach: kh, dot, xong_luc: new Date().toISOString(), u: state.user ? state.user.ten : '', nhom: poNhom(ds) };
+    const i = list.findIndex(x => x.id === id);
+    if (i >= 0) { // đợt đã từng xong 1 phần: gộp thêm HUB mới
+      const cu = list[i]; rec.nhom.forEach(g => { if (!cu.nhom.some(x => x.hub === g.hub && x.melon === g.melon)) cu.nhom.push(g); else Object.assign(cu.nhom.find(x => x.hub === g.hub && x.melon === g.melon), g); }); cu.xong_luc = rec.xong_luc;
+    } else list.unshift(rec);
+    await writeKey('PO_LICH_SU', list, 'Lịch sử các đợt PO đã xong');
+    state.poLs = list;
+  }
+  // Tất cả đợt: đã xong (lịch sử) + đang làm (tính trực tiếp)
+  function poCacDot() {
+    const out = (state.poLs || []).map(x => ({ ...x, dangLam: false }));
+    const live = new Map();
+    (state.poHub || []).forEach(p => { const k = `${khOf(p)}|${dotOf(p)}`; if (!live.has(k)) live.set(k, []); live.get(k).push(p); });
+    live.forEach((ds, k) => { const [kh, dot] = k.split('|'); const cu = out.find(x => x.id === k); const nhom = poNhom(ds);
+      if (cu) { nhom.forEach(g => { if (!cu.nhom.some(x => x.hub === g.hub && x.melon === g.melon)) cu.nhom.push(g); }); cu.dangLam = true; }
+      else out.push({ id: k, khach: kh, dot, nhom, dangLam: true }); });
+    return out.sort((a, b) => String(b.dot).localeCompare(String(a.dot)));
+  }
+  const thangOf = d => String(d || '').slice(0, 7);
+  const ngayTuId = id => { const t = parseInt(String(id).slice(0, 8), 36), d = new Date(isNaN(t) ? Date.now() : t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  function hubTraCua(kh, dot, hub, melon) { return (state.hubTra || []).filter(x => x.khach === kh && x.dot === dot && x.hub === hub && x.melon === melon); }
+  let plView = 'dot';
+  function moPoLs(v) {
+    if (v === 'thang' && !chiQuanLy()) return;
+    const t = document.getElementById('plThang'); if (!t.value) t.value = todayStr().slice(0, 7);
+    const sel = document.getElementById('plKhach'), cur = sel.value;
+    sel.innerHTML = '<option value="">Tất cả khách</option>' + (state.khachList || []).map(k => `<option value="${escHtml(k)}" ${k === cur ? 'selected' : ''}>${escHtml(khTen(k))}</option>`).join('');
+    document.getElementById('plOv').classList.add('open');
+    plSet(v || plView);
+  }
+  function plSet(v) {
+    if (v === 'thang' && laNhanVienKho()) v = 'dot';
+    plView = v;
+    document.querySelectorAll('#plSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+    document.getElementById('plTit').textContent = v === 'dot' ? '📜 Lịch sử PO' : '📊 Báo cáo tháng · lãi lỗ';
+    renderPoLs();
+  }
+  function renderPoLs() { if (plView === 'thang') renderPlThang(); else renderPlDot(); }
+  function plDotLoc() {
+    const th = document.getElementById('plThang').value, kh = document.getElementById('plKhach').value;
+    return poCacDot().filter(d => (!th || thangOf(d.dot) === th) && (!kh || d.khach === kh));
+  }
+  function plTrangThai(g, giao) {
+    if (giao < g.mn - 0.05) return ['pl-thieu', 'Thiếu ' + fmtNum(r1(g.mn - giao))];
+    if (giao > g.mx + 0.05) return ['pl-du', 'Dư ' + fmtNum(r1(giao - g.mx))];
+    return ['pl-ok', 'Đạt'];
+  }
+  function renderPlDot() {
+    const box = document.getElementById('plBody'), ds = plDotLoc();
+    if (!ds.length) { box.innerHTML = '<div class="pallet-row">Chưa có đợt PO nào trong tháng này.</div>'; return; }
+    box.innerHTML = ds.map(d => {
+      let tD = 0, tG = 0, tT = 0;
+      const rows = d.nhom.map(g => {
+        const tra = r1(hubTraCua(d.khach, d.dot, g.hub, g.melon).reduce((a, x) => a + Number(x.ky || 0), 0));
+        const [cls, tt] = plTrangThai(g, g.ky);
+        tD += g.slpo; tG += g.ky; tT += tra;
+        return `<tr><td><b>${escHtml(g.hub)}</b><br><small>${escHtml(poMelonTen(g.melon))}</small></td><td>${fmtNum(g.slpo)}</td><td>${fmtNum(g.ky)}<br><small>${g.ro || 0} rổ</small></td><td class="${cls}">${tt}</td><td>${tra ? `<span class="pl-thieu">${fmtNum(tra)}</span>` : '—'}${chiQuanLy() ? `<br><button type="button" class="pl-tra" onclick='plHubTra(${JSON.stringify([d.khach, d.dot, g.hub, g.melon]).replace(/'/g, "&#39;")})'>↩ HUB trả</button>` : ''}</td><td><b>${fmtNum(r1(g.ky - tra))}</b></td></tr>`;
+      }).join('');
+      return `<div class="pl-dot"><div class="pl-dot-h"><span>${escHtml(khTen(d.khach))} · đợt ${dotNhan(d.dot)} ${d.dangLam ? '<small>(đang làm)</small>' : '<small>✓ đã xong</small>'}</span><small>${d.nhom.length} HUB</small></div>
+        <div class="pl-wrap"><table class="pl-t"><thead><tr><th>HUB</th><th>Đặt (kg)</th><th>Đã giao</th><th>So với Min–Max</th><th>HUB trả</th><th>Thực giao</th></tr></thead><tbody>${rows}
+        <tr class="tong"><td>TỔNG</td><td>${fmtNum(r1(tD))}</td><td>${fmtNum(r1(tG))}</td><td></td><td>${fmtNum(r1(tT))}</td><td>${fmtNum(r1(tG - tT))}</td></tr></tbody></table></div></div>`;
+    }).join('') + ((state.hubTra || []).some(x => ds.some(d => d.id === `${x.khach}|${x.dot}`)) ? plDsTra(ds) : '');
+  }
+  function plDsTra(ds) {
+    const xs = (state.hubTra || []).filter(x => ds.some(d => d.id === `${x.khach}|${x.dot}`)).sort((a, b) => String(b.ngay).localeCompare(String(a.ngay)));
+    return `<div style="font-weight:800;color:#b91c1c;margin:4px 0;">↩ Các lần HUB trả hàng</div>` + xs.map(x => `<div class="pallet-row" style="display:flex;gap:8px;align-items:center;"><span style="flex:1;">${escHtml(x.ngay.slice(8, 10) + '/' + x.ngay.slice(5, 7))} · ${escHtml(khTen(x.khach))} · <b>${escHtml(x.hub)}</b> · ${escHtml(poMelonTen(x.melon))} · <b>${fmtNum(x.ky)} kg</b>${x.ghi_chu ? ' · ' + escHtml(x.ghi_chu) : ''}</span>${chiQuanLy() ? `<button type="button" class="btn btn-red" onclick="plXoaTra('${x.id}')">✕</button>` : ''}</div>`).join('');
+  }
+  async function plHubTra(a) {
+    if (!chiQuanLy()) return;
+    const [kh, dot, hub, melon] = a;
+    const raw = prompt(`${hub} · ${poMelonTen(melon)} (đợt ${dotNhan(dot)}) trả về kho bao nhiêu kg?`);
+    if (raw === null) return;
+    const ky = r1(parseFloat(String(raw).replace(',', '.')) || 0);
+    if (ky <= 0) return showMsg('Chưa gõ số ký hợp lệ', true);
+    const ly = prompt('Lý do trả (có thể bỏ trống):', '') || '';
+    const ngay = prompt('Ngày HUB trả (năm-tháng-ngày):', todayStr()) || todayStr();
+    try {
+      const list = await fetchKey('HUB_TRA', []);
+      list.unshift({ id: Date.now().toString(36), ngay: /^\d{4}-\d{2}-\d{2}$/.test(ngay) ? ngay : todayStr(), khach: kh, dot, hub, melon, ky, ghi_chu: ly.trim(), tao_luc: new Date().toISOString(), u: state.user ? state.user.ten : '' });
+      await writeKey('HUB_TRA', list, 'Hàng HUB trả về kho'); state.hubTra = list;
+    } catch (e) { return showMsg('Lỗi lưu: ' + (e.message || ''), true); }
+    renderPoLs();
+    showMsg(`Đã ghi ${hub} trả về kho ${fmtNum(ky)} kg (${khTen(kh)} đợt ${dotNhan(dot)})`);
+  }
+  async function plXoaTra(id) {
+    if (!chiQuanLy() || !confirm('Xoá lần HUB trả này?')) return;
+    let x0 = null;
+    try { const list = await fetchKey('HUB_TRA', []); x0 = list.find(x => x.id === id); const l2 = list.filter(x => x.id !== id); await writeKey('HUB_TRA', l2, 'Hàng HUB trả về kho'); state.hubTra = l2; }
+    catch (e) { return showMsg('Lỗi xoá: ' + (e.message || ''), true); }
+    renderPoLs(); showMsg(`Đã xoá lần HUB trả ${x0 ? x0.hub + ' ' + fmtNum(x0.ky) + ' kg' : ''}`);
+  }
+  // ---- Tổng tháng: theo khách × loại dưa ----
+  function plSoLieuThang(th, khLoc) {
+    const R = {}; // R[kh][melon] = {nhap, giao, hubTra, tra, dat, huy, test}
+    const o = (kh, m) => { const mm = poMelonOf(m) || m; R[kh] = R[kh] || {}; return R[kh][mm] = R[kh][mm] || { nhap: 0, giao: 0, hubTra: 0, tra: 0, ton: 0, dat: 0, huy: 0, test: 0 }; };
+    const ok = kh => !khLoc || kh === khLoc;
+    (state.loNhap || []).forEach(l => { const kh = lotKh(l); if (ok(kh) && thangOf(l.ngay_nhap) === th) o(kh, l.loai_dua).nhap += Number(l.tong_ky_thuc || 0); });
+    poCacDot().forEach(d => { if (ok(d.khach) && thangOf(d.dot) === th) d.nhom.forEach(g => { o(d.khach, g.melon).giao += Number(g.ky || 0); }); });
+    (state.hubTra || []).forEach(x => { if (ok(x.khach) && thangOf(x.ngay) === th) o(x.khach, x.melon).hubTra += Number(x.ky || 0); });
+    Object.entries(state.doiSoat || {}).forEach(([k, byM]) => { const kh = k.includes('|') ? k.split('|')[0] : 'BHX'; if (!ok(kh)) return;
+      Object.entries(byM || {}).forEach(([m, arr]) => (arr || []).forEach(x => { if (thangOf(ngayTuId(x.id)) !== th) return; const v = o(kh, m); if (v[x.muc] != null) v[x.muc] += Number(x.ky || 0); })); });
+    return R;
+  }
+  function giaThang(th) { // lấy giá tháng này, chưa có thì lấy tháng gần nhất trước đó
+    const g = state.giaThang || {};
+    if (g[th]) return g[th];
+    const truoc = Object.keys(g).filter(k => k < th).sort().pop();
+    return truoc ? JSON.parse(JSON.stringify(g[truoc])) : { nhap: {}, dat: {}, ban: {} };
+  }
+  function plTinhTien(R, gia) {
+    const out = []; let tong = { dt: 0, cp: 0 };
+    Object.entries(R).forEach(([kh, byM]) => Object.entries(byM).forEach(([m, v]) => {
+      Object.keys(v).forEach(k => v[k] = r1(v[k]));
+      const gb = Number(((gia.ban || {})[kh] || {})[m] || 0), gn = Number((gia.nhap || {})[m] || 0), gd = Number((gia.dat || {})[m] || 0);
+      const thuc = r1(v.giao - v.hubTra), dt = thuc * gb + v.dat * gd, cp = Math.max(0, v.nhap - v.tra - v.ton) * gn;
+      out.push({ kh, m, ...v, thuc, gb, gn, gd, dt, cp, lai: dt - cp }); tong.dt += dt; tong.cp += cp;
+    }));
+    tong.lai = tong.dt - tong.cp;
+    return { rows: out, tong };
+  }
+  const tien = v => Math.round(v).toLocaleString('vi-VN');
+  function renderPlThang() {
+    const box = document.getElementById('plBody'), th = document.getElementById('plThang').value || todayStr().slice(0, 7), khL = document.getElementById('plKhach').value;
+    const R = plSoLieuThang(th, khL), gia = giaThang(th), { rows, tong } = plTinhTien(R, gia);
+    if (!rows.length) { box.innerHTML = '<div class="pallet-row">Tháng này chưa có số liệu.</div>'; return; }
+    const melons = [...new Set(rows.map(r => r.m))], khs = [...new Set(rows.map(r => r.kh))];
+    const coGia = rows.some(r => r.gb || r.gn);
+    let h = `<div class="pl-sum"><div><span>Doanh thu</span><b>${tien(tong.dt)} đ</b></div><div><span>Chi phí hàng</span><b>${tien(tong.cp)} đ</b></div><div style="background:${tong.lai < 0 ? '#fee2e2' : '#dcfce7'};"><span>${tong.lai < 0 ? 'LỖ' : 'LÃI'}</span><b style="color:${tong.lai < 0 ? '#991b1b' : '#166534'};">${tien(tong.lai)} đ</b></div></div>`;
+    if (!coGia) h += `<div class="pallet-row" style="background:#fef3c7;color:#92400e;">Chưa nhập giá tháng ${th.slice(5)}/${th.slice(0, 4)} — gõ giá ở phần "Giá tháng" bên dưới để tính tiền.</div>`;
+    h += `<div class="pl-wrap"><table class="pl-t"><thead><tr><th>Khách · loại dưa</th><th>Nhập</th><th>Giao HUB</th><th>HUB trả</th><th>Thực giao</th><th>Trả NCC</th><th>Tồn</th><th>Dạt</th><th>Hủy + Test</th><th>Doanh thu</th><th>Chi phí</th><th>Lãi / lỗ</th></tr></thead><tbody>`;
+    khs.forEach(kh => {
+      const rs = rows.filter(r => r.kh === kh);
+      rs.forEach(r => { h += `<tr><td><b>${escHtml(khTen(kh))}</b> · ${escHtml(poMelonTen(r.m))}</td><td>${fmtNum(r.nhap)}</td><td>${fmtNum(r.giao)}</td><td>${r.hubTra ? `<span class="pl-thieu">${fmtNum(r.hubTra)}</span>` : '0'}</td><td><b>${fmtNum(r.thuc)}</b></td><td>${fmtNum(r.tra)}</td><td>${fmtNum(r.ton)}</td><td>${fmtNum(r.dat)}</td><td>${fmtNum(r1(r.huy + r.test))}</td><td>${tien(r.dt)}</td><td>${tien(r.cp)}</td><td class="${r.lai < 0 ? 'pl-thieu' : 'pl-ok'}">${tien(r.lai)}</td></tr>`; });
+      if (rs.length > 1) { const t = k => r1(rs.reduce((a, r) => a + r[k], 0)); h += `<tr class="tong"><td>Cộng ${escHtml(khTen(kh))}</td><td>${fmtNum(t('nhap'))}</td><td>${fmtNum(t('giao'))}</td><td>${fmtNum(t('hubTra'))}</td><td>${fmtNum(t('thuc'))}</td><td>${fmtNum(t('tra'))}</td><td>${fmtNum(t('ton'))}</td><td>${fmtNum(t('dat'))}</td><td>${fmtNum(r1(t('huy') + t('test')))}</td><td>${tien(t('dt'))}</td><td>${tien(t('cp'))}</td><td>${tien(t('lai'))}</td></tr>`; }
+    });
+    h += `</tbody></table></div>`;
+    // Giá tháng
+    const inp = (id, v) => `<input type="number" inputmode="decimal" step="100" min="0" id="${id}" value="${v || ''}" placeholder="đ/kg" />`;
+    h += `<details class="hh-sub" ${coGia ? '' : 'open'}><summary><span>💰 Giá tháng ${th.slice(5)}/${th.slice(0, 4)} (đ/kg)</span><span class="hh-chev">▾</span></summary>
+      <div style="font-size:0.75rem;color:#6b7280;">Doanh thu = Thực giao × giá bán + Dạt × giá dạt. Chi phí = (Nhập − Trả NCC − Tồn sau sơ chế) × giá nhập. Hàng nhập trong tháng mà chưa làm PO cũng bị tính vào chi phí.</div>
+      <div class="pl-gia">${melons.map((m, i) => `<div><label>Giá nhập · ${escHtml(poMelonTen(m))}</label>${inp('plGn' + i, (gia.nhap || {})[m])}</div><div><label>Giá dạt ra chợ · ${escHtml(poMelonTen(m))}</label>${inp('plGd' + i, (gia.dat || {})[m])}</div>`).join('')}
+      ${khs.map((kh, j) => melons.filter(m => rows.some(r => r.kh === kh && r.m === m)).map(m => `<div><label>Giá bán ${escHtml(khTen(kh))} · ${escHtml(poMelonTen(m))}</label>${inp('plGb' + j + '_' + melons.indexOf(m), ((gia.ban || {})[kh] || {})[m])}</div>`).join('')).join('')}</div>
+      <button type="button" class="btn btn-green" style="width:100%;" onclick='plLuuGia(${JSON.stringify({ th, melons, khs }).replace(/'/g, "&#39;")})'>💾 Lưu giá tháng</button></details>`;
+    box.innerHTML = h;
+  }
+  async function plLuuGia(a) {
+    if (!chiQuanLy()) return;
+    const { th, melons, khs } = a, gia = giaThang(th);
+    gia.nhap = gia.nhap || {}; gia.dat = gia.dat || {}; gia.ban = gia.ban || {};
+    const v = id => { const e = document.getElementById(id); return e ? (parseFloat(e.value) || 0) : null; };
+    melons.forEach((m, i) => { const n = v('plGn' + i), d = v('plGd' + i); if (n != null) gia.nhap[m] = n; if (d != null) gia.dat[m] = d; });
+    khs.forEach((kh, j) => melons.forEach((m, i) => { const b = v('plGb' + j + '_' + i); if (b != null) { gia.ban[kh] = gia.ban[kh] || {}; gia.ban[kh][m] = b; } }));
+    try { const all = await fetchKey('GIA_THANG', {}); all[th] = gia; await writeKey('GIA_THANG', all, 'Giá nhập / bán / dạt theo tháng'); state.giaThang = all; }
+    catch (e) { return showMsg('Lỗi lưu giá: ' + (e.message || ''), true); }
+    renderPoLs(); showMsg(`Đã lưu giá tháng ${th.slice(5)}/${th.slice(0, 4)}`);
+  }
+  // ---- Xuất Excel / ảnh ----
+  function plExcel() {
+    if (!window.XLSX || !XLSX.utils) return showMsg('Chưa tải được công cụ Excel, thử lại sau', true);
+    const th = document.getElementById('plThang').value || todayStr().slice(0, 7), wb = XLSX.utils.book_new();
+    const r1s = [];
+    plDotLoc().forEach(d => d.nhom.forEach(g => { const tra = r1(hubTraCua(d.khach, d.dot, g.hub, g.melon).reduce((a, x) => a + Number(x.ky || 0), 0));
+      r1s.push({ 'Khách': khTen(d.khach), 'Đợt': d.dot, 'Trạng thái': d.dangLam ? 'Đang làm' : 'Đã xong', 'HUB': g.hub, 'Loại dưa': poMelonTen(g.melon), 'Đặt (kg)': g.slpo, 'Min': g.mn, 'Max': g.mx, 'Đã giao (kg)': g.ky, 'Số rổ': g.ro || 0, 'So với Min–Max': plTrangThai(g, g.ky)[1], 'HUB trả (kg)': tra, 'Thực giao (kg)': r1(g.ky - tra) }); }));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(r1s.length ? r1s : [{ 'Ghi chú': 'Không có đợt PO' }]), 'Tung_dot_PO');
+    if (chiQuanLy()) {
+      const { rows, tong } = plTinhTien(plSoLieuThang(th, document.getElementById('plKhach').value), giaThang(th));
+      const r2 = rows.map(r => ({ 'Khách': khTen(r.kh), 'Loại dưa': poMelonTen(r.m), 'Nhập (kg)': r.nhap, 'Giao HUB (kg)': r.giao, 'HUB trả (kg)': r.hubTra, 'Thực giao (kg)': r.thuc, 'Trả NCC (kg)': r.tra, 'Tồn sau sơ chế (kg)': r.ton, 'Dạt (kg)': r.dat, 'Hủy (kg)': r.huy, 'Test (kg)': r.test, 'Giá nhập': r.gn, 'Giá bán': r.gb, 'Giá dạt': r.gd, 'Doanh thu': Math.round(r.dt), 'Chi phí': Math.round(r.cp), 'Lãi/lỗ': Math.round(r.lai) }));
+      r2.push({ 'Khách': 'TỔNG', 'Doanh thu': Math.round(tong.dt), 'Chi phí': Math.round(tong.cp), 'Lãi/lỗ': Math.round(tong.lai) });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(r2), 'Tong_thang');
+    }
+    XLSX.writeFile(wb, `Bao_cao_PO_${th}.xlsx`);
+  }
+  let plBlob = null, plTen = '';
+  function plVeAnh() {
+    const th = document.getElementById('plThang').value || todayStr().slice(0, 7), khL = document.getElementById('plKhach').value, W = 1080, P = 40, RH = 56;
+    const nd = d => d.slice(8, 10) + '/' + d.slice(5, 7);
+    const sub = `${khL ? 'Khách ' + khTen(khL) : 'Tất cả khách'} · tháng ${th.slice(5)}/${th.slice(0, 4)}`;
+    if (plView === 'thang') {
+      const { rows, tong } = plTinhTien(plSoLieuThang(th, khL), giaThang(th));
+      if (!rows.length) return null;
+      const H = 170 + 150 + 64 + rows.length * (RH + 30) + 60;
+      const cv = rpCanvas(H), c = cv.getContext('2d'), T = rpTools(c);
+      c.fillStyle = '#f3f4f6'; c.fillRect(0, 0, W, H);
+      rpHeader(c, T, W, 'BÁO CÁO THÁNG · LÃI LỖ', sub, 'Ngày ' + T.nd(todayStr()), '#14532d', '#16a34a');
+      let y = 170; const cw = (W - P * 2 - 28) / 3;
+      [['DOANH THU', tong.dt, '#111827'], ['CHI PHÍ HÀNG', tong.cp, '#111827'], [tong.lai < 0 ? 'LỖ' : 'LÃI', tong.lai, tong.lai < 0 ? '#b91c1c' : '#15803d']].forEach(([k, v, col], i) => { const x = P + i * (cw + 14); T.fill('#fff', x, y, cw, 120, 16); T.txt(k, x + 18, y + 38, T.F(800, 22), '#6b7280'); T.txt(tien(v) + ' đ', x + 18, y + 82, T.F(800, 34), col); });
+      y += 150;
+      const X = [P + 18, P + 380, P + 520, P + 660, P + 800, W - P - 18];
+      T.fill('#fff', P, y, W - P * 2, 64 + rows.length * (RH + 30), 18);
+      ['KHÁCH · LOẠI DƯA', 'NHẬP', 'THỰC GIAO', 'TRẢ NCC', 'DẠT', 'LÃI / LỖ'].forEach((h, i) => T.txt(h, X[i], y + 32, T.F(800, 19), '#6b7280', i ? 'right' : 'left'));
+      y += 64;
+      rows.forEach(r => {
+        T.txt(`${khTen(r.kh)} · ${poMelonTen(r.m)}`, X[0], y + 24, T.F(700, 23), '#111827');
+        T.txt(`Giao ${fmtNum(r.giao)} · HUB trả ${fmtNum(r.hubTra)} · Hủy+Test ${fmtNum(r1(r.huy + r.test))} · DT ${tien(r.dt)} · CP ${tien(r.cp)}`, X[0], y + 56, T.F(500, 17), '#6b7280');
+        [r.nhap, r.thuc, r.tra, r.dat].forEach((v, i) => T.txt(fmtNum(v), X[i + 1], y + 24, T.F(600, 23), '#111827', 'right'));
+        T.txt(tien(r.lai), X[5], y + 24, T.F(800, 23), r.lai < 0 ? '#b91c1c' : '#15803d', 'right');
+        c.fillStyle = '#e5e7eb'; c.fillRect(P + 16, y + RH + 29, W - P * 2 - 32, 1); y += RH + 30;
+      });
+      plTen = `Bao cao thang ${th}.png`; return cv;
+    }
+    const ds = plDotLoc(); if (!ds.length) return null;
+    const n = ds.reduce((a, d) => a + d.nhom.length + 2, 0);
+    const H = 170 + n * RH + ds.length * 30 + 40;
+    const cv = rpCanvas(H), c = cv.getContext('2d'), T = rpTools(c);
+    c.fillStyle = '#f3f4f6'; c.fillRect(0, 0, W, H);
+    rpHeader(c, T, W, 'LỊCH SỬ PO', sub, 'Ngày ' + T.nd(todayStr()), '#14532d', '#16a34a');
+    let y = 170; const X = [P + 18, P + 420, P + 570, P + 760, W - P - 18];
+    ds.forEach(d => {
+      T.fill('#fff', P, y, W - P * 2, (d.nhom.length + 2) * RH + 10, 16);
+      T.fill('#dcfce7', P, y, W - P * 2, RH, 16);
+      T.txt(`${khTen(d.khach)} · đợt ${nd(d.dot)}${d.dangLam ? ' (đang làm)' : ''}`, X[0], y + RH / 2, T.F(800, 24), '#14532d');
+      ['ĐẶT', 'ĐÃ GIAO', 'HUB TRẢ', 'SO MIN–MAX'].forEach((h, i) => T.txt(h, X[i + 1], y + RH / 2, T.F(800, 17), '#166534', 'right'));
+      y += RH; let tD = 0, tG = 0, tT = 0;
+      d.nhom.forEach(g => { const tra = r1(hubTraCua(d.khach, d.dot, g.hub, g.melon).reduce((a, x) => a + Number(x.ky || 0), 0)); const [cls, tt] = plTrangThai(g, g.ky); tD += g.slpo; tG += g.ky; tT += tra;
+        T.txt(`${g.hub} · ${poMelonTen(g.melon)}`, X[0], y + RH / 2, T.F(600, 22), '#111827');
+        T.txt(fmtNum(g.slpo), X[1], y + RH / 2, T.F(600, 22), '#111827', 'right'); T.txt(fmtNum(g.ky), X[2], y + RH / 2, T.F(700, 22), '#111827', 'right');
+        T.txt(tra ? fmtNum(tra) : '—', X[3], y + RH / 2, T.F(600, 22), tra ? '#b91c1c' : '#9ca3af', 'right');
+        T.txt(tt, X[4], y + RH / 2, T.F(800, 20), cls === 'pl-thieu' ? '#b91c1c' : cls === 'pl-du' ? '#b45309' : '#15803d', 'right');
+        c.fillStyle = '#e5e7eb'; c.fillRect(P + 16, y + RH - 1, W - P * 2 - 32, 1); y += RH; });
+      T.txt('TỔNG', X[0], y + RH / 2, T.F(800, 22), '#111827'); T.txt(fmtNum(r1(tD)), X[1], y + RH / 2, T.F(800, 22), '#111827', 'right'); T.txt(fmtNum(r1(tG)), X[2], y + RH / 2, T.F(800, 22), '#111827', 'right'); T.txt(fmtNum(r1(tT)), X[3], y + RH / 2, T.F(800, 22), '#b91c1c', 'right'); T.txt('Thực giao ' + fmtNum(r1(tG - tT)), X[4], y + RH / 2, T.F(800, 20), '#14532d', 'right');
+      y += RH + 40;
+    });
+    plTen = `Lich su PO ${th}.png`; return cv;
+  }
+  function plAnh() {
+    const cv = plVeAnh(); if (!cv) return showMsg('Không có số liệu để xuất ảnh', true);
+    cv.toBlob(b => {
+      plBlob = b; const file = new File([b], plTen, { type: 'image/png' });
+      const box = document.getElementById('plBody'); const url = URL.createObjectURL(b);
+      box.insertAdjacentHTML('afterbegin', `<div class="pl-anh-xem" style="margin-bottom:8px;"><img class="ton-img" src="${url}" alt="Báo cáo" /><div style="font-size:0.75rem;color:#6b7280;">Giữ tay trên ảnh để lưu hoặc gửi. <a href="${url}" download="${escHtml(plTen)}">Tải ảnh</a></div></div>`);
+      if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file], title: plTen }).catch(() => {});
+    }, 'image/png');
+  }
+
   // ===================== REALTIME: máy này làm gì, máy khác thấy ngay =====================
   // Dùng kênh phát sóng của Supabase (không cần cài đặt thêm trên Supabase). Mỗi khi 1 máy báo "Đã ..." → các máy khác tải lại số liệu.
   let rtKenh = null, rtOn = false, rtCho = false, rtHen = null;
@@ -4115,7 +4405,8 @@ body.role-ql .hdr-ls { display:inline-block; }
     if (!chiQuanLy()) return;
     const ds = state.poHub.filter(p => khOf(p) === state.khach && dotOf(p) === d);
     if (!ds.length) return;
-    if (!confirm(`Xong đợt giao ${dotNhan(d)} của ${khTen(state.khach)}?\n${ds.length} PO sẽ rời khỏi danh sách đang làm (số đã cân vẫn giữ trong dữ liệu & lịch sử).`)) return;
+    if (!confirm(`Xong đợt giao ${dotNhan(d)} của ${khTen(state.khach)}?\n${ds.length} PO sẽ rời khỏi danh sách đang làm và được lưu vào Lịch sử PO.`)) return;
+    try { await poLuuLichSu(state.khach, d, ds); } catch (e) { return showMsg('Lỗi lưu lịch sử PO: ' + (e.message || ''), true); }
     if (!(await savePoList(state.poHub.filter(p => !(khOf(p) === state.khach && dotOf(p) === d))))) return;
     document.getElementById('scMaPO').value = ''; document.getElementById('scKhachPO').value = '';
     closeScSheet();
@@ -5637,6 +5928,18 @@ body.role-ql .hdr-ls { display:inline-block; }
     <div style="display:flex;gap:6px;margin-bottom:6px;"><button type="button" class="btn btn-green" style="flex:1;" onclick="rpChiaSe()">📤 Gửi ảnh</button><button type="button" class="btn btn-outline" style="flex:1;" onclick="rpTaiVe()">⬇ Tải / In ảnh</button></div>
     <div style="font-size:0.72rem;color:var(--muted);margin-bottom:6px;">Giữ ngón tay lên ảnh → Lưu vào Ảnh / Chia sẻ / In.</div>
     <div id="rpBc" class="ls-list" style="background:#fff;"></div>
+  </div>
+</div>
+<div id="plOv" class="ov" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="ov-box ls-box">
+    <div style="display:flex;align-items:center;gap:8px;"><h3 id="plTit" style="margin:0;flex:1;color:var(--green-dark);">📜 Lịch sử PO</h3><button type="button" class="gk-close" onclick="document.getElementById('plOv').classList.remove('open')" aria-label="Đóng">✕</button></div>
+    <div class="pl-seg" id="plSeg"><button type="button" data-v="dot" onclick="plSet('dot')">Từng đợt PO</button><button type="button" data-v="thang" class="ql-only" onclick="plSet('thang')">Tổng tháng · lãi lỗ</button></div>
+    <div class="ls-filter">
+      <div><label for="plThang">Tháng</label><input type="month" id="plThang" onchange="renderPoLs()" /></div>
+      <div><label for="plKhach">Khách</label><select id="plKhach" onchange="renderPoLs()"></select></div>
+    </div>
+    <div style="display:flex;gap:6px;margin-bottom:6px;"><button type="button" class="btn btn-outline" style="flex:1;" onclick="plAnh()">📷 Gửi ảnh báo cáo</button><button type="button" class="btn btn-outline" style="flex:1;" onclick="plExcel()">⬇ Tải Excel</button></div>
+    <div id="plBody" class="ls-list"></div>
   </div>
 </div>
 <div id="lxOv" class="ov" onclick="if(event.target===this)this.classList.remove('open')">
