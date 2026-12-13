@@ -218,6 +218,7 @@
     #printArea { display: none; }
     @media print {
       body > *:not(#printArea) { display: none !important; }
+      #printPreview { display: none !important; }
       #printArea { display: block !important; }
       body { padding: 0 !important; background: #fff !important; }
     }
@@ -297,6 +298,51 @@
   .gk-line label { font-size:0.75rem; }
   .gk-x button { width:26px; }
 }
+#printPreview { display:none; position:fixed; inset:0; z-index:200; background:rgba(17,24,39,.55); overflow:auto; padding:12px; }
+#printPreview.open { display:block; }
+.pv-bar { position:sticky; top:0; display:flex; gap:8px; align-items:center; flex-wrap:wrap; background:#fff; border-radius:12px; padding:10px; margin:0 auto 10px; max-width:780px; box-shadow:0 4px 14px rgba(0,0,0,.2); }
+.pv-hint { font-size:0.78rem; color:#92400e; flex-basis:100%; order:3; }
+.pv-body { background:#fff; border-radius:12px; padding:14px; max-width:780px; margin:0 auto; overflow-x:auto; }
+.gk-main { max-width:1100px; margin:0 auto; }
+.gk-tong { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+.gk-tile { flex:1 1 150px; background:#fff; border-radius:12px; padding:10px 14px; border-top:4px solid #ea580c; box-shadow:0 1px 2px rgba(0,0,0,.06); }
+.gk-tile div { font-size:0.75rem; font-weight:800; text-transform:uppercase; color:#6b7280; }
+.gk-tile b { font-size:1.35rem; }
+.gk-bar-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+.gk-leg { font-size:0.75rem; color:#6b7280; }
+.gk-cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:10px; }
+.gk-card { background:#fff; border-radius:14px; padding:12px 14px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+.gk-card.xong { opacity:.7; }
+.gk-c1 { display:flex; align-items:center; gap:8px; justify-content:space-between; }
+.gk-c1 .gk-kh-sel { margin-top:0; }
+.gk-c2 { font-size:0.8rem; color:#6b7280; }
+.gk-c3 { margin-top:4px; color:#6b7280; font-size:0.8rem; }
+.gk-con { font-size:1.6rem; font-weight:800; color:#111827; }
+.gk-pbar { display:flex; height:8px; border-radius:4px; overflow:hidden; background:#e5e7eb; margin-top:6px; }
+.gk-pbar i { display:block; height:100%; }
+.gk-act { display:flex; gap:6px; margin-top:10px; align-items:stretch; }
+.gk-act > .btn { flex:1; padding:8px 6px; font-size:0.85rem; }
+.gk-ban { background:#fef3c7; color:#92400e; border:0; font-weight:800; }
+.gk-more { position:relative; }
+.gk-more summary { list-style:none; cursor:pointer; border:1px solid #d1d5db; border-radius:8px; padding:7px 12px; font-weight:800; height:100%; box-sizing:border-box; display:flex; align-items:center; }
+.gk-more summary::-webkit-details-marker { display:none; }
+.gk-more > div { position:absolute; right:0; bottom:calc(100% + 4px); background:#fff; border:1px solid #e5e7eb; border-radius:10px; box-shadow:0 6px 18px rgba(0,0,0,.15); padding:4px; min-width:220px; z-index:5; display:flex; flex-direction:column; }
+.gk-more > div button { text-align:left; border:0; background:none; padding:9px 10px; font:inherit; font-size:0.85rem; cursor:pointer; border-radius:6px; }
+.gk-more > div button:hover { background:#f3f4f6; }
+.gk-fab { position:fixed; right:18px; bottom:22px; z-index:45; border:0; border-radius:28px; padding:13px 18px; background:#15803d; color:#fff; font:inherit; font-weight:800; box-shadow:0 6px 16px rgba(0,0,0,.25); cursor:pointer; }
+.gk-sheet { display:none; position:fixed; left:50%; transform:translateX(-50%); bottom:0; width:min(760px, 100%); max-height:88vh; overflow:auto; z-index:90; margin:0 !important; border-radius:16px 16px 0 0 !important; box-sizing:border-box; }
+.gk-sheet.open { display:block; }
+.gk-sheet-bg { display:none; position:fixed; inset:0; background:rgba(17,24,39,.45); z-index:85; }
+.gk-sheet-bg.open { display:block; }
+.gk-h { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+.gk-close { border:0; background:#f3f4f6; border-radius:50%; width:32px; height:32px; font-size:1rem; cursor:pointer; flex:none; }
+body.gk-sheet-on { overflow:hidden; }
+@media (max-width:760px) {
+  .gk-fab { bottom:calc(78px + env(safe-area-inset-bottom)); right:14px; }
+  .gk-cards { grid-template-columns:1fr; }
+  .gk-tile b { font-size:1.15rem; }
+  .gk-sheet { max-height:92vh; padding-bottom:calc(16px + env(safe-area-inset-bottom)) !important; }
+}
 .po-del:hover { background:#fdecea; }
 </style>
 </head>
@@ -332,14 +378,10 @@
 
   <!-- TAB: HÀNG TÀI XẾ GỬI KHO -->
   <div id="tab-guikho" class="tab-panel active">
-    <div class="gk-seg" role="tablist">
-      <button type="button" data-sub="nhap" onclick="setGkSub('nhap')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span>Nhập kho</span></button>
-      <button type="button" data-sub="xuat" onclick="setGkSub('xuat')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></svg><span>Xuất bán</span></button>
-      <button type="button" data-sub="kho" onclick="setGkSub('kho')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/></svg><span>Kho tài xế</span></button>
-    </div>
+    <div class="gk-sheet-bg" id="gkSheetBg" onclick="setGkSub('kho')"></div>
 
-    <div class="card gk-sub gk-form" data-sub="nhap">
-      <div class="gk-h">Nhập kho <small>(gõ lại từ phiếu tài xế Anfarm)</small></div>
+    <div class="card gk-sub gk-sheet gk-form" data-sub="nhap">
+      <div class="gk-h"><span>Phiếu nhập mới <small>(gõ lại từ phiếu tài xế Anfarm)</small></span><button type="button" class="gk-close" onclick="setGkSub('kho')" aria-label="Đóng">✕</button></div>
       <div class="gk-top">
         <div><label for="gkNgay">Ngày</label><input type="date" id="gkNgay" /></div>
         <div><label for="gkTaiXe">Tài xế</label><input type="text" id="gkTaiXe" placeholder="VD: Tiến" /></div>
@@ -359,8 +401,8 @@
       </div>
     </div>
 
-    <div class="card gk-sub" id="gxCard" data-sub="xuat">
-      <div class="card-title"><span>Xuất Bán Hàng Theo Phiếu Cho Khách</span></div>
+    <div class="card gk-sub gk-sheet" id="gxCard" data-sub="xuat">
+      <div class="gk-h"><span>Xuất bán cho khách</span><button type="button" class="gk-close" onclick="setGkSub('kho')" aria-label="Đóng">✕</button></div>
       <div class="grid-4">
         <div><label for="gxNgay">Ngày giao</label><input type="date" id="gxNgay" /></div>
         <div><label for="gxKhach">Khách hàng</label><input type="text" id="gxKhach" placeholder="VD: Chợ Bình Điền" /></div>
@@ -383,13 +425,17 @@
       <div id="gxHistory" style="margin-top:12px;"></div>
     </div>
 
-    <div class="card gk-sub" data-sub="kho">
-      <div class="card-title">
-        <span>Kho Tài Xế — Phiếu Nhập Anfarm</span>
+    <div class="gk-main">
+      <div id="gkTong" class="gk-tong"></div>
+      <div class="gk-bar-row">
+        <span class="gk-leg"><b style="color:#15803d;">■</b> Kho cân lại <b style="color:#f59e0b;">■</b> Đã bán <b style="color:#d1d5db;">■</b> Còn</span>
+        <span style="flex:1;"></span>
         <span class="pill-group"><button type="button" id="gkFilterOpen" class="pill-btn active-grade" onclick="setGkFilter('open')">Còn hàng</button><button type="button" id="gkFilterAll" class="pill-btn" onclick="setGkFilter('all')">Tất cả</button></span>
+        <button type="button" class="pill-btn" onclick="setGkSub('xuat')">↑ Phiếu xuất</button>
       </div>
-      <div id="gkList"></div>
-      <div style="font-size:0.78rem;color:var(--muted);margin-top:8px;">Kho lấy hàng ở tab <b>Cân Nhập Kho</b> (chọn cột Nguồn). Khi đã lấy hết 1 dòng, bấm <b>Đã lấy hết</b> để chốt chênh lệch = ký cân lại − ký theo phiếu.</div>
+      <div id="gkList" class="gk-cards"></div>
+      <div style="font-size:0.78rem;color:var(--muted);margin:8px 2px 90px;">Bấm <b>Cân nhập</b> trên thẻ để sang tab Cân Nhập Kho, nguồn hàng chọn sẵn. Lấy hết hàng thì bấm <b>⋯ → Đã lấy hết</b> để chốt chênh lệch = ký cân lại + bán − ký phiếu.</div>
+      <button type="button" class="gk-fab" onclick="setGkSub('nhap')">＋ Phiếu nhập mới</button>
     </div>
   </div>
 
@@ -987,7 +1033,7 @@
       renderScMelonPills();
       renderScSourceLots();
       renderKhachBar();
-      setGkSub(localStorage.getItem('kho_gk_sub') || 'nhap');
+      setGkSub('kho');
       renderPoHub();
       syncDraftRows();
       renderNhuCauPO();
@@ -1314,11 +1360,12 @@
     document.getElementById('gkMoreBtn').innerHTML = show ? '− Ẩn Ghi chú / Nhà vườn / Số thùng <span>▴</span>' : '+ Thêm Ghi chú / Nhà vườn / Số thùng <span>▾</span>';
     renderGuiKhoForm();
   }
+  // Trang chính = thẻ kho theo phiếu; Nhập phiếu / Xuất bán mở dạng khung trượt lên
   function setGkSub(k) {
-    if (!['nhap', 'xuat', 'kho'].includes(k)) k = 'nhap';
-    try { localStorage.setItem('kho_gk_sub', k); } catch (_) {}
-    document.querySelectorAll('.gk-seg button').forEach(b => b.classList.toggle('on', b.dataset.sub === k));
-    document.querySelectorAll('#tab-guikho .gk-sub').forEach(c => c.style.display = c.dataset.sub === k ? '' : 'none');
+    if (!['nhap', 'xuat', 'kho'].includes(k)) k = 'kho';
+    document.querySelectorAll('#tab-guikho .gk-sheet').forEach(c => c.classList.toggle('open', c.dataset.sub === k));
+    const bg = document.getElementById('gkSheetBg'); if (bg) bg.classList.toggle('open', k !== 'kho');
+    document.body.classList.toggle('gk-sheet-on', k !== 'kho');
   }
   function gkSum() {
     const t = gkLines.reduce((a, l) => a + (parseFloat(l.ky) || 0), 0);
@@ -1361,7 +1408,7 @@
     gkLines = [];
     ['gkTaiXe', 'gkVuon', 'gkGhiChu'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('gkMore').style.display = 'none'; document.getElementById('gkMoreBtn').innerHTML = '+ Thêm Ghi chú / Nhà vườn / Số thùng <span>▾</span>';
-    renderGuiKhoForm(); renderGuiKhoList(); renderNhuCauPO();
+    renderGuiKhoForm(); renderGuiKhoList(); renderNhuCauPO(); setGkSub('kho');
     showMsg(`Đã lưu phiếu nhập của ${taiXe}: ${fmtNum(dong.reduce((a, l) => a + l.ky, 0))} kg`);
   }
   // ===== XUẤT BÁN HÀNG GỬI KHO CHO KHÁCH =====
@@ -1542,7 +1589,7 @@
     } catch (e) { return showMsg('Lỗi lưu phiếu xuất: ' + (e.message || ''), true); }
     gxLines = [];
     ['gxKhach', 'gxTaiXe', 'gxGhiChu'].forEach(id => document.getElementById(id).value = '');
-    renderGkXuatForm(); renderGuiKhoList(); renderNhuCauPO();
+    renderGkXuatForm(); renderGuiKhoList(); renderNhuCauPO(); setGkSub('kho');
     showMsg(`Đã xuất bán ${fmtNum(dong.reduce((a, d) => a + d.ky, 0))} kg cho ${khach} — đã trừ vào phiếu nhập`);
     if (andPrint && newId) inPhieuXuat(newId);
   }
@@ -1580,8 +1627,16 @@
       <div style="display:flex;justify-content:space-around;margin-top:24px;text-align:center;"><div>Người giao<br><br><br>.................</div><div>Người nhận<br><br><br>.................</div></div>
       <div style="text-align:right;color:#888;font-size:12px;margin-top:10px;">In lúc ${new Date().toLocaleString('vi-VN')}</div>
     </div>`;
-    setTimeout(() => window.print(), 100);
+    const pv = document.getElementById('printPreview');
+    pv.querySelector('.pv-body').innerHTML = document.getElementById('printArea').innerHTML;
+    pv.querySelector('.pv-hint').style.display = (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) ? '' : 'none';
+    pv.classList.add('open');
   }
+  // In phải bấm trực tiếp (iPhone chặn lệnh in tự động sau khi lưu)
+  function pvPrint() {
+    try { window.print(); } catch (_) { showMsg('Máy này không mở được hộp thoại in — chụp màn hình phiếu để gửi.', true); }
+  }
+  function pvClose() { document.getElementById('printPreview').classList.remove('open'); }
 
   async function huyGkXuat(id) {
     const px = state.gkXuat.find(x => x.id === id);
@@ -1614,42 +1669,50 @@
   function renderGuiKhoList() {
     const box = document.getElementById('gkList');
     if (!box) return;
-    const rows = [];
-    let sumPhieu = 0, sumCan = 0, sumCon = 0, sumCh = 0, sumBan = 0;
+    const kl = state.khachList.length ? state.khachList : ['BHX', 'Jeny'];
+    const cards = [], tong = {};
     state.guiKho.forEach(ph => (ph.dong || []).forEach(l => {
       const c0 = gkCanLai(l.id), b = gkBan(l.id);
-      const c = { ky: r1(c0.ky + b.ky) };   // đã lấy ra = kho cân lại + xuất bán
-      const con = l.xong ? 0 : Math.max(0, Number(l.ky) - c.ky);
-      if (gkFilter === 'open' && l.xong) return;
-      sumPhieu += Number(l.ky); sumCan += c0.ky; sumBan += b.ky; sumCon += con;
-      const ch = c.ky - Number(l.ky);
-      if (c.ky > 0 || l.xong) sumCh += ch;
-      const pct = Number(l.ky) > 0 ? ch / Number(l.ky) * 100 : 0;
-      // Chênh lệch luôn hiện = ký kho cân lại − ký theo phiếu (đang lấy dở thì ghi chú "đang lấy")
-      const chTxt = c.ky > 0 || l.xong
-        ? `<span class="tag" style="background:${ch < -0.05 ? '#fee2e2' : '#dcfce7'};color:${ch < -0.05 ? '#991b1b' : '#166534'};white-space:nowrap;">${ch >= 0 ? '+' : ''}${fmtNum(ch)} kg (${ch >= 0 ? '+' : ''}${fmtNum(pct)}%)</span>${l.xong ? '' : '<br><small style="color:var(--muted);">đang lấy</small>'}`
-        : '<small style="color:var(--muted);">chưa cân</small>';
-      rows.push(`<tr>
-        <td>${escHtml((ph.ngay || '').slice(8, 10) + '/' + (ph.ngay || '').slice(5, 7))}</td>
-        <td><strong>${escHtml(ph.tai_xe)}</strong>${ph.vuon ? `<br><small style="color:var(--muted);">${escHtml(ph.vuon)}</small>` : ''}<br><select class="gk-kh-sel" title="Phiếu này cho khách nào" onchange="gkDoiKhach('${ph.id}', this.value)"><option value="">Lưu kho</option>${(state.khachList.length ? state.khachList : ['BHX', 'Jeny']).map(k => `<option value="${escHtml(k)}" ${k === (ph.kh || '') ? 'selected' : ''}>cho ${escHtml(khTen(k))}</option>`).join('')}</select></td>
-        <td>${escHtml(l.loai_dua)} · L${escHtml(l.hang)}${l.thung ? ` <small style="color:var(--muted);">· ${l.thung} th</small>` : ''}</td>
-        <td class="num">${fmtNum(l.ky)}</td>
-        <td class="num">${fmtNum(c0.ky)}</td>
-        <td class="num">${b.ky > 0 ? fmtNum(b.ky) : '—'}</td>
-        <td class="num"><strong>${l.xong ? '—' : fmtNum(con)}</strong></td>
-        <td class="num">${chTxt}</td>
-        <td class="num" style="white-space:nowrap;">${l.xong
-          ? `<button class="btn btn-outline" style="padding:6px 10px;font-size:0.8rem;" onclick="gkSetXong('${l.id}', false)">Mở lại</button>`
-          : `<button class="btn btn-green" style="padding:6px 10px;font-size:0.8rem;" onclick="gxBanTu('${l.id}')">Bán</button> <button class="btn btn-amber" style="padding:6px 10px;font-size:0.8rem;" onclick="gkSetXong('${l.id}', true)">Đã lấy hết</button>`}
-          ${c.ky <= 0 ? ` <button class="btn btn-red" onclick="gkXoaDong('${l.id}')">✕</button>` : ''}</td>
-      </tr>`);
+      const ky = Number(l.ky) || 0, ra = r1(c0.ky + b.ky);
+      const con = l.xong ? 0 : Math.max(0, r1(ky - ra));
+      if (!l.xong) tong[l.loai_dua] = r1((tong[l.loai_dua] || 0) + con);
+      if (gkFilter === 'open' && (l.xong || con <= 0.05)) return;
+      const pc = v => ky > 0 ? Math.min(100, v / ky * 100).toFixed(1) + '%' : '0%';
+      const d = (ph.ngay || '').slice(8, 10) + '/' + (ph.ngay || '').slice(5, 7);
+      const ch = r1(ra - ky);
+      const chTxt = l.xong ? `<span class="tag" style="background:${ch < -0.05 ? '#fee2e2' : '#dcfce7'};color:${ch < -0.05 ? '#991b1b' : '#166534'};">Đã chốt · chênh ${ch >= 0 ? '+' : ''}${fmtNum(ch)} kg</span>` : '';
+      cards.push(`<div class="gk-card ${l.xong ? 'xong' : ''}">
+        <div class="gk-c1"><b>${ph.noi_bo ? escHtml(ph.tai_xe) : 'TX ' + escHtml(ph.tai_xe)} · ${d}</b>
+          <select class="gk-kh-sel" title="Phiếu này cho khách nào" onchange="gkDoiKhach('${ph.id}', this.value)"><option value="">Lưu kho</option>${kl.map(k => `<option value="${escHtml(k)}" ${k === (ph.kh || '') ? 'selected' : ''}>cho ${escHtml(khTen(k))}</option>`).join('')}</select></div>
+        <div class="gk-c2">${ph.vuon ? escHtml(ph.vuon) + ' · ' : ''}${escHtml(l.loai_dua)} L${escHtml(l.hang)}${l.thung ? ' · ' + l.thung + ' thùng' : ''}${ph.ghi_chu ? ' · ' + escHtml(ph.ghi_chu) : ''}</div>
+        <div class="gk-c3"><span class="gk-con">${fmtNum(con)}</span> <span>kg còn / ${fmtNum(ky)} phiếu</span></div>
+        <div class="gk-pbar"><i style="width:${pc(c0.ky)};background:#15803d;"></i><i style="width:${pc(b.ky)};background:#f59e0b;"></i></div>
+        <div class="gk-c2" style="margin-top:4px;">Kho cân lại <b>${fmtNum(c0.ky)}</b> · Đã bán <b>${fmtNum(b.ky)}</b> ${chTxt}</div>
+        <div class="gk-act">${l.xong
+          ? `<button type="button" class="btn btn-outline" onclick="gkSetXong('${l.id}', false)">Mở lại</button>`
+          : `<button type="button" class="btn btn-outline" onclick="gkCanNhap('${l.id}')">△ Cân nhập</button><button type="button" class="btn gk-ban" onclick="gxBanTu('${l.id}')">↑ Bán</button>`}
+          <details class="gk-more"><summary>⋯</summary><div>
+            ${l.xong ? '' : `<button type="button" onclick="gkSetXong('${l.id}', true)">✓ Đã lấy hết (chốt chênh lệch)</button>`}
+            ${ra <= 0 ? `<button type="button" style="color:#c0392b;" onclick="gkXoaDong('${l.id}')">✕ Xoá dòng này</button>` : ''}
+            ${b.ky > 0 ? `<button type="button" onclick="setGkSub('xuat')">Xem phiếu xuất đã bán</button>` : ''}
+          </div></details></div>
+      </div>`);
     }));
-    if (!rows.length) { box.innerHTML = '<div class="pallet-row">Chưa có phiếu nhập.</div>'; return; }
-    box.innerHTML = `<div style="overflow-x:auto;"><table class="sc-table" style="min-width:840px;">
-      <thead><tr><th>Ngày</th><th>Tài xế</th><th>Hàng</th><th class="num">Ký phiếu</th><th class="num">Kho cân lại</th><th class="num">Đã bán</th><th class="num">Còn gửi</th><th class="num">Chênh lệch</th><th></th></tr></thead>
-      <tbody>${rows.join('')}</tbody>
-      <tfoot><tr><td colspan="3">Tổng</td><td class="num">${fmtNum(sumPhieu)}</td><td class="num">${fmtNum(sumCan)}</td><td class="num">${fmtNum(sumBan)}</td><td class="num">${fmtNum(sumCon)}</td><td class="num">${sumCan > 0 ? `${sumCh >= 0 ? '+' : ''}${fmtNum(sumCh)} kg` : ''}</td><td></td></tr></tfoot>
-    </table></div>`;
+    const tb = document.getElementById('gkTong');
+    if (tb) {
+      const ms = state.loaiDua.map(x => x.ten_loai).filter(m => tong[m] !== undefined);
+      tb.innerHTML = (ms.length ? ms : state.loaiDua.map(x => x.ten_loai)).map(m => `<div class="gk-tile" style="border-top-color:${melonIndex(m) % 2 ? '#ca8a04' : '#ea580c'};"><div>${escHtml(m)} còn</div><b>${fmtNum(tong[m] || 0)} kg</b></div>`).join('');
+    }
+    box.innerHTML = cards.length ? cards.join('') : `<div class="pallet-row">${gkFilter === 'open' ? 'Không có phiếu nào còn hàng. Bấm <b>＋ Phiếu nhập mới</b> khi tài xế giao phiếu.' : 'Chưa có phiếu nhập.'}</div>`;
+  }
+  // Từ thẻ phiếu sang tab Cân Nhập Kho: chọn đúng khách, chọn sẵn nguồn cho pallet đang làm
+  function gkCanNhap(id) {
+    const f = gkFindLine(id);
+    if (f && f.ph.kh && f.ph.kh !== state.khach && state.khachList.includes(f.ph.kh)) setKhach(f.ph.kh);
+    switchTab('tab-nhap');
+    if (!nhapPallets.length) return;
+    setPalletNguon(nhapActive, id);
+    showMsg(`Đang cân nhập từ: ${gkLineLabel(id)}`);
   }
   async function gkSetXong(id, xong) {
     if (xong) {
@@ -3452,5 +3515,6 @@
   });
 </script>
 <div id="printArea"></div>
+<div id="printPreview"><div class="pv-bar"><button type="button" class="btn btn-green" onclick="pvPrint()">🖨 In phiếu</button><span class="pv-hint" style="display:none;">App mở từ màn hình chính có thể không in được — mở bằng Safari/Chrome để in, hoặc chụp màn hình phiếu.</span><span style="flex:1;"></span><button type="button" class="btn btn-outline" onclick="pvClose()">Đóng</button></div><div class="pv-body"></div></div>
 </body>
 </html>
