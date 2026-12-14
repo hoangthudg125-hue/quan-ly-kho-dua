@@ -803,18 +803,17 @@ body.role-ql .hdr-ls { display:inline-block; }
 .kp-tiep small { font-size:0.72rem; font-weight:600; opacity:.9; }
 .kp-tiep:active { background:#166534 !important; }
 body.kp-on { padding-bottom:330px !important; }
-body.kp-on .nh-foot { position:static !important; }
 body.kp-on .gk-sheet.open, body.kp-on #scTpCard, body.kp-on .ov.open .ov-box { padding-bottom:330px !important; }
-input.kp-dang { border:2.5px solid #15803d !important; background:#f0fdf4 !important; box-shadow:0 0 0 3px rgba(21,128,61,.18); }
+input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; background:#f0fdf4 !important; }
+#kpBox, #kpBox * { -webkit-touch-callout:none; }
 #nhapPalletList input[readonly] { caret-color:transparent; cursor:pointer; }
-#nhapPalletList input.kp-dang { border:2.5px solid #15803d !important; background:#f0fdf4 !important; box-shadow:0 0 0 3px rgba(21,128,61,.18); }
 </style>
 </head>
 <body>
 
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-50</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-51</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -2755,7 +2754,19 @@ input.kp-dang { border:2.5px solid #15803d !important; background:#f0fdf4 !impor
   const KP_TEN = ['Cân tổng', 'Xác pallet', 'Thùng'], KP_TRUONG = ['can_tong', 'can_pallet', 'so_thung'];
   let kpR = -1, kpF = 0, kpMoi = false;
   function kpO() { return document.querySelector(`#nhapPalletList input[data-kp-r="${kpR}"][data-kp-f="${kpF}"]`); }
-  function kpCuon() { const o = kpO(); if (o) setTimeout(() => o.scrollIntoView({ block: 'center', behavior: 'smooth' }), 30); }
+  // Chỉ cuộn khi ô bị bàn phím che / khuất trên đầu — cuộn ngay, ít nhất có thể (không trượt lung tung)
+  function kpLo(el) {
+    if (!el || !el.isConnected) return;
+    const kb = document.getElementById('kpBox').getBoundingClientRect().top || innerHeight;
+    const r = el.getBoundingClientRect();
+    let d = 0;
+    if (r.bottom > kb - 12) d = r.bottom - kb + 40;
+    else if (r.top < 70) d = r.top - 90;
+    if (!d) return;
+    const sc = el.closest('.gk-sheet.open');
+    if (sc) sc.scrollTop += d; else window.scrollBy(0, d);
+  }
+  function kpCuon() { requestAnimationFrame(() => kpLo(kpO())); }
   function kpMo(r, f) {
     kpGRoi();
     kpR = r; kpF = f; kpMoi = true;
@@ -2861,7 +2872,7 @@ input.kp-dang { border:2.5px solid #15803d !important; background:#f0fdf4 !impor
     document.body.classList.add('kp-on');
     document.getElementById('kpBox').classList.add('open');
     kpGVe();
-    setTimeout(() => { if (kpG && kpG.el === el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 30);
+    requestAnimationFrame(() => { if (kpG && kpG.el === el) kpLo(el); });
   }
   function kpGVe() {
     const el = kpG.el, ds = kpGDs(kpG.cont), i = ds.indexOf(el), en = kpGEnter(el);
@@ -2908,10 +2919,19 @@ input.kp-dang { border:2.5px solid #15803d !important; background:#f0fdf4 !impor
     if (i > 0) kpGMo(ds[i - 1]);
   }
   function kpCham() { return kpBat(); }
+  document.addEventListener('pointerdown', e => {
+    if (!e.target.closest || !e.target.closest('#kpBox')) return;
+    const b = e.target.closest('button[data-k]');
+    e.preventDefault();
+    if (!b) return;
+    const k = b.dataset.k;
+    if (k === 'tiep') kpTiep(); else if (k === 'lui') kpLui(); else if (k === 'xong') kpDong(); else kpBam(k);
+  });
   // Chạm vào ô số (điện thoại) → khoá bàn phím máy, mở bàn phím riêng
   document.addEventListener('pointerdown', e => {
     const el = e.target;
-    if (kpCham() && kpGLa(el)) { if (!el.readOnly) { el.readOnly = true; el.dataset.kpRo = '1'; } return; }
+    if (kpCham() && kpGLa(el)) { if (!el.readOnly) { el.readOnly = true; el.dataset.kpRo = '1'; } e.preventDefault(); return; }
+    if (kpCham() && el.closest && el.closest('#nhapPalletList input[data-kp-r]')) { e.preventDefault(); return; }
     if (kpR < 0 && !kpG) return;
     if (e.target.closest('#kpBox') || e.target.closest('#nhapPalletList input[data-kp-r]')) return;
     kpDong();
@@ -6339,12 +6359,12 @@ input.kp-dang { border:2.5px solid #15803d !important; background:#f0fdf4 !impor
 <div id="printArea"></div>
 <div id="printPreview"><div class="pv-bar"><button type="button" id="pvAnhBtn" class="btn btn-green" onclick="pvTaiAnh()">📷 Tải ảnh phiếu</button><button type="button" class="btn btn-outline" onclick="pvPrint()">🖨 In</button><span class="pv-hint" style="display:none;">App mở từ màn hình chính có thể không in được — mở bằng Safari/Chrome để in, hoặc chụp màn hình phiếu.</span><span style="flex:1;"></span><button type="button" class="btn btn-outline" onclick="pvClose()">Đóng</button></div><div id="pvImgWrap" style="display:none;max-width:780px;margin:0 auto 10px;background:#fff;border-radius:12px;padding:8px;"><div style="font-size:0.75rem;color:#6b7280;margin-bottom:4px;">Ảnh phiếu — giữ ngón tay lên ảnh để Lưu / Chia sẻ:</div><img id="pvImg" alt="Ảnh phiếu" style="width:100%;height:auto;display:block;-webkit-touch-callout:default;" /></div><div class="pv-body"></div></div>
 <div id="kpBox" class="kp" role="dialog" aria-label="Bàn phím số">
-  <div class="kp-top"><span id="kpTen" class="kp-ten"></span><span id="kpGt" class="kp-gt">0</span><button type="button" class="kp-xong" onclick="kpDong()">Xong</button></div>
+  <div class="kp-top"><span id="kpTen" class="kp-ten"></span><span id="kpGt" class="kp-gt">0</span><button type="button" class="kp-xong" data-k="xong">Xong</button></div>
   <div class="kp-g">
-    <button type="button" onclick="kpBam('7')">7</button><button type="button" onclick="kpBam('8')">8</button><button type="button" onclick="kpBam('9')">9</button><button type="button" class="kp-fn" onclick="kpBam('del')" aria-label="Xoá 1 số">⌫</button>
-    <button type="button" onclick="kpBam('4')">4</button><button type="button" onclick="kpBam('5')">5</button><button type="button" onclick="kpBam('6')">6</button><button type="button" class="kp-fn" onclick="kpBam('c')">Xoá</button>
-    <button type="button" onclick="kpBam('1')">1</button><button type="button" onclick="kpBam('2')">2</button><button type="button" onclick="kpBam('3')">3</button><button type="button" id="kpTiep" class="kp-tiep" onclick="kpTiep()">Tiếp →</button>
-    <button type="button" onclick="kpBam('.')">,</button><button type="button" onclick="kpBam('0')">0</button><button type="button" class="kp-fn" onclick="kpLui()">← Lùi</button>
+    <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" class="kp-fn" data-k="del" aria-label="Xoá 1 số">⌫</button>
+    <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" class="kp-fn" data-k="c">Xoá</button>
+    <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" id="kpTiep" class="kp-tiep" data-k="tiep">Tiếp →</button>
+    <button type="button" data-k=".">,</button><button type="button" data-k="0">0</button><button type="button" class="kp-fn" data-k="lui">← Lùi</button>
   </div>
 </div>
 </body>
