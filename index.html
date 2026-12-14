@@ -434,6 +434,10 @@ body.gk-sheet-on { overflow:hidden; }
 body.tron-full-on { overflow:hidden; }
 .tron-sel { width:auto !important; height:36px !important; padding:0 8px !important; font-size:0.85rem !important; line-height:normal; }
 .tron-tb b { white-space:nowrap; }
+.tron-tg { display:inline-flex; border:1px solid #d1d5db; border-radius:8px; overflow:hidden; }
+.tron-tg button { border:0; background:#fff; padding:4px 8px; font-size:0.78rem; font-weight:700; cursor:pointer; color:#374151; }
+.tron-tg button + button { border-left:1px solid #d1d5db; }
+.tron-tg button.on { background:var(--green-dark); color:#fff; }
 .tron-ng { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:0.85rem; margin-top:6px; background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:6px 8px; }
 .tron-ng span { flex:1; min-width:200px; }
 .tron-ngtb { background:#fff; }
@@ -877,7 +881,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-57</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-58</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1605,7 +1609,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         if (row.ma_cai_dat === 'LO_TRON' && row.gia_tri) { try { const a = JSON.parse(row.gia_tri); if (Array.isArray(a)) state.loTron = a; } catch (_) {} }
         if (row.ma_cai_dat === 'PO_HAO_PHAN_TRAM') state.poHao = parseFloat(row.gia_tri) || 5;
         if (row.ma_cai_dat === 'PO_NGUONG_PHAN_TRAM') state.poTol = parseFloat(row.gia_tri) || 5;
-        if (row.ma_cai_dat === 'PO_MUC_TIEU' && ['PO', 'MIN', 'MAX'].includes(row.gia_tri)) state.poTarget = row.gia_tri;
+        if (row.ma_cai_dat === 'PO_MUC_TIEU' && ['PO', 'MIN', 'MAX'].includes(row.gia_tri)) state.poTargetMac = row.gia_tri;
+        if (row.ma_cai_dat === 'PO_MUC_TIEU_KHACH' && row.gia_tri) { try { const o = JSON.parse(row.gia_tri); if (o && typeof o === 'object') state.poTargetMap = o; } catch (_) {} }
         if (row.ma_cai_dat === 'DANH_SACH_HANG_DUA_V2' && row.gia_tri) {
           try {
             const parsed = JSON.parse(row.gia_tri);
@@ -4953,6 +4958,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (!bar) return;
     if (!state.khachList.length) state.khachList = ['BHX', 'Jeny'];
     if (!state.khachList.includes(state.khach)) state.khach = state.khachList[0];
+    state.poTarget = khTarget(state.khach);
     const lb = document.getElementById('nhapKhLbl'); if (lb) lb.textContent = '· cho khách ' + khTen(state.khach);
     bar.innerHTML = `<span style="font-weight:800;color:var(--muted);font-size:0.85rem;">Khách:</span>` + state.khachList.map(k =>
       `<button type="button" class="pill-btn ${k === state.khach ? 'active-grade' : ''}" onclick="setKhach(${JSON.stringify(k).replace(/"/g, '&quot;')})">${escHtml(khTen(k))}</button>`).join('')
@@ -5145,12 +5151,25 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (tg !== undefined && per > 0 && d - tg >= per - 1e-9) return 'vuot';
     return 'dat';
   }
-  async function setPoTarget(v) {
-    state.poTarget = v;
+  // Mỗi khách chọn làm theo PO / Min / Max riêng (v14.12-58). Khách chưa chọn → theo mục tiêu chung cũ.
+  function khTarget(kh) { const v = (state.poTargetMap || {})[kh]; return ['PO', 'MIN', 'MAX'].includes(v) ? v : (state.poTargetMac || 'PO'); }
+  function tgTen(v) { return v === 'MIN' ? 'Min' : v === 'MAX' ? 'Max' : 'PO'; }
+  async function setPoTarget(v) { return setPoTargetKh(state.khach, v); }
+  async function setPoTargetKh(kh, v) {
+    if (!['PO', 'MIN', 'MAX'].includes(v)) return;
+    state.poTargetMap = { ...(state.poTargetMap || {}), [kh]: v };
+    if (kh === state.khach) state.poTarget = v;
     renderNhuCauPO();
     renderPoHub();
     recalcSoChe();
-    await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'PO_MUC_TIEU', gia_tri: v, ghi_chu: 'Làm hàng theo PO / MIN / MAX' });
+    renderHaoHut();
+    try {
+      const o = await fetchKey('PO_MUC_TIEU_KHACH', {});
+      const moi = { ...(o && typeof o === 'object' ? o : {}), [kh]: v };
+      await writeKey('PO_MUC_TIEU_KHACH', moi, 'Làm hàng theo PO / MIN / MAX — riêng từng khách');
+      state.poTargetMap = moi;
+      rtBao(`Đã đổi ${khTen(kh)} làm theo ${tgTen(v)}`);
+    } catch (e) { showMsg('Lỗi lưu mục tiêu PO: ' + (e.message || ''), true); }
   }
   const PO_STY = {
     chua: { label: 'Chưa làm', bg: '#f3f4f6', fg: '#374151' },
@@ -5809,11 +5828,11 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       const m = t.loai_dua, pool = tronPool(t);
       const rows = (t.khach || []).map(kh => {
         const po = khPoKg(kh, m), mm = poMinMax(po);
-        const tg = state.poTarget === 'MIN' ? mm.mn : state.poTarget === 'MAX' ? mm.mx : po;
+        const tk = khTarget(kh), tg = tk === 'MIN' ? mm.mn : tk === 'MAX' ? mm.mx : po;
         const own = khOwnLots(kh, m).reduce((a, l) => a + Number(l.tong_ky_thuc || 0), 0);
         const truoc = da[kh + '|' + m] || 0;
         const can = x => Math.max(0, r1(x / k1 - own - truoc));
-        return { kh, po, mn: mm.mn, mx: mm.mx, tg, own, truoc, canMin: can(mm.mn), canTg: can(tg), a: 0 };
+        return { kh, po, mn: mm.mn, mx: mm.mx, tk, tg, own, truoc, canMin: can(mm.mn), canTg: can(tg), a: 0 };
       });
       let rem = pool;
       const lay = (r, x) => { const v = Math.max(0, Math.min(rem, x)); r.a = r1(r.a + v); rem = r1(rem - v); };
@@ -5846,7 +5865,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const hien = ds.filter((o, i) => !o.t.chot || i < 6);
     const q = v => JSON.stringify(v).replace(/"/g, '&quot;');
     const to = document.getElementById('tronCard')?.classList.contains('tron-full');
-    let h = `<div class="tron-wrap"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><strong style="flex:1;color:var(--green-dark);font-size:1.05rem;">🔀 Lô trộn <small style="color:var(--muted);font-weight:600;">(trộn chung rồi chia cho khách · làm theo ${poTargetName()})</small></strong><button type="button" class="btn btn-outline tron-btn" onclick="moTron('')">＋ Tạo lô trộn</button><button type="button" class="btn btn-outline tron-btn" onclick="tronMoTo()">${to ? '✕ Thu nhỏ' : '⛶ Mở to'}</button></div>`;
+    let h = `<div class="tron-wrap"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><strong style="flex:1;color:var(--green-dark);font-size:1.05rem;">🔀 Lô trộn <small style="color:var(--muted);font-weight:600;">(trộn chung rồi chia cho khách · mỗi khách làm theo PO / Min / Max riêng)</small></strong><button type="button" class="btn btn-outline tron-btn" onclick="moTron('')">＋ Tạo lô trộn</button><button type="button" class="btn btn-outline tron-btn" onclick="tronMoTo()">${to ? '✕ Thu nhỏ' : '⛶ Mở to'}</button></div>`;
     if (!hien.length) return h + `<div style="font-size:0.8rem;color:var(--muted);margin-top:4px;">Khi phải trộn hàng cũ + mới cho nhiều khách: cân nhập kho các lô trước, rồi bấm Tạo lô trộn.</div></div>`;
     hien.forEach(o => {
       const t = o.t, chot = !!t.chot, nl = tronLots(t).length;
@@ -5861,7 +5880,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
           return `<div class="tron-ng"><span>Nguồn: ${Object.keys(theoNgay).sort().map(d => `<b>lô ${dm(d)}</b> ${fmtNum(theoNgay[d], 0)}%`).join(' · ') || '—'}</span><button type="button" class="btn btn-outline tron-btn" onclick="tronXemNguon(${q(t.id)})">${mo ? '▲ Ẩn nguồn gốc' : '📋 Nguồn gốc'}</button></div>`
             + (mo ? `<div style="overflow-x:auto;"><table class="sc-table tron-tb tron-ngtb"><thead><tr><th>Ngày lô</th><th>Nguồn (phiếu / vườn)</th><th>Hạng</th><th>Khách gốc</th><th class="num">Thùng</th><th class="num">Ký kho cân lại</th><th class="num">% lô trộn</th></tr></thead><tbody>${ng.map(n => `<tr><td><b>${dm(n.ngay)}</b></td><td>${escHtml(n.ten)}</td><td>L${escHtml(n.hang)}</td><td>${escHtml(khTen(n.kh))}</td><td class="num">${n.thung || ''}</td><td class="num"><b>${fmtNum(n.kg)}</b></td><td class="num">${fmtNum(n.pt)}%</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="4">Tổng ${ng.length} lô</td><td class="num">${ng.reduce((a, n) => a + n.thung, 0) || ''}</td><td class="num"><b>${fmtNum(tronPoolGoc(t))}</b></td><td class="num">100%</td></tr></tfoot></table></div>` : '');
         })()}
-        <div style="overflow-x:auto;"><table class="sc-table tron-tb"><thead><tr><th>#</th><th>Khách</th><th class="num">${tg} TP</th><th class="num">Cần NL</th><th class="num">Được chia</th><th class="num">TP dự kiến</th><th class="num">Thiếu / dư NL</th></tr></thead><tbody>
+        <div style="overflow-x:auto;"><table class="sc-table tron-tb"><thead><tr><th>#</th><th>Khách</th><th>Làm theo</th><th class="num">Mục tiêu TP</th><th class="num">Cần NL</th><th class="num">Được chia</th><th class="num">TP dự kiến</th><th class="num">Thiếu / dư NL</th></tr></thead><tbody>
         ${o.rows.map((r, i) => {
           const thieu = r.thieu > 0.05, du = r.thieu < -0.05, duoiMin = r.po > 0 && r.tp < r.mn - 0.05;
           const kq = r.po <= 0 ? '<small style="color:var(--muted);">chưa có PO</small>'
@@ -5869,9 +5888,9 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
             : du ? `<b style="color:#92400e;">Dư ${fmtNum(-r.thieu)}</b>` : `<b style="color:var(--green-dark);">Đủ ✅</b>`;
           const sx = chot ? `${i + 1}` : `<span style="white-space:nowrap;">${i + 1} <button type="button" class="tron-mv" ${i ? '' : 'disabled'} onclick="tronDoiTT(${q(t.id)},${i},-1)" title="Ưu tiên hơn">▲</button><button type="button" class="tron-mv" ${i < o.rows.length - 1 ? '' : 'disabled'} onclick="tronDoiTT(${q(t.id)},${i},1)" title="Xuống sau">▼</button></span>`;
           const o2 = chot ? `<b>${fmtNum(r.a)}</b>` : `<input type="number" step="0.1" inputmode="decimal" value="${r.a}" style="width:110px;height:32px;text-align:right;font-weight:800;" onchange="tronSuaKg(${q(t.id)}, ${q(r.kh)}, this.value)" />`;
-          return `<tr style="${thieu ? 'background:#fef2f2;' : ''}"><td>${sx}</td><td><b>${escHtml(khTen(r.kh))}</b>${r.own + r.truoc > 0 ? `<br><small style="color:var(--muted);">đã có ${fmtNum(r.own + r.truoc)} NL riêng</small>` : ''}</td><td class="num">${fmtNum(r.tg)}</td><td class="num">${fmtNum(r.canTg)}</td><td class="num">${o2}</td><td class="num">${fmtNum(r.tp)}</td><td class="num">${kq}</td></tr>`;
+          return `<tr style="${thieu ? 'background:#fef2f2;' : ''}"><td>${sx}</td><td><b>${escHtml(khTen(r.kh))}</b>${r.own + r.truoc > 0 ? `<br><small style="color:var(--muted);">đã có ${fmtNum(r.own + r.truoc)} NL riêng</small>` : ''}</td><td>${chot ? tgTen(r.tk) : `<span class="tron-tg">${['PO', 'MIN', 'MAX'].map(v => `<button type="button" class="${r.tk === v ? 'on' : ''}" onclick="setPoTargetKh(${q(r.kh)}, '${v}')">${tgTen(v)}</button>`).join('')}</span>`}</td><td class="num">${fmtNum(r.tg)}</td><td class="num">${fmtNum(r.canTg)}</td><td class="num">${o2}</td><td class="num">${fmtNum(r.tp)}</td><td class="num">${kq}</td></tr>`;
         }).join('')}
-        </tbody><tfoot>${t.tra_du ? `<tr><td colspan="4"><b style="color:var(--green-dark);">↩ Đã trả dư về tồn kho</b> <small>(${escHtml(dm(t.tra_du.ngay))} · phiếu nhập "Kho (dư lô trộn)")</small></td><td class="num"><b>${fmtNum(t.tra_du.kg)}</b></td><td colspan="2"><button type="button" class="btn btn-outline tron-btn" style="color:#c0392b;" onclick="tronHuyTraDu(${q(t.id)})">Huỷ trả dư</button></td></tr>` : ''}<tr><td colspan="4">${o.du > 0.05 ? `<b style="color:#92400e;">${t.tra_du ? 'Chênh lệch còn lại' : 'Dư chưa chia khách'}</b>` : o.du < -0.05 ? '<b style="color:var(--red);">Chia quá số trong lô trộn</b>' : 'Đã chia hết'}</td><td class="num"><b>${fmtNum(o.du)}</b></td><td colspan="2">${o.du > 0.05 && !t.tra_du ? `<button type="button" class="btn btn-green tron-btn" onclick="tronTraDu(${q(t.id)})">↩ Trả dư về tồn kho</button>` : ''}</td></tr></tfoot></table></div>
+        </tbody><tfoot>${t.tra_du ? `<tr><td colspan="5"><b style="color:var(--green-dark);">↩ Đã trả dư về tồn kho</b> <small>(${escHtml(dm(t.tra_du.ngay))} · phiếu nhập "Kho (dư lô trộn)")</small></td><td class="num"><b>${fmtNum(t.tra_du.kg)}</b></td><td colspan="2"><button type="button" class="btn btn-outline tron-btn" style="color:#c0392b;" onclick="tronHuyTraDu(${q(t.id)})">Huỷ trả dư</button></td></tr>` : ''}<tr><td colspan="5">${o.du > 0.05 ? `<b style="color:#92400e;">${t.tra_du ? 'Chênh lệch còn lại' : 'Dư chưa chia khách'}</b>` : o.du < -0.05 ? '<b style="color:var(--red);">Chia quá số trong lô trộn</b>' : 'Đã chia hết'}</td><td class="num"><b>${fmtNum(o.du)}</b></td><td colspan="2">${o.du > 0.05 && !t.tra_du ? `<button type="button" class="btn btn-green tron-btn" onclick="tronTraDu(${q(t.id)})">↩ Trả dư về tồn kho</button>` : ''}</td></tr></tfoot></table></div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
           ${chot ? `<button type="button" class="btn btn-outline tron-btn" onclick="tronMoChot(${q(t.id)})">🔓 Mở chốt</button>`
             : `<button type="button" class="btn btn-outline tron-btn" onclick="moTron(${q(t.id)})">✎ Sửa lô / khách</button>${(() => { const kh = ds.filter(x => x.t.id !== t.id && !x.t.chot && x.t.loai_dua === t.loai_dua); return kh.length ? `<select class="tron-sel" onchange="tronGop(${q(t.id)}, this.value); this.value='';"><option value="">🔗 Gộp vào lô trộn…</option>${kh.map(x => `<option value="${escHtml(x.t.id)}">${escHtml(tronTen(x.t))} · ${fmtNum(x.pool)} kg</option>`).join('')}</select>` : ''; })()}<button type="button" class="btn btn-green tron-btn" onclick="tronChot(${q(t.id)})">🔒 Chốt chia</button>`}
