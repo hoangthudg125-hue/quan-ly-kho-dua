@@ -434,6 +434,9 @@ body.gk-sheet-on { overflow:hidden; }
 body.tron-full-on { overflow:hidden; }
 .tron-sel { width:auto !important; height:36px !important; padding:0 8px !important; font-size:0.85rem !important; line-height:normal; }
 .tron-tb b { white-space:nowrap; }
+.tron-ng { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:0.85rem; margin-top:6px; background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:6px 8px; }
+.tron-ng span { flex:1; min-width:200px; }
+.tron-ngtb { background:#fff; }
 .tron-box { border:1px solid #c7d2fe; background:#f8faff; border-radius:10px; padding:8px; margin-top:8px; }
 .tron-box.tron-chot { border-color:#e5e7eb; background:#fafafa; }
 .tron-tb { font-size:0.9rem; margin-top:6px; min-width:620px; }
@@ -874,7 +877,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-56</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-57</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -5778,11 +5781,26 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   function tronDs() { return Array.isArray(state.loTron) ? state.loTron : []; }
   function tronLotSet(boQua) { const s = new Set(); tronDs().forEach(t => { if (t.id !== boQua) (t.lo_ids || []).forEach(id => s.add(id)); }); return s; }
   function tronLots(t) { return state.loNhap.filter(l => (t.lo_ids || []).includes(l.id)); }
-  function tronPool(t) { return r1(tronLots(t).reduce((a, l) => a + Number(l.tong_ky_thuc || 0), 0)); }
+  function tronPoolGoc(t) { return r1(tronLots(t).reduce((a, l) => a + Number(l.tong_ky_thuc || 0), 0)); }
+  // Ký dùng để chia = tổng các lô − phần dư đã trả về tồn kho
+  function tronPool(t) { return r1(tronPoolGoc(t) - Number((t.tra_du || {}).kg || 0)); }
+  // Nguồn gốc từng lô: ngày lô / tên + hạng lấy từ phiếu nhập Anfarm (nếu có), không thì lấy từ lô cân nhập
+  function tronNguon(t) {
+    const tong = tronPoolGoc(t) || 1;
+    return tronLots(t).map(l => {
+      const mt = String(l.ghi_chu || '').match(/\[GK:([^\]]+)\]/), f = mt ? gkFindLine(mt[1]) : null;
+      const ngay = f ? f.ph.ngay : l.ngay_nhap;
+      const ten = f ? (f.ph.noi_bo ? f.ph.tai_xe : 'TX ' + f.ph.tai_xe) + (f.ph.vuon ? ' · ' + f.ph.vuon : '') : (l.ten_vuon || 'Xe ngoài');
+      const kg = Number(l.tong_ky_thuc || 0);
+      return { ngay: String(ngay || ''), ten, hang: String(f ? f.l.hang : l.hang_dua || ''), thung: Number(f ? f.l.thung : l.tong_so_thung) || 0, thungPh: f ? Number(f.l.ky || 0) : 0, kh: lotKh(l), kg, pt: kg / tong * 100, maLo: l.ma_lo_hien_thi || '' };
+    }).sort((a, b) => a.ngay.localeCompare(b.ngay) || a.hang.localeCompare(b.hang));
+  }
+  const dm = d => String(d || '').slice(8, 10) + '/' + String(d || '').slice(5, 7);
+  function tronNgayNguon(t) { return [...new Set(tronNguon(t).map(n => n.ngay))].sort().map(dm); }
   function khTuNgay(kh) { return state.poNgayMap[kh] || (kh === 'BHX' ? state.poNgay : '') || todayStr(); }
   function khPoKg(kh, m) { return r1(state.poHub.filter(p => khOf(p) === kh && poMelonOf(p.ten_hang) === m).reduce((a, p) => a + Number(p.slpo || 0), 0)); }
   function khOwnLots(kh, m) { const s = tronLotSet(), tu = khTuNgay(kh); return state.loNhap.filter(l => l.loai_dua === m && lotKh(l) === kh && !s.has(l.id) && String(l.ngay_nhap || '') >= tu); }
-  function tronTen(t) { const d = String(t.ngay || ''); return `Lô trộn ${d.slice(8, 10)}/${d.slice(5, 7)} · ${String(t.loai_dua || '').replace(/^dưa (lưới )?/i, '')}`; }
+  function tronTen(t) { const d = String(t.ngay || ''), ng = tronNgayNguon(t); return `Lô trộn ${d.slice(8, 10)}/${d.slice(5, 7)} · ${String(t.loai_dua || '').replace(/^dưa (lưới )?/i, '')}${ng.length ? ' · từ lô ' + ng.join(', ') : ''}`; }
   // Tính phần chia cho từng khách của mọi lô trộn (lô trộn tạo trước được chia trước)
   function tronTinh() {
     const p = state.poHao / 100, k1 = p < 1 ? 1 - p : 1;
@@ -5836,6 +5854,13 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       h += `<div class="tron-box${chot ? ' tron-chot' : ''}">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><b style="flex:1;min-width:150px;">${escHtml(tronTen(t))} · ${fmtNum(o.pool)} kg <small style="color:var(--muted);font-weight:600;">(${nl} lô)</small>${chot ? ' 🔒' : ''}</b>
           ${chot ? `<span class="nc-chip" style="background:#e5e7eb;color:#374151;">Đã chốt</span>` : `<select class="tron-sel" onchange="tronDoiCach(${q(t.id)}, this.value)">${Object.entries(TRON_CACH).map(([v, l]) => `<option value="${v}" ${(t.cach || 'UU_TIEN') === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`}</div>
+        ${(() => {
+          const ng = tronNguon(t), theoNgay = {};
+          ng.forEach(n => { theoNgay[n.ngay] = (theoNgay[n.ngay] || 0) + n.pt; });
+          const mo = tronMoNguon.has(t.id);
+          return `<div class="tron-ng"><span>Nguồn: ${Object.keys(theoNgay).sort().map(d => `<b>lô ${dm(d)}</b> ${fmtNum(theoNgay[d], 0)}%`).join(' · ') || '—'}</span><button type="button" class="btn btn-outline tron-btn" onclick="tronXemNguon(${q(t.id)})">${mo ? '▲ Ẩn nguồn gốc' : '📋 Nguồn gốc'}</button></div>`
+            + (mo ? `<div style="overflow-x:auto;"><table class="sc-table tron-tb tron-ngtb"><thead><tr><th>Ngày lô</th><th>Nguồn (phiếu / vườn)</th><th>Hạng</th><th>Khách gốc</th><th class="num">Thùng</th><th class="num">Ký kho cân lại</th><th class="num">% lô trộn</th></tr></thead><tbody>${ng.map(n => `<tr><td><b>${dm(n.ngay)}</b></td><td>${escHtml(n.ten)}</td><td>L${escHtml(n.hang)}</td><td>${escHtml(khTen(n.kh))}</td><td class="num">${n.thung || ''}</td><td class="num"><b>${fmtNum(n.kg)}</b></td><td class="num">${fmtNum(n.pt)}%</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="4">Tổng ${ng.length} lô</td><td class="num">${ng.reduce((a, n) => a + n.thung, 0) || ''}</td><td class="num"><b>${fmtNum(tronPoolGoc(t))}</b></td><td class="num">100%</td></tr></tfoot></table></div>` : '');
+        })()}
         <div style="overflow-x:auto;"><table class="sc-table tron-tb"><thead><tr><th>#</th><th>Khách</th><th class="num">${tg} TP</th><th class="num">Cần NL</th><th class="num">Được chia</th><th class="num">TP dự kiến</th><th class="num">Thiếu / dư NL</th></tr></thead><tbody>
         ${o.rows.map((r, i) => {
           const thieu = r.thieu > 0.05, du = r.thieu < -0.05, duoiMin = r.po > 0 && r.tp < r.mn - 0.05;
@@ -5846,7 +5871,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
           const o2 = chot ? `<b>${fmtNum(r.a)}</b>` : `<input type="number" step="0.1" inputmode="decimal" value="${r.a}" style="width:92px;height:32px;text-align:right;font-weight:800;" onchange="tronSuaKg(${q(t.id)}, ${q(r.kh)}, this.value)" />`;
           return `<tr style="${thieu ? 'background:#fef2f2;' : ''}"><td>${sx}</td><td><b>${escHtml(khTen(r.kh))}</b>${r.own + r.truoc > 0 ? `<br><small style="color:var(--muted);">đã có ${fmtNum(r.own + r.truoc)} NL riêng</small>` : ''}</td><td class="num">${fmtNum(r.tg)}</td><td class="num">${fmtNum(r.canTg)}</td><td class="num">${o2}</td><td class="num">${fmtNum(r.tp)}</td><td class="num">${kq}</td></tr>`;
         }).join('')}
-        </tbody><tfoot><tr><td colspan="4">${o.du > 0.05 ? '<b style="color:#92400e;">Dư chưa chia khách</b>' : o.du < -0.05 ? '<b style="color:var(--red);">Chia quá số trong lô trộn</b>' : 'Đã chia hết'}</td><td class="num"><b>${fmtNum(o.du)}</b></td><td colspan="2"></td></tr></tfoot></table></div>
+        </tbody><tfoot>${t.tra_du ? `<tr><td colspan="4"><b style="color:var(--green-dark);">↩ Đã trả dư về tồn kho</b> <small>(${escHtml(dm(t.tra_du.ngay))} · phiếu nhập "Kho (dư lô trộn)")</small></td><td class="num"><b>${fmtNum(t.tra_du.kg)}</b></td><td colspan="2"><button type="button" class="btn btn-outline tron-btn" style="color:#c0392b;" onclick="tronHuyTraDu(${q(t.id)})">Huỷ trả dư</button></td></tr>` : ''}<tr><td colspan="4">${o.du > 0.05 ? `<b style="color:#92400e;">${t.tra_du ? 'Chênh lệch còn lại' : 'Dư chưa chia khách'}</b>` : o.du < -0.05 ? '<b style="color:var(--red);">Chia quá số trong lô trộn</b>' : 'Đã chia hết'}</td><td class="num"><b>${fmtNum(o.du)}</b></td><td colspan="2">${o.du > 0.05 && !t.tra_du ? `<button type="button" class="btn btn-green tron-btn" onclick="tronTraDu(${q(t.id)})">↩ Trả dư về tồn kho</button>` : ''}</td></tr></tfoot></table></div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
           ${chot ? `<button type="button" class="btn btn-outline tron-btn" onclick="tronMoChot(${q(t.id)})">🔓 Mở chốt</button>`
             : `<button type="button" class="btn btn-outline tron-btn" onclick="moTron(${q(t.id)})">✎ Sửa lô / khách</button>${(() => { const kh = ds.filter(x => x.t.id !== t.id && !x.t.chot && x.t.loai_dua === t.loai_dua); return kh.length ? `<select class="tron-sel" onchange="tronGop(${q(t.id)}, this.value); this.value='';"><option value="">🔗 Gộp vào lô trộn…</option>${kh.map(x => `<option value="${escHtml(x.t.id)}">${escHtml(tronTen(x.t))} · ${fmtNum(x.pool)} kg</option>`).join('')}</select>` : ''; })()}<button type="button" class="btn btn-green tron-btn" onclick="tronChot(${q(t.id)})">🔒 Chốt chia</button>`}
@@ -5854,6 +5879,59 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         </div></div>`;
     });
     return h + `<div style="font-size:0.75rem;color:var(--muted);margin-top:4px;">NL = nguyên liệu (ký kho cân lại). TP = thành phẩm, tính với % Dạt + Trả + Hủy ở trên. Sửa ô "Được chia" của 1 khách thì phần còn lại tự chia lại cho các khách xếp sau.</div></div>`;
+  }
+  const tronMoNguon = new Set();
+  function tronXemNguon(id) { if (tronMoNguon.has(id)) tronMoNguon.delete(id); else tronMoNguon.add(id); renderTronCard(); }
+  // Trả phần dư về tồn kho: tạo phiếu nhập nội bộ "Kho (dư lô trộn)" (Lưu kho, không thuộc khách), chia theo hạng theo tỷ lệ các lô nguồn; lô trộn tự chốt
+  async function tronTraDu(id) {
+    const o = tronTinh()[id]; if (!o) return;
+    const t = o.t;
+    if (t.tra_du) return showMsg('Lô trộn này đã trả dư rồi', true);
+    if (o.du <= 0.05) return showMsg('Không còn dư để trả', true);
+    const nhap = prompt(`Trả dư ${tronTen(t)} về tồn kho.\nSố ký dư thực tế (cân lại nếu có, mặc định theo app):`, String(o.du).replace('.', ','));
+    if (nhap === null) return;
+    const sNhap = String(nhap).trim(), kg = r1(parseFloat(sNhap.includes(',') ? sNhap.replace(/\./g, '').replace(',', '.') : sNhap) || 0);
+    if (kg <= 0) return showMsg('Số ký dư không hợp lệ', true);
+    if (kg > o.du + 0.05 && !confirm(`Số nhập (${fmtNum(kg)} kg) lớn hơn số dư app tính (${fmtNum(o.du)} kg). Vẫn lưu?`)) return;
+    // Chia số dư theo hạng, theo tỷ lệ ký các lô nguồn
+    const ng = tronNguon(t), theoHang = {};
+    ng.forEach(n => { const h = n.hang || '?'; theoHang[h] = theoHang[h] || { kg: 0, thung: 0 }; theoHang[h].kg += n.kg; theoHang[h].thung += n.thung; });
+    const tong = Object.values(theoHang).reduce((a, x) => a + x.kg, 0) || 1;
+    const hs = Object.keys(theoHang).sort();
+    const eid = Date.now().toString(36), dd = todayStr();
+    let con = kg;
+    const dong = hs.map((h, i) => {
+      const ky = i === hs.length - 1 ? r1(con) : r1(kg * theoHang[h].kg / tong); con = r1(con - ky);
+      return { id: `${eid}_${i}`, loai_dua: t.loai_dua, hang: h, thung: Math.round(theoHang[h].thung * kg / tong) || 0, ky, xong: false };
+    }).filter(x => x.ky > 0);
+    const nguonTxt = Object.entries(ng.reduce((a, n) => (a[dm(n.ngay)] = (a[dm(n.ngay)] || 0) + n.pt, a), {})).map(([d, p]) => `lô ${d} ${fmtNum(p, 0)}%`).join(', ');
+    if (!confirm(`Tạo phiếu nhập "Kho (dư lô trộn)" ngày ${dm(dd)} — Lưu kho (không thuộc khách):\n` + dong.map(x => `• ${String(t.loai_dua).replace(/^dưa (lưới )?/i, '')} L${x.hang}: ${fmtNum(x.ky)} kg`).join('\n') + `\n(chia hạng theo tỷ lệ các lô nguồn: ${nguonTxt})\n\nLô trộn sẽ tự chốt.`)) return;
+    try {
+      const list = await fetchGuiKhoLatest();
+      list.unshift({ id: eid, ngay: dd, noi_bo: true, tai_xe: 'Kho (dư lô trộn)', loai_nb: 'ton', vuon: '', kh: '',
+        ghi_chu: `Dư ${tronTen(t)} · nguồn: ${nguonTxt}`, dong, tao_luc: new Date().toISOString() });
+      await writeGuiKho(list);
+    } catch (e) { return showMsg('Lỗi tạo phiếu tồn: ' + (e.message || ''), true); }
+    const chot = {}; o.rows.forEach(r => { chot[r.kh] = r.a; });
+    const ok = await tronGhi(tronSuaMot(id, x => { x.tra_du = { kg, ngay: dd, phieu_id: eid, luc: new Date().toISOString(), boi: state.user ? state.user.ten : '' }; x.chot = chot; x.chot_luc = new Date().toISOString(); x.chot_boi = state.user ? state.user.ten : ''; }),
+      `Đã trả dư ${fmtNum(kg)} kg ${tronTen(t)} về tồn kho (phiếu Kho (dư lô trộn))`);
+    if (!ok) showMsg('Đã tạo phiếu tồn nhưng chưa ghi được vào lô trộn — báo Quản lý kiểm tra, đừng bấm trả dư lần nữa', true);
+    renderGuiKhoList();
+  }
+  // Huỷ trả dư: chỉ khi phiếu dư chưa bị lấy ra (cân nhập / bán); xoá phiếu, lô trộn giữ chốt
+  async function tronHuyTraDu(id) {
+    if (!chiQuanLy()) return;
+    const t = tronDs().find(x => x.id === id); if (!t || !t.tra_du) return;
+    const pid = t.tra_du.phieu_id;
+    const ph = state.guiKho.find(x => x.id === pid);
+    if (ph && (ph.dong || []).some(l => gkCanLai(l.id).ky + gkBan(l.id).ky > 0)) return showMsg('Phiếu dư đã có hàng lấy ra (cân nhập / bán) — không huỷ được', true);
+    if (!confirm(`Huỷ trả dư ${fmtNum(t.tra_du.kg)} kg của ${tronTen(t)}?\nPhiếu "Kho (dư lô trộn)" sẽ bị xoá, phần dư quay lại lô trộn.`)) return;
+    try {
+      const list = await fetchGuiKhoLatest();
+      await writeGuiKho(list.filter(x => x.id !== pid));
+    } catch (e) { return showMsg('Lỗi xoá phiếu tồn: ' + (e.message || ''), true); }
+    await tronGhi(tronSuaMot(id, x => { delete x.tra_du; }), `Đã huỷ trả dư ${tronTen(t)}`);
+    renderGuiKhoList();
   }
   function renderTronCard(TT) { const el = document.getElementById('tronCard'); if (el) el.innerHTML = tronPanelHtml(TT || tronTinh()); }
   // Mở to: khung lô trộn phủ cả màn hình (bấm lần nữa để thu nhỏ)
