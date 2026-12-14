@@ -787,97 +787,13 @@ body.role-ql .hdr-ls { display:inline-block; }
   .gk-fabs .gk-fab { min-width:0; padding:12px 20px; font-size:0.98rem; }
 }
 
-/* ===== Cân nhập — giao diện v14.12 ===== */
-.nh-po { display:flex; align-items:center; gap:10px; width:100%; text-align:left; border:1.5px solid #bbf7d0; background:#f0fdf4; color:#14532d; border-radius:14px; padding:12px 14px; font:inherit; font-size:0.95rem; font-weight:700; margin-bottom:10px; cursor:pointer; }
-.nh-po svg { flex:none; color:#15803d; }
-.nh-po b { font-weight:900; }
-.nh-po small { font-weight:600; }
-.nh-po.do { background:#fef2f2; border-color:#fecaca; color:#991b1b; } .nh-po.do svg { color:#dc2626; }
-.nh-po.vang { background:#fffbeb; border-color:#fde68a; color:#92400e; } .nh-po.vang svg { color:#d97706; }
-.nh-po.xam { background:#f9fafb; border-color:#e5e7eb; color:#4b5563; } .nh-po.xam svg { color:#9ca3af; }
-.nh-top { border-radius:16px !important; padding:14px !important; }
-.nh-top-r { display:flex; align-items:center; gap:10px; }
-.nh-nguon { position:relative; flex:none; display:inline-flex; align-items:center; gap:6px; border:1.5px solid #d1d5db; border-radius:12px; padding:0 12px; height:46px; font-weight:800; font-size:0.98rem; color:#111827; background:#fff; margin:0; cursor:pointer; max-width:46%; }
-.nh-nguon span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.nh-nguon select { position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer; }
-.nh-vuon { flex:1; min-width:0; }
-.nh-vuon input { width:100%; height:46px; border-radius:12px !important; margin:0 !important; box-sizing:border-box; }
-.nh-xoa { flex:none; display:inline-flex; align-items:center; gap:6px; border:1.5px solid #fca5a5; background:#fff; color:#dc2626; border-radius:12px; height:46px; padding:0 14px; font:inherit; font-weight:800; font-size:0.95rem; cursor:pointer; }
-.nh-opts { margin-top:10px; }
-.nh-opts > summary { list-style:none; display:inline-flex; align-items:center; border:1.5px solid #d1d5db; border-radius:10px; padding:6px 12px; font-size:0.9rem; color:#374151; cursor:pointer; }
-.nh-opts > summary::-webkit-details-marker { display:none; }
-.nh-opts-b { display:flex; gap:10px; flex-wrap:wrap; margin-top:8px; }
-.nh-opts-b > div { flex:0 0 10rem; }
-@media (min-width:761px) { .nh-opts > summary { display:inline-flex; } .nh-opts > div { margin-top:8px !important; } }
-.nh-top .nh-src { margin-top:10px; }
-.nh-top .nh-src:not(.on) { display:none; }
-.nh-pal { border-radius:16px !important; padding:16px !important; }
-.nh-pick { margin-top:0; display:block; }
-.nh-pick-r { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-.nh-pal-lbl { font-weight:900; font-size:1.1rem; color:#111827; margin-right:2px; }
-.nh-pick-r .pill-btn { border-radius:99px; padding:8px 16px; font-size:0.98rem; font-weight:800; }
-.nh-pal-tools { display:flex; justify-content:flex-end; gap:6px; margin-top:6px; }
-.nh-pal-tools button { border:0; background:none; border-radius:8px; padding:3px 6px; text-decoration:underline; text-underline-offset:2px; font:inherit; font-size:0.78rem; color:#4b5563; cursor:pointer; }
-.nh-pal-tools button.on { border-color:#f59e0b; color:#92400e; background:#fffbeb; }
-.nh-hang { display:flex; align-items:flex-start; gap:10px; margin-top:12px; }
-.nh-hang-l { display:block; font-size:1rem; color:#374151; padding-top:6px; flex:none; width:58px; }
-.nh-grades { flex:1; display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:8px; }
-.nh-grades button { border:1px solid #e5e7eb; background:#f3f4f6; border-radius:8px; padding:7px 2px; font:inherit; font-weight:700; font-size:0.95rem; color:#111827; cursor:pointer; box-shadow:0 1px 0 rgba(0,0,0,.05); }
-.nh-grades button.on { background:#15803d; border-color:#166534; color:#fff; }
-.nh-act { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)) minmax(0,1.3fr); gap:10px; margin-top:16px; align-items:end; }
-.nh-f label { display:block; font-size:0.74rem; font-weight:800; color:#4b5563; letter-spacing:.03em; margin-bottom:6px; }
-.nh-f input { width:100%; height:58px; box-sizing:border-box; text-align:right; font-size:1.35rem !important; font-weight:800; border-radius:12px !important; border:1.5px solid #d1d5db !important; margin:0 !important; padding:0 10px !important; }
-.nh-f input:focus { border-color:#15803d !important; outline:none; box-shadow:0 0 0 3px rgba(21,128,61,.15); }
-.nh-net { background:#f0fdf4; border-radius:12px; padding:8px 6px; text-align:center; min-height:84px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; }
-.nh-net span { font-size:0.74rem; font-weight:800; color:#4b5563; letter-spacing:.03em; }
-.nh-net b { font-size:1.35rem; font-weight:900; color:#15803d; white-space:nowrap; }
-.nh-net small { font-size:0.78rem; color:#15803d; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-transform:capitalize; }
-.nh-add { display:block; width:100%; margin-top:16px; border:2px solid #15803d; background:#fff; color:#15803d; border-radius:12px; padding:12px; font:inherit; font-weight:800; font-size:1rem; cursor:pointer; }
-.nh-list { margin-top:12px; }
-.nh-empty { display:flex; align-items:center; justify-content:center; gap:8px; color:#6b7280; font-size:0.92rem; padding:18px 0 6px; }
-.nh-row { display:flex; align-items:center; gap:10px; padding:10px 4px; border-bottom:1px solid #eef0f2; cursor:pointer; }
-.nh-row:hover { background:#f9fafb; }
-.nh-row-n { color:#6b7280; width:28px; flex:none; }
-.nh-row-t { flex:1; min-width:0; display:flex; flex-direction:column; font-size:0.9rem; }
-.nh-row-t small { color:#6b7280; font-size:0.76rem; }
-.nh-row-kg { color:#15803d; white-space:nowrap; }
-.nh-row-x { border:0; background:#fef2f2; color:#b91c1c; border-radius:8px; width:30px; height:30px; cursor:pointer; flex:none; }
-.nh-grp { margin-top:14px; font-size:0.88rem; }
-.nh-grp-h { font-weight:800; color:#6b7280; font-size:0.74rem; margin-bottom:4px; }
-.nh-foot { display:flex; align-items:center; gap:12px; margin-top:12px; background:#fff; border:1px solid #e5e7eb; border-radius:14px; padding:12px 14px; }
-.nh-foot-t { display:block; flex:1; }
-.nh-foot-t b { font-size:1.15rem; font-weight:900; color:#111827; }
-.nh-foot .btn { flex:0 0 auto; display:inline-flex; align-items:center; gap:8px; padding:13px 22px; font-size:1rem; font-weight:900; border-radius:12px; background:#166534; }
-@media (max-width:760px) {
-  .nh-top { padding:12px !important; }
-  .nh-top-r { gap:8px; }
-  .nh-nguon { height:42px; padding:0 10px; font-size:0.9rem; max-width:38%; }
-  .nh-vuon input { height:42px; font-size:0.9rem; }
-  .nh-xoa { height:42px; padding:0 10px; font-size:0.88rem; }
-  .nh-pal { padding:14px 12px !important; }
-  .nh-pal-lbl { font-size:1rem; }
-  .nh-pick-r .pill-btn { padding:7px 13px; font-size:0.9rem; }
-  .nh-hang-l { width:auto; font-size:0.92rem; }
-  .nh-grades { gap:6px; }
-  .nh-grades button { padding:6px 2px; font-size:0.88rem; }
-  .nh-act { gap:6px; grid-template-columns:repeat(3, minmax(0,1fr)) minmax(0,1.25fr); }
-  .nh-f label { font-size:0.64rem; }
-  .nh-f input { height:52px; font-size:1.15rem !important; padding:0 7px !important; }
-  .nh-net { min-height:72px; padding:6px 4px; }
-  .nh-net span { font-size:0.64rem; }
-  .nh-net b { font-size:1.1rem; }
-  .nh-net small { font-size:0.68rem; }
-  .nh-foot { position:sticky; bottom:calc(62px + env(safe-area-inset-bottom)); z-index:20; margin:10px -8px 0; border-radius:0; border-width:1px 0 0; box-shadow:0 -4px 12px rgba(0,0,0,.06); padding:10px 14px; }
-  .nh-foot-t b { font-size:0.95rem; white-space:nowrap; }
-  .nh-foot .btn { padding:11px 14px; font-size:0.9rem; }
-}
 </style>
 </head>
 <body>
 
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-47</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-48</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -996,37 +912,54 @@ body.role-ql .hdr-ls { display:inline-block; }
   <!-- TAB 2: CÂN NHẬP KHO -->
   <div id="tab-nhap" class="tab-panel">
     <div class="sc-split">
-    <div class="nh-left" style="flex:1.5 1 600px;min-width:0;">
-      <button type="button" id="nhapPoBar" class="nh-po" onclick="moNcChiTiet()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/><path d="M12 12l8-8M17 4h3v3"/></svg><span id="nhapPoTxt">PO cần nhập: …</span></button>
-      <div class="card nh-top">
-        <div class="nh-top-r">
-          <label class="nh-nguon" title="Pallet đang chọn lấy hàng từ đâu"><span id="nhapNguonLbl">🚚 Xe ngoài</span> <b>▾</b><select id="nhapNguon" aria-label="Chọn phiếu nhập cho pallet đang chọn" onchange="setPalletNguon(nhapActive, this.value)"></select></label>
-          <div id="nhapVuonWrap" class="nh-vuon"><input type="text" id="nhapTenVuon" list="listNhaVuon" aria-label="Nhà vườn (xe ngoài)" placeholder="Nhà vườn: Tân Vũng Tàu..." onchange="autoFillTareBox();saveNhapDraft();" oninput="saveNhapDraft()" /><datalist id="listNhaVuon"></datalist></div>
-          <button type="button" class="nh-xoa" onclick="clearNhapDraft()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg> Xoá nháp</button>
+    <div class="card" style="flex:1.5 1 600px;">
+      <div class="card-title">
+        <span>Cân Nhập Kho <small id="nhapKhLbl" style="color:var(--green-dark);"></small></span>
+        <button type="button" class="btn btn-red" onclick="clearNhapDraft()">Xoá nháp làm lại</button>
+      </div>
+      <div id="nhapSrcCard" class="nh-src">
+        <div class="nh-src-h"><span>LẤY TỪ PHIẾU <small id="nhapSrcPal"></small></span><label class="nh-src-doi">Đổi ▾<select id="nhapNguon" aria-label="Chọn phiếu nhập cho pallet đang chọn" onchange="setPalletNguon(nhapActive, this.value)"></select></label></div>
+        <div id="nhapSrcBody"></div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:8px;">
+        <div id="nhapVuonWrap" style="flex:1 1 200px;">
+          <label for="nhapTenVuon">Nhà vườn (xe ngoài)</label>
+          <input type="text" id="nhapTenVuon" list="listNhaVuon" placeholder="VD: Tân Vũng Tàu..." onchange="autoFillTareBox();saveNhapDraft();" oninput="saveNhapDraft()" />
+          <datalist id="listNhaVuon"></datalist>
         </div>
-        <details id="nhapOpts" class="nh-opts"><summary id="nhapOptsSum">Vỏ: 0,9 kg/thùng ✎</summary>
-          <div class="nh-opts-b">
-            <div><label for="nhapKyVoThung">Vỏ thùng (kg)</label><input type="number" step="0.01" inputmode="decimal" id="nhapKyVoThung" value="0.9" oninput="syncDefaultBoxTare(this.value);saveNhapDraft();nhOptsSum()" /></div>
-            <div><label for="nhapNgay">Ngày nhập</label><input type="date" id="nhapNgay" onchange="saveNhapDraft();nhOptsSum()" /></div>
-          </div></details>
+        <details id="nhapOpts" class="nh-opts"><summary id="nhapOptsSum">Vỏ 0,9 kg/thùng · ngày hôm nay ✎</summary>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;">
+        <div style="flex:0 0 11rem;">
+          <label for="nhapNgay">Ngày nhập</label>
+          <input type="date" id="nhapNgay" onchange="saveNhapDraft();nhOptsSum()" />
+        </div>
+        <div style="flex:0 0 7rem;">
+          <label for="nhapKyVoThung">Vỏ thùng (kg)</label>
+          <input type="number" step="0.01" inputmode="decimal" id="nhapKyVoThung" value="0.9" oninput="syncDefaultBoxTare(this.value);saveNhapDraft();nhOptsSum()" />
+        </div></div></details>
         <input type="hidden" id="nhapGhiChu" />
-        <div id="nhapSrcCard" class="nh-src"><div class="nh-src-h" style="display:none;"><small id="nhapSrcPal"></small></div><div id="nhapSrcBody"></div></div>
       </div>
 
-      <div class="card nh-pal">
-        <div class="nh-pick">
-          <div class="nh-pick-r"><span id="nhapActiveLabel" class="nh-pal-lbl">Pallet #1:</span><div id="nhapMelonPills" class="pill-group"></div></div>
-          <div class="nh-hang"><span class="nh-hang-l">Hạng:</span><div id="nhapGradePills" class="nh-grades"></div></div>
-        </div>
-        <div id="nhapActive" class="nh-act"></div>
-        <div id="nhapPalTools" class="nh-pal-tools"></div>
-        <button type="button" class="nh-add" onclick="addNhapPalletRow()">＋ Thêm pallet (giữ giống &amp; hạng)</button>
-        <div id="nhapPalletList" class="nh-list"></div>
-        <div id="nhapGroupWrap" class="nh-grp"><div class="nh-grp-h">XE NÀY TỰ TÁCH LÔ THEO GIỐNG &amp; HẠNG</div><div id="nhapGroupPreview"></div></div>
+      <div class="nh-pick">
+        <span id="nhapActiveLabel" style="font-weight:800;color:var(--green-dark);margin-right:4px;">Pallet #1:</span>
+        <div id="nhapMelonPills" class="pill-group"></div>
+        <div class="nh-hang"><span class="nh-hang-l">Hạng</span><div id="nhapGradePills" class="pill-group"></div></div>
       </div>
 
-      <div class="nh-foot"><div class="nh-foot-t"><b id="nhFootSub">0 Pallet · 0 Thùng · 0,0 kg</b></div>
-        <button class="btn btn-green" onclick="savePhieuNhap()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M4 19h16"/></svg> LƯU NHẬP KHO</button></div>
+
+      <div style="overflow-x:auto;margin-top:10px;">
+        <div class="nh-mhead"><span></span><span>CÂN TỔNG</span><span>XÁC PALLET</span><span>THÙNG</span><span>KÝ THỰC</span><span></span></div>
+        <table class="sc-table nhap-tbl" style="min-width:700px;">
+          <thead><tr><th style="width:5%;">#</th><th style="width:20%;">Nguồn · Giống</th><th style="width:7%;">Hạng</th><th class="num" style="width:16%;">Cân tổng</th><th class="num" style="width:14%;">Xác pallet</th><th class="num" style="width:11%;">Thùng</th><th class="num" style="width:12%;">Vỏ</th><th class="num" style="width:13%;">Ký thực</th><th style="width:6%;"></th></tr></thead>
+          <tbody id="nhapPalletList"></tbody>
+          <tfoot><tr><td>Xe</td><td colspan="2" id="sumNhapPallet">0</td><td class="num" id="sumNhapGross">0.0 kg</td><td class="num" id="sumNhapTare" style="font-size:0.8rem;">0.0 kg</td><td class="num" id="sumNhapThung">0 thùng</td><td></td><td class="num" id="sumNhapNet">0.0 kg</td><td></td></tr></tfoot>
+        </table>
+      </div>
+      <button class="btn btn-outline" style="margin-top:8px;" onclick="addNhapPalletRow()">+ Thêm pallet</button>
+
+
+      <div class="nh-foot"><div class="nh-foot-t"><div id="nhFootSub">0 PALLET · 0 THÙNG</div><b id="nhFootNet">0,0 kg</b> <small>ký thực</small></div>
+        <button class="btn btn-green" onclick="savePhieuNhap()">💾 LƯU</button></div>
     </div>
 
     <div class="card nc-card" style="flex:1 1 380px;">
@@ -1646,7 +1579,7 @@ body.role-ql .hdr-ls { display:inline-block; }
       { const d = document.querySelector('.hh-add'); let v = null; try { v = localStorage.getItem('kho_hhadd'); } catch (_) {} if (d && v === '0') d.open = false; }
       { const d = document.getElementById('ncDet'); let v = null; try { v = localStorage.getItem('kho_nc_open'); } catch (_) {} if (d) d.open = v ? v === '1' : window.innerWidth > 760; }
       { const d = document.getElementById('hhDet'); let v = null; try { v = localStorage.getItem('kho_hh_open'); } catch (_) {} if (d) d.open = v ? v === '1' : window.innerWidth > 760; }
-      // (v14.12) ô Vỏ / Ngày nhập gọn trong nút "Vỏ: … ✎" trên cả máy tính
+      if (window.innerWidth > 760) { const o = document.getElementById('nhapOpts'); if (o) o.open = true; }
       renderPoHub();
       syncDraftRows();
       renderNhuCauPO();
@@ -2767,45 +2700,33 @@ body.role-ql .hdr-ls { display:inline-block; }
   }
 
   function setNhapActive(i) { nhapActive = i; renderNhapPallets(); }
-  // Tính ký thực 1 pallet (giữ đúng công thức cũ: cân tổng − xác pallet − thùng × vỏ)
-  function nhapNetOf(p) {
-    const defaultVo = parseFloat(document.getElementById('nhapKyVoThung').value) || 0;
-    const kyVo = (p.ky_vo !== undefined && p.ky_vo !== '') ? (parseFloat(p.ky_vo) || 0) : defaultVo;
-    return Math.max(0, (parseFloat(p.can_tong) || 0) - (parseFloat(p.can_pallet) || 0) - (parseInt(p.so_thung) || 0) * kyVo);
-  }
   function renderNhapPallets() {
     const box = document.getElementById('nhapPalletList');
     if (nhapActive >= nhapPallets.length) nhapActive = nhapPallets.length - 1;
     if (nhapActive < 0) nhapActive = 0;
     renderNhapPills();
-    const i = nhapActive, p = nhapPallets[i];
-    const ngan = m => String(m || '').replace(/^dưa (lưới )?/i, '');
-    const act = document.getElementById('nhapActive');
-    if (act && p) act.innerHTML = `
-      <div class="nh-f"><label for="nhapTong_${i}">CÂN TỔNG</label><input type="number" step="0.01" inputmode="decimal" id="nhapTong_${i}" value="${p.can_tong}" oninput="updateNhapCell(${i},'can_tong',this.value)" placeholder="0.0" /></div>
-      <div class="nh-f"><label for="nhapPal_${i}">XÁC PALLET</label><input type="number" step="0.01" inputmode="decimal" id="nhapPal_${i}" value="${p.can_pallet}" oninput="updateNhapCell(${i},'can_pallet',this.value)" placeholder="0.0" /></div>
-      <div class="nh-f"><label for="nhapThung_${i}">THÙNG</label><input type="number" inputmode="numeric" id="nhapThung_${i}" value="${p.so_thung}" oninput="updateNhapCell(${i},'so_thung',this.value)" placeholder="0" onkeydown="if(event.key==='Enter'){event.preventDefault();addNhapPalletRow();}" /></div>
-      <div class="nh-net"><span>KÝ THỰC:</span><b id="nhapRowNet_${i}">0,0 kg</b><small>L${escHtml(p.hang_dua)} · ${escHtml(ngan(p.loai_dua))}</small></div>`;
-    const others = nhapPallets.map((x, k) => ({ x, k })).filter(o => o.k !== i);
-    box.innerHTML = others.length ? others.map(({ x, k }) => `<div class="nh-row" onclick="setNhapActive(${k})">
-        <b class="nh-row-n">#${k + 1}</b>
-        <div class="nh-row-t"><span><span class="tag ${gradeTagClass(x.hang_dua)}">L${escHtml(x.hang_dua)}</span> <span style="text-transform:capitalize;">${escHtml(ngan(x.loai_dua))}</span>${x.nguon ? ` · <small>${escHtml(gkLineLabel(x.nguon, true))}</small>` : ''}</span>
-          <small>Cân ${fmtNum(parseFloat(x.can_tong) || 0)} · Pallet ${fmtNum(parseFloat(x.can_pallet) || 0)} · ${parseInt(x.so_thung) || 0} thùng</small></div>
-        <b class="nh-row-kg" id="nhapRowNet_${k}">0,0 kg</b>
-        <button type="button" class="nh-row-x" aria-label="Xoá pallet ${k + 1}" onclick="event.stopPropagation();if(confirm('Xoá pallet #${k + 1}?'))removeNhapPallet(${k})">✕</button>
-      </div>`).join('')
-      : `<div class="nh-empty"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg> Chưa có pallet nào khác được thêm</div>`;
+    box.innerHTML = nhapPallets.map((p, i) => {
+      const act = i === nhapActive;
+      return `<tr style="${act ? 'background:var(--green-soft);' : ''}" onclick="focusNhapRow(${i})">
+        <td style="font-weight:800;">#${i + 1}</td>
+        <td style="font-size:0.85rem;">${p.nguon ? `<b>${escHtml(gkLineLabel(p.nguon, true))}</b><br>` : '<small style="color:var(--muted);">Xe ngoài</small><br>'}${escHtml(p.loai_dua)}</td>
+        <td><span class="tag ${gradeTagClass(p.hang_dua)}">${escHtml(p.hang_dua)}</span></td>
+        <td data-label="Cân tổng"><input type="number" step="0.01" inputmode="decimal" class="num-big" id="nhapTong_${i}" value="${p.can_tong}" oninput="updateNhapCell(${i},'can_tong',this.value)" onfocus="focusNhapRow(${i})" placeholder="0.0" /></td>
+        <td data-label="Xác pallet"><input type="number" step="0.01" inputmode="decimal" value="${p.can_pallet}" oninput="updateNhapCell(${i},'can_pallet',this.value)" onfocus="focusNhapRow(${i})" placeholder="0.0" /></td>
+        <td data-label="Thùng"><input type="number" inputmode="numeric" value="${p.so_thung}" oninput="updateNhapCell(${i},'so_thung',this.value)" onfocus="focusNhapRow(${i})" placeholder="0" onkeydown="if(event.key==='Enter'){event.preventDefault();addNhapPalletRow();}" /></td>
+        <td data-label="Vỏ"><input type="number" step="0.01" inputmode="decimal" id="nhapPalVo_${i}" style="padding:0 4px;min-width:56px;" value="${p.ky_vo}" title="Đổi riêng vỏ thùng cho pallet này" oninput="nhapPallets[${i}].ky_vo=this.value;nhapPallets[${i}].customTare=true;saveNhapDraft();recalcNhapPallets();" /></td>
+        <td class="num nh-net" data-label="Ký thực" style="font-weight:900;color:var(--green-dark);"><span id="nhapRowNet_${i}">0.0 kg</span><small class="nh-lbl" style="color:${melonIndex(p.loai_dua) % 2 ? '#a16207' : '#c2410c'};">L${escHtml(p.hang_dua)} · ${escHtml(String(p.loai_dua || '').replace(/^dưa (lưới )?/i, ''))}</small></td>
+        <td class="num">${nhapPallets.length > 1 ? `<button type="button" class="btn btn-red" aria-label="Xoá pallet ${i + 1}" onclick="event.stopPropagation();removeNhapPallet(${i})">✕</button>` : ''}</td>
+      </tr>`;
+    }).join('');
     recalcNhapPallets();
   }
-  function focusNhapRow(i) { if (nhapActive !== i) setNhapActive(i); }
-  function nhapVoRieng(i) {
-    const p = nhapPallets[i]; if (!p) return;
-    const v = prompt(`Vỏ thùng riêng cho pallet #${i + 1} (kg/thùng):`, p.ky_vo);
-    if (v === null) return;
-    const n = parseFloat(String(v).replace(',', '.'));
-    if (!(n >= 0)) return showMsg('Số vỏ không hợp lệ', true);
-    p.ky_vo = n; p.customTare = true;
-    saveNhapDraft(); renderNhapPallets();
+  function focusNhapRow(i) {
+    if (nhapActive === i) return;
+    nhapActive = i;
+    renderNhapPills();
+    renderNhapSrc();
+    document.querySelectorAll('#nhapPalletList tr').forEach((tr, k) => { tr.style.background = k === i ? 'var(--green-soft)' : ''; });
   }
   function renderNhapPills() {
     const ap = nhapPallets[nhapActive];
@@ -2813,14 +2734,10 @@ body.role-ql .hdr-ls { display:inline-block; }
       document.getElementById('nhapActiveLabel').textContent = `Pallet #${nhapActive + 1}:`;
       document.getElementById('nhapMelonPills').innerHTML = state.loaiDua.map(d => {
         const isAct = ap.loai_dua === d.ten_loai;
-        return `<button type="button" class="pill-btn ${isAct ? 'active-melon-' + melonIndex(d.ten_loai) : ''}" onclick="setPalletMelon(${nhapActive}, '${d.ten_loai}')" style="text-transform:capitalize;">${escHtml(String(d.ten_loai).replace(/^dưa (lưới )?/i, ''))}</button>`;
+        return `<button type="button" class="pill-btn ${isAct ? 'active-melon-' + melonIndex(d.ten_loai) : ''}" onclick="setPalletMelon(${nhapActive}, '${d.ten_loai}')"><span class="nh-full">${d.ten_loai}</span><span class="nh-short">${escHtml(String(d.ten_loai).replace(/^dưa (lưới )?/i, ''))}</span></button>`;
       }).join('');
       document.getElementById('nhapGradePills').innerHTML = state.hangDuaList.map(h =>
-        `<button type="button" class="${ap.hang_dua === h ? 'on' : ''}" onclick="setPalletGrade(${nhapActive}, '${h}')">${h}</button>`).join('');
-      const vo = String(ap.ky_vo ?? '').replace('.', ',');
-      const tools = document.getElementById('nhapPalTools');
-      if (tools) tools.innerHTML = `<button type="button" class="${ap.customTare ? 'on' : ''}" title="Đổi riêng vỏ thùng cho pallet này" onclick="nhapVoRieng(${nhapActive})">Vỏ pallet này: ${escHtml(vo)} kg/thùng${ap.customTare ? ' (riêng)' : ''} ✎</button>`
-        + (nhapPallets.length > 1 ? `<button type="button" style="color:#b91c1c;" aria-label="Xoá pallet ${nhapActive + 1}" onclick="if(confirm('Xoá pallet #${nhapActive + 1}?'))removeNhapPallet(${nhapActive})">✕ Xoá pallet #${nhapActive + 1}</button>` : '');
+        `<button type="button" class="pill-btn ${ap.hang_dua === h ? 'active-grade' : ''}" onclick="setPalletGrade(${nhapActive}, '${h}')">${h}</button>`).join('');
       const vw = document.getElementById('nhapVuonWrap');
       if (vw) vw.style.display = nhapPallets.some(x => !x.nguon) ? '' : 'none';
       const sel = document.getElementById('nhapNguon');
@@ -2830,8 +2747,6 @@ body.role-ql .hdr-ls { display:inline-block; }
           `<option value="${l.id}" ${ap.nguon === l.id ? 'selected' : ''}>${l.kh ? '[' + escHtml(khTen(l.kh)) + '] ' : '[Lưu kho] '}${escHtml(gkLineLabel(l.id))} — còn ${fmtNum(l.con)} kg</option>`).join('')
           + (ap.nguon && !open.some(l => l.id === ap.nguon) ? `<option value="${ap.nguon}" selected>${escHtml(gkLineLabel(ap.nguon))} (đã đóng)</option>` : '');
       }
-      const nl = document.getElementById('nhapNguonLbl');
-      if (nl) nl.textContent = ap.nguon ? '📄 ' + gkLineLabel(ap.nguon, true) : '🚚 Xe ngoài';
     }
   }
 
@@ -2869,7 +2784,8 @@ body.role-ql .hdr-ls { display:inline-block; }
     });
 
     const gKeys = Object.keys(groups);
-    document.getElementById('nhapGroupPreview').innerHTML = gKeys.length
+    const gpv = document.getElementById('nhapGroupPreview');
+    if (gpv) gpv.innerHTML = gKeys.length
       ? gKeys.map(k => {
           const g = groups[k];
           return `<div style="padding:6px 0;border-bottom:1px dashed #e2e8f0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
@@ -2879,24 +2795,30 @@ body.role-ql .hdr-ls { display:inline-block; }
         }).join('')
       : 'Nhập số cân vào các pallet ở trên, máy sẽ tự gom nhóm theo từng Giống dưa & Hạng dưa tại đây.';
 
-    const fs = document.getElementById('nhFootSub'); if (fs) fs.textContent = `${validPallets} Pallet · ${sumThung} Thùng · ${fmtNum(sumNet)} kg`;
-    const gw = document.getElementById('nhapGroupWrap'); if (gw) gw.style.display = gKeys.length ? '' : 'none';
+    document.getElementById('sumNhapPallet').textContent = validPallets + ' pallet';
+    document.getElementById('sumNhapThung').textContent = sumThung + ' thùng';
+    document.getElementById('sumNhapGross').textContent = fmtNum(sumGross) + ' kg';
+    document.getElementById('sumNhapTare').textContent = fmtNum(sumPallet + sumBi) + ' kg';
+    document.getElementById('sumNhapNet').textContent = fmtNum(sumNet) + ' kg';
+    const fs = document.getElementById('nhFootSub'); if (fs) fs.textContent = `${validPallets} PALLET · ${sumThung} THÙNG`;
+    const fn = document.getElementById('nhFootNet'); if (fn) fn.textContent = `${fmtNum(sumNet)} kg`;
     renderNhapSrc();
   }
   function nhOptsSum() {
     const el = document.getElementById('nhapOptsSum'); if (!el) return;
     const d = document.getElementById('nhapNgay').value || todayStr();
     const vo = document.getElementById('nhapKyVoThung').value || '0';
-    el.textContent = `Vỏ: ${String(vo).replace('.', ',')} kg/thùng${d === todayStr() ? '' : ' · ngày ' + d.slice(8, 10) + '/' + d.slice(5, 7)} ✎`;
+    el.textContent = `Vỏ ${String(vo).replace('.', ',')} kg/thùng · ngày ${d === todayStr() ? 'hôm nay' : d.slice(8, 10) + '/' + d.slice(5, 7)} ✎`;
   }
   // Thẻ phiếu nguồn của pallet đang chọn: phiếu bao nhiêu, đang cân (nháp) bao nhiêu, còn bao nhiêu
   function renderNhapSrc() {
     const body = document.getElementById('nhapSrcBody'); if (!body) return;
     const ap = nhapPallets[nhapActive];
+    document.getElementById('nhapSrcPal').textContent = ap ? `· pallet #${nhapActive + 1}` : '';
     const card = document.getElementById('nhapSrcCard');
     if (!ap || !ap.nguon) {
       card.classList.remove('on');
-      body.innerHTML = '';
+      body.innerHTML = `<div class="nh-src-t">🚚 Xe ngoài — không theo phiếu</div><div class="nh-src-s">Bấm <b>Đổi ▾</b> để chọn phiếu tài xế Anfarm (phiếu của ${escHtml(khTen(state.khach))} + Lưu kho)</div>`;
       return;
     }
     card.classList.add('on');
