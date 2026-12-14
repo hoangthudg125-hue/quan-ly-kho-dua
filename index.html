@@ -428,6 +428,17 @@ body.gk-sheet-on { overflow:hidden; }
 .nc-sum-line { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
 .nc-chip { font-size:0.8rem; border-radius:20px; padding:4px 10px; font-weight:600; }
 .nc-tools { display:flex; align-items:center; gap:6px; margin:10px 0 4px; }
+.tron-wrap { margin-top:14px; border-top:2px dashed #d1d5db; padding-top:10px; }
+.tron-box { border:1px solid #c7d2fe; background:#f8faff; border-radius:10px; padding:8px; margin-top:8px; }
+.tron-box.tron-chot { border-color:#e5e7eb; background:#fafafa; }
+.tron-tb { font-size:0.85rem; margin-top:6px; }
+.tron-tb td, .tron-tb th { padding:5px 6px; }
+.tron-mv { border:1px solid #d1d5db; background:#fff; border-radius:6px; padding:0 5px; font-size:0.7rem; line-height:1.6; cursor:pointer; margin-left:2px; }
+.tron-mv:disabled { opacity:.3; cursor:default; }
+.tron-btn { padding:5px 10px !important; font-size:0.8rem !important; }
+.tron-list { max-height:40vh; overflow:auto; border:1px solid #e5e7eb; border-radius:8px; padding:4px; display:flex; flex-direction:column; gap:2px; }
+#tronOv .tron-lo, .tron-lo { display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:6px; background:#fff; border:1px solid #f1f5f9; font-size:0.86rem; margin:0; cursor:pointer; }
+#tronOv .tron-lo input { width:18px; height:18px; flex:0 0 auto; }
 .pt-row { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1.3fr) minmax(0,.8fr) auto; gap:8px; align-items:end; }
 .pt-row input, .pt-row select { width:100%; }
 .pt-row .btn { height:2.6rem; padding:0 12px; white-space:nowrap; }
@@ -858,7 +869,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-54</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-55</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1582,6 +1593,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         if (row.ma_cai_dat === 'DOI_SOAT_HAO_HUT' && row.gia_tri) {
           try { const o = JSON.parse(row.gia_tri); if (o && typeof o === 'object') state.doiSoat = o; } catch (_) {}
         }
+        if (row.ma_cai_dat === 'LO_TRON' && row.gia_tri) { try { const a = JSON.parse(row.gia_tri); if (Array.isArray(a)) state.loTron = a; } catch (_) {} }
         if (row.ma_cai_dat === 'PO_HAO_PHAN_TRAM') state.poHao = parseFloat(row.gia_tri) || 5;
         if (row.ma_cai_dat === 'PO_NGUONG_PHAN_TRAM') state.poTol = parseFloat(row.gia_tri) || 5;
         if (row.ma_cai_dat === 'PO_MUC_TIEU' && ['PO', 'MIN', 'MAX'].includes(row.gia_tri)) state.poTarget = row.gia_tri;
@@ -5543,15 +5555,17 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     document.getElementById('hhTuNgay').textContent = `Khách ${khTen(state.khach)} · tính từ ngày ${kd.slice(8, 10)}/${kd.slice(5, 7)}/${kd.slice(0, 4)} (đổi ở tab Cân Nhập Kho)`;
     const groups = poGroups(true);
     const entries = (state.doiSoat[k] || {});
+    const TT = tronTinh();
     const melons = state.loaiDua.map(d => d.ten_loai).filter(m =>
-      groups.some(g => g.melonApp === m) || choList(m).length || state.loNhap.some(l => l.loai_dua === m && lotKh(l) === state.khach && String(l.ngay_nhap || '') >= kd) || (entries[m] || []).length);
+      groups.some(g => g.melonApp === m) || choList(m).length || khOwnLots(state.khach, m).length || khTronKg(TT, state.khach, m) > 0 || (entries[m] || []).length);
     const sel = document.getElementById('hhMelon');
     if (sel) { const cur = sel.value; sel.innerHTML = state.loaiDua.map(d => `<option value="${escHtml(d.ten_loai)}" ${d.ten_loai === cur ? 'selected' : ''}>${escHtml(String(d.ten_loai).replace(/^dưa (lưới )?/i, '').replace(/^./, c => c.toUpperCase()))}</option>`).join(''); }
     ['hhHang', 'hhHaLoai'].forEach(id => { const e = document.getElementById(id); if (e) { const cur = e.value; e.innerHTML = state.hangDuaList.map(h => `<option value="${h}" ${h === cur ? 'selected' : ''}>L${h}</option>`).join(''); } });
     hhToggleFields();
     if (!melons.length) { const hs0 = document.getElementById('hhSumLine'); if (hs0) hs0.innerHTML = '<span class="nc-chip" style="background:#f3f4f6;color:#374151;">Chưa có số liệu</span>'; box.innerHTML = '<div class="pallet-row">Chưa có nguyên liệu nhập hoặc PO.</div>'; document.getElementById('hhEntries').innerHTML = ''; ['hhTiles', 'hhWarn'].forEach(id => { const e = document.getElementById(id); if (e) e.innerHTML = ''; }); const lt0 = document.getElementById('hhLsTit'); if (lt0) lt0.textContent = 'Lịch sử chi tiết (0)'; return; }
     const col = melons.map(m => {
-      const nhap = state.loNhap.filter(l => l.loai_dua === m && lotKh(l) === state.khach && String(l.ngay_nhap || '') >= kd).reduce((a, l) => a + Number(l.tong_ky_thuc || 0), 0);
+      // Nhập = lô riêng của khách + phần nguyên liệu được chia từ lô trộn
+      const nhap = khOwnLots(state.khach, m).reduce((a, l) => a + Number(l.tong_ky_thuc || 0), 0) + khTronKg(TT, state.khach, m);
       // Sơ chế = thành phẩm đã cân của mọi HUB cùng loại (kể cả phần đã chuyển về kho thành phẩm)
       let soChe = 0;
       groups.filter(g => g.melonApp === m).forEach(g => {
@@ -5665,8 +5679,9 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (tb) tb.innerHTML = [['PO', 'PO'], ['MIN', 'Min'], ['MAX', 'Max']].map(([v, l]) =>
       `<button type="button" class="pill-btn ${state.poTarget === v ? 'active-grade' : ''}" style="padding:4px 9px;font-size:0.8rem;" onclick="setPoTarget('${v}')">${l}</button>`).join('');
     const groups = poGroups(true);
-    const melons = state.loaiDua.map(d => d.ten_loai).filter(m => groups.some(g => g.melonApp === m) || gkOpenLines().some(l => l.loai_dua === m && gkChoKhach(l)));
-    if (!melons.length) { box.innerHTML = '<div class="pallet-row">Chưa có PO và chưa có tồn kho.</div>'; const sl0 = document.getElementById('ncSumLine'); if (sl0) sl0.innerHTML = '<span class="nc-chip" style="background:#f3f4f6;color:#374151;">Chưa có PO</span>'; nhapPoBanner([]); return; }
+    const TT = tronTinh();
+    const melons = state.loaiDua.map(d => d.ten_loai).filter(m => groups.some(g => g.melonApp === m) || gkOpenLines().some(l => l.loai_dua === m && gkChoKhach(l)) || khTronKg(TT, state.khach, m) > 0);
+    if (!melons.length) { box.innerHTML = '<div class="pallet-row">Chưa có PO và chưa có tồn kho.</div>' + tronPanelHtml(TT); const sl0 = document.getElementById('ncSumLine'); if (sl0) sl0.innerHTML = '<span class="nc-chip" style="background:#f3f4f6;color:#374151;">Chưa có PO</span>'; nhapPoBanner([]); return; }
     const p = state.poHao / 100;
     const col = melons.map(m => {
       const gs = groups.filter(g => g.melonApp === m);
@@ -5674,14 +5689,16 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       // Tồn = hàng tài xế gửi kho chưa cân lại; Đã nhập = ký kho cân lại (lô nhập) từ ngày dán PO
       const ton = gkOpenLines().filter(l => l.loai_dua === m && gkChoKhach(l)).reduce((a, l) => a + l.con, 0);
       const tuNgay = poNgayCur();
-      const lots = state.loNhap.filter(l => l.loai_dua === m && lotKh(l) === state.khach && String(l.ngay_nhap || '') >= tuNgay);
+      // Lô nằm trong lô trộn không tính riêng cho khách gốc; thay vào đó cộng phần được chia từ lô trộn
+      const lots = khOwnLots(state.khach, m);
       const daLay = lots.reduce((a, l) => a + Number(l.tong_ky_thuc || 0), 0);
-      const kd = daLay * (1 - p);
+      const tron = khTronKg(TT, state.khach, m);
+      const kd = (daLay + tron) * (1 - p);
       const po = gs.reduce((a, g) => a + Number(g.slpo || 0), 0);
       const mm = poMinMax(po);
       const need = t => p < 1 ? (t - kd) / (1 - p) : 0;
       const tg = state.poTarget === 'MIN' ? mm.mn : state.poTarget === 'MAX' ? mm.mx : po;
-      return { m, lots, ton, daLay, kd, po, mn: mm.mn, mx: mm.mx, nMin: need(mm.mn), nPO: need(po), nMax: need(mm.mx), nTg: need(tg) };
+      return { m, lots, ton, daLay, tron, kd, po, mn: mm.mn, mx: mm.mx, nMin: need(mm.mn), nPO: need(po), nMax: need(mm.mx), nTg: need(tg) };
     });
     const hdr = k => state.loaiDua.some(d => d.ten_loai === k) ? melonHeaderStyle(k) : '';
     const sec = t => `<tr><td colspan="${melons.length + 1}" style="background:var(--green-soft);font-weight:800;color:var(--green-dark);font-size:0.8rem;">${t}</td></tr>`;
@@ -5698,6 +5715,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     html += sec('NGUYÊN LIỆU');
     html += row('Phiếu nhập còn', c => c.ton);
     html += `<tr><td>Đã nhập (kho cân lại)<br><small style="color:var(--muted);">bấm số để xem các lô</small></td>${col.map(c => `<td class="num"><button type="button" onclick="toggleNcLots(${JSON.stringify(c.m).replace(/"/g, '&quot;')})" style="background:none;border:0;padding:0;font:inherit;font-weight:800;color:var(--green-dark);text-decoration:underline;cursor:pointer;">${fmtNum(c.daLay)}</button><br><small style="color:var(--muted);">${c.lots.length} lô</small></td>`).join('')}</tr>`;
+    if (col.some(c => c.tron > 0)) html += row('🔀 Được chia từ lô trộn', c => c.tron);
     html += `<tr><td>% Dạt + Trả + Hủy</td><td class="num" colspan="${melons.length}"><input type="number" step="0.5" inputmode="decimal" value="${state.poHao}" style="width:70px;height:32px;text-align:right;" onchange="setPoHao(this.value)" /> %</td></tr>`;
     html += row('Khả dụng', c => c.kd);
     html += sec('PO');
@@ -5743,7 +5761,196 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       else { t = `Đã nhập đủ · hàng theo phiếu ${fmtNum(c.ton)} kg có thể bán`; bg = '#dcfce7'; fg = '#166534'; }
       return `<div style="background:${bg};color:${fg};border-radius:8px;padding:8px 10px;font-weight:800;font-size:0.9rem;">${escHtml(c.m)}: ${t}</div>`;
     }).join('')}</div>`;
+    html += tronPanelHtml(TT);
     box.innerHTML = html;
+  }
+
+  // ===================== LÔ TRỘN (v14.12-55) =====================
+  // Trộn nhiều lô (cũ + mới, của nhiều khách) cùng 1 loại dưa, rồi chia nguyên liệu cho các khách.
+  // Lưu ở kho_cai_dat 'LO_TRON' (JSON). Không sửa bảng lô nhập: lô đã vào lô trộn chỉ thôi tính riêng cho khách gốc.
+  const TRON_CACH = { UU_TIEN: 'Ưu tiên theo thứ tự', MIN_TRUOC: 'Đủ Min trước, rồi ưu tiên', TY_LE: 'Theo tỷ lệ PO', TAY: 'Tự nhập tay' };
+  function tronDs() { return Array.isArray(state.loTron) ? state.loTron : []; }
+  function tronLotSet(boQua) { const s = new Set(); tronDs().forEach(t => { if (t.id !== boQua) (t.lo_ids || []).forEach(id => s.add(id)); }); return s; }
+  function tronLots(t) { return state.loNhap.filter(l => (t.lo_ids || []).includes(l.id)); }
+  function tronPool(t) { return r1(tronLots(t).reduce((a, l) => a + Number(l.tong_ky_thuc || 0), 0)); }
+  function khTuNgay(kh) { return state.poNgayMap[kh] || (kh === 'BHX' ? state.poNgay : '') || todayStr(); }
+  function khPoKg(kh, m) { return r1(state.poHub.filter(p => khOf(p) === kh && poMelonOf(p.ten_hang) === m).reduce((a, p) => a + Number(p.slpo || 0), 0)); }
+  function khOwnLots(kh, m) { const s = tronLotSet(), tu = khTuNgay(kh); return state.loNhap.filter(l => l.loai_dua === m && lotKh(l) === kh && !s.has(l.id) && String(l.ngay_nhap || '') >= tu); }
+  function tronTen(t) { const d = String(t.ngay || ''); return `Lô trộn ${d.slice(8, 10)}/${d.slice(5, 7)} · ${String(t.loai_dua || '').replace(/^dưa (lưới )?/i, '')}`; }
+  // Tính phần chia cho từng khách của mọi lô trộn (lô trộn tạo trước được chia trước)
+  function tronTinh() {
+    const p = state.poHao / 100, k1 = p < 1 ? 1 - p : 1;
+    const da = {}, out = {};
+    [...tronDs()].sort((a, b) => String(a.tao || '').localeCompare(String(b.tao || ''))).forEach(t => {
+      const m = t.loai_dua, pool = tronPool(t);
+      const rows = (t.khach || []).map(kh => {
+        const po = khPoKg(kh, m), mm = poMinMax(po);
+        const tg = state.poTarget === 'MIN' ? mm.mn : state.poTarget === 'MAX' ? mm.mx : po;
+        const own = khOwnLots(kh, m).reduce((a, l) => a + Number(l.tong_ky_thuc || 0), 0);
+        const truoc = da[kh + '|' + m] || 0;
+        const can = x => Math.max(0, r1(x / k1 - own - truoc));
+        return { kh, po, mn: mm.mn, mx: mm.mx, tg, own, truoc, canMin: can(mm.mn), canTg: can(tg), a: 0 };
+      });
+      let rem = pool;
+      const lay = (r, x) => { const v = Math.max(0, Math.min(rem, x)); r.a = r1(r.a + v); rem = r1(rem - v); };
+      const co = t.chot || (t.cach === 'TAY' ? (t.tay || {}) : null);
+      if (co) rows.forEach(r => { r.a = r1(Number(co[r.kh] || 0)); });
+      else if (t.cach === 'TY_LE') {
+        const tot = rows.reduce((a, r) => a + r.canTg, 0);
+        rows.forEach(r => { r.a = tot <= pool ? r.canTg : (tot > 0 ? r1(pool * r.canTg / tot) : 0); });
+      } else {
+        if (t.cach === 'MIN_TRUOC') rows.forEach(r => lay(r, r.canMin));
+        rows.forEach(r => lay(r, r.canTg - r.a));
+      }
+      rows.forEach(r => {
+        r.thieu = r1(r.canTg - r.a);
+        r.tp = r1((r.own + r.truoc + r.a) * k1);
+        if (String(t.ngay || '') >= khTuNgay(r.kh)) da[r.kh + '|' + m] = r1((da[r.kh + '|' + m] || 0) + r.a);
+      });
+      out[t.id] = { t, pool, rows, du: r1(pool - rows.reduce((a, r) => a + r.a, 0)) };
+    });
+    return out;
+  }
+  // Ký nguyên liệu khách nhận từ các lô trộn (tính từ ngày dán PO của khách)
+  function khTronKg(TT, kh, m) {
+    const tu = khTuNgay(kh); let s = 0;
+    Object.values(TT).forEach(o => { if (o.t.loai_dua === m && String(o.t.ngay || '') >= tu) o.rows.forEach(r => { if (r.kh === kh) s += r.a; }); });
+    return r1(s);
+  }
+  function tronPanelHtml(TT) {
+    const ds = Object.values(TT).sort((a, b) => String(b.t.tao || '').localeCompare(String(a.t.tao || '')));
+    const hien = ds.filter((o, i) => !o.t.chot || i < 6);
+    const q = v => JSON.stringify(v).replace(/"/g, '&quot;');
+    let h = `<div class="tron-wrap"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><strong style="flex:1;color:var(--green-dark);">🔀 Lô trộn (trộn chung rồi chia cho khách)</strong><button type="button" class="btn btn-outline" style="padding:5px 10px;font-size:0.82rem;" onclick="moTron('')">＋ Tạo lô trộn</button></div>`;
+    if (!hien.length) return h + `<div style="font-size:0.8rem;color:var(--muted);margin-top:4px;">Khi phải trộn hàng cũ + mới cho nhiều khách: cân nhập kho các lô trước, rồi bấm Tạo lô trộn.</div></div>`;
+    hien.forEach(o => {
+      const t = o.t, chot = !!t.chot, nl = tronLots(t).length;
+      const tg = poTargetName();
+      h += `<div class="tron-box${chot ? ' tron-chot' : ''}">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><b style="flex:1;min-width:150px;">${escHtml(tronTen(t))} · ${fmtNum(o.pool)} kg <small style="color:var(--muted);font-weight:600;">(${nl} lô)</small>${chot ? ' 🔒' : ''}</b>
+          ${chot ? `<span class="nc-chip" style="background:#e5e7eb;color:#374151;">Đã chốt</span>` : `<select style="width:auto;height:32px;font-size:0.82rem;" onchange="tronDoiCach(${q(t.id)}, this.value)">${Object.entries(TRON_CACH).map(([v, l]) => `<option value="${v}" ${(t.cach || 'UU_TIEN') === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`}</div>
+        <div style="overflow-x:auto;"><table class="sc-table tron-tb"><thead><tr><th>#</th><th>Khách</th><th class="num">${tg} TP</th><th class="num">Cần NL</th><th class="num">Được chia</th><th class="num">TP dự kiến</th><th class="num">Thiếu / dư NL</th></tr></thead><tbody>
+        ${o.rows.map((r, i) => {
+          const thieu = r.thieu > 0.05, du = r.thieu < -0.05, duoiMin = r.po > 0 && r.tp < r.mn - 0.05;
+          const kq = r.po <= 0 ? '<small style="color:var(--muted);">chưa có PO</small>'
+            : thieu ? `<b style="color:var(--red);">Thiếu ${fmtNum(r.thieu)}</b><br><small style="color:var(--red);">cần nhập thêm${duoiMin ? ' · dưới Min' : ''}</small>`
+            : du ? `<b style="color:#92400e;">Dư ${fmtNum(-r.thieu)}</b>` : `<b style="color:var(--green-dark);">Đủ ✅</b>`;
+          const sx = chot ? `${i + 1}` : `<span style="white-space:nowrap;">${i + 1} <button type="button" class="tron-mv" ${i ? '' : 'disabled'} onclick="tronDoiTT(${q(t.id)},${i},-1)" title="Ưu tiên hơn">▲</button><button type="button" class="tron-mv" ${i < o.rows.length - 1 ? '' : 'disabled'} onclick="tronDoiTT(${q(t.id)},${i},1)" title="Xuống sau">▼</button></span>`;
+          const o2 = chot ? `<b>${fmtNum(r.a)}</b>` : `<input type="number" step="0.1" inputmode="decimal" value="${r.a}" style="width:92px;height:32px;text-align:right;font-weight:800;" onchange="tronSuaKg(${q(t.id)}, ${q(r.kh)}, this.value)" />`;
+          return `<tr style="${thieu ? 'background:#fef2f2;' : ''}"><td>${sx}</td><td><b>${escHtml(khTen(r.kh))}</b>${r.own + r.truoc > 0 ? `<br><small style="color:var(--muted);">đã có ${fmtNum(r.own + r.truoc)} NL riêng</small>` : ''}</td><td class="num">${fmtNum(r.tg)}</td><td class="num">${fmtNum(r.canTg)}</td><td class="num">${o2}</td><td class="num">${fmtNum(r.tp)}</td><td class="num">${kq}</td></tr>`;
+        }).join('')}
+        </tbody><tfoot><tr><td colspan="4">${o.du > 0.05 ? '<b style="color:#92400e;">Dư chưa chia khách</b>' : o.du < -0.05 ? '<b style="color:var(--red);">Chia quá số trong lô trộn</b>' : 'Đã chia hết'}</td><td class="num"><b>${fmtNum(o.du)}</b></td><td colspan="2"></td></tr></tfoot></table></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+          ${chot ? `<button type="button" class="btn btn-outline tron-btn" onclick="tronMoChot(${q(t.id)})">🔓 Mở chốt</button>`
+            : `<button type="button" class="btn btn-outline tron-btn" onclick="moTron(${q(t.id)})">✎ Sửa lô / khách</button><button type="button" class="btn btn-green tron-btn" onclick="tronChot(${q(t.id)})">🔒 Chốt chia</button>`}
+          <button type="button" class="btn btn-outline tron-btn" style="color:#c0392b;" onclick="tronXoa(${q(t.id)})">🗑 Xoá</button>
+        </div></div>`;
+    });
+    return h + `<div style="font-size:0.75rem;color:var(--muted);margin-top:4px;">NL = nguyên liệu (ký kho cân lại). TP = thành phẩm, tính với % Dạt + Trả + Hủy ở trên. Sửa ô "Được chia" của 1 khách thì phần còn lại tự chia lại cho các khách xếp sau.</div></div>`;
+  }
+  // Ghi LO_TRON: luôn tải bản mới nhất trước khi sửa (máy khác có thể vừa sửa)
+  async function tronGhi(fn, msg) {
+    const { data, error } = await db.from('kho_cai_dat').select('*').eq('ma_cai_dat', 'LO_TRON');
+    if (error) { showMsg('Lỗi tải lô trộn: ' + error.message, true); return false; }
+    let ds = []; try { ds = JSON.parse(((data || [])[0] || {}).gia_tri || '[]'); } catch (_) {}
+    if (!Array.isArray(ds)) ds = [];
+    const moi = fn(ds);
+    if (!moi) return false;
+    const r = await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'LO_TRON', gia_tri: JSON.stringify(moi), ghi_chu: 'Lô trộn: nhiều lô cùng loại dưa trộn chung rồi chia cho các khách' });
+    if (r.error) { showMsg('Lỗi lưu lô trộn: ' + r.error.message, true); return false; }
+    state.loTron = moi;
+    renderNhuCauPO(); renderHaoHut();
+    if (msg) showMsg(msg);
+    return true;
+  }
+  function tronSuaMot(id, f) { return ds => { const t = ds.find(x => x.id === id); if (!t) { showMsg('Lô trộn này đã bị xoá ở máy khác', true); return null; } f(t); return ds; }; }
+  async function tronDoiCach(id, v) {
+    if (!TRON_CACH[v]) return;
+    const o = tronTinh()[id];
+    await tronGhi(tronSuaMot(id, t => { t.cach = v; if (v === 'TAY' && o) { t.tay = {}; o.rows.forEach(r => { t.tay[r.kh] = r.a; }); } }), `Đã đổi cách chia ${o ? tronTen(o.t) : ''}: ${TRON_CACH[v]}`);
+  }
+  async function tronDoiTT(id, i, d) {
+    if (await tronGhi(tronSuaMot(id, t => { const k = t.khach || [], j = i + d; if (j < 0 || j >= k.length) return; [k[i], k[j]] = [k[j], k[i]]; }), '')) rtBao('Đã đổi thứ tự ưu tiên lô trộn');
+  }
+  // Sửa tay số ký 1 khách: các khách xếp trước giữ nguyên, khách xếp sau chia lại phần còn lại theo thứ tự
+  async function tronSuaKg(id, kh, v) {
+    const o = tronTinh()[id]; if (!o) return;
+    const val = r1(Math.max(0, parseFloat(String(v).replace(',', '.')) || 0));
+    const idx = o.rows.findIndex(r => r.kh === kh); if (idx < 0) return;
+    const tay = {}; let rem = o.pool;
+    o.rows.forEach((r, i) => { const a = r1(i < idx ? r.a : i === idx ? val : Math.max(0, Math.min(rem, r.canTg))); tay[r.kh] = a; rem = r1(rem - a); });
+    await tronGhi(tronSuaMot(id, t => { t.cach = 'TAY'; t.tay = tay; }), `Đã sửa chia ${tronTen(o.t)}: ${khTen(kh)} ${fmtNum(val)} kg`);
+  }
+  async function tronChot(id) {
+    const o = tronTinh()[id]; if (!o) return;
+    if (o.du < -0.05) return showMsg('Đang chia quá số ký trong lô trộn — sửa lại trước khi chốt', true);
+    if (!confirm(`Chốt ${tronTen(o.t)}?\n` + o.rows.map(r => `${khTen(r.kh)}: ${fmtNum(r.a)} kg`).join('\n') + (o.du > 0.05 ? `\nDư chưa chia: ${fmtNum(o.du)} kg` : '') + '\n\nSau khi chốt, số chia không tự đổi khi PO thay đổi.')) return;
+    const chot = {}; o.rows.forEach(r => { chot[r.kh] = r.a; });
+    await tronGhi(tronSuaMot(id, t => { t.chot = chot; t.chot_luc = new Date().toISOString(); t.chot_boi = state.user ? state.user.ten : ''; }), `Đã chốt chia ${tronTen(o.t)}`);
+  }
+  async function tronMoChot(id) {
+    if (!chiQuanLy()) return;
+    const t = tronDs().find(x => x.id === id); if (!t) return;
+    if (!confirm(`Mở chốt ${tronTen(t)}? Số chia sẽ giữ như lúc chốt (cách chia: Tự nhập tay) để sửa tiếp.`)) return;
+    await tronGhi(tronSuaMot(id, x => { x.tay = { ...(x.chot || {}) }; x.cach = 'TAY'; delete x.chot; }), `Đã mở chốt ${tronTen(t)}`);
+  }
+  async function tronXoa(id) {
+    if (!chiQuanLy()) return;
+    const t = tronDs().find(x => x.id === id); if (!t) return;
+    if (!confirm(`Xoá ${tronTen(t)}?\nCác lô bên trong KHÔNG bị xoá — chỉ quay về tính riêng cho khách gốc như trước.`)) return;
+    await tronGhi(ds => ds.filter(x => x.id !== id), `Đã xoá ${tronTen(t)} (các lô quay về khách gốc)`);
+  }
+  // ----- Cửa sổ tạo / sửa lô trộn -----
+  let tronSua = '';
+  function moTron(id) {
+    tronSua = id || '';
+    const t = tronDs().find(x => x.id === tronSua);
+    const sel = document.getElementById('tronLoai');
+    const loai = t ? t.loai_dua : (sel.value || (state.loaiDua[0] || {}).ten_loai || '');
+    sel.innerHTML = state.loaiDua.map(d => `<option value="${escHtml(d.ten_loai)}" ${d.ten_loai === loai ? 'selected' : ''}>${escHtml(d.ten_loai)}</option>`).join('');
+    sel.disabled = !!t;
+    document.getElementById('tronNgay').value = t ? t.ngay : todayStr();
+    document.getElementById('tronTit').textContent = t ? '✎ Sửa ' + tronTen(t) : '🔀 Tạo lô trộn';
+    renderTronForm(t);
+    document.getElementById('tronOv').classList.add('open');
+  }
+  function dongTron() { document.getElementById('tronOv').classList.remove('open'); }
+  function renderTronForm(t) {
+    if (t === undefined) t = tronDs().find(x => x.id === tronSua);
+    const m = document.getElementById('tronLoai').value;
+    const dangDung = tronLotSet(tronSua);
+    const chon = new Set(t ? t.lo_ids || [] : []);
+    const lots = state.loNhap.filter(l => l.loai_dua === m && !dangDung.has(l.id)).sort((a, b) => String(b.ngay_nhap || '').localeCompare(String(a.ngay_nhap || ''))).slice(0, 80);
+    document.getElementById('tronLots').innerHTML = lots.length ? lots.map(l => `<label class="tron-lo"><input type="checkbox" value="${l.id}" ${chon.has(l.id) ? 'checked' : ''} onchange="tronFormSum()" /><span style="flex:1;min-width:0;"><b>${escHtml(String(l.ngay_nhap || '').slice(8, 10) + '/' + String(l.ngay_nhap || '').slice(5, 7))}</b> · ${escHtml(l.ma_lo_hien_thi || '')} <small style="color:var(--muted);">· ${escHtml(khTen(lotKh(l)))}</small></span><b>${fmtNum(l.tong_ky_thuc)} kg</b></label>`).join('')
+      : '<div class="pallet-row">Chưa có lô nào của loại dưa này đã cân nhập kho. Vào tab Cân Nhập Kho để cân lại hàng trước.</div>';
+    const khs = t ? [...(t.khach || []), ...state.khachList.filter(k => !(t.khach || []).includes(k))] : state.khachList;
+    document.getElementById('tronKh').innerHTML = khs.map(k => `<label class="tron-lo" style="flex:0 0 auto;"><input type="checkbox" value="${escHtml(k)}" ${(t ? (t.khach || []).includes(k) : khPoKg(k, m) > 0) ? 'checked' : ''} /> ${escHtml(khTen(k))} <small style="color:var(--muted);">PO ${fmtNum(khPoKg(k, m))}</small></label>`).join('');
+    tronFormSum();
+  }
+  function tronFormSum() {
+    const ids = [...document.querySelectorAll('#tronLots input:checked')].map(x => x.value);
+    const kg = state.loNhap.filter(l => ids.includes(l.id)).reduce((a, l) => a + Number(l.tong_ky_thuc || 0), 0);
+    document.getElementById('tronSum').textContent = `Đã chọn ${ids.length} lô · ${fmtNum(kg)} kg`;
+  }
+  async function luuTron() {
+    const m = document.getElementById('tronLoai').value, ngay = document.getElementById('tronNgay').value || todayStr();
+    const ids = [...document.querySelectorAll('#tronLots input:checked')].map(x => x.value);
+    const khs = [...document.querySelectorAll('#tronKh input:checked')].map(x => x.value);
+    if (ids.length < 1) return showMsg('Chọn ít nhất 1 lô để trộn', true);
+    if (!khs.length) return showMsg('Chọn ít nhất 1 khách nhận hàng', true);
+    const id = tronSua;
+    const ok = await tronGhi(ds => {
+      const dung = new Set(); ds.forEach(x => { if (x.id !== id) (x.lo_ids || []).forEach(i => dung.add(i)); });
+      if (ids.some(i => dung.has(i))) { showMsg('Có lô vừa được máy khác cho vào lô trộn khác — mở lại để chọn', true); return null; }
+      if (id) {
+        const t = ds.find(x => x.id === id); if (!t) { showMsg('Lô trộn này đã bị xoá ở máy khác', true); return null; }
+        t.lo_ids = ids; t.ngay = ngay;
+        t.khach = [...(t.khach || []).filter(k => khs.includes(k)), ...khs.filter(k => !(t.khach || []).includes(k))];
+        return ds;
+      }
+      return [...ds, { id: 'T' + Date.now().toString(36), ngay, loai_dua: m, lo_ids: ids, khach: khs, cach: 'UU_TIEN', tao: new Date().toISOString(), nguoi: state.user ? state.user.ten : '' }];
+    }, id ? 'Đã sửa lô trộn' : `Đã tạo lô trộn ${String(m).replace(/^dưa (lưới )?/i, '')} (${ids.length} lô)`);
+    if (ok) dongTron();
   }
 
   // Điện thoại: mở / đóng khung cân kéo lên
@@ -6573,6 +6780,21 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     <button type="button" class="btn btn-outline btn-block" onclick="doiMatKhauCuaToi()">🔑 Đổi mật khẩu</button>
     <button type="button" class="btn btn-block" style="margin-top:8px;background:#fee2e2;color:#991b1b;" onclick="dangXuat()">Đăng xuất</button>
     <button type="button" class="btn btn-block" style="margin-top:8px;background:#f3f4f6;" onclick="document.getElementById('userMenu').classList.remove('open')">Đóng</button>
+  </div>
+</div>
+<div id="tronOv" class="ov" onclick="if(event.target===this)dongTron()">
+  <div class="ov-box ls-box" style="text-align:left;">
+    <div style="display:flex;align-items:center;gap:8px;"><h3 id="tronTit" style="margin:0;flex:1;color:var(--green-dark);">🔀 Tạo lô trộn</h3><button type="button" class="gk-close" onclick="dongTron()" aria-label="Đóng">✕</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;">
+      <div style="flex:1 1 180px;"><label for="tronLoai">Loại dưa</label><select id="tronLoai" onchange="renderTronForm()"></select></div>
+      <div style="flex:0 1 160px;"><label for="tronNgay">Ngày trộn</label><input type="date" id="tronNgay" /></div>
+    </div>
+    <div style="font-weight:800;color:var(--green-dark);margin-bottom:4px;">1. Chọn các lô đem trộn (cũ + mới, của khách nào cũng được)</div>
+    <div id="tronLots" class="tron-list"></div>
+    <div id="tronSum" style="font-weight:800;margin:6px 0 10px;"></div>
+    <div style="font-weight:800;color:var(--green-dark);margin-bottom:4px;">2. Khách nhận hàng <small style="color:var(--muted);font-weight:600;">(thứ tự ưu tiên chỉnh bằng ▲▼ sau khi lưu)</small></div>
+    <div id="tronKh" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+    <div style="display:flex;gap:8px;margin-top:14px;"><button type="button" class="btn btn-outline" style="flex:1;" onclick="dongTron()">Huỷ</button><button type="button" class="btn btn-green" style="flex:2;" onclick="luuTron()">💾 Lưu lô trộn</button></div>
   </div>
 </div>
 <div id="ckOv" class="ov" onclick="if(event.target===this)this.classList.remove('open')">
