@@ -107,8 +107,16 @@
 
     .sc-split { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; margin-bottom: 16px; }
     .sc-split > .card { margin-bottom: 0; min-width: 0; box-sizing: border-box; }
-    .sc-left { flex: 1.7 1 460px; }
-    .sc-right { flex: 1 1 360px; max-width: 560px; }
+    .sc-left { flex: 1 1 440px; }
+    .sc-right { flex: 1.15 1 460px; max-width: none; }
+    .sc-tp-scroll { overflow-x: auto; }
+    @media (min-width: 761px) {
+      .sc-tp-scroll { max-height: 430px; overflow-y: auto; border: 1px solid #f1f5f9; border-radius: 8px; }
+      .sc-tp-tbl thead th { position: sticky; top: 0; z-index: 1; }
+      .sc-tp-tbl tfoot td { position: sticky; bottom: 0; z-index: 1; }
+    }
+    .sc-tp-no { white-space: nowrap; }
+    .sc-tp-no small { font-size: 0.72rem; margin-left: 3px; }
     .sc-left-title { flex-direction: column; align-items: stretch !important; gap: 8px; }
     .sc-tools { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .sc-tools .btn { padding: 6px 10px; font-size: 0.82rem; white-space: nowrap; }
@@ -448,6 +456,9 @@ body.tron-full-on { overflow:hidden; }
 .tron-mv { border:1px solid #d1d5db; background:#fff; border-radius:6px; padding:0 5px; font-size:0.7rem; line-height:1.6; cursor:pointer; margin-left:2px; }
 .tron-mv:disabled { opacity:.3; cursor:default; }
 .tron-btn { padding:5px 10px !important; font-size:0.8rem !important; }
+.tron-lo-t { background:#eff6ff !important; border-color:#bfdbfe !important; }
+.tron-lo-off { opacity:.6; cursor:default !important; }
+.tron-sep { font-size:0.72rem; font-weight:800; color:var(--muted); padding:6px 4px 2px; text-transform:uppercase; }
 .tron-list { max-height:40vh; overflow:auto; border:1px solid #e5e7eb; border-radius:8px; padding:4px; display:flex; flex-direction:column; gap:2px; }
 #tronOv .tron-lo, .tron-lo { display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:6px; background:#fff; border:1px solid #f1f5f9; font-size:0.86rem; margin:0; cursor:pointer; }
 #tronOv .tron-lo input { width:18px; height:18px; flex:0 0 auto; }
@@ -881,7 +892,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-58</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-59</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1104,9 +1115,9 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         <span>Cân Thành Phẩm (Đóng Rổ) <small id="scTpHubHead" style="display:block;font-weight:600;color:var(--muted);font-size:0.82rem;margin-top:2px;">Chạm 1 HUB bên trái để làm hàng</small></span>
         <span style="display:flex;gap:6px;"><button type="button" class="btn m-only" style="background:#e5e7eb;" onclick="closeScSheet()">‹ HUB</button><button class="btn btn-outline" onclick="addScTpPallet()">+ Thêm Pallet</button></span>
       </div>
-      <div style="overflow-x:auto;">
+      <div class="sc-tp-scroll" id="scTpScroll">
         <table class="sc-table sc-tp-tbl">
-          <thead><tr><th style="width:11%;">#</th><th class="num" style="width:16%;">Cân tổng</th><th class="num" style="width:14%;">Xác</th><th class="num" style="width:11%;">Rổ</th><th class="num" style="width:17%;">Thành phẩm</th><th class="num" style="width:16%;">Cộng dồn</th><th style="width:14%;"></th></tr></thead>
+          <thead><tr><th style="width:15%;">#</th><th class="num" style="width:15%;">Cân tổng</th><th class="num" style="width:12%;">Xác</th><th class="num" style="width:9%;">Rổ</th><th class="num" style="width:17%;">Thành phẩm</th><th class="num" style="width:17%;">Cộng dồn</th><th style="width:15%;"></th></tr></thead>
           <tbody id="scTpPalletList"></tbody>
           <tfoot><tr><td>Tổng</td><td></td><td></td><td class="num" id="scTpFootRo">0</td><td class="num" id="scThanhPhamNetTxt">0.0 kg</td><td class="num" id="scTpFootAcc"></td><td></td></tr></tfoot>
         </table>
@@ -3321,7 +3332,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   function renderScTpPallets() {
     document.getElementById('scTpPalletList').innerHTML = scTpPallets.map((p, i) => p.saved ? `
       <tr style="background:#f0fdf4;">
-        <td style="font-weight:800;">#${i + 1}<br><small style="color:var(--green-dark);font-weight:700;">✓ ${escHtml(p.gio || '')}</small></td>
+        <td class="sc-tp-no" style="font-weight:800;">#${i + 1}<small style="color:var(--green-dark);font-weight:700;">✓${escHtml(p.gio || '')}</small></td>
         <td class="num" style="font-weight:800;">${fmtNum(p.can_tong)}</td>
         <td class="num">${fmtNum(p.can_pallet)}</td>
         <td class="num">${Number(p.so_ro || 0)}</td>
@@ -3339,6 +3350,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         <td class="num" style="white-space:nowrap;"><button class="btn btn-green" style="padding:8px 12px;" onclick="luuPallet(${i})">Lưu</button>${scTpPallets.length > 1 ? ` <button class="btn btn-red" aria-label="Xoá dòng ${i + 1}" onclick="scTpPallets.splice(${i},1);renderScTpPallets();">✕</button>` : ''}</td>
       </tr>`).join('');
     recalcSoChe();
+    const sc = document.getElementById('scTpScroll'); if (sc && sc.scrollHeight > sc.clientHeight) sc.scrollTop = sc.scrollHeight;
   }
 
   // ===== Lưu từng pallet ngay khi cân xong (dùng chung mọi máy, chờ chốt phiếu) =====
@@ -4838,13 +4850,49 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     } catch (e) { showMsg('Lỗi: ' + (e.message || ''), true); }
   }
   // ----- Quản lý tài khoản (tab Cài đặt) -----
+  let tkDangSua = '';
   function renderTaiKhoan() {
     const box = document.getElementById('tkList'); if (!box) return;
-    box.innerHTML = state.taiKhoan.length ? `<table class="sc-table"><thead><tr><th>Họ tên</th><th>Tên đăng nhập</th><th>Vai trò</th><th>Trạng thái</th><th></th></tr></thead><tbody>${state.taiKhoan.map(a => `<tr>
-      <td><b>${escHtml(a.ten || '')}</b>${state.user && state.user.tk === a.tk ? ' <small style="color:var(--green-dark);">(bạn)</small>' : ''}</td><td>${escHtml(a.tk)}</td>
+    const q = v => escHtml(JSON.stringify(v));
+    box.innerHTML = state.taiKhoan.length ? `<table class="sc-table"><thead><tr><th>Họ tên</th><th>Tên đăng nhập</th><th>Vai trò</th><th>Trạng thái</th><th></th></tr></thead><tbody>${state.taiKhoan.map(a => {
+      const toi = state.user && state.user.tk === a.tk;
+      if (tkDangSua === a.tk) return `<tr style="background:#fffbeb;">
+      <td><input type="text" id="tkSuaTen" value="${escHtml(a.ten || '')}" style="text-align:left;" /></td>
+      <td><input type="text" id="tkSuaTk" value="${escHtml(a.tk)}" autocapitalize="none" style="text-align:left;" oninput="document.getElementById('tkSuaMkWrap').style.display = this.value.trim().toLowerCase().replace(/\\s+/g,'') !== ${q(a.tk)} ? 'block' : 'none'" />
+        <div id="tkSuaMkWrap" style="display:none;margin-top:4px;"><input type="password" id="tkSuaMk" placeholder="Mật khẩu cho tên mới" autocomplete="new-password" style="text-align:left;" /><small style="color:#92400e;display:block;line-height:1.2;margin-top:2px;">Đổi tên đăng nhập phải nhập lại mật khẩu (có thể giữ mật khẩu cũ)</small></div></td>
+      <td><select id="tkSuaVai"><option value="kho" ${a.vai !== 'quanly' ? 'selected' : ''}>Nhân viên kho</option><option value="quanly" ${a.vai === 'quanly' ? 'selected' : ''}>Quản lý</option></select></td>
+      <td>${a.khoa ? '<span class="tag" style="background:#fee2e2;color:#991b1b;">Đã khoá</span>' : '<span class="tag" style="background:#dcfce7;color:#166534;">Đang dùng</span>'}</td>
+      <td style="white-space:nowrap;"><button type="button" class="btn btn-green tk-b" onclick="tkLuuSua(${q(a.tk)})">💾 Lưu</button><button type="button" class="btn btn-outline tk-b" onclick="tkDangSua='';renderTaiKhoan();">Huỷ</button></td></tr>`;
+      return `<tr>
+      <td><b>${escHtml(a.ten || '')}</b>${toi ? ' <small style="color:var(--green-dark);">(bạn)</small>' : ''}</td><td>${escHtml(a.tk)}</td>
       <td>${a.vai === 'quanly' ? 'Quản lý' : 'Nhân viên kho'}</td>
       <td>${a.khoa ? '<span class="tag" style="background:#fee2e2;color:#991b1b;">Đã khoá</span>' : '<span class="tag" style="background:#dcfce7;color:#166534;">Đang dùng</span>'}</td>
-      <td style="white-space:nowrap;"><button type="button" class="btn btn-outline tk-b" onclick="tkDatLaiMk('${escHtml(a.tk)}')">Đặt lại MK</button>${state.user && state.user.tk === a.tk ? '' : `<button type="button" class="btn btn-outline tk-b" onclick="tkKhoa('${escHtml(a.tk)}')">${a.khoa ? 'Mở khoá' : 'Khoá'}</button><button type="button" class="btn tk-b" style="background:#fee2e2;color:#991b1b;" onclick="tkXoa('${escHtml(a.tk)}')">Xoá</button>`}</td></tr>`).join('')}</tbody></table>` : '<div class="pallet-row">Chưa có tài khoản.</div>';
+      <td style="white-space:nowrap;"><button type="button" class="btn btn-outline tk-b" onclick="tkDangSua=${q(a.tk)};renderTaiKhoan();">✎ Sửa</button><button type="button" class="btn btn-outline tk-b" onclick="tkDatLaiMk(${q(a.tk)})">Đặt lại MK</button>${toi ? '' : `<button type="button" class="btn btn-outline tk-b" onclick="tkKhoa(${q(a.tk)})">${a.khoa ? 'Mở khoá' : 'Khoá'}</button><button type="button" class="btn tk-b" style="background:#fee2e2;color:#991b1b;" onclick="tkXoa(${q(a.tk)})">Xoá</button>`}</td></tr>`;
+    }).join('')}</tbody></table>` : '<div class="pallet-row">Chưa có tài khoản.</div>';
+  }
+  // Sửa họ tên / tên đăng nhập / vai trò. Mật khẩu mã hoá theo tên đăng nhập nên đổi tên đăng nhập phải nhập lại mật khẩu.
+  async function tkLuuSua(tkCu) {
+    const ten = document.getElementById('tkSuaTen').value.trim();
+    const tk = document.getElementById('tkSuaTk').value.trim().toLowerCase().replace(/\s+/g, '');
+    const vai = document.getElementById('tkSuaVai').value === 'quanly' ? 'quanly' : 'kho';
+    const mk = (document.getElementById('tkSuaMk') || {}).value || '';
+    if (!ten || !tk) return showMsg('Họ tên và Tên đăng nhập không được để trống', true);
+    const doiTk = tk !== tkCu;
+    if (doiTk && mk.length < 4) return showMsg('Đổi tên đăng nhập: nhập mật khẩu (ít nhất 4 ký tự) cho tên mới', true);
+    try {
+      const list = await fetchTaiKhoan();
+      const a = list.find(x => x.tk === tkCu); if (!a) return showMsg('Tài khoản này đã bị xoá ở máy khác', true);
+      if (doiTk && list.some(x => x.tk === tk)) return showMsg(`Tên đăng nhập "${tk}" đã có`, true);
+      if (a.vai === 'quanly' && vai !== 'quanly' && !conQuanLy(list, tkCu)) return showMsg('Phải còn ít nhất 1 Quản lý đang dùng', true);
+      const truoc = `${a.ten} (${a.tk} · ${a.vai === 'quanly' ? 'Quản lý' : 'Nhân viên kho'})`;
+      a.ten = ten; a.vai = vai;
+      if (doiTk) { a.tk = tk; a.hash = await bamMk(tk, mk); a.phien = Date.now().toString(36); }
+      await writeTaiKhoan(list);
+      const toi = state.user && state.user.tk === tkCu;
+      if (toi) { localStorage.setItem('kho_user', JSON.stringify({ tk: a.tk, phien: a.phien })); kiemTraDangNhap(); }
+      tkDangSua = ''; renderTaiKhoan();
+      showMsg(`Đã sửa tài khoản ${truoc} → ${a.ten} (${a.tk} · ${a.vai === 'quanly' ? 'Quản lý' : 'Nhân viên kho'})${doiTk && !toi ? ' — máy đang dùng tên cũ sẽ phải đăng nhập lại bằng tên mới' : ''}`);
+    } catch (e) { showMsg('Lỗi: ' + (e.message || ''), true); }
   }
   async function tkThem() {
     const ten = document.getElementById('tkTen').value.trim();
@@ -6050,35 +6098,49 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const dangDung = tronLotSet(tronSua);
     const chon = new Set(t ? t.lo_ids || [] : []);
     const lots = state.loNhap.filter(l => l.loai_dua === m && !dangDung.has(l.id)).sort((a, b) => String(b.ngay_nhap || '').localeCompare(String(a.ngay_nhap || ''))).slice(0, 80);
-    document.getElementById('tronLots').innerHTML = lots.length ? lots.map(l => `<label class="tron-lo"><input type="checkbox" value="${l.id}" ${chon.has(l.id) ? 'checked' : ''} onchange="tronFormSum()" /><span style="flex:1;min-width:0;"><b>${escHtml(String(l.ngay_nhap || '').slice(8, 10) + '/' + String(l.ngay_nhap || '').slice(5, 7))}</b> · ${escHtml(l.ma_lo_hien_thi || '')} <small style="color:var(--muted);">· ${escHtml(khTen(lotKh(l)))}</small></span><b>${fmtNum(l.tong_ky_thuc)} kg</b></label>`).join('')
-      : '<div class="pallet-row">Chưa có lô nào của loại dưa này đã cân nhập kho. Vào tab Cân Nhập Kho để cân lại hàng trước.</div>';
+    // Các lô trộn khác cùng loại dưa: tick = gộp cả lô trộn đó vào (lô + khách); lô trộn đã chốt chỉ hiện để xem
+    const tronKhac = tronDs().filter(x => x.id !== tronSua && x.loai_dua === m).sort((a, b) => String(b.tao || '').localeCompare(String(a.tao || '')));
+    const tronHtml = tronKhac.map(x => `<label class="tron-lo tron-lo-t${x.chot ? ' tron-lo-off' : ''}"><input type="checkbox" class="tron-gop" value="${escHtml(x.id)}" data-kg="${tronPool(x)}" ${x.chot ? 'disabled' : ''} onchange="tronFormSum()" /><span style="flex:1;min-width:0;">🔀 <b>${escHtml(tronTen(x))}</b> <small style="color:var(--muted);">· ${(x.lo_ids || []).length} lô · ${escHtml((x.khach || []).map(khTen).join(', '))}${x.chot ? ' · 🔒 đã chốt' : ''}</small></span><b>${fmtNum(tronPool(x))} kg</b></label>`).join('');
+    document.getElementById('tronLots').innerHTML = (tronHtml ? tronHtml + (lots.length ? '<div class="tron-sep">Lô nhập kho</div>' : '') : '') + (lots.length ? lots.map(l => `<label class="tron-lo"><input type="checkbox" value="${l.id}" ${chon.has(l.id) ? 'checked' : ''} onchange="tronFormSum()" /><span style="flex:1;min-width:0;"><b>${escHtml(String(l.ngay_nhap || '').slice(8, 10) + '/' + String(l.ngay_nhap || '').slice(5, 7))}</b> · ${escHtml(l.ma_lo_hien_thi || '')} <small style="color:var(--muted);">· ${escHtml(khTen(lotKh(l)))}</small></span><b>${fmtNum(l.tong_ky_thuc)} kg</b></label>`).join('')
+      : (tronHtml ? '' : '<div class="pallet-row">Chưa có lô nào của loại dưa này đã cân nhập kho. Vào tab Cân Nhập Kho để cân lại hàng trước.</div>'));
     const khs = t ? [...(t.khach || []), ...state.khachList.filter(k => !(t.khach || []).includes(k))] : state.khachList;
     document.getElementById('tronKh').innerHTML = khs.map(k => `<label class="tron-lo" style="flex:0 0 auto;"><input type="checkbox" value="${escHtml(k)}" ${(t ? (t.khach || []).includes(k) : khPoKg(k, m) > 0) ? 'checked' : ''} /> ${escHtml(khTen(k))} <small style="color:var(--muted);">PO ${fmtNum(khPoKg(k, m))}</small></label>`).join('');
     tronFormSum();
   }
   function tronFormSum() {
-    const ids = [...document.querySelectorAll('#tronLots input:checked')].map(x => x.value);
-    const kg = state.loNhap.filter(l => ids.includes(l.id)).reduce((a, l) => a + Number(l.tong_ky_thuc || 0), 0);
-    document.getElementById('tronSum').textContent = `Đã chọn ${ids.length} lô · ${fmtNum(kg)} kg`;
+    const ids = [...document.querySelectorAll('#tronLots input:checked:not(.tron-gop)')].map(x => x.value);
+    const gop = [...document.querySelectorAll('#tronLots input.tron-gop:checked')];
+    const kg = state.loNhap.filter(l => ids.includes(l.id)).reduce((a, l) => a + Number(l.tong_ky_thuc || 0), 0) + gop.reduce((a, x) => a + Number(x.dataset.kg || 0), 0);
+    document.getElementById('tronSum').textContent = `Đã chọn ${ids.length} lô${gop.length ? ' + ' + gop.length + ' lô trộn (gộp vào)' : ''} · ${fmtNum(kg)} kg`;
   }
   async function luuTron() {
     const m = document.getElementById('tronLoai').value, ngay = document.getElementById('tronNgay').value || todayStr();
-    const ids = [...document.querySelectorAll('#tronLots input:checked')].map(x => x.value);
+    const ids = [...document.querySelectorAll('#tronLots input:checked:not(.tron-gop)')].map(x => x.value);
+    const gopIds = [...document.querySelectorAll('#tronLots input.tron-gop:checked')].map(x => x.value);
     const khs = [...document.querySelectorAll('#tronKh input:checked')].map(x => x.value);
-    if (ids.length < 1) return showMsg('Chọn ít nhất 1 lô để trộn', true);
+    if (ids.length + gopIds.length < 1) return showMsg('Chọn ít nhất 1 lô để trộn', true);
+    if (gopIds.length && !confirm(`Gộp ${gopIds.length} lô trộn đã chọn vào lô trộn này?\nLô và khách của chúng chuyển sang đây, lô trộn cũ được xoá. Thứ tự khách và cách chia giữ theo lô trộn này.`)) return;
     if (!khs.length) return showMsg('Chọn ít nhất 1 khách nhận hàng', true);
     const id = tronSua;
     const ok = await tronGhi(ds => {
-      const dung = new Set(); ds.forEach(x => { if (x.id !== id) (x.lo_ids || []).forEach(i => dung.add(i)); });
+      const gop = gopIds.map(g => ds.find(x => x.id === g));
+      if (gop.some(x => !x || x.chot)) { showMsg('Lô trộn muốn gộp vừa bị đổi / chốt ở máy khác — mở lại để chọn', true); return null; }
+      const dung = new Set(); ds.forEach(x => { if (x.id !== id && !gopIds.includes(x.id)) (x.lo_ids || []).forEach(i => dung.add(i)); });
       if (ids.some(i => dung.has(i))) { showMsg('Có lô vừa được máy khác cho vào lô trộn khác — mở lại để chọn', true); return null; }
+      const loAll = [...new Set([...ids, ...gop.flatMap(x => x.lo_ids || [])])];
+      const khGop = gop.flatMap(x => x.khach || []);
+      ds = ds.filter(x => !gopIds.includes(x.id));
       if (id) {
         const t = ds.find(x => x.id === id); if (!t) { showMsg('Lô trộn này đã bị xoá ở máy khác', true); return null; }
-        t.lo_ids = ids; t.ngay = ngay;
+        t.lo_ids = loAll; t.ngay = ngay;
         t.khach = [...(t.khach || []).filter(k => khs.includes(k)), ...khs.filter(k => !(t.khach || []).includes(k))];
+        t.khach = [...t.khach, ...khGop.filter(k => !t.khach.includes(k))];
+        if (gop.length && t.cach === 'TAY') { t.cach = 'UU_TIEN'; delete t.tay; }
         return ds;
       }
-      return [...ds, { id: 'T' + Date.now().toString(36), ngay, loai_dua: m, lo_ids: ids, khach: khs, cach: 'UU_TIEN', tao: new Date().toISOString(), nguoi: state.user ? state.user.ten : '' }];
-    }, id ? 'Đã sửa lô trộn' : `Đã tạo lô trộn ${String(m).replace(/^dưa (lưới )?/i, '')} (${ids.length} lô)`);
+      const kh2 = [...khs, ...khGop.filter((k, i, a) => !khs.includes(k) && a.indexOf(k) === i)];
+      return [...ds, { id: 'T' + Date.now().toString(36), ngay, loai_dua: m, lo_ids: loAll, khach: kh2, cach: 'UU_TIEN', tao: new Date().toISOString(), nguoi: state.user ? state.user.ten : '' }];
+    }, (id ? 'Đã sửa lô trộn' : `Đã tạo lô trộn ${String(m).replace(/^dưa (lưới )?/i, '')} (${ids.length} lô)`) + (gopIds.length ? ` · gộp ${gopIds.length} lô trộn` : ''));
     if (ok) dongTron();
   }
 
