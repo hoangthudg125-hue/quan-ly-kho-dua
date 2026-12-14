@@ -841,7 +841,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-52</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-53</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -2039,6 +2039,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     return p;
   }
   async function writeGuiKho(list) {
+    henLuuTam(600);
     const { error } = await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'GUI_KHO_PHIEU', gia_tri: JSON.stringify(list), ghi_chu: 'Phiếu tài xế gửi kho (gõ lại từ phiếu)' });
     if (error) throw error;
     state.guiKho = list;
@@ -2315,6 +2316,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     try { const a = row && row.gia_tri ? JSON.parse(row.gia_tri) : []; return Array.isArray(a) ? a : []; } catch (_) { return []; }
   }
   async function writeGkXuat(list) {
+    henLuuTam(600);
     const { error } = await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'GUI_KHO_XUAT', gia_tri: JSON.stringify(list), ghi_chu: 'Xuất bán hàng gửi kho cho khách' });
     if (error) throw error;
     state.gkXuat = list;
@@ -3310,10 +3312,83 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     try { const o = row && row.gia_tri ? JSON.parse(row.gia_tri) : {}; return o && typeof o === 'object' ? o : {}; } catch (_) { return {}; }
   }
   async function writeDraft(obj) {
+    henLuuTam(600);
     const { error } = await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'SC_PALLET_DA_CAN', gia_tri: JSON.stringify(obj), ghi_chu: 'Pallet thành phẩm đã cân, chờ chốt phiếu' });
     if (error) throw error;
     state.scDraft = obj;
   }
+  // ===== TỰ LƯU SỐ ĐANG CÂN DỞ (v14.12-53) =====
+  // Lưu trên máy (localStorage) mọi số đang gõ chưa bấm Lưu: Sơ chế, Cân kiểm, Phiếu nhập, Phiếu xuất, Hao hụt.
+  // Có cuộc gọi / thoát app / điện thoại tải lại trang → mở lại app tự điền lại đúng chỗ. (Cân nhập đã có nháp riêng từ trước.)
+  const TAM_KEY = 'kho_nhap_tam_v1';
+  let tamSan = false, tamHen = 0;
+  function tamCo(a, f) { return (a || []).some(f); }
+  function luuNhapTam() {
+    if (!tamSan) return;
+    try {
+      const sub = (document.querySelector('#tab-guikho .gk-sheet.open') || {}).dataset?.sub || 'kho';
+      const tab = (document.querySelector('.tab-panel.active') || {}).id || '';
+      const gt = id => (document.getElementById(id) || {}).value || '';
+      const o = { t: Date.now(), khach: state.khach, tab, sub };
+      if (tamCo(gkLines, l => !gkTrong(l)) || gkEditId) o.gk = { lines: gkLines, edit: gkEditId, ngay: gt('gkNgay'), tx: gt('gkTaiXe'), vuon: gt('gkVuon'), gc: gt('gkGhiChu'), cho: gt('gkCho') };
+      if (tamCo(gxLines, l => !gxTrong(l))) o.gx = { lines: gxLines, kh: gt('gxKhach'), ngay: gt('gxNgay'), tx: gt('gxTaiXe'), gc: gt('gxGhiChu') };
+      if (sub === 'kiem' && ckLineId && tamCo(ckPallets, p => parseFloat(p.can_tong) > 0 || parseInt(p.so_thung) > 0)) o.ck = { id: ckLineId, pallets: ckPallets, vo: gt('ckVo') };
+      const scRows = scTpPallets.filter(p => !p.saved && (String(p.can_tong) !== '' || String(p.so_ro) !== ''));
+      if (scRows.length || scCho || gt('scMaPO')) o.sc = { cho: scCho, maPo: gt('scMaPO'), hub: gt('scKhachPO'), rows: scRows, sheet: document.body.classList.contains('sheet-open') };
+      if (hhCans.length || parseFloat(gt('hhTong')) > 0) o.hh = { cans: hhCans, cur: gt('hhTong'), melon: gt('hhMelon'), muc: gt('hhMuc') };
+      localStorage.setItem(TAM_KEY, JSON.stringify(o));
+    } catch (_) {}
+  }
+  function henLuuTam(ms) { clearTimeout(tamHen); tamHen = setTimeout(luuNhapTam, ms == null ? 300 : ms); }
+  ['input', 'change', 'click'].forEach(ev => document.addEventListener(ev, () => henLuuTam(), true));
+  document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('#kpBox')) henLuuTam(); }, true);
+  // Sắp rời app (có cuộc gọi, chuyển app, khoá máy) → lưu ngay
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') luuNhapTam(); });
+  window.addEventListener('pagehide', luuNhapTam);
+  function khoiPhucNhapTam() {
+    let o = null;
+    try { o = JSON.parse(localStorage.getItem(TAM_KEY) || 'null'); } catch (_) {}
+    tamSan = true;
+    if (!o || Date.now() - (o.t || 0) > 36 * 3600 * 1000) return;
+    const cs = [];
+    const dat = (id, v) => { const e = document.getElementById(id); if (e && v != null) e.value = v; };
+    try {
+      if (o.gk && tamCo(o.gk.lines, l => !gkTrong(l))) {
+        gkLines = o.gk.lines; gkEditId = o.gk.edit && state.guiKho.some(x => x.id === o.gk.edit) ? o.gk.edit : '';
+        dat('gkNgay', o.gk.ngay); dat('gkTaiXe', o.gk.tx); dat('gkVuon', o.gk.vuon); dat('gkGhiChu', o.gk.gc);
+        document.getElementById('gkFormTitle').textContent = gkEditId ? '✎ Sửa phiếu' : 'Phiếu nhập mới';
+        renderGuiKhoForm(); dat('gkCho', o.gk.cho);
+        cs.push('phiếu nhập');
+      }
+      if (o.gx && tamCo(o.gx.lines, l => !gxTrong(l))) {
+        gxLines = o.gx.lines; dat('gxKhach', o.gx.kh); dat('gxNgay', o.gx.ngay); dat('gxTaiXe', o.gx.tx); dat('gxGhiChu', o.gx.gc);
+        renderGkXuatForm(); cs.push('phiếu xuất');
+      }
+      if (o.khach === state.khach && o.sc) {
+        const rows = (o.sc.rows || []).map(p => ({ can_tong: p.can_tong, can_pallet: p.can_pallet, so_ro: p.so_ro }));
+        if (o.sc.cho && state.loaiDua.some(d => d.ten_loai === o.sc.cho)) { scCho = o.sc.cho; dat('scMaPO', ''); dat('scKhachPO', ''); if (document.getElementById('scLoaiDua').value !== scCho) selectScMelon(scCho); }
+        else if (o.sc.maPo && poGroupFor(o.sc.maPo)) { scCho = ''; dat('scMaPO', o.sc.maPo); dat('scKhachPO', o.sc.hub); }
+        scTpPallets = rows;
+        renderPoHub(); syncDraftRows(); renderPoSaved();
+        if (rows.length) cs.push('pallet sơ chế');
+      }
+      if (o.khach === state.khach && o.hh && (o.hh.cans.length || parseFloat(o.hh.cur) > 0)) {
+        hhCans = o.hh.cans || []; dat('hhMelon', o.hh.melon); dat('hhMuc', o.hh.muc); dat('hhTong', o.hh.cur);
+        try { hhToggleFields(); } catch (_) {}
+        hhCalc(); const d = document.getElementById('hhDet'); if (d) d.open = true;
+        cs.push('cân hao hụt');
+      }
+      // Mở lại đúng màn đang làm
+      if (o.tab && document.getElementById(o.tab) && o.tab !== 'tab-chot') switchTab(o.tab);
+      if (o.tab === 'tab-guikho' && o.ck && gkFindLine(o.ck.id)) {
+        moCanKiem(o.ck.id); ckPallets = o.ck.pallets; dat('ckVo', o.ck.vo); ckRender(); cs.push('cân kiểm');
+      } else if (o.tab === 'tab-guikho' && ['nhap', 'xuat'].includes(o.sub) && ((o.sub === 'nhap' && o.gk) || (o.sub === 'xuat' && o.gx))) setGkSub(o.sub);
+      if (o.tab === 'tab-soche' && o.sc && o.sc.sheet && (scCho || poGroupFor(o.sc.maPo)) && window.matchMedia('(max-width: 760px)').matches) openScSheet();
+    } catch (e) { console.warn('Khôi phục nháp lỗi', e); }
+    if (cs.length) showMsg(`Đã khôi phục số đang làm dở: ${cs.join(', ')}`);
+    luuNhapTam();
+  }
+
   // ===== THÀNH PHẨM CHỜ PO (v14.12-52) =====
   // Sơ chế, đóng rổ trước khi có PO: pallet lưu vào "kho chờ" riêng theo khách + loại dưa (cùng chỗ lưu với pallet HUB: SC_PALLET_DA_CAN, khoá "CHO|khách|loại dưa").
   // Khi có PO: chọn pallet → chuyển sang HUB → thành pallet đã cân của HUB đó (chốt phiếu như thường, không cân lại).
@@ -5200,6 +5275,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     try { const o = row && row.gia_tri ? JSON.parse(row.gia_tri) : {}; return o && typeof o === 'object' ? o : {}; } catch (_) { return {}; }
   }
   async function writeDoiSoat(o) {
+    henLuuTam(600);
     const { error } = await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'DOI_SOAT_HAO_HUT', gia_tri: JSON.stringify(o), ghi_chu: 'Trả NCC / Tồn / Dạt / Test / Hủy theo đợt PO' });
     if (error) throw error;
     state.doiSoat = o;
@@ -6403,7 +6479,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     restoreNhapDraft();
     scTpPallets = [{ can_tong: '', can_pallet: '', so_ro: '' }];
     renderScTpPallets();
-    loadAllData().then(rtKetNoi);
+    loadAllData().then(() => { try { khoiPhucNhapTam(); } catch (_) {} }).then(rtKetNoi);
   });
 </script>
 <div id="loginOv" class="ov">
