@@ -757,6 +757,7 @@ body.role-ql .hdr-ls { display:inline-block; }
 .gk-ln-kg small { color:#9ca3af; }
 .gk-ln-s { font-size:0.74rem; color:#6b7280; margin-top:2px; }
 .gk-ln .gk-pbar { height:5px; margin-top:4px; max-width:180px; }
+.gk-ln-ck0 { display:inline-flex; align-items:center; gap:4px; margin-top:5px; border:1px dashed #93c5fd; background:#eff6ff; color:#1e3a8a; border-radius:8px; padding:4px 10px; font:inherit; font-size:0.78rem; font-weight:700; cursor:pointer; }
 .gk-ln-ck { border:0; background:none; padding:2px 0; font:inherit; font-size:0.74rem; color:#1e3a8a; cursor:pointer; }
 .gk-trip .gk-act { margin-top:0; flex:none; gap:8px; }
 .gk-trip .gk-act > .btn { flex:none; min-width:74px; padding:9px 10px; font-size:0.9rem; display:inline-flex; align-items:center; justify-content:center; gap:5px; border-radius:10px; }
@@ -807,13 +808,40 @@ body.kp-on .gk-sheet.open, body.kp-on #scTpCard, body.kp-on .ov.open .ov-box { p
 input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; background:#f0fdf4 !important; }
 #kpBox, #kpBox * { -webkit-touch-callout:none; }
 #nhapPalletList input[readonly] { caret-color:transparent; cursor:pointer; }
+
+/* ===== Thành phẩm chờ PO ===== */
+.sc-cho { margin-bottom:12px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; padding:10px 12px; }
+.sc-cho:empty { display:none; }
+.sc-cho-h { font-weight:800; color:#1e3a8a; font-size:0.92rem; margin-bottom:8px; }
+.sc-cho-h small { font-weight:500; color:#64748b; font-size:0.75rem; }
+.sc-cho-r { display:flex; gap:8px; flex-wrap:wrap; }
+.sc-cho-btn { flex:1 1 140px; display:flex; flex-direction:column; align-items:flex-start; gap:1px; border:1.5px solid #bfdbfe; background:#fff; border-radius:10px; padding:8px 12px; font:inherit; cursor:pointer; text-align:left; }
+.sc-cho-btn span { font-size:0.8rem; font-weight:700; color:#475569; }
+.sc-cho-btn b { font-size:1.1rem; color:#1e3a8a; }
+.sc-cho-btn small { font-size:0.74rem; color:#64748b; }
+.sc-cho-btn.on { border-color:#1d4ed8; box-shadow:0 0 0 2px #1d4ed8 inset; }
+.sc-cho-note { font-size:0.85rem; color:#475569; background:#f8fafc; border-radius:10px; padding:10px 12px; }
+.sc-cho-h2 { font-weight:800; color:#1e3a8a; margin-bottom:6px; }
+.sc-cho-list { display:flex; flex-direction:column; border:1px solid #e5e7eb; border-radius:10px; overflow:hidden; }
+.sc-cho-p { display:grid; grid-template-columns:26px 1fr auto auto; gap:10px; align-items:center; padding:9px 10px; border-bottom:1px solid #f1f5f9; margin:0; font-weight:600; cursor:pointer; }
+.sc-cho-p:last-child { border-bottom:0; }
+.sc-cho-p input { width:20px; height:20px; margin:0; }
+.sc-cho-p small { color:#64748b; font-weight:500; }
+.sc-cho-p b { color:#15803d; }
+.sc-cho-tools { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:8px; font-size:0.88rem; }
+.sc-cho-tools .btn { padding:6px 12px; }
+.sc-cho-den { margin-top:10px; }
+.sc-cho-den select { width:100%; }
+.sc-cho-goiy { margin-top:8px; border-radius:10px; padding:8px 12px; font-size:0.88rem; }
+.sc-cho-go { width:100%; margin-top:10px; padding:12px; font-size:1rem; }
+.sc-cho-go:disabled { opacity:.5; }
 </style>
 </head>
 <body>
 
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-51</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-52</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1024,6 +1052,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
           <span id="poImportMsg" style="font-size:0.88rem;font-weight:700;color:var(--green-dark);"></span>
         </div>
       </div>
+      <div id="scChoBar" class="sc-cho"></div>
       <div id="poDotBar" class="po-dot-bar"></div>
       <div id="poHubList"></div>
     </div>
@@ -2592,14 +2621,13 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
             <div class="gk-ln-kg"><b>${fmtNum(con)}</b> kg${ra > 0.05 || het ? `<small> / ${fmtNum(ky)}</small>` : ''}</div>
             ${ra > 0.05 ? `<div class="gk-pbar"><i style="width:${pc(c0.ky)};background:#15803d;"></i><i style="width:${pc(b.ky)};background:#f59e0b;"></i></div><div class="gk-ln-s">Cân lại <b>${fmtNum(c0.ky)}</b> · Bán <b>${fmtNum(b.ky)}</b></div>` : ''}
             ${l.xong ? `<div class="gk-ln-s" style="color:${ch < -0.05 ? '#991b1b' : '#166534'};font-weight:700;">Đã chốt · chênh ${ch >= 0 ? '+' : ''}${fmtNum(ch)} kg</div>` : het ? `<div class="gk-ln-s" style="color:#166534;font-weight:700;">✓ Đã hết hàng${le > 0.05 ? ` · lẻ ${fmtNum(le)} kg` : ''}</div>` : ''}
-            ${ck ? `<button type="button" class="gk-ln-ck" onclick="moCanKiem('${l.id}')">⚖ Cân kiểm ${fmtNum(ck.ky)} · <b style="color:${ckCh < -0.05 ? '#b91c1c' : '#166534'};">${ckCh >= 0 ? '+' : ''}${fmtNum(ckCh)} kg</b></button>` : ''}
+            ${ck ? `<button type="button" class="gk-ln-ck" onclick="moCanKiem('${l.id}')">⚖ Cân kiểm ${fmtNum(ck.ky)} · <b style="color:${ckCh < -0.05 ? '#b91c1c' : '#166534'};">${ckCh >= 0 ? '+' : ''}${fmtNum(ckCh)} kg</b></button>` : (!ph.noi_bo && !het ? `<button type="button" class="gk-ln-ck0" onclick="moCanKiem('${l.id}')">⚖ Cân kiểm</button>` : '')}
           </div>
           <div class="gk-act">${l.xong
             ? `<button type="button" class="btn btn-outline" onclick="gkSetXong('${l.id}', false)">Mở lại</button>`
             : het ? ''
             : `<button type="button" class="btn gk-can" onclick="gkCanNhap('${l.id}')"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M12 5L4 19h16z"/></svg> Cân</button><button type="button" class="btn gk-ban" onclick="gxBanTu('${l.id}')"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg> Bán</button>`}
             <details class="gk-more"><summary aria-label="Thêm">⋯</summary><div>
-              ${ph.noi_bo ? '' : `<button type="button" onclick="this.closest('details').open=false;moCanKiem('${l.id}')">⚖ Cân kiểm${ck ? ' (sửa)' : ''} <small style="color:#6b7280;">— chỉ để báo cáo</small></button>`}
               ${ph.noi_bo ? '' : `<button type="button" onclick="this.closest('details').open=false;gkSuaPhieu('${ph.id}')">✎ Sửa phiếu (ngày, tài xế, vườn, số ký…)</button>`}
               ${l.xong ? '' : `<button type="button" onclick="gkSetXong('${l.id}', true)">✓ Đã lấy hết (chốt chênh lệch)</button>`}
               ${ra <= 0 ? `<button type="button" style="color:#c0392b;" onclick="gkXoaDong('${l.id}')">✕ Xoá dòng này</button>` : ''}
@@ -3251,7 +3279,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         <td class="num">${Number(p.so_ro || 0)}</td>
         <td class="num" id="scTpNet_${i}" style="font-weight:900;color:var(--green-dark);">0.0 kg</td>
         <td class="num" id="scTpAcc_${i}" style="color:var(--muted);font-weight:700;">—</td>
-        <td class="num"><button class="btn btn-red" aria-label="Xoá pallet đã lưu ${i + 1}" onclick="xoaPalletDaCan('${p.id}')">✕</button></td>
+        <td class="num" style="white-space:nowrap;">${p.tu_cho && !scCho ? `<button class="btn" style="background:#eff6ff;color:#1e3a8a;padding:6px 8px;" title="Chuyển nhầm HUB → trả về Thành phẩm chờ PO" onclick="traVeCho('${p.id}')">↩</button> ` : ''}<button class="btn btn-red" aria-label="Xoá pallet đã lưu ${i + 1}" onclick="xoaPalletDaCan('${p.id}')">✕</button></td>
       </tr>` : `
       <tr>
         <td style="font-weight:800;">#${i + 1}</td>
@@ -3286,9 +3314,123 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (error) throw error;
     state.scDraft = obj;
   }
+  // ===== THÀNH PHẨM CHỜ PO (v14.12-52) =====
+  // Sơ chế, đóng rổ trước khi có PO: pallet lưu vào "kho chờ" riêng theo khách + loại dưa (cùng chỗ lưu với pallet HUB: SC_PALLET_DA_CAN, khoá "CHO|khách|loại dưa").
+  // Khi có PO: chọn pallet → chuyển sang HUB → thành pallet đã cân của HUB đó (chốt phiếu như thường, không cân lại).
+  let scCho = '';
+  function choKey(m, kh) { return `CHO|${kh || state.khach}|${m}`; }
+  function laChoKey(k) { return String(k || '').startsWith('CHO|'); }
+  // Nhóm đang làm ở bảng Cân thành phẩm: HUB đang chọn, hoặc kho chờ PO
+  function scNhom() {
+    if (scCho) return { maPo: choKey(scCho), hub: 'Chờ PO', cho: true, melon: scCho, melonApp: scCho };
+    return poGroupFor(document.getElementById('scMaPO').value);
+  }
+  function choList(m) { return state.scDraft[choKey(m)] || []; }
+  function choNet(p) {
+    const kyRo = parseFloat(document.getElementById('scKyRo').value) || state.kyRoMacDinh || 1.6;
+    return Math.max(0, (parseFloat(p.can_tong) || 0) - (parseFloat(p.can_pallet) || 0) - (parseInt(p.so_ro) || 0) * kyRo);
+  }
+  function renderScCho() {
+    const box = document.getElementById('scChoBar'); if (!box) return;
+    const ngan = m => String(m || '').replace(/^dưa (lưới )?/i, '');
+    box.innerHTML = `<div class="sc-cho-h">📦 Thành phẩm chờ PO <small>(đóng rổ trước, có PO thì chuyển cho HUB)</small></div><div class="sc-cho-r">` + state.loaiDua.map(d => {
+      const m = d.ten_loai, ds = choList(m), ky = r1(ds.reduce((a, p) => a + choNet(p), 0)), ro = ds.reduce((a, p) => a + (parseInt(p.so_ro) || 0), 0);
+      return `<button type="button" class="sc-cho-btn ${scCho === m ? 'on' : ''}" onclick="pickCho(${JSON.stringify(m).replace(/"/g, '&quot;')})"><span style="text-transform:capitalize;">${escHtml(ngan(m))}</span><b>${ds.length ? fmtNum(ky) + ' kg' : 'Cân chờ PO'}</b><small>${ds.length ? ds.length + ' pallet · ' + ro + ' rổ' : 'chưa có pallet'}</small></button>`;
+    }).join('') + `</div>`;
+  }
+  function pickCho(m) {
+    scCho = m;
+    document.getElementById('scMaPO').value = '';
+    document.getElementById('scKhachPO').value = '';
+    if (document.getElementById('scLoaiDua').value !== m) selectScMelon(m);
+    scTpPallets = scTpPallets.filter(p => !p.saved);
+    renderPoHub();
+    syncDraftRows();
+    renderPoSaved();
+    if (window.matchMedia('(max-width: 760px)').matches) openScSheet();
+    else if (window.innerWidth < 960) document.getElementById('scTpCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  // Bảng chuyển pallet chờ sang HUB (hiện ở dưới bảng cân khi đang ở kho chờ)
+  let choChon = null;
+  function renderChoChuyen() {
+    const box = document.getElementById('scPoSaved'); if (!box) return;
+    const ds = choList(scCho);
+    if (!ds.length) { box.innerHTML = `<div class="sc-cho-note">Cân pallet ở bảng trên rồi bấm <b>Lưu</b> → pallet vào kho chờ PO. Khi có PO, quay lại đây để chuyển cho HUB.</div>`; return; }
+    if (!choChon) choChon = new Set();
+    [...choChon].forEach(id => { if (!ds.some(p => p.id === id)) choChon.delete(id); });
+    const hubs = poGroups().filter(g => !g.melonApp || g.melonApp === scCho);
+    const sel = document.getElementById('choDen'), cur = sel ? sel.value : '';
+    const kyChon = r1(ds.filter(p => choChon.has(p.id)).reduce((a, p) => a + choNet(p), 0));
+    const roChon = ds.filter(p => choChon.has(p.id)).reduce((a, p) => a + (parseInt(p.so_ro) || 0), 0);
+    const opt = g => {
+      const { mn, mx } = poMinMax(g.slpo), tg = poTargetKg(g.slpo, mn, mx);
+      const da = r1(poDone(g.codes).ky + poDraftSum(g.maPo).ky), thieu = r1(tg - da);
+      return `<option value="${escHtml(g.maPo)}" ${cur === g.maPo ? 'selected' : ''}>${escHtml(g.hub)} — ${thieu > 0.05 ? 'thiếu ' + fmtNum(thieu) + ' kg' : 'đã đủ ' + poTargetName()}</option>`;
+    };
+    let goiY = '';
+    const g = hubs.find(x => x.maPo === cur) || hubs[0];
+    if (g && kyChon > 0) {
+      const { mn, mx } = poMinMax(g.slpo), tg = poTargetKg(g.slpo, mn, mx);
+      const sau = r1(poDone(g.codes).ky + poDraftSum(g.maPo).ky + kyChon);
+      const st = poStatus(sau, mn, mx, tg, 0), S = PO_STY[st];
+      goiY = `<div class="sc-cho-goiy" style="background:${S.bg};color:${S.fg};">Sau khi chuyển: ${escHtml(g.hub)} có <b>${fmtNum(sau)} kg</b> / ${poTargetName()} ${fmtNum(tg)} (Max ${fmtNum(mx)}) → <b>${S.label}</b></div>`;
+    }
+    box.innerHTML = `<div class="sc-cho-h2">Chuyển pallet chờ cho HUB</div>
+      <div class="sc-cho-list">${ds.map((p, i) => `<label class="sc-cho-p"><input type="checkbox" ${choChon.has(p.id) ? 'checked' : ''} onchange="choTick('${p.id}', this.checked)" /><span>#${i + 1} <small>${escHtml(p.ngay ? p.ngay.slice(8, 10) + '/' + p.ngay.slice(5, 7) + ' ' : '')}${escHtml(p.gio || '')}</small></span><span>${Number(p.so_ro || 0)} rổ</span><b>${fmtNum(choNet(p))} kg</b></label>`).join('')}</div>
+      <div class="sc-cho-tools"><button type="button" class="btn btn-outline" onclick="choTatCa(${choChon.size === ds.length ? 'false' : 'true'})">${choChon.size === ds.length ? 'Bỏ chọn hết' : 'Chọn hết'}</button><span>Đã chọn <b>${choChon.size}</b> pallet · ${roChon} rổ · <b>${fmtNum(kyChon)} kg</b></span></div>
+      ${hubs.length ? `<div class="sc-cho-den"><label for="choDen">Chuyển sang HUB</label><select id="choDen" onchange="renderChoChuyen()">${hubs.map(opt).join('')}</select></div>${goiY}
+      <button type="button" class="btn btn-green sc-cho-go" ${choChon.size ? '' : 'disabled'} onclick="choChuyen()">➜ Chuyển ${choChon.size || ''} pallet cho HUB</button>`
+      : `<div class="sc-cho-note">Chưa có PO của ${escHtml(khTen(state.khach))} cho loại dưa này. Bấm <b>Nhập PO hôm nay</b> hoặc <b>+ Thêm PO tay</b>, rồi quay lại đây chuyển pallet.</div>`}`;
+  }
+  function choTick(id, on) { if (!choChon) choChon = new Set(); if (on) choChon.add(id); else choChon.delete(id); renderChoChuyen(); }
+  function choTatCa(on) { choChon = new Set(on ? choList(scCho).map(p => p.id) : []); renderChoChuyen(); }
+  let choBusy = false;
+  async function choChuyen() {
+    if (choBusy || !scCho || !choChon || !choChon.size) return;
+    const den = document.getElementById('choDen').value;
+    const g = poGroups(true).find(x => x.maPo === den);
+    if (!g) return showMsg('Chọn HUB cần chuyển tới', true);
+    const ids = new Set(choChon), key = choKey(scCho);
+    choBusy = true;
+    let n = 0, ky = 0;
+    try {
+      const latest = await fetchDraftLatest();
+      const pool = latest[key] || [];
+      const di = pool.filter(p => ids.has(p.id));
+      if (!di.length) { await loadAllData(); return showMsg('Các pallet này đã được chuyển ở máy khác.', true); }
+      latest[key] = pool.filter(p => !ids.has(p.id));
+      if (!latest[key].length) delete latest[key];
+      latest[g.maPo] = [...(latest[g.maPo] || []), ...di.map(p => ({ ...p, tu_cho: scCho }))];
+      await writeDraft(latest);
+      n = di.length; ky = r1(di.reduce((a, p) => a + choNet(p), 0));
+    } catch (e) { return showMsg('Lỗi chuyển pallet: ' + (e.message || ''), true); }
+    finally { choBusy = false; }
+    choChon = new Set();
+    renderPoHub(); syncDraftRows(); renderPoSaved(); renderHaoHut();
+    showMsg(`Đã chuyển ${n} pallet (${fmtNum(ky)} kg) sang HUB ${g.hub}`);
+  }
+  // Pallet chuyển nhầm HUB → trả về kho chờ PO
+  async function traVeCho(id) {
+    const g = poGroupFor(document.getElementById('scMaPO').value);
+    if (!g) return;
+    try {
+      const latest = await fetchDraftLatest();
+      const p = (latest[g.maPo] || []).find(x => x.id === id);
+      if (!p || !p.tu_cho) return showMsg('Không tìm thấy pallet này.', true);
+      if (!confirm(`Trả pallet ${fmtNum(choNet(p))} kg của ${g.hub} về Thành phẩm chờ PO?`)) return;
+      latest[g.maPo] = latest[g.maPo].filter(x => x.id !== id);
+      if (!latest[g.maPo].length) delete latest[g.maPo];
+      const k = choKey(p.tu_cho); const { tu_cho, ...goc } = p;
+      latest[k] = [...(latest[k] || []), goc];
+      await writeDraft(latest);
+    } catch (e) { return showMsg('Lỗi: ' + (e.message || ''), true); }
+    renderPoHub(); syncDraftRows(); renderPoSaved(); renderHaoHut();
+    showMsg(`Đã trả pallet về Thành phẩm chờ PO`);
+  }
+
   // Đưa pallet đã lưu của HUB đang chọn vào bảng, giữ dòng đang gõ dở
   function syncDraftRows() {
-    const g = poGroupFor(document.getElementById('scMaPO').value);
+    const g = scNhom();
     const editing = scTpPallets.filter(p => !p.saved && (String(p.can_tong) !== '' || String(p.so_ro) !== ''));
     const saved = g ? (state.scDraft[g.maPo] || []).map(p => ({ ...p, saved: true })) : [];
     const lastXac = (editing[editing.length - 1] || saved[saved.length - 1] || {}).can_pallet ?? '';
@@ -3298,8 +3440,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   }
   async function luuPallet(i) {
     const p = scTpPallets[i];
-    const g = poGroupFor(document.getElementById('scMaPO').value);
-    if (!g) return showMsg('Chạm chọn 1 HUB bên trái trước khi lưu pallet', true);
+    const g = scNhom();
+    if (!g) return showMsg('Chạm chọn 1 HUB (hoặc 📦 Thành phẩm chờ PO) trước khi lưu pallet', true);
     const tong = parseFloat(p.can_tong) || 0, xac = parseFloat(p.can_pallet) || 0, ro = parseInt(p.so_ro) || 0;
     if (tong <= 0) return showMsg('Nhập cân tổng của pallet', true);
     if (ro <= 0) return showMsg('Nhập số rổ của pallet', true);
@@ -3309,7 +3451,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       const latest = await fetchDraftLatest();
       const list = latest[g.maPo] || [];
       const now = new Date();
-      list.push({ id: String(Date.now()) + Math.random().toString(36).slice(2, 6), can_tong: tong, can_pallet: xac, so_ro: ro, gio: now.toTimeString().slice(0, 5) });
+      list.push({ id: String(Date.now()) + Math.random().toString(36).slice(2, 6), can_tong: tong, can_pallet: xac, so_ro: ro, gio: now.toTimeString().slice(0, 5), ...(g.cho ? { ngay: todayStr() } : {}) });
       latest[g.maPo] = list;
       await writeDraft(latest);
     } catch (e) { return showMsg('Lỗi lưu pallet: ' + (e.message || ''), true); }
@@ -3317,14 +3459,15 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     syncDraftRows();
     renderPoHub();
     renderHaoHut();
-    showMsg(`Đã lưu pallet ${fmtNum(tong - xac - ro * kyRo)} kg cho ${g.hub}`);
+    if (g.cho) renderScCho();
+    showMsg(`Đã lưu pallet ${fmtNum(tong - xac - ro * kyRo)} kg ${g.cho ? 'vào Thành phẩm chờ PO' : 'cho ' + g.hub}`);
     const last = scTpPallets.length - 1;
     const el = document.getElementById(`scTpTong_${last}`);
     if (el) el.focus();
   }
   async function xoaPalletDaCan(id) {
     if (!chiQuanLy()) return;
-    const g = poGroupFor(document.getElementById('scMaPO').value);
+    const g = scNhom();
     if (!g || !confirm('Xoá pallet đã lưu này?')) return;
     try {
       const latest = await fetchDraftLatest();
@@ -3335,6 +3478,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     syncDraftRows();
     renderPoHub();
     renderHaoHut();
+    if (g.cho) renderScCho();
     showMsg(`Đã xoá 1 pallet thành phẩm của ${g.hub}`);
   }
   async function clearDraftFor(maPoText) {
@@ -3980,8 +4124,10 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       const t = parseInt(String(p.id).slice(0, 13), 10), d0 = new Date(isNaN(t) ? 0 : t);
       const nd0 = `${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, '0')}-${String(d0.getDate()).padStart(2, '0')}`;
       if (nd0 !== d) return;
-      const g = poGroupFor(maPo);
-      tp.push({ hub: g ? g.hub : maPo, m: g ? g.melon : '', gio: p.gio || '', tong: Number(p.can_tong || 0), xac: Number(p.can_pallet || 0), ro: Number(p.so_ro || 0) });
+      const cho = laChoKey(maPo) ? maPo.split('|') : null;
+      if (cho && cho[1] !== state.khach) return;
+      const g = cho ? null : poGroupFor(maPo);
+      tp.push({ hub: cho ? 'Chờ PO' : g ? g.hub : maPo, m: cho ? cho[2] : g ? g.melon : '', gio: p.gio || '', tong: Number(p.can_tong || 0), xac: Number(p.can_pallet || 0), ro: Number(p.so_ro || 0) });
     }));
     const kyRo = parseFloat(document.getElementById('scKyRo').value) || state.kyRoMacDinh || 1.6;
     const W = 1080, P = 40, RH = 50, GH = 54;
@@ -4856,6 +5002,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (tb) tb.innerHTML = [['PO', 'PO'], ['MIN', 'Min'], ['MAX', 'Max']].map(([v, l]) =>
       `<button type="button" class="pill-btn ${state.poTarget === v ? 'active-grade' : ''}" onclick="setPoTarget('${v}')">${l}</button>`).join('');
     renderDotBar();
+    renderScCho();
     if (!state.poHub.some(p => khOf(p) === state.khach)) {
       box.innerHTML = '<div class="pallet-row">Chưa có PO. Bấm <strong>Nhập PO hôm nay</strong> để dán danh sách PO từ Excel.</div>';
       return;
@@ -5250,7 +5397,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const groups = poGroups(true);
     const entries = (state.doiSoat[k] || {});
     const melons = state.loaiDua.map(d => d.ten_loai).filter(m =>
-      groups.some(g => g.melonApp === m) || state.loNhap.some(l => l.loai_dua === m && lotKh(l) === state.khach && String(l.ngay_nhap || '') >= kd) || (entries[m] || []).length);
+      groups.some(g => g.melonApp === m) || choList(m).length || state.loNhap.some(l => l.loai_dua === m && lotKh(l) === state.khach && String(l.ngay_nhap || '') >= kd) || (entries[m] || []).length);
     const sel = document.getElementById('hhMelon');
     if (sel) { const cur = sel.value; sel.innerHTML = state.loaiDua.map(d => `<option value="${escHtml(d.ten_loai)}" ${d.ten_loai === cur ? 'selected' : ''}>${escHtml(String(d.ten_loai).replace(/^dưa (lưới )?/i, '').replace(/^./, c => c.toUpperCase()))}</option>`).join(''); }
     ['hhHang', 'hhHaLoai'].forEach(id => { const e = document.getElementById(id); if (e) { const cur = e.value; e.innerHTML = state.hangDuaList.map(h => `<option value="${h}" ${h === cur ? 'selected' : ''}>L${h}</option>`).join(''); } });
@@ -5264,6 +5411,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         soChe += poDone(g.codes).ky + poDraftSum(g.maPo).ky;
         state.poMoves.forEach(mv => { if (mv.den === 'KHO' && g.codes.some(c => String(mv.tu || '').includes(c))) soChe += Number(mv.ky || 0); });
       });
+      soChe += poDraftSum(choKey(m)).ky;
       const sum = key => (entries[m] || []).filter(x => x.muc === key).reduce((a, x) => a + Number(x.ky || 0), 0);
       const v = { nhap, soChe, tra: sum('tra'), ton: sum('ton'), dat: sum('dat'), test: sum('test'), huy: sum('huy') };
       const daXuLy = v.soChe + v.tra + v.ton + v.dat + v.test + v.huy;
@@ -5460,6 +5608,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   function pickPoHub(i) {
     const p = poGroups()[i];
     if (!p) return;
+    scCho = '';
     document.getElementById('scMaPO').value = p.maPo;
     document.getElementById('scKhachPO').value = p.hub;
     if (p.melonApp && document.getElementById('scLoaiDua').value !== p.melonApp) selectScMelon(p.melonApp);
@@ -5623,6 +5772,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (!el) return;
     const c = poCheck(sumKyTp, sumRoTp);
     const head = document.getElementById('scTpHubHead');
+    if (scCho) { if (head) head.textContent = `📦 Thành phẩm chờ PO · ${String(scCho).replace(/^dưa (lưới )?/i, '')} · ${khTen(state.khach)}`; el.style.display = 'none'; return; }
     if (head) head.textContent = c ? `${c.po.hub} · PO ${fmtNum(c.po.slpo)} · Min ${fmtNum(c.mn)} · Max ${fmtNum(c.mx)}` : 'Chạm 1 HUB bên trái để làm hàng';
     if (!c) { el.style.display = 'none'; return; }
     const S = PO_STY[c.s];
@@ -5659,6 +5809,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   function renderPoSaved() {
     const box = document.getElementById('scPoSaved');
     if (!box) return;
+    if (scCho) return renderChoChuyen();
     const g = poGroupFor(document.getElementById('scMaPO').value);
     if (!g) { box.innerHTML = ''; return; }
     const phieu = state.phieuSoChe.filter(p => g.codes.some(c => String(p.ma_po || '').includes(c)));
@@ -5777,6 +5928,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   }
 
   async function savePhieuSoChe() {
+    if (scCho) return showMsg('Đang ở Thành phẩm chờ PO — chuyển pallet cho HUB trước rồi mới chốt phiếu.', true);
     const calc = recalcSoChe();
     const poChk = poCheck(calc.sumKyTp, calc.sumRoTp);
     if (poChk && poChk.s === 'du') {
