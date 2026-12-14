@@ -463,7 +463,7 @@ body.tron-full-on { overflow:hidden; }
 .tron-list { max-height:40vh; overflow:auto; border:1px solid #e5e7eb; border-radius:8px; padding:4px; display:flex; flex-direction:column; gap:2px; }
 #tronOv .tron-lo, .tron-lo { display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:6px; background:#fff; border:1px solid #f1f5f9; font-size:0.86rem; margin:0; cursor:pointer; }
 #tronOv .tron-lo input { width:18px; height:18px; flex:0 0 auto; }
-.pt-row { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1.3fr) minmax(0,.8fr) auto; gap:8px; align-items:end; }
+.pt-row { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,.8fr) auto; gap:8px; align-items:end; }
 .pt-row input, .pt-row select { width:100%; }
 .pt-row .btn { height:2.6rem; padding:0 12px; white-space:nowrap; }
 @media (max-width:760px) { .pt-row { gap:5px; } .pt-row label { font-size:0.7rem; } .pt-row input, .pt-row select { font-size:0.85rem !important; padding-left:6px !important; padding-right:4px !important; } .pt-row .btn { padding:0 8px; font-size:0.8rem; } }
@@ -894,7 +894,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-62</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-63</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1089,9 +1089,10 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         </span>
       </div>
       <div id="poTayBox" style="display:none;margin-bottom:12px;background:#f9fafb;border-radius:10px;padding:10px;">
-        <div style="font-weight:800;margin-bottom:6px;">Thêm PO tay (HUB không có file Excel)</div>
+        <div style="font-weight:800;margin-bottom:6px;">Thêm PO tay (HUB không có file Excel · đơn tăng cường)</div>
         <div class="pt-row">
           <div><label for="ptHub">HUB</label><input type="text" id="ptHub" list="ptHubList" placeholder="VD: Thuận An" /><datalist id="ptHubList"></datalist></div>
+          <div><label for="ptNgay">Ngày giao</label><input type="date" id="ptNgay" /></div>
           <div><label for="ptMelon">Loại dưa</label><select id="ptMelon"></select></div>
           <div><label for="ptKg">PO (kg)</label><input type="number" step="0.1" inputmode="decimal" id="ptKg" class="num-big" placeholder="0" onkeydown="if(event.key==='Enter'){event.preventDefault();addPoTay();}" /></div>
           <button class="btn btn-green" onclick="addPoTay()">+ Thêm</button>
@@ -6189,7 +6190,11 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const b = document.getElementById('poTayBox');
     b.style.display = b.style.display === 'none' ? 'block' : 'none';
     renderPoTay();
-    if (b.style.display === 'block') document.getElementById('ptHub').focus();
+    if (b.style.display === 'block') {
+      const ng = document.getElementById('ptNgay'), dS = dotSel();
+      if (ng && !ng.value) ng.value = (dS && dS !== '*') ? dS : todayStr();
+      document.getElementById('ptHub').focus();
+    }
   }
   function renderPoTay() {
     const sel = document.getElementById('ptMelon');
@@ -6199,8 +6204,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const box = document.getElementById('ptList');
     if (!box) return;
     const tay = state.poHub.filter(p => p.tay && khOf(p) === state.khach);
-    box.innerHTML = tay.length ? `<table class="sc-table"><thead><tr><th>HUB</th><th>Loại dưa</th><th class="num">PO (kg)</th><th></th></tr></thead><tbody>${tay.map(p =>
-      `<tr><td>${escHtml(p.hub)}</td><td>${escHtml(p.ten_hang)}</td><td class="num"><strong>${fmtNum(p.slpo)}</strong></td><td class="num"><button class="btn btn-red" onclick="xoaPoTay('${escHtml(p.po)}')">✕</button></td></tr>`).join('')}</tbody></table>` : '';
+    box.innerHTML = tay.length ? `<table class="sc-table"><thead><tr><th>HUB</th><th>Giao</th><th>Loại dưa</th><th class="num">PO (kg)</th><th></th></tr></thead><tbody>${tay.map(p =>
+      `<tr><td>${escHtml(p.hub)}</td><td>${dotNhan(dotOf(p))}</td><td>${escHtml(p.ten_hang)}</td><td class="num"><strong>${fmtNum(p.slpo)}</strong></td><td class="num"><button class="btn btn-red" onclick="xoaPoTay('${escHtml(p.po)}')">✕</button></td></tr>`).join('')}</tbody></table>` : '';
   }
   async function savePoList(list, note) {
     const { error } = await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'PO_HUB_DANH_SACH', gia_tri: JSON.stringify(list), ghi_chu: note || 'Danh sách PO theo HUB (Excel + nhập tay)' });
@@ -6215,20 +6220,22 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     let ma = '';
     if (!hub) return showMsg('Nhập tên HUB / khách', true);
     if (kg <= 0) return showMsg('Nhập số ký PO', true);
-    const d = todayStr();
+    const ngIn = document.getElementById('ptNgay');
+    if (ngIn && !ngIn.value) { const dS0 = dotSel(); ngIn.value = (dS0 && dS0 !== '*') ? dS0 : todayStr(); }
+    const d = (ngIn && /^\d{4}-\d{2}-\d{2}$/.test(ngIn.value)) ? ngIn.value : todayStr();
     if (!ma) {
       let n = 1; const pre = `PO-TAY-${d.slice(8, 10)}${d.slice(5, 7)}-`;
       while (state.poHub.some(p => p.po === pre + n)) n++;
       ma = pre + n;
     }
     if (state.poHub.some(p => p.po === ma)) return showMsg('Mã PO này đã có trong danh sách', true);
-    const dSel = dotSel();
-    const list = [...state.poHub, { po: ma, hub, area: '', time: '', ten_hang: melon, ngay_giao: d, slpo: kg, tay: true, kh: state.khach, dot: (dSel && dSel !== '*') ? dSel : todayStr() }];
+    const dotCu = dotList().includes(d);
+    const list = [...state.poHub, { po: ma, hub, area: '', time: '', ten_hang: melon, ngay_giao: d, slpo: kg, tay: true, kh: state.khach, dot: d }];
     if (!(await savePoList(list))) return;
     if (!state.poNgayMap[state.khach]) await setPoNgayCur(d);
     ['ptKg'].forEach(id => document.getElementById(id).value = '');
     renderPoTay(); renderPoHub(); renderNhuCauPO(); renderHaoHut();
-    showMsg(`Đã thêm PO: ${hub} · ${melon} · ${fmtNum(kg)} kg`);
+    showMsg(`Đã thêm PO: ${hub} · ${melon} · ${fmtNum(kg)} kg · giao ${dotNhan(d)}${dotCu ? '' : ' (đợt mới)'}`);
     document.getElementById('ptHub').focus();
   }
   // Xoá cả HUB (mọi PO của HUB đó, đúng khách + loại dưa) khỏi danh sách — dùng khi HUB ít quá, bỏ qua không làm
