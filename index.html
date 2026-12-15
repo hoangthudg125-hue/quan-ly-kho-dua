@@ -603,6 +603,9 @@ body.role-ql .hdr-ls { display:inline-block; }
 }
 .po-dot-bar { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:2px 0 10px; }
 .po-dot-bar:empty { display:none; }
+.po-dot-big { background:#f0fdf4; border:2px solid #86efac; border-radius:10px; padding:8px 10px; margin:4px 0 12px; }
+.po-dot-big .po-dot-l { font-size:0.9rem; color:var(--green-dark); }
+.po-dot-big .pill-btn { padding:8px 14px !important; font-size:0.95rem !important; font-weight:800; }
 .po-dot-l { font-size:0.8rem; font-weight:800; color:var(--muted); }
 .po-dot-bar .pill-btn { padding:5px 10px; font-size:0.82rem; }
 .po-dot-bar small { font-weight:600; opacity:.8; }
@@ -918,7 +921,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-73</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-74</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1122,6 +1125,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
           <button class="btn btn-outline" onclick="togglePoTay()">+ Thêm PO tay</button>
         </span>
       </div>
+      <div id="poDotBar" class="po-dot-bar po-dot-big"></div>
       <div id="poTayBox" style="display:none;margin-bottom:12px;background:#f9fafb;border-radius:10px;padding:10px;">
         <div style="font-weight:800;margin-bottom:6px;">Thêm PO tay (HUB không có file Excel · đơn tăng cường)</div>
         <div class="pt-row">
@@ -1142,7 +1146,6 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         </div>
       </div>
       <div id="scChoBar" class="sc-cho"></div>
-      <div id="poDotBar" class="po-dot-bar"></div>
       <div id="poHubList"></div>
     </div>
 
@@ -5443,7 +5446,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (!ds.length) { bar.innerHTML = ''; return; }
     const sel = dotSel();
     const dem = d => new Set(state.poHub.filter(p => khOf(p) === state.khach && dotOf(p) === d).map(p => String(p.hub).trim().toLowerCase())).size;
-    bar.innerHTML = `<span class="po-dot-l">Đợt giao:</span>` + ds.map(d => `<button type="button" class="pill-btn ${sel === d ? 'active-grade' : ''}" onclick="setDot('${d}')">${dotNhan(d)} <small>· ${dem(d)} HUB</small></button>`).join('')
+    bar.innerHTML = `<span class="po-dot-l">📅 Chọn đợt giao để phân hàng:</span>` + ds.map(d => `<button type="button" class="pill-btn ${sel === d ? 'active-grade' : ''}" onclick="setDot('${d}')">${d ? escHtml(dotMa(d)) + ' · ' : ''}giao ${dotNhan(d)} <small>· ${dem(d)} HUB</small></button>`).join('')
       + (ds.length > 1 ? `<button type="button" class="pill-btn ${sel === '*' ? 'active-grade' : ''}" onclick="setDot('*')">Tất cả</button>` : '')
       + (sel && sel !== '*' ? `<button type="button" class="pill-btn po-dot-xong" onclick="xongDot('${sel}')">✓ Xong đợt ${dotNhan(sel)}</button>` : '');
   }
