@@ -922,7 +922,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-78</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-79</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1084,7 +1084,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       </div>
 
 
-      <div id="nhapDotWrap" class="nh-dot chung"><label for="nhapDot">Nhập cho PO</label><select id="nhapDot" onchange="setNhapDot(this.value)"></select><small id="nhapDotNote"></small></div>
+      <div id="nhapDotWrap" class="nh-dot chung"><label for="nhapDot">Nhập cho PO</label><select id="nhapDot" onchange="setNhapDot(this.value)"></select><input type="date" id="nhapDotMoi" style="display:none;width:auto;" onchange="chonNgayGiaoMoi(this.value)" /><small id="nhapDotNote"></small></div>
 
       <div style="overflow-x:auto;margin-top:10px;">
         <div class="nh-mhead"><span></span><span>CÂN TỔNG</span><span>XÁC PALLET</span><span>THÙNG</span><span>KÝ THỰC</span><span></span></div>
@@ -1131,6 +1131,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         <div style="font-weight:800;margin-bottom:6px;">Thêm PO tay (HUB không có file Excel · đơn tăng cường)</div>
         <div class="pt-row">
           <div><label for="ptHub">HUB</label><input type="text" id="ptHub" list="ptHubList" placeholder="VD: Thuận An" /><datalist id="ptHubList"></datalist></div>
+          <div><label for="ptNgayNhan">Ngày nhận PO</label><input type="date" id="ptNgayNhan" /></div>
           <div><label for="ptNgay">Ngày giao</label><input type="date" id="ptNgay" /></div>
           <div><label for="ptMelon">Loại dưa</label><select id="ptMelon"></select></div>
           <div><label for="ptKg">PO (kg)</label><input type="number" step="0.1" inputmode="decimal" id="ptKg" class="num-big" placeholder="0" onkeydown="if(event.key==='Enter'){event.preventDefault();addPoTay();}" /></div>
@@ -1142,6 +1143,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         <label for="poPaste">Dán các dòng PO từ Excel (bôi đen các dòng PO trong Excel → Ctrl+C → bấm vào ô dưới → Ctrl+V)</label>
         <textarea id="poPaste" rows="5" style="width:100%;box-sizing:border-box;border:1px solid #d1d5db;border-radius:8px;padding:10px;font:inherit;font-size:0.9rem;" placeholder="Dán ở đây..."></textarea>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;">
+          <label for="poNgayNhan" style="margin:0;font-weight:700;">Ngày nhận PO</label><input type="date" id="poNgayNhan" style="width:auto;" />
           <button class="btn btn-green" onclick="readPoPaste()">Đọc &amp; lưu PO</button>
           <span id="poImportMsg" style="font-size:0.88rem;font-weight:700;color:var(--green-dark);"></span>
         </div>
@@ -1497,6 +1499,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     khach: (localStorage.getItem('kho_khach') || 'BHX'),
     poNgayMap: {},
     dotTen: {},
+    dotCho: {},
     khachTen: {},
     taiKhoan: [],
     danhBa: { khach: [], taixe: [] },
@@ -1655,6 +1658,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         if (row.ma_cai_dat === 'DANH_BA' && row.gia_tri) { try { const o = JSON.parse(row.gia_tri); state.danhBa = { khach: Array.isArray(o.khach) ? o.khach : [], taixe: Array.isArray(o.taixe) ? o.taixe : [] }; } catch (_) {} }
         if (row.ma_cai_dat === 'TAI_KHOAN' && row.gia_tri) { try { const a = JSON.parse(row.gia_tri); if (Array.isArray(a)) state.taiKhoan = a; } catch (_) {} }
         if (row.ma_cai_dat === 'KHACH_TEN' && row.gia_tri) { try { const o = JSON.parse(row.gia_tri); if (o && typeof o === 'object') state.khachTen = o; } catch (_) {} }
+        if (row.ma_cai_dat === 'PO_DOT_CHO' && row.gia_tri) { try { const o = JSON.parse(row.gia_tri); if (o && typeof o === 'object') state.dotCho = o; } catch (_) {} }
         if (row.ma_cai_dat === 'PO_DOT_MA' && row.gia_tri) { try { const o = JSON.parse(row.gia_tri); if (o && typeof o === 'object') state.dotTen = o; } catch (_) {} }
         if (row.ma_cai_dat === 'PO_NGAY_THEO_KHACH' && row.gia_tri) { try { const o = JSON.parse(row.gia_tri); if (o && typeof o === 'object') state.poNgayMap = o; } catch (_) {} }
         if (row.ma_cai_dat === 'GUI_KHO_XUAT' && row.gia_tri) {
@@ -4723,7 +4727,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   async function poLuuLichSu(kh, dot, ds) {
     const list = await fetchKey('PO_LICH_SU', []);
     const id = `${kh}|${dot}`;
-    const rec = { id, khach: kh, dot, xong_luc: new Date().toISOString(), u: state.user ? state.user.ten : '', nhom: poNhom(ds) };
+    const rec = { id, khach: kh, dot, ngay_nhan: dotNgayNhan(dot, kh), xong_luc: new Date().toISOString(), u: state.user ? state.user.ten : '', nhom: poNhom(ds) };
     const i = list.findIndex(x => x.id === id);
     if (i >= 0) { // đợt đã từng xong 1 phần: gộp thêm HUB mới
       const cu = list[i]; rec.nhom.forEach(g => { if (!cu.nhom.some(x => x.hub === g.hub && x.melon === g.melon)) cu.nhom.push(g); else Object.assign(cu.nhom.find(x => x.hub === g.hub && x.melon === g.melon), g); }); cu.xong_luc = rec.xong_luc;
@@ -5402,21 +5406,51 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (error) return showMsg('Lỗi lưu mã: ' + error.message, true);
     state.dotTen = m; renderNhuCauPO(); showMsg(`Đợt ${dotNhan(d)} giờ có mã ${dotMa(d)}`);
   }
+  // Ngày nhận PO của 1 đợt (sớm nhất trong các dòng PO), lấy cả từ lịch sử đợt đã xong
+  function dotNgayNhan(d, kh) {
+    kh = kh || state.khach;
+    const xs = (state.poHub || []).filter(p => khOf(p) === kh && dotOf(p) === d && p.ngay_nhan).map(p => p.ngay_nhan).sort();
+    if (xs.length) return xs[0];
+    const r = (state.poLs || []).find(x => x.khach === kh && x.dot === d);
+    return r && r.ngay_nhan ? r.ngay_nhan : '';
+  }
+  function dotLabel(d, kh) { if (!d) return 'không rõ ngày'; const nn = dotNgayNhan(d, kh); return `${dotMa(d, kh)} · ${nn ? 'nhận ' + dotNhan(nn) + ' · ' : ''}giao ${dotNhan(d)}`; }
+  // Đợt giao chờ PO: kho chọn ngày giao trước khi PO về (lô gán mã sẵn, PO về tự khớp)
+  function dotChoList(kh) { kh = kh || state.khach; const ds = dotList(); return (((state.dotCho || {})[kh]) || []).filter(d => !ds.includes(d)).sort(); }
+  async function themDotCho(d) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d || '')) return false;
+    const m = { ...(state.dotCho || {}) }; const a = new Set(m[state.khach] || []); a.add(d);
+    const hom = todayStr(); m[state.khach] = [...a].filter(x => x >= hom || dotList().includes(x) || state.loNhap.some(l => lotDot(l) === x)).sort();
+    const { error } = await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'PO_DOT_CHO', gia_tri: JSON.stringify(m), ghi_chu: 'Ngày giao chờ PO (gán mã lô trước khi có PO)' });
+    if (error) { showMsg('Lỗi lưu ngày giao: ' + error.message, true); return false; }
+    state.dotCho = m; return true;
+  }
   function lotDot(l) { const m = String(l.ghi_chu || '').match(/\[DOT:([^\]]+)\]/); return m ? m[1] : ''; }
   function nhapDotMap() { try { return JSON.parse(localStorage.getItem('kho_nhapdot') || '{}') || {}; } catch (_) { return {}; } }
-  function nhapDotCur() { const v = nhapDotMap()[state.khach] || ''; return v && dotList().includes(v) ? v : ''; }
+  function nhapDotCur() { const v = nhapDotMap()[state.khach] || ''; return v && (dotList().includes(v) || dotChoList().includes(v)) ? v : ''; }
   function setNhapDot(v) {
+    if (v === '__moi') { const el = document.getElementById('nhapDotMoi'); if (el) { el.style.display = 'inline-block'; el.value = ''; try { el.showPicker(); } catch (_) { el.focus(); } } renderNhapDot(true); return; }
     const m = nhapDotMap(); m[state.khach] = v || ''; try { localStorage.setItem('kho_nhapdot', JSON.stringify(m)); } catch (_) {}
     renderNhapDot();
   }
-  function renderNhapDot() {
+  function renderNhapDot(giuLich) {
     const sel = document.getElementById('nhapDot'), wrap = document.getElementById('nhapDotWrap'), note = document.getElementById('nhapDotNote');
     if (!sel || !wrap) return;
     const ds = dotList().filter(Boolean), cur = nhapDotCur();
-    sel.innerHTML = `<option value="">Chưa gán mã (gán sau)</option>` + ds.map(d => `<option value="${d}"${d === cur ? ' selected' : ''}>${dotMa(d)} · giao ${dotNhan(d)}</option>`).join('');
+    const cho = dotChoList();
+    sel.innerHTML = `<option value="">Chưa gán mã (gán sau)</option>` + ds.map(d => `<option value="${d}"${d === cur ? ' selected' : ''}>${escHtml(dotLabel(d))}</option>`).join('')
+      + cho.map(d => `<option value="${d}"${d === cur ? ' selected' : ''}>${escHtml(dotMa(d))} · giao ${dotNhan(d)} (chờ PO)</option>`).join('')
+      + `<option value="__moi">＋ Chọn ngày giao khác…</option>`;
     sel.value = cur;
+    if (!giuLich) { const el = document.getElementById('nhapDotMoi'); if (el) el.style.display = 'none'; }
     wrap.className = 'nh-dot' + (cur ? '' : ' chung');
-    if (note) note.textContent = cur ? `Hàng cân lần này chỉ tính cho đợt ${dotNhan(cur)}` : (ds.length ? 'Lô chưa gán mã không tính cho PO nào — chọn mã để tính' : 'Chưa có PO');
+    if (note) note.textContent = cur ? `Hàng cân lần này chỉ tính cho đợt ${dotNhan(cur)}${dotChoList().includes(cur) ? ' — chưa có PO, PO về sẽ tự khớp' : ''}` : (ds.length ? 'Lô chưa gán mã không tính cho PO nào — chọn mã để tính' : 'Chưa có PO');
+  }
+  async function chonNgayGiaoMoi(d) {
+    if (!d) return;
+    if (!dotList().includes(d) && !(await themDotCho(d))) return;
+    setNhapDot(d);
+    showMsg(`Lô cân tiếp theo gán mã ${dotMa(d)} (giao ${dotNhan(d)})${dotList().includes(d) ? '' : ' — chờ PO'}`);
   }
   async function ganDotLo(id, d) {
     const l = state.loNhap.find(x => x.id === id); if (!l) return;
@@ -5448,7 +5482,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const sel = dotSel();
     const dem = d => new Set(state.poHub.filter(p => khOf(p) === state.khach && dotOf(p) === d).map(p => String(p.hub).trim().toLowerCase())).size;
     bar.innerHTML = `<label class="po-dot-l" for="poDotSel">📅 Đợt giao</label><select id="poDotSel" class="po-dot-sel" onchange="setDot(this.value)">`
-      + ds.map(d => `<option value="${d}"${sel === d ? ' selected' : ''}>${d ? escHtml(dotMa(d)) + ' · ' : ''}giao ${dotNhan(d)} · ${dem(d)} HUB</option>`).join('')
+      + ds.map(d => `<option value="${d}"${sel === d ? ' selected' : ''}>${d ? escHtml(dotLabel(d)) : 'không rõ ngày'} · ${dem(d)} HUB</option>`).join('')
       + (ds.length > 1 ? `<option value="*"${sel === '*' ? ' selected' : ''}>Tất cả đợt</option>` : '') + `</select>`
       + (sel && sel !== '*' ? `<button type="button" class="pill-btn po-dot-xong" onclick="xongDot('${sel}')">✓ Xong đợt ${dotNhan(sel)}</button>` : '');
   }
@@ -5951,7 +5985,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (!ds.length) { bar.innerHTML = ''; return; }
     bar.className = 'po-dot-bar po-dot-big';
     bar.innerHTML = `<label class="po-dot-l" for="hhDotSel">Mã DO</label><select id="hhDotSel" class="po-dot-sel" onchange="setHhDot(this.value)">`
-      + ds.map(d => `<option value="${d}"${cur === d ? ' selected' : ''}>${escHtml(dotMa(d))} · giao ${dotNhan(d)}</option>`).join('')
+      + ds.map(d => `<option value="${d}"${cur === d ? ' selected' : ''}>${escHtml(dotLabel(d))}</option>`).join('')
       + `<option value="*"${cur === '*' ? ' selected' : ''}>Tất cả</option></select>`;
   }
   // Mọi dòng Trả/Tồn/Dạt/Test/Hủy của khách (mọi ngày), kèm loại dưa
@@ -6009,9 +6043,9 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       const tNhap = T('nhap'), tHao = r1(rows.filter(v => !v.chua).reduce((a, v) => a + v.hao, 0)), tNhapLam = r1(rows.filter(v => !v.chua).reduce((a, v) => a + v.nhap, 0));
       const mau = v => v.chua ? 'color:var(--muted);' : (v.hao < -0.05 || (v.tl || 0) > state.poHao) ? 'color:var(--red);font-weight:800;' : 'color:var(--green-dark);font-weight:800;';
       html += `<div style="font-weight:800;margin:8px 0 4px;${melonHeaderStyle(m)}padding:4px 8px;border-radius:6px;">${escHtml(m)}</div>
-      <div style="overflow-x:auto;"><table class="sc-table" style="min-width:760px;font-size:0.82rem;"><thead><tr><th>Mã DO</th><th>Ngày nhập</th><th class="num">Nhập</th><th class="num">Sơ chế</th><th class="num">Trả NCC</th><th class="num">Tồn</th><th class="num">Dạt</th><th class="num">Test</th><th class="num">Hủy</th><th class="num">Hao hụt</th><th class="num">%</th></tr></thead><tbody>
-      ${rows.map(v => `<tr><td><b>${escHtml(dotMa(v.d))}</b>${v.dangLam ? ' <small style="color:#b45309;">đang làm</small>' : ''}</td><td><small>${v.ngay || '<span style="color:var(--muted);">chưa gán lô</span>'}</small></td><td class="num"><b>${fmtNum(v.nhap)}</b></td><td class="num">${fmtNum(v.soChe)}</td><td class="num">${fmtNum(v.tra)}</td><td class="num">${fmtNum(v.ton)}</td><td class="num">${fmtNum(v.dat)}</td><td class="num">${fmtNum(v.test)}</td><td class="num">${fmtNum(v.huy)}</td><td class="num" style="${mau(v)}">${v.chua ? 'chưa làm' : fmtNum(v.hao)}</td><td class="num" style="${mau(v)}">${v.chua ? '' : v.tl == null ? '<small>chưa gán lô</small>' : fmtNum(v.tl, 2) + '%'}</td></tr>`).join('')}
-      <tr style="font-weight:800;background:#f9fafb;"><td colspan="2">TỔNG CỘNG</td><td class="num">${fmtNum(tNhap)}</td><td class="num">${fmtNum(T('soChe'))}</td><td class="num">${fmtNum(T('tra'))}</td><td class="num">${fmtNum(T('ton'))}</td><td class="num">${fmtNum(T('dat'))}</td><td class="num">${fmtNum(T('test'))}</td><td class="num">${fmtNum(T('huy'))}</td><td class="num">${fmtNum(tHao)}</td><td class="num">${tNhapLam > 0 ? fmtNum(tHao / tNhapLam * 100, 2) + '%' : ''}</td></tr>
+      <div style="overflow-x:auto;"><table class="sc-table" style="min-width:820px;font-size:0.82rem;"><thead><tr><th>Mã DO</th><th>Nhận PO</th><th>Ngày nhập</th><th class="num">Nhập</th><th class="num">Sơ chế</th><th class="num">Trả NCC</th><th class="num">Tồn</th><th class="num">Dạt</th><th class="num">Test</th><th class="num">Hủy</th><th class="num">Hao hụt</th><th class="num">%</th></tr></thead><tbody>
+      ${rows.map(v => `<tr><td><b>${escHtml(dotMa(v.d))}</b>${v.dangLam ? ' <small style="color:#b45309;">đang làm</small>' : ''}</td><td><small>${dotNgayNhan(v.d, kh) ? dotNhan(dotNgayNhan(v.d, kh)) : '—'}</small></td><td><small>${v.ngay || '<span style="color:var(--muted);">chưa gán lô</span>'}</small></td><td class="num"><b>${fmtNum(v.nhap)}</b></td><td class="num">${fmtNum(v.soChe)}</td><td class="num">${fmtNum(v.tra)}</td><td class="num">${fmtNum(v.ton)}</td><td class="num">${fmtNum(v.dat)}</td><td class="num">${fmtNum(v.test)}</td><td class="num">${fmtNum(v.huy)}</td><td class="num" style="${mau(v)}">${v.chua ? 'chưa làm' : fmtNum(v.hao)}</td><td class="num" style="${mau(v)}">${v.chua ? '' : v.tl == null ? '<small>chưa gán lô</small>' : fmtNum(v.tl, 2) + '%'}</td></tr>`).join('')}
+      <tr style="font-weight:800;background:#f9fafb;"><td colspan="3">TỔNG CỘNG</td><td class="num">${fmtNum(tNhap)}</td><td class="num">${fmtNum(T('soChe'))}</td><td class="num">${fmtNum(T('tra'))}</td><td class="num">${fmtNum(T('ton'))}</td><td class="num">${fmtNum(T('dat'))}</td><td class="num">${fmtNum(T('test'))}</td><td class="num">${fmtNum(T('huy'))}</td><td class="num">${fmtNum(tHao)}</td><td class="num">${tNhapLam > 0 ? fmtNum(tHao / tNhapLam * 100, 2) + '%' : ''}</td></tr>
       </tbody></table></div>`;
     });
     const khongMa = dong.filter(x => !x.dot && ['tra', 'ton', 'dat', 'test', 'huy'].includes(x.muc)).length;
@@ -6224,13 +6258,15 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const tgKey = state.poTarget;
     const tuNgayV = poNgayCur();
     const ncD = ncDotCur(), dsNc = dotList().filter(Boolean);
-    let html = dsNc.length ? `<div class="po-dot-bar po-dot-big"><label class="po-dot-l" for="ncDotSel">📅 Mã DO</label><select id="ncDotSel" class="po-dot-sel" onchange="setNcDot(this.value)">${dsNc.map(d => `<option value="${d}"${ncD === d ? ' selected' : ''}>${escHtml(dotMa(d))} · giao ${dotNhan(d)}</option>`).join('')}<option value="*"${ncD === '*' ? ' selected' : ''}>Tất cả mã</option></select></div>` : '';
+    let html = dsNc.length ? `<div class="po-dot-bar po-dot-big"><label class="po-dot-l" for="ncDotSel">📅 Mã DO</label><select id="ncDotSel" class="po-dot-sel" onchange="setNcDot(this.value)">${dsNc.map(d => `<option value="${d}"${ncD === d ? ' selected' : ''}>${escHtml(dotLabel(d))}</option>`).join('')}<option value="*"${ncD === '*' ? ' selected' : ''}>Tất cả mã</option></select></div>` : '';
     html += `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;"><label for="ncTuNgay" style="margin:0;font-weight:700;">Lô chưa gán mã: tính từ ngày</label><input type="date" id="ncTuNgay" value="${tuNgayV}" style="width:auto;" onchange="setNcTuNgay(this.value)" /></div>`;
     html += `<div style="overflow-x:auto;"><table class="sc-table"><thead><tr><th style="width:40%;"></th>${col.map(c => `<th class="num" style="${hdr(c.m)}border-left:0;border-right:0;border-top:0;">${escHtml(c.m)}</th>`).join('')}</tr></thead><tbody>`;
     html += sec('NGUYÊN LIỆU');
     html += row('Phiếu nhập còn', c => c.ton);
     html += `<tr><td>Đã nhập (kho cân lại)${ncD !== '*' ? ` <small>· ${escHtml(dotMa(ncD))} + chưa gán</small>` : ''}<br><small style="color:var(--muted);">bấm số để xem lô · gán mã PO</small></td>${col.map(c => `<td class="num"><button type="button" onclick="toggleNcLots(${JSON.stringify(c.m).replace(/"/g, '&quot;')})" style="background:none;border:0;padding:0;font:inherit;font-weight:800;color:var(--green-dark);text-decoration:underline;cursor:pointer;">${fmtNum(c.daLay)}</button><br><small style="color:var(--muted);">${c.lots.length} lô</small></td>`).join('')}</tr>`;
     html += `<tr><td style="padding-left:16px;">↳ Chưa gán mã<br><small style="color:var(--muted);">không tính cho PO nào</small></td>${col.map(c => `<td class="num" style="${c.chuaGan > 0.05 ? 'color:#92400e;font-weight:800;' : ''}">${fmtNum(c.chuaGan)}</td>`).join('')}</tr>`;
+    { const cho = dotChoList(); if (cho.length) { const t = new Set(cho); const kgCho = c => r1(state.loNhap.filter(l => l.loai_dua === c.m && lotKh(l) === state.khach && t.has(lotDot(l))).reduce((a, l) => a + Number(l.tong_ky_thuc || 0), 0));
+      if (col.some(c => kgCho(c) > 0.05)) html += `<tr><td style="padding-left:16px;">↳ Gán mã chờ PO<br><small style="color:var(--muted);">${cho.map(d => escHtml(dotMa(d))).join(', ')} — PO về tự khớp</small></td>${col.map(c => `<td class="num" style="color:#1d4ed8;font-weight:800;">${fmtNum(kgCho(c))}</td>`).join('')}</tr>`; } }
     if (col.some(c => c.tron > 0)) html += row('🔀 Được chia từ lô trộn <small style="color:var(--muted);">(cho đợt sớm trước)</small>', c => c.tron);
     html += `<tr><td>% Dạt + Trả + Hủy</td><td class="num" colspan="${melons.length}"><input type="number" step="0.5" inputmode="decimal" value="${state.poHao}" style="width:70px;height:32px;text-align:right;" onchange="setPoHao(this.value)" /> %</td></tr>`;
     const dots = [...new Set(col.flatMap(c => Object.keys(c.dot)))].sort((a, b) => (a || '9999').localeCompare(b || '9999'));
@@ -6238,7 +6274,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     html += sec(`THEO MÃ PO <small style="font-weight:600;">(làm theo ${tgTen})</small>`);
     if (!dots.length) html += `<tr><td colspan="${melons.length + 1}" style="color:var(--muted);">Chưa có PO</td></tr>`;
     dots.forEach(d => {
-      html += `<tr style="background:#f9fafb;"><td colspan="${melons.length + 1}"><b>📅 ${escHtml(d ? dotMa(d) : 'Không rõ ngày')}</b> · giao ${dotNhan(d)}${d ? ` <button type="button" class="pill-btn" style="padding:1px 8px;font-size:0.72rem;" onclick="doiTenDot('${d}')">✎ đổi mã</button>` : ''}</td></tr>`;
+      html += `<tr style="background:#f9fafb;"><td colspan="${melons.length + 1}"><b>📅 ${escHtml(d ? dotMa(d) : 'Không rõ ngày')}</b> · ${d && dotNgayNhan(d) ? 'nhận ' + dotNhan(dotNgayNhan(d)) + ' · ' : ''}giao ${dotNhan(d)}${d ? ` <button type="button" class="pill-btn" style="padding:1px 8px;font-size:0.72rem;" onclick="doiTenDot('${d}')">✎ đổi mã</button>` : ''}</td></tr>`;
       html += `<tr><td style="padding-left:16px;">${tgTen}</td>${col.map(c => `<td class="num">${c.dot[d] ? fmtNum(c.dot[d].tg) : '—'}</td>`).join('')}</tr>`;
       html += `<tr><td style="padding-left:16px;">Đã nhập (gán mã)</td>${col.map(c => `<td class="num">${c.dot[d] ? fmtNum(c.dot[d].da) : '—'}</td>`).join('')}</tr>`;
       html += `<tr style="font-weight:800;"><td style="padding-left:16px;">Cần nhập</td>${col.map(c => { const x = c.dot[d]; if (!x) return '<td class="num">—</td>';
@@ -6266,7 +6302,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         <div style="display:flex;align-items:center;gap:8px;"><strong style="flex:1;">Các lô ${escHtml(showC.m)} · ${ncD !== '*' ? 'mã ' + escHtml(dotMa(ncD)) : 'đã gán mã'} + chưa gán (từ ${escHtml(tuNgayV.slice(8, 10) + '/' + tuNgayV.slice(5, 7))})</strong><button type="button" class="btn btn-outline" style="padding:4px 10px;font-size:0.8rem;" onclick="toggleNcLots('')">Đóng</button></div>
         ${showC.lots.length ? `<table class="sc-table" style="margin-top:6px;"><thead><tr><th>Ngày</th><th>Lô</th><th>Nguồn</th><th>Mã PO</th><th class="num">Thùng</th><th class="num">Ký thực</th><th></th></tr></thead><tbody>${showC.lots.map(l => {
           const mt = String(l.ghi_chu || '').match(/\[GK:([^\]]+)\]/);
-          return `<tr><td>${escHtml(String(l.ngay_nhap || '').slice(8, 10) + '/' + String(l.ngay_nhap || '').slice(5, 7))}</td><td><small>${escHtml(l.ma_lo_hien_thi || '')}</small></td><td><small>${mt ? escHtml(gkLineLabel(mt[1], true)) : 'Xe ngoài / nhập cũ'}</small></td><td class="lo-dot">${(() => { const ld = lotDot(l), ds = dotList().filter(Boolean); return `<select title="Gắn lô vào mã PO" onchange="ganDotLo('${l.id}', this.value)"><option value="">Chưa gán</option>${ds.map(d => `<option value="${d}"${d === ld ? ' selected' : ''}>${dotMa(d)}</option>`).join('')}${ld && !ds.includes(ld) ? `<option value="${ld}" selected>${dotMa(ld)} (đã xong)</option>` : ''}</select>`; })()}</td><td class="num">${Number(l.tong_so_thung || 0)}</td><td class="num"><strong>${fmtNum(l.tong_ky_thuc)}</strong></td>
+          return `<tr><td>${escHtml(String(l.ngay_nhap || '').slice(8, 10) + '/' + String(l.ngay_nhap || '').slice(5, 7))}</td><td><small>${escHtml(l.ma_lo_hien_thi || '')}</small></td><td><small>${mt ? escHtml(gkLineLabel(mt[1], true)) : 'Xe ngoài / nhập cũ'}</small></td><td class="lo-dot">${(() => { const ld = lotDot(l), ds = [...dotList().filter(Boolean), ...dotChoList()]; return `<select title="Gắn lô vào mã PO" onchange="ganDotLo('${l.id}', this.value)"><option value="">Chưa gán</option>${ds.map(d => `<option value="${d}"${d === ld ? ' selected' : ''}>${dotMa(d)}</option>`).join('')}${ld && !ds.includes(ld) ? `<option value="${ld}" selected>${dotMa(ld)} (đã xong)</option>` : ''}</select>`; })()}</td><td class="num">${Number(l.tong_so_thung || 0)}</td><td class="num"><strong>${fmtNum(l.tong_ky_thuc)}</strong></td>
             <td class="num lo-act"><button type="button" class="btn btn-outline" title="Huỷ lô, hàng quay lại phiếu" onclick="huyLoNhap('${l.id}')">↩ Trả phiếu</button><label class="lo-kh" title="Chuyển lô sang khách khác">⇄ Khách<select onchange="chuyenKhachLo('${l.id}', this.value)"><option value="">— chọn —</option>${state.khachList.filter(k => k !== state.khach).map(k => `<option value="${escHtml(k)}">${escHtml(khTen(k))}</option>`).join('')}</select></label></td></tr>`;
         }).join('')}</tbody></table>` : '<div style="font-size:0.88rem;color:var(--muted);margin-top:6px;">Chưa có lô nào.</div>'}
       </div>`;
@@ -6626,6 +6662,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   function togglePoTay() {
     const b = document.getElementById('poTayBox');
     b.style.display = b.style.display === 'none' ? 'block' : 'none';
+    { const nn = document.getElementById('ptNgayNhan'); if (nn && !nn.value) nn.value = todayStr(); }
     renderPoTay();
     if (b.style.display === 'block') {
       const ng = document.getElementById('ptNgay'), dS = dotSel();
@@ -6667,7 +6704,9 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     }
     if (state.poHub.some(p => p.po === ma)) return showMsg('Mã PO này đã có trong danh sách', true);
     const dotCu = dotList().includes(d);
-    const list = [...state.poHub, { po: ma, hub, area: '', time: '', ten_hang: melon, ngay_giao: d, slpo: kg, tay: true, kh: state.khach, dot: d }];
+    const nnIn = document.getElementById('ptNgayNhan');
+    const nn = (nnIn && /^\d{4}-\d{2}-\d{2}$/.test(nnIn.value)) ? nnIn.value : todayStr();
+    const list = [...state.poHub, { po: ma, hub, area: '', time: '', ten_hang: melon, ngay_giao: d, ngay_nhan: nn, slpo: kg, tay: true, kh: state.khach, dot: d }];
     if (!(await savePoList(list))) return;
     if (!state.poNgayMap[state.khach]) await setPoNgayCur(d);
     ['ptKg'].forEach(id => document.getElementById(id).value = '');
@@ -6709,6 +6748,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   function togglePoImport() {
     const b = document.getElementById('poImportBox');
     b.style.display = b.style.display === 'none' ? 'block' : 'none';
+    { const nn = document.getElementById('poNgayNhan'); if (nn && !nn.value) nn.value = todayStr(); }
   }
 
   async function readPoPaste() {
@@ -6742,7 +6782,9 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (!out.length) { msg.style.color = 'var(--red)'; msg.textContent = 'Không đọc được dòng PO nào — kiểm tra đã copy cả cột Mã PO và SLPO chưa.'; return; }
     // Thêm đợt mới, GIỮ các đợt cũ đang làm dở (PO trùng mã thì cập nhật theo bản mới)
     const coTruoc = state.poHub.some(p => khOf(p) === state.khach);
-    out.forEach(o => { o.kh = state.khach; o.dot = dotOf(o) || todayStr(); });
+    const nnV = (document.getElementById('poNgayNhan') || {}).value;
+    const nnPo = /^\d{4}-\d{2}-\d{2}$/.test(nnV || '') ? nnV : todayStr();
+    out.forEach(o => { o.kh = state.khach; o.dot = dotOf(o) || todayStr(); const cu = state.poHub.find(p => p.po === o.po); o.ngay_nhan = (cu && cu.ngay_nhan) || nnPo; });
     const nMoi = out.length;
     const dotMoi = [...new Set(out.map(o => o.dot))];
     const manual = state.poHub.filter(p => khOf(p) === state.khach && !out.some(o => o.po === p.po));
