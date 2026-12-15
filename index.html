@@ -918,7 +918,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-68</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-69</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -6109,9 +6109,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     html += row('Khả dụng', c => c.kd);
     const dots = [...new Set(col.flatMap(c => Object.keys(c.dot)))].sort((a, b) => (a || '9999').localeCompare(b || '9999'));
     const nhieuDot = dots.length > 1;
-    html += sec(nhieuDot ? `PO · ${dots.length} ĐỢT GIAO` : (dots[0] ? `PO · ĐỢT GIAO ${dotNhan(dots[0])}` : 'PO'));
-    if (nhieuDot) dots.forEach(d => { html += `<tr><td style="padding-left:16px;">📅 Đợt giao <b>${dotNhan(d)}</b></td>${col.map(c => `<td class="num">${c.dot[d] ? fmtNum(c.dot[d].po) : '—'}</td>`).join('')}</tr>`; });
-    html += row(nhieuDot ? 'PO (tổng các đợt)' : 'PO', c => c.po, { bold: tgKey === 'PO' });
+    html += sec(!nhieuDot && dots[0] ? `PO · ${dotMa(dots[0])} · GIAO ${dotNhan(dots[0])}` : 'PO');
+    html += row(nhieuDot ? 'PO (tổng)' : 'PO', c => c.po, { bold: tgKey === 'PO' });
     html += row('PO Min', c => c.mn, { bold: tgKey === 'MIN' });
     html += row('PO Max', c => c.mx, { bold: tgKey === 'MAX' });
     html += sec('CẦN NHẬP THÊM');
