@@ -918,7 +918,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-71</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-72</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1171,6 +1171,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       <details id="hhDet" class="nc-det" ontoggle="try{localStorage.setItem('kho_hh_open', this.open ? '1' : '0')}catch(_){}">
       <summary class="nc-sum"><div class="nc-sum-t"><span>Hao Hụt</span><span class="nc-chev">▾</span></div><div id="hhSumLine" class="nc-sum-line"></div></summary>
       <small id="hhTuNgay" style="display:block;color:var(--muted);font-weight:600;margin:8px 0 4px;font-size:0.75rem;"></small>
+      <div id="hhDotBar" class="po-dot-bar"></div>
       <div id="hhWarn"></div>
       <div id="hhTable" hidden></div>
       <div class="hh-add"><div class="hh-add-h"><span class="hh-tab">Nhập dữ liệu</span></div><div id="hhMucBar" class="hh-muc5"></div>
@@ -1191,6 +1192,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         <div id="hhLan" class="hh-lan"></div>
       </div></div>
 <details id="hhLsDet" class="hh-sub"><summary><span id="hhLsTit">Lịch sử chi tiết</span><span class="hh-chev">▾</span></summary><div id="hhEntries" style="margin-top:8px;"></div></details>
+<details id="thDoDet" class="hh-sub" ontoggle="try{localStorage.setItem('kho_thdo_open', this.open ? '1' : '0')}catch(_){}"><summary><span>📊 Tổng hợp theo mã DO</span><span class="hh-chev">▾</span></summary><div id="thDo" style="margin-top:8px;"></div></details>
       <div class="rp-btns"><button type="button" class="btn btn-outline" onclick="moRp('hao')">📷 Báo cáo hao hụt</button><button type="button" class="btn btn-outline" onclick="moRp('can')">📷 Báo cáo các lần cân</button><button type="button" class="btn btn-outline" onclick="moBaoCaoDat()">📷 Báo cáo hàng dạt</button></div>
       <div style="font-size:0.72rem;color:var(--muted);margin-top:6px;">Tồn và Trả NCC tự quay về tab <b>Phiếu Nhập Anfarm</b> để làm PO sau hoặc bán tiếp. Dạt ghi hạ loại và xe tài xế bốc ra chợ.</div>
       
@@ -5771,6 +5773,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (hhEdit) return hhLuuSua({ m, muc, net, cans, hang, haLoai, taiXe });
     const eid = Date.now().toString(36);
     const entry = { id: eid, muc, tong, ro, ky: net, can: cans, gio: new Date().toTimeString().slice(0, 5) };
+    { const hd = hhDotCur(); if (hd !== '*') entry.dot = hd; }
     if (['tra', 'ton', 'dat'].includes(muc)) entry.hang = hang;
     if (muc === 'dat') { entry.ha_loai = haLoai; entry.tai_xe = taiXe; entry.ly_do = document.getElementById('hhLyDo').value; }
     if (ANH_MUC.includes(muc) && hhAnhMoi.length) { const anh = await hhGuiAnh(eid); if (anh === null) return; if (anh.length) entry.anh = anh; }
@@ -5933,15 +5936,94 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   let hhGop = (() => { try { return JSON.parse(localStorage.getItem('kho_hhgop') || '{}') || {}; } catch (_) { return {}; } })();
   function hhToggleGop(muc) { hhGop[muc] = !hhGop[muc]; try { localStorage.setItem('kho_hhgop', JSON.stringify(hhGop)); } catch (_) {} renderHaoHut(); }
   function hhGopTat(v) { ['tra', 'ton', 'dat', 'test', 'huy'].forEach(k => { hhGop[k] = v; }); try { localStorage.setItem('kho_hhgop', JSON.stringify(hhGop)); } catch (_) {} renderHaoHut(); }
+  // ===== HAO HỤT THEO MÃ DO (v14.12-72) =====
+  function hhDotMap() { try { return JSON.parse(localStorage.getItem('kho_hhdot') || '{}') || {}; } catch (_) { return {}; } }
+  function hhDotCur() { const v = hhDotMap()[state.khach]; const ds = dotList().filter(Boolean); return v && ds.includes(v) ? v : (v === '*' || !ds.length ? '*' : ds[0]); }
+  function setHhDot(v) { const m = hhDotMap(); m[state.khach] = v; try { localStorage.setItem('kho_hhdot', JSON.stringify(m)); } catch (_) {} renderHaoHut(); }
+  function renderHhDotBar() {
+    const bar = document.getElementById('hhDotBar'); if (!bar) return;
+    const ds = dotList().filter(Boolean), cur = hhDotCur();
+    if (!ds.length) { bar.innerHTML = ''; return; }
+    bar.innerHTML = `<span class="po-dot-l">Mã DO:</span>` + ds.map(d => `<button type="button" class="pill-btn ${cur === d ? 'active-grade' : ''}" onclick="setHhDot('${d}')">${escHtml(dotMa(d))} <small>· giao ${dotNhan(d)}</small></button>`).join('')
+      + `<button type="button" class="pill-btn ${cur === '*' ? 'active-grade' : ''}" onclick="setHhDot('*')">Tất cả</button>`;
+  }
+  // Mọi dòng Trả/Tồn/Dạt/Test/Hủy của khách (mọi ngày), kèm loại dưa
+  function hhTatCaDong(kh) {
+    const out = [];
+    Object.entries(state.doiSoat || {}).forEach(([k, byM]) => {
+      const k0 = k.includes('|') ? k.split('|')[0] : 'BHX'; if (k0 !== kh) return;
+      Object.entries(byM || {}).forEach(([m, arr]) => (arr || []).forEach(x => out.push({ m, ...x })));
+    });
+    return out;
+  }
+  function lotsCuaDo(kh, m, d) { const t = tronLotSet(); return state.loNhap.filter(l => l.loai_dua === m && lotKh(l) === kh && !t.has(l.id) && lotDot(l) === d); }
+  async function hhGanDot(m, id, d) {
+    const k = hhKey();
+    try {
+      const o = await fetchDoiSoat();
+      const e = (((o[k] || {})[m]) || []).find(x => x.id === id); if (!e) return showMsg('Không tìm thấy dòng', true);
+      if (d) e.dot = d; else delete e.dot;
+      await writeDoiSoat(o);
+    } catch (er) { return showMsg('Lỗi gắn mã: ' + (er.message || ''), true); }
+    renderHaoHut(); showMsg(d ? `Đã gắn dòng vào ${dotMa(d)}` : 'Dòng chuyển về chưa gán mã');
+  }
+  // Bảng tổng hợp theo mã DO (giống sheet TONG_HOP): mọi đợt đang làm + đã xong của khách
+  function renderTongHopDo() {
+    const box = document.getElementById('thDo'); if (!box) return;
+    const det = document.getElementById('thDoDet'); if (det && !det.dataset.init) { det.dataset.init = '1'; try { det.open = localStorage.getItem('kho_thdo_open') === '1'; } catch (_) {} }
+    const kh = state.khach;
+    const cacDot = poCacDot().filter(x => x.khach === kh && x.dot);
+    const dong = hhTatCaDong(kh);
+    const dSet = new Set(cacDot.map(x => x.dot));
+    state.loNhap.forEach(l => { if (lotKh(l) === kh && lotDot(l)) dSet.add(lotDot(l)); });
+    dong.forEach(x => { if (x.dot) dSet.add(x.dot); });
+    const dots = [...dSet].sort();
+    if (!dots.length) { box.innerHTML = '<div class="pallet-row">Chưa có mã DO nào.</div>'; return; }
+    const melons = state.loaiDua.map(d => d.ten_loai);
+    const nd = x => x ? x.slice(8, 10) + '/' + x.slice(5, 7) : '';
+    let html = '';
+    melons.forEach(m => {
+      const rows = dots.map(d => {
+        const lots = lotsCuaDo(kh, m, d);
+        const nhap = r1(lots.reduce((a, l) => a + Number(l.tong_ky_thuc || 0), 0));
+        const rec = cacDot.find(x => x.dot === d);
+        const soChe = r1(rec ? (rec.nhom || []).filter(g => (poMelonOf(g.melon) || g.melon) === m).reduce((a, g) => a + Number(g.ky || 0), 0) : 0);
+        const sum = k => r1(dong.filter(x => x.m === m && x.dot === d && x.muc === k).reduce((a, x) => a + Number(x.ky || 0), 0));
+        const v = { d, nhap, soChe, tra: sum('tra'), ton: sum('ton'), dat: sum('dat'), test: sum('test'), huy: sum('huy') };
+        const xl = v.soChe + v.tra + v.ton + v.dat + v.test + v.huy;
+        v.chua = xl <= 0.05; v.hao = v.chua ? 0 : r1(v.nhap - xl); v.tl = !v.chua && v.nhap > 0 ? v.hao / v.nhap * 100 : 0;
+        const ngs = lots.map(l => String(l.ngay_nhap || '')).filter(Boolean).sort();
+        v.ngay = ngs.length ? (ngs[0] === ngs[ngs.length - 1] ? nd(ngs[0]) : nd(ngs[0]) + ' – ' + nd(ngs[ngs.length - 1])) : '';
+        v.dangLam = rec ? rec.dangLam : false;
+        return v;
+      }).filter(v => v.nhap > 0.05 || v.soChe > 0.05 || v.tra + v.ton + v.dat + v.test + v.huy > 0.05);
+      if (!rows.length) return;
+      const T = k => r1(rows.reduce((a, v) => a + v[k], 0));
+      const tNhap = T('nhap'), tHao = r1(rows.filter(v => !v.chua).reduce((a, v) => a + v.hao, 0)), tNhapLam = r1(rows.filter(v => !v.chua).reduce((a, v) => a + v.nhap, 0));
+      const mau = v => v.chua ? 'color:var(--muted);' : (v.hao < -0.05 || v.tl > state.poHao) ? 'color:var(--red);font-weight:800;' : 'color:var(--green-dark);font-weight:800;';
+      html += `<div style="font-weight:800;margin:8px 0 4px;${melonHeaderStyle(m)}padding:4px 8px;border-radius:6px;">${escHtml(m)}</div>
+      <div style="overflow-x:auto;"><table class="sc-table" style="min-width:760px;font-size:0.82rem;"><thead><tr><th>Mã DO</th><th>Ngày nhập</th><th class="num">Nhập</th><th class="num">Sơ chế</th><th class="num">Trả NCC</th><th class="num">Tồn</th><th class="num">Dạt</th><th class="num">Test</th><th class="num">Hủy</th><th class="num">Hao hụt</th><th class="num">%</th></tr></thead><tbody>
+      ${rows.map(v => `<tr><td><b>${escHtml(dotMa(v.d))}</b>${v.dangLam ? ' <small style="color:#b45309;">đang làm</small>' : ''}</td><td><small>${v.ngay || '<span style="color:var(--muted);">chưa gán lô</span>'}</small></td><td class="num"><b>${fmtNum(v.nhap)}</b></td><td class="num">${fmtNum(v.soChe)}</td><td class="num">${fmtNum(v.tra)}</td><td class="num">${fmtNum(v.ton)}</td><td class="num">${fmtNum(v.dat)}</td><td class="num">${fmtNum(v.test)}</td><td class="num">${fmtNum(v.huy)}</td><td class="num" style="${mau(v)}">${v.chua ? 'chưa làm' : fmtNum(v.hao)}</td><td class="num" style="${mau(v)}">${v.chua ? '' : fmtNum(v.tl, 2) + '%'}</td></tr>`).join('')}
+      <tr style="font-weight:800;background:#f9fafb;"><td colspan="2">TỔNG CỘNG</td><td class="num">${fmtNum(tNhap)}</td><td class="num">${fmtNum(T('soChe'))}</td><td class="num">${fmtNum(T('tra'))}</td><td class="num">${fmtNum(T('ton'))}</td><td class="num">${fmtNum(T('dat'))}</td><td class="num">${fmtNum(T('test'))}</td><td class="num">${fmtNum(T('huy'))}</td><td class="num">${fmtNum(tHao)}</td><td class="num">${tNhapLam > 0 ? fmtNum(tHao / tNhapLam * 100, 2) + '%' : ''}</td></tr>
+      </tbody></table></div>`;
+    });
+    const khongMa = dong.filter(x => !x.dot && ['tra', 'ton', 'dat', 'test', 'huy'].includes(x.muc)).length;
+    box.innerHTML = (html || '<div class="pallet-row">Chưa có số liệu theo mã DO.</div>')
+      + `<div style="font-size:0.75rem;color:var(--muted);margin-top:6px;">Nhập = các lô đã gán mã DO (cột Mã PO khi cân nhập). Sơ chế = thành phẩm đã cân cho các HUB của đợt. Trả/Tồn/Dạt/Test/Hủy = các dòng Hao Hụt đã gắn mã DO.${khongMa ? ` <b style="color:#b45309;">Còn ${khongMa} dòng hao hụt chưa gắn mã DO — gắn ở Lịch sử chi tiết.</b>` : ''}</div>`;
+  }
   function renderHaoHut() {
     const box = document.getElementById('hhTable');
     if (!box) return;
     const k = hhKey(), kd = poNgayCur();
     // Đổi khách / ngày / dòng bị xoá ở máy khác → thôi sửa, tránh lưu nhầm vào dòng cũ
     if (hhEdit && (hhEdit.k !== k || !(((state.doiSoat[hhEdit.k] || {})[hhEdit.m]) || []).some(x => x.id === hhEdit.id))) { hhEdit = null; hhHuySua(); }
-    document.getElementById('hhTuNgay').textContent = `Khách ${khTen(state.khach)} · tính từ ngày ${kd.slice(8, 10)}/${kd.slice(5, 7)}/${kd.slice(0, 4)} (đổi ở tab Cân Nhập Kho)`;
-    const groups = poGroups(true);
-    const entries = (state.doiSoat[k] || {});
+    { const hd0 = hhDotCur(); document.getElementById('hhTuNgay').textContent = hd0 !== '*' ? `Khách ${khTen(state.khach)} · mã ${dotMa(hd0)} (giao ${dotNhan(hd0)}): nhập = các lô đã gán mã này · dòng ghi mới tự gắn mã ${dotMa(hd0)}` : `Khách ${khTen(state.khach)} · Tất cả: lô gán mã các đợt đang làm + lô chưa gán từ ngày ${kd.slice(8, 10)}/${kd.slice(5, 7)}/${kd.slice(0, 4)}`; }
+    renderHhDotBar();
+    const hd = hhDotCur();
+    const groups = poGroups(true).filter(g => hd === '*' || g.dot === hd);
+    const entries0 = (state.doiSoat[k] || {});
+    const entries = {}; Object.keys(entries0).forEach(m => { entries[m] = (entries0[m] || []).filter(x => hd === '*' || x.dot === hd); });
+    const dongDo = hd === '*' ? null : hhTatCaDong(state.khach).filter(x => x.dot === hd);
     const TT = tronTinh();
     const melons = state.loaiDua.map(d => d.ten_loai).filter(m =>
       groups.some(g => g.melonApp === m) || choList(m).length || khOwnLots(state.khach, m).length || khTronKg(TT, state.khach, m) > 0 || (entries[m] || []).length);
@@ -5949,18 +6031,23 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (sel) { const cur = sel.value; sel.innerHTML = state.loaiDua.map(d => `<option value="${escHtml(d.ten_loai)}" ${d.ten_loai === cur ? 'selected' : ''}>${escHtml(String(d.ten_loai).replace(/^dưa (lưới )?/i, '').replace(/^./, c => c.toUpperCase()))}</option>`).join(''); }
     ['hhHang', 'hhHaLoai'].forEach(id => { const e = document.getElementById(id); if (e) { const cur = e.value; e.innerHTML = state.hangDuaList.map(h => `<option value="${h}" ${h === cur ? 'selected' : ''}>L${h}</option>`).join(''); } });
     hhToggleFields();
-    if (!melons.length) { const hs0 = document.getElementById('hhSumLine'); if (hs0) hs0.innerHTML = '<span class="nc-chip" style="background:#f3f4f6;color:#374151;">Chưa có số liệu</span>'; box.innerHTML = '<div class="pallet-row">Chưa có nguyên liệu nhập hoặc PO.</div>'; document.getElementById('hhEntries').innerHTML = ''; ['hhTiles', 'hhWarn'].forEach(id => { const e = document.getElementById(id); if (e) e.innerHTML = ''; }); const lt0 = document.getElementById('hhLsTit'); if (lt0) lt0.textContent = 'Lịch sử chi tiết (0)'; return; }
+    if (!melons.length) { const hs0 = document.getElementById('hhSumLine'); if (hs0) hs0.innerHTML = '<span class="nc-chip" style="background:#f3f4f6;color:#374151;">Chưa có số liệu</span>'; box.innerHTML = '<div class="pallet-row">Chưa có nguyên liệu nhập hoặc PO.</div>'; document.getElementById('hhEntries').innerHTML = ''; ['hhTiles', 'hhWarn'].forEach(id => { const e = document.getElementById(id); if (e) e.innerHTML = ''; }); const lt0 = document.getElementById('hhLsTit'); if (lt0) lt0.textContent = 'Lịch sử chi tiết (0)'; renderTongHopDo(); return; }
     const col = melons.map(m => {
-      // Nhập = lô riêng của khách + phần nguyên liệu được chia từ lô trộn
-      const nhap = khOwnLots(state.khach, m).reduce((a, l) => a + Number(l.tong_ky_thuc || 0), 0) + khTronKg(TT, state.khach, m);
+      // Nhập: chọn 1 mã DO → chỉ lô gán mã đó (mọi ngày); Tất cả → lô gán mã các đợt đang làm + lô chưa gán (từ ngày) + lô trộn
+      const odang = new Set(dotList());
+      const nhap = hd !== '*' ? lotsCuaDo(state.khach, m, hd).reduce((a, l) => a + Number(l.tong_ky_thuc || 0), 0)
+        : (() => { const t = tronLotSet(); const ids = new Set(); let s = 0;
+            khOwnLots(state.khach, m).forEach(l => { if (!lotDot(l)) { ids.add(l.id); s += Number(l.tong_ky_thuc || 0); } });
+            state.loNhap.forEach(l => { if (!ids.has(l.id) && l.loai_dua === m && lotKh(l) === state.khach && !t.has(l.id) && lotDot(l) && odang.has(lotDot(l))) s += Number(l.tong_ky_thuc || 0); });
+            return s + khTronKg(TT, state.khach, m); })();
       // Sơ chế = thành phẩm đã cân của mọi HUB cùng loại (kể cả phần đã chuyển về kho thành phẩm)
       let soChe = 0;
       groups.filter(g => g.melonApp === m).forEach(g => {
         soChe += poDone(g.codes).ky + poDraftSum(g.maPo).ky;
         state.poMoves.forEach(mv => { if (mv.den === 'KHO' && g.codes.some(c => String(mv.tu || '').includes(c))) soChe += Number(mv.ky || 0); });
       });
-      soChe += poDraftSum(choKey(m)).ky;
-      const sum = key => (entries[m] || []).filter(x => x.muc === key).reduce((a, x) => a + Number(x.ky || 0), 0);
+      if (hd === '*') soChe += poDraftSum(choKey(m)).ky;
+      const sum = key => (dongDo ? dongDo.filter(x => x.m === m) : (entries[m] || [])).filter(x => x.muc === key).reduce((a, x) => a + Number(x.ky || 0), 0);
       const v = { nhap, soChe, tra: sum('tra'), ton: sum('ton'), dat: sum('dat'), test: sum('test'), huy: sum('huy') };
       const daXuLy = v.soChe + v.tra + v.ton + v.dat + v.test + v.huy;
       v.hao = daXuLy > 0 ? v.nhap - daXuLy : 0;
@@ -6015,7 +6102,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     let lastMuc = '';
     list.forEach(x => { x._hdr = x.muc !== lastMuc ? nhomHdr(x.muc) : ''; lastMuc = x.muc; });
     let eh = list.length ? `<div class="hh-gop-bar"><button type="button" class="pill-btn" onclick="hhGopTat(true)">▸ Gộp tất cả</button><button type="button" class="pill-btn" onclick="hhGopTat(false)">▾ Mở tất cả</button></div><div style="overflow-x:auto;"><table class="sc-table"><thead><tr><th>Giờ</th><th>Loại dưa</th><th>Mục</th><th>Chi tiết</th><th class="num">Các lần cân</th><th class="num">Ký</th><th></th></tr></thead><tbody>${list.map(x =>
-      x._hdr + `<tr class="hh-row hh-g-${x.muc}${hhEdit && hhEdit.id === x.id ? ' hh-dang-sua' : ''}" ${hhGop[x.muc] ? 'style="display:none;"' : ''} title="Bấm để sửa dòng này" onclick="hhSua(${JSON.stringify(x.m).replace(/"/g, '&quot;')}, '${x.id}')"><td>${escHtml(x.gio || '')}</td><td>${escHtml(x.m)}</td><td><b>${escHtml(HH_MUC[x.muc] || x.muc)}</b> <span class="hh-plus">✎ sửa</span>${(x.anh || []).length ? `<button type="button" class="hh-anh-xem" onclick="event.stopPropagation();moXemAnh(${JSON.stringify(x.m).replace(/"/g, '&quot;')}, '${x.id}')">🖼 ${x.anh.length}</button>` : ''}</td><td><small>${chiTiet(x)}</small></td><td class="num"><small>${Array.isArray(x.can) && x.can.length > 1 ? x.can.map(v => fmtNum(v)).join(' + ') : (Number(x.ro || 0) ? fmtNum(x.tong) + ' − ' + Number(x.ro) + ' rổ' : '')}</small></td><td class="num"><strong>${fmtNum(x.ky)}</strong></td><td class="num"><button class="btn btn-red" onclick="event.stopPropagation();hhDel(${JSON.stringify(x.m).replace(/"/g, '&quot;')}, '${x.id}')">✕</button></td></tr>`).join('')}</tbody></table></div>` : '';
+      x._hdr + `<tr class="hh-row hh-g-${x.muc}${hhEdit && hhEdit.id === x.id ? ' hh-dang-sua' : ''}" ${hhGop[x.muc] ? 'style="display:none;"' : ''} title="Bấm để sửa dòng này" onclick="hhSua(${JSON.stringify(x.m).replace(/"/g, '&quot;')}, '${x.id}')"><td>${escHtml(x.gio || '')}</td><td>${escHtml(x.m)}</td><td><b>${escHtml(HH_MUC[x.muc] || x.muc)}</b> <span class="hh-plus">✎ sửa</span>${(x.anh || []).length ? `<button type="button" class="hh-anh-xem" onclick="event.stopPropagation();moXemAnh(${JSON.stringify(x.m).replace(/"/g, '&quot;')}, '${x.id}')">🖼 ${x.anh.length}</button>` : ''}</td><td><small>${chiTiet(x)}</small> <select class="hh-dot-sel" title="Mã DO" onclick="event.stopPropagation()" onchange="hhGanDot(${JSON.stringify(x.m).replace(/"/g, '&quot;')}, '${x.id}', this.value)" style="height:26px;font-size:0.75rem;width:auto;padding:0 4px;"><option value="">Chưa gán mã</option>${dotList().filter(Boolean).map(d => `<option value="${d}"${x.dot === d ? ' selected' : ''}>${escHtml(dotMa(d))}</option>`).join('')}${x.dot && !dotList().includes(x.dot) ? `<option value="${x.dot}" selected>${escHtml(dotMa(x.dot))}</option>` : ''}</select></td><td class="num"><small>${Array.isArray(x.can) && x.can.length > 1 ? x.can.map(v => fmtNum(v)).join(' + ') : (Number(x.ro || 0) ? fmtNum(x.tong) + ' − ' + Number(x.ro) + ' rổ' : '')}</small></td><td class="num"><strong>${fmtNum(x.ky)}</strong></td><td class="num"><button class="btn btn-red" onclick="event.stopPropagation();hhDel(${JSON.stringify(x.m).replace(/"/g, '&quot;')}, '${x.id}')">✕</button></td></tr>`).join('')}</tbody></table></div>` : '';
     // Tổng dạt đã bốc xe theo tài xế + hạng sau hạ loại
     const dat = {};
     list.filter(x => x.muc === 'dat').forEach(x => { const kk = `${x.tai_xe}||${x.m}||${x.ha_loai}`; dat[kk] = (dat[kk] || 0) + Number(x.ky || 0); });
@@ -6023,6 +6110,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (dk.length) eh += `<div style="margin-top:10px;font-weight:800;color:var(--green-dark);">Dạt đã bốc xe ra chợ</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">${dk.map(kk => { const [tx, mm, hl] = kk.split('||'); return `<span class="tag" style="background:#fef3c7;color:#92400e;">Xe ${escHtml(tx)} · ${escHtml(mm)} L${escHtml(hl)} · ${fmtNum(dat[kk])} kg</span>`; }).join('')}</div>`;
     document.getElementById('hhEntries').innerHTML = eh || '<div class="pallet-row">Chưa ghi dòng nào.</div>';
     const lt = document.getElementById('hhLsTit'); if (lt) lt.textContent = `Lịch sử chi tiết (${list.length})`;
+    renderTongHopDo();
   }
 
   function toggleNcLots(m) { state.ncShowLots = state.ncShowLots === m ? '' : m; renderNhuCauPO(); }
