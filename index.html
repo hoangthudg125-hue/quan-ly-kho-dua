@@ -435,6 +435,12 @@ body.gk-sheet-on { overflow:hidden; }
 .nc-det[open] .nc-chev { transform:rotate(180deg); }
 .nc-sum-line { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
 .nc-chip { font-size:0.8rem; border-radius:20px; padding:4px 10px; font-weight:600; }
+.nh-dot { margin-top:10px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:8px 10px; border:2px solid #86efac; background:#f0fdf4; border-radius:10px; }
+.nh-dot.chung { border-color:#e5e7eb; background:#f9fafb; }
+.nh-dot label { margin:0; font-weight:800; color:var(--green-dark); }
+.nh-dot select { width:auto; min-width:14rem; height:38px; font-weight:800; }
+.nh-dot small { color:var(--muted); }
+.lo-dot select { height:30px; font-size:0.8rem; width:auto; }
 .nc-tools { display:flex; align-items:center; gap:6px; margin:10px 0 4px; }
 .tron-wrap { }
 #tronCard:empty { display:none; }
@@ -912,7 +918,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-67</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-68</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1074,6 +1080,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       </div>
 
 
+      <div id="nhapDotWrap" class="nh-dot chung"><label for="nhapDot">Nhập cho PO</label><select id="nhapDot" onchange="setNhapDot(this.value)"></select><small id="nhapDotNote"></small></div>
+
       <div style="overflow-x:auto;margin-top:10px;">
         <div class="nh-mhead"><span></span><span>CÂN TỔNG</span><span>XÁC PALLET</span><span>THÙNG</span><span>KÝ THỰC</span><span></span></div>
         <table class="sc-table nhap-tbl" style="min-width:700px;">
@@ -1094,7 +1102,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         <summary class="nc-sum"><div class="nc-sum-t"><span>Hàng Cần Nhập Cho PO</span><span class="nc-chev">▾</span></div><div id="ncSumLine" class="nc-sum-line"></div></summary>
         <div class="nc-tools"><span style="font-size:0.8rem;color:var(--muted);">Làm theo</span><span id="ncTargetBtns" class="pill-group"></span></div>
         <div id="ncTable"></div>
-        <div style="font-size:0.78rem;color:var(--muted);margin-top:8px;">Phiếu nhập còn = hàng trên phiếu nhập chưa cân lại, gồm phiếu của khách này + phiếu Lưu kho (tab Phiếu Nhập Anfarm). Đã nhập = ký kho cân lại trên pallet từ ngày dán PO. Cần nhập thêm = (PO − Đã nhập × (1 − %)) ÷ (1 − %).</div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:8px;">Phiếu nhập còn = hàng trên phiếu nhập chưa cân lại, gồm phiếu của khách này + phiếu Lưu kho (tab Phiếu Nhập Anfarm). Đã nhập = ký kho cân lại trên pallet từ ngày dán PO. Lô gắn mã PO (VD DO1712) chỉ tính cho đợt giao đó; lô "Chung" dành cho đợt giao sớm trước. Cần nhập thêm = (PO − Đã nhập × (1 − %)) ÷ (1 − %).</div>
       </details>
     </div>
     </div>
@@ -3225,6 +3233,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     });
 
     const dShort = ngay.slice(8,10) + '/' + ngay.slice(5,7);
+    const nhapDotGan = nhapDotCur();
     let totalSavedLots = 0, grandNet = 0;
 
     for (const grp of Object.values(grouped)) {
@@ -3251,7 +3260,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         loai_dua: grp.loai_dua, hang_dua: grp.hang_dua, ky_vo_thung: kyVoRep,
         tong_so_pallet: detailRows.length, tong_so_thung: sumThung,
         tong_can_tong: sumGross, tong_can_pallet: sumPal, tong_bi_thung: sumBi, tong_ky_thuc: sumNet,
-        ton_so_thung: sumThung, ton_ky_thuc: sumNet, ghi_chu: (ghiChu + (grp.nguon ? ` [GK:${grp.nguon}]` : '') + ` [KH:${state.khach}]`).trim()
+        ton_so_thung: sumThung, ton_ky_thuc: sumNet, ghi_chu: (ghiChu + (grp.nguon ? ` [GK:${grp.nguon}]` : '') + ` [KH:${state.khach}]` + (nhapDotGan ? ` [DOT:${nhapDotGan}]` : '')).trim()
       }).select().single();
 
       if (loErr) return showMsg('Lỗi lưu phiếu nhập: ' + loErr.message, true);
@@ -3267,7 +3276,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     document.getElementById('nhapTenVuon').value = '';
     document.getElementById('nhapGhiChu').value = '';
     await loadAllData();
-    showMsg(`Đã lưu nhập kho cho khách ${khTen(state.khach)} — ${totalSavedLots} lô (Tổng ${fmtNum(grandNet)} kg)!`);
+    showMsg(`Đã lưu nhập kho cho khách ${khTen(state.khach)}${nhapDotGan ? ' · mã ' + dotMa(nhapDotGan) : ''} — ${totalSavedLots} lô (Tổng ${fmtNum(grandNet)} kg)!`);
     switchTab('tab-nhap');
   }
 
@@ -5373,6 +5382,34 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     return '';
   }
   function dotNhan(d) { return d ? `${d.slice(8, 10)}/${d.slice(5, 7)}` : 'không rõ ngày'; }
+  // ===== MÃ PO CHO LÔ NHẬP (v14.12-68): DO + ngày giao (DO1712). Lô gắn mã chỉ tính cho đúng đợt đó =====
+  function dotMa(d) { return d ? 'DO' + d.slice(8, 10) + d.slice(5, 7) : ''; }
+  function lotDot(l) { const m = String(l.ghi_chu || '').match(/\[DOT:([^\]]+)\]/); return m ? m[1] : ''; }
+  function nhapDotMap() { try { return JSON.parse(localStorage.getItem('kho_nhapdot') || '{}') || {}; } catch (_) { return {}; } }
+  function nhapDotCur() { const v = nhapDotMap()[state.khach] || ''; return v && dotList().includes(v) ? v : ''; }
+  function setNhapDot(v) {
+    const m = nhapDotMap(); m[state.khach] = v || ''; try { localStorage.setItem('kho_nhapdot', JSON.stringify(m)); } catch (_) {}
+    renderNhapDot();
+  }
+  function renderNhapDot() {
+    const sel = document.getElementById('nhapDot'), wrap = document.getElementById('nhapDotWrap'), note = document.getElementById('nhapDotNote');
+    if (!sel || !wrap) return;
+    const ds = dotList().filter(Boolean), cur = nhapDotCur();
+    sel.innerHTML = `<option value="">Chung · tự chia đợt giao sớm trước</option>` + ds.map(d => `<option value="${d}"${d === cur ? ' selected' : ''}>${dotMa(d)} · giao ${dotNhan(d)}</option>`).join('');
+    sel.value = cur;
+    wrap.className = 'nh-dot' + (cur ? '' : ' chung');
+    if (note) note.textContent = cur ? `Hàng cân lần này chỉ tính cho đợt ${dotNhan(cur)}` : (ds.length ? 'Chọn mã để hàng không bị tính lẫn sang đợt khác' : 'Chưa có PO');
+  }
+  async function ganDotLo(id, d) {
+    const l = state.loNhap.find(x => x.id === id); if (!l) return;
+    const gc = String(l.ghi_chu || '').replace(/\s*\[DOT:[^\]]+\]/g, '');
+    const moi = (gc + (d ? ` [DOT:${d}]` : '')).trim();
+    const { error } = await db.from('kho_lo_nhap').update({ ghi_chu: moi }).eq('id', id);
+    if (error) { showMsg('Lỗi gắn mã PO: ' + error.message, true); return renderNhuCauPO(); }
+    l.ghi_chu = moi;
+    renderNhuCauPO();
+    showMsg(d ? `Đã gắn lô ${l.ma_lo_hien_thi || ''} vào ${dotMa(d)}` : `Lô ${l.ma_lo_hien_thi || ''} chuyển về hàng chung`);
+  }
   function dotList() { return [...new Set(state.poHub.filter(p => khOf(p) === state.khach).map(dotOf))].sort(); }
   function dotSel() {
     let m = {}; try { m = JSON.parse(localStorage.getItem('kho_podot') || '{}') || {}; } catch (_) {}
@@ -6019,7 +6056,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const groups = poGroups(true);
     const TT = tronTinh();
     const melons = state.loaiDua.map(d => d.ten_loai).filter(m => groups.some(g => g.melonApp === m) || gkOpenLines().some(l => l.loai_dua === m && gkChoKhach(l)) || khTronKg(TT, state.khach, m) > 0);
-    if (!melons.length) { box.innerHTML = '<div class="pallet-row">Chưa có PO và chưa có tồn kho.</div>'; renderTronCard(TT); const sl0 = document.getElementById('ncSumLine'); if (sl0) sl0.innerHTML = '<span class="nc-chip" style="background:#f3f4f6;color:#374151;">Chưa có PO</span>'; nhapPoBanner([]); return; }
+    if (!melons.length) { box.innerHTML = '<div class="pallet-row">Chưa có PO và chưa có tồn kho.</div>'; renderNhapDot(); renderTronCard(TT); const sl0 = document.getElementById('ncSumLine'); if (sl0) sl0.innerHTML = '<span class="nc-chip" style="background:#f3f4f6;color:#374151;">Chưa có PO</span>'; nhapPoBanner([]); return; }
     const p = state.poHao / 100;
     const col = melons.map(m => {
       const gs = groups.filter(g => g.melonApp === m);
@@ -6039,12 +6076,18 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       // Tách theo đợt giao (v14.12-67): hàng khả dụng dành cho đợt giao sớm trước, đợt sau mới cần nhập thêm
       const tgOf = x => { const q = poMinMax(x); return state.poTarget === 'MIN' ? q.mn : state.poTarget === 'MAX' ? q.mx : r1(x); };
       const dotPo = {}; gs.forEach(g => { dotPo[g.dot] = r1((dotPo[g.dot] || 0) + Number(g.slpo || 0)); });
-      let cum = 0, truoc = 0; const dot = {};
+      // v14.12-68: lô gắn mã PO (DOxxxx) chỉ tính cho đúng đợt đó; lô chung + lô trộn chia cho đợt giao sớm trước
+      const rieng = {}; let chungKg = tron;
+      lots.forEach(l => { const d = lotDot(l); if (d && dotPo[d] !== undefined) rieng[d] = (rieng[d] || 0) + Number(l.tong_ky_thuc || 0); else chungKg += Number(l.tong_ky_thuc || 0); });
+      let chungCon = chungKg * (1 - p); const dot = {};
       Object.keys(dotPo).sort((a, b) => (a || '9999').localeCompare(b || '9999')).forEach(d => {
-        cum += tgOf(dotPo[d]); const nC = Math.max(0, need(cum));
-        dot[d] = { po: dotPo[d], tg: r1(tgOf(dotPo[d])), can: r1(nC - truoc) }; truoc = nC;
+        const t = tgOf(dotPo[d]); let thieu = t - (rieng[d] || 0) * (1 - p);
+        if (thieu > 0) { const lay = Math.min(chungCon, thieu); chungCon -= lay; thieu -= lay; }
+        dot[d] = { po: dotPo[d], tg: r1(t), rieng: r1(rieng[d] || 0), can: r1(p < 1 ? thieu / (1 - p) : 0) };
       });
-      return { m, lots, ton, daLay, tron, kd, po, mn: mm.mn, mx: mm.mx, nMin: need(mm.mn), nPO: need(po), nMax: need(mm.mx), nTg: need(tg), dot };
+      const canDot = Object.values(dot).reduce((a, x) => a + Math.max(0, x.can), 0);
+      const nTg0 = need(tg);
+      return { m, lots, ton, daLay, tron, kd, po, mn: mm.mn, mx: mm.mx, nMin: need(mm.mn), nPO: need(po), nMax: need(mm.mx), nTg: canDot > 0.05 ? r1(canDot) : nTg0, dot };
     });
     const hdr = k => state.loaiDua.some(d => d.ten_loai === k) ? melonHeaderStyle(k) : '';
     const sec = t => `<tr><td colspan="${melons.length + 1}" style="background:var(--green-soft);font-weight:800;color:var(--green-dark);font-size:0.8rem;">${t}</td></tr>`;
@@ -6076,9 +6119,10 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     html += row('Theo Min', c => c.nMin, { sign: true, bold: tgKey === 'MIN', hl: tgKey === 'MIN' });
     html += row('Theo Max', c => c.nMax, { sign: true, bold: tgKey === 'MAX', hl: tgKey === 'MAX' });
     if (nhieuDot) {
-      html += sec(`CẦN NHẬP THEO TỪNG ĐỢT <small style="font-weight:600;">(theo ${tgKey === 'MIN' ? 'Min' : tgKey === 'MAX' ? 'Max' : 'PO'} · hàng đã nhập dành cho đợt giao sớm trước)</small>`);
-      dots.forEach(d => { html += `<tr><td style="padding-left:16px;">📅 Đợt <b>${dotNhan(d)}</b></td>${col.map(c => { const x = c.dot[d]; if (!x) return '<td class="num">—</td>';
-        return `<td class="num" style="${x.can > 0.05 ? 'color:var(--red);font-weight:800;' : 'color:var(--green-dark);font-weight:800;'}">${x.can > 0.05 ? fmtNum(x.can) : 'đủ ✓'}<br><small style="color:var(--muted);font-weight:600;">làm ${fmtNum(x.tg)}</small></td>`; }).join('')}</tr>`; });
+      html += sec(`CẦN NHẬP THEO TỪNG MÃ PO <small style="font-weight:600;">(theo ${tgKey === 'MIN' ? 'Min' : tgKey === 'MAX' ? 'Max' : 'PO'} · lô gắn mã tính riêng, hàng chung dành cho đợt sớm trước)</small>`);
+      dots.forEach(d => { html += `<tr><td style="padding-left:16px;">📅 <b>${d ? dotMa(d) : '—'}</b> · giao ${dotNhan(d)}</td>${col.map(c => { const x = c.dot[d]; if (!x) return '<td class="num">—</td>';
+        const kq = x.can > 0.05 ? fmtNum(x.can) : x.can < -0.05 ? 'dư ' + fmtNum(-x.can) : 'đủ ✓';
+        return `<td class="num" style="${x.can > 0.05 ? 'color:var(--red);font-weight:800;' : x.can < -0.05 ? 'color:#92400e;font-weight:800;' : 'color:var(--green-dark);font-weight:800;'}">${kq}<br><small style="color:var(--muted);font-weight:600;">làm ${fmtNum(x.tg)}${x.rieng > 0.05 ? ' · đã gắn ' + fmtNum(x.rieng) : ''}</small></td>`; }).join('')}</tr>`; });
     }
     html += `</tbody></table></div>`;
     // Danh sách lô được cộng vào "Đã nhập"
@@ -6086,9 +6130,9 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (showC) {
       html += `<div style="margin-top:10px;border:1px solid #e5e7eb;border-radius:10px;padding:10px;">
         <div style="display:flex;align-items:center;gap:8px;"><strong style="flex:1;">Các lô ${escHtml(showC.m)} đã nhập từ ${escHtml(tuNgayV.slice(8, 10) + '/' + tuNgayV.slice(5, 7))}</strong><button type="button" class="btn btn-outline" style="padding:4px 10px;font-size:0.8rem;" onclick="toggleNcLots('')">Đóng</button></div>
-        ${showC.lots.length ? `<table class="sc-table" style="margin-top:6px;"><thead><tr><th>Ngày</th><th>Lô</th><th>Nguồn</th><th class="num">Thùng</th><th class="num">Ký thực</th><th></th></tr></thead><tbody>${showC.lots.map(l => {
+        ${showC.lots.length ? `<table class="sc-table" style="margin-top:6px;"><thead><tr><th>Ngày</th><th>Lô</th><th>Nguồn</th><th>Mã PO</th><th class="num">Thùng</th><th class="num">Ký thực</th><th></th></tr></thead><tbody>${showC.lots.map(l => {
           const mt = String(l.ghi_chu || '').match(/\[GK:([^\]]+)\]/);
-          return `<tr><td>${escHtml(String(l.ngay_nhap || '').slice(8, 10) + '/' + String(l.ngay_nhap || '').slice(5, 7))}</td><td><small>${escHtml(l.ma_lo_hien_thi || '')}</small></td><td><small>${mt ? escHtml(gkLineLabel(mt[1], true)) : 'Xe ngoài / nhập cũ'}</small></td><td class="num">${Number(l.tong_so_thung || 0)}</td><td class="num"><strong>${fmtNum(l.tong_ky_thuc)}</strong></td>
+          return `<tr><td>${escHtml(String(l.ngay_nhap || '').slice(8, 10) + '/' + String(l.ngay_nhap || '').slice(5, 7))}</td><td><small>${escHtml(l.ma_lo_hien_thi || '')}</small></td><td><small>${mt ? escHtml(gkLineLabel(mt[1], true)) : 'Xe ngoài / nhập cũ'}</small></td><td class="lo-dot">${(() => { const ld = lotDot(l), ds = dotList().filter(Boolean); return `<select title="Gắn lô vào mã PO" onchange="ganDotLo('${l.id}', this.value)"><option value="">Chung</option>${ds.map(d => `<option value="${d}"${d === ld ? ' selected' : ''}>${dotMa(d)}</option>`).join('')}${ld && !ds.includes(ld) ? `<option value="${ld}" selected>${dotMa(ld)} (đã xong)</option>` : ''}</select>`; })()}</td><td class="num">${Number(l.tong_so_thung || 0)}</td><td class="num"><strong>${fmtNum(l.tong_ky_thuc)}</strong></td>
             <td class="num lo-act"><button type="button" class="btn btn-outline" title="Huỷ lô, hàng quay lại phiếu" onclick="huyLoNhap('${l.id}')">↩ Trả phiếu</button><label class="lo-kh" title="Chuyển lô sang khách khác">⇄ Khách<select onchange="chuyenKhachLo('${l.id}', this.value)"><option value="">— chọn —</option>${state.khachList.filter(k => k !== state.khach).map(k => `<option value="${escHtml(k)}">${escHtml(khTen(k))}</option>`).join('')}</select></label></td></tr>`;
         }).join('')}</tbody></table>` : '<div style="font-size:0.88rem;color:var(--muted);margin-top:6px;">Chưa có lô nào.</div>'}
       </div>`;
@@ -6105,6 +6149,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       return `<span class="nc-chip" style="background:${bg};color:${fg};"><b style="text-transform:capitalize;">${ten}</b> ${t}</span>`;
     }).join('');
     nhapPoBanner(col);
+    renderNhapDot();
     // Kết luận từng loại dưa
     html += `<div style="display:flex;flex-direction:column;gap:6px;margin-top:10px;">${col.map(c => {
       let t, bg, fg;
