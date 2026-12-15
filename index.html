@@ -918,7 +918,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-72</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-73</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -5991,7 +5991,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         const sum = k => r1(dong.filter(x => x.m === m && x.dot === d && x.muc === k).reduce((a, x) => a + Number(x.ky || 0), 0));
         const v = { d, nhap, soChe, tra: sum('tra'), ton: sum('ton'), dat: sum('dat'), test: sum('test'), huy: sum('huy') };
         const xl = v.soChe + v.tra + v.ton + v.dat + v.test + v.huy;
-        v.chua = xl <= 0.05; v.hao = v.chua ? 0 : r1(v.nhap - xl); v.tl = !v.chua && v.nhap > 0 ? v.hao / v.nhap * 100 : 0;
+        v.chua = xl <= 0.05; v.hao = v.chua ? 0 : r1(v.nhap - xl); v.tl = !v.chua && v.nhap > 0 ? v.hao / v.nhap * 100 : null;
         const ngs = lots.map(l => String(l.ngay_nhap || '')).filter(Boolean).sort();
         v.ngay = ngs.length ? (ngs[0] === ngs[ngs.length - 1] ? nd(ngs[0]) : nd(ngs[0]) + ' – ' + nd(ngs[ngs.length - 1])) : '';
         v.dangLam = rec ? rec.dangLam : false;
@@ -6000,10 +6000,10 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       if (!rows.length) return;
       const T = k => r1(rows.reduce((a, v) => a + v[k], 0));
       const tNhap = T('nhap'), tHao = r1(rows.filter(v => !v.chua).reduce((a, v) => a + v.hao, 0)), tNhapLam = r1(rows.filter(v => !v.chua).reduce((a, v) => a + v.nhap, 0));
-      const mau = v => v.chua ? 'color:var(--muted);' : (v.hao < -0.05 || v.tl > state.poHao) ? 'color:var(--red);font-weight:800;' : 'color:var(--green-dark);font-weight:800;';
+      const mau = v => v.chua ? 'color:var(--muted);' : (v.hao < -0.05 || (v.tl || 0) > state.poHao) ? 'color:var(--red);font-weight:800;' : 'color:var(--green-dark);font-weight:800;';
       html += `<div style="font-weight:800;margin:8px 0 4px;${melonHeaderStyle(m)}padding:4px 8px;border-radius:6px;">${escHtml(m)}</div>
       <div style="overflow-x:auto;"><table class="sc-table" style="min-width:760px;font-size:0.82rem;"><thead><tr><th>Mã DO</th><th>Ngày nhập</th><th class="num">Nhập</th><th class="num">Sơ chế</th><th class="num">Trả NCC</th><th class="num">Tồn</th><th class="num">Dạt</th><th class="num">Test</th><th class="num">Hủy</th><th class="num">Hao hụt</th><th class="num">%</th></tr></thead><tbody>
-      ${rows.map(v => `<tr><td><b>${escHtml(dotMa(v.d))}</b>${v.dangLam ? ' <small style="color:#b45309;">đang làm</small>' : ''}</td><td><small>${v.ngay || '<span style="color:var(--muted);">chưa gán lô</span>'}</small></td><td class="num"><b>${fmtNum(v.nhap)}</b></td><td class="num">${fmtNum(v.soChe)}</td><td class="num">${fmtNum(v.tra)}</td><td class="num">${fmtNum(v.ton)}</td><td class="num">${fmtNum(v.dat)}</td><td class="num">${fmtNum(v.test)}</td><td class="num">${fmtNum(v.huy)}</td><td class="num" style="${mau(v)}">${v.chua ? 'chưa làm' : fmtNum(v.hao)}</td><td class="num" style="${mau(v)}">${v.chua ? '' : fmtNum(v.tl, 2) + '%'}</td></tr>`).join('')}
+      ${rows.map(v => `<tr><td><b>${escHtml(dotMa(v.d))}</b>${v.dangLam ? ' <small style="color:#b45309;">đang làm</small>' : ''}</td><td><small>${v.ngay || '<span style="color:var(--muted);">chưa gán lô</span>'}</small></td><td class="num"><b>${fmtNum(v.nhap)}</b></td><td class="num">${fmtNum(v.soChe)}</td><td class="num">${fmtNum(v.tra)}</td><td class="num">${fmtNum(v.ton)}</td><td class="num">${fmtNum(v.dat)}</td><td class="num">${fmtNum(v.test)}</td><td class="num">${fmtNum(v.huy)}</td><td class="num" style="${mau(v)}">${v.chua ? 'chưa làm' : fmtNum(v.hao)}</td><td class="num" style="${mau(v)}">${v.chua ? '' : v.tl == null ? '<small>chưa gán lô</small>' : fmtNum(v.tl, 2) + '%'}</td></tr>`).join('')}
       <tr style="font-weight:800;background:#f9fafb;"><td colspan="2">TỔNG CỘNG</td><td class="num">${fmtNum(tNhap)}</td><td class="num">${fmtNum(T('soChe'))}</td><td class="num">${fmtNum(T('tra'))}</td><td class="num">${fmtNum(T('ton'))}</td><td class="num">${fmtNum(T('dat'))}</td><td class="num">${fmtNum(T('test'))}</td><td class="num">${fmtNum(T('huy'))}</td><td class="num">${fmtNum(tHao)}</td><td class="num">${tNhapLam > 0 ? fmtNum(tHao / tNhapLam * 100, 2) + '%' : ''}</td></tr>
       </tbody></table></div>`;
     });
@@ -6047,6 +6047,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         state.poMoves.forEach(mv => { if (mv.den === 'KHO' && g.codes.some(c => String(mv.tu || '').includes(c))) soChe += Number(mv.ky || 0); });
       });
       if (hd === '*') soChe += poDraftSum(choKey(m)).ky;
+      else { const rec = poCacDot().find(x => x.khach === state.khach && x.dot === hd); if (rec) soChe = (rec.nhom || []).filter(g => (poMelonOf(g.melon) || g.melon) === m).reduce((a, g) => a + Number(g.ky || 0), 0)
+        + state.poMoves.filter(mv => mv.den === 'KHO' && (rec.nhom || []).some(g => (poMelonOf(g.melon) || g.melon) === m && (g.codes || []).some(c => String(mv.tu || '').includes(c)))).reduce((a, mv) => a + Number(mv.ky || 0), 0); }
       const sum = key => (dongDo ? dongDo.filter(x => x.m === m) : (entries[m] || [])).filter(x => x.muc === key).reduce((a, x) => a + Number(x.ky || 0), 0);
       const v = { nhap, soChe, tra: sum('tra'), ton: sum('ton'), dat: sum('dat'), test: sum('test'), huy: sum('huy') };
       const daXuLy = v.soChe + v.tra + v.ton + v.dat + v.test + v.huy;
