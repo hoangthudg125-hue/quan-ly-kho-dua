@@ -956,7 +956,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-80</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-81</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -6372,7 +6372,9 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   // Trộn nhiều lô (cũ + mới, của nhiều khách) cùng 1 loại dưa, rồi chia nguyên liệu cho các khách.
   // Lưu ở kho_cai_dat 'LO_TRON' (JSON). Không sửa bảng lô nhập: lô đã vào lô trộn chỉ thôi tính riêng cho khách gốc.
   const TRON_CACH = { UU_TIEN: 'Ưu tiên theo thứ tự', MIN_TRUOC: 'Đủ Min trước, rồi ưu tiên', TY_LE: 'Theo tỷ lệ PO', TAY: 'Tự nhập tay' };
-  function tronDs() { return Array.isArray(state.loTron) ? state.loTron : []; }
+  // v14.12-81: BỎ tính năng Lô trộn (không dùng nữa) — luôn coi như không có lô trộn, ẩn khung. Dữ liệu LO_TRON cũ (nếu có) giữ nguyên, không tính.
+  var TRON_BAT = false;
+  function tronDs() { return TRON_BAT && Array.isArray(state.loTron) ? state.loTron : []; }
   function tronLotSet(boQua) { const s = new Set(); tronDs().forEach(t => { if (t.id !== boQua) (t.lo_ids || []).forEach(id => s.add(id)); }); return s; }
   function tronLots(t) { return state.loNhap.filter(l => (t.lo_ids || []).includes(l.id)); }
   function tronPoolGoc(t) { return r1(tronLots(t).reduce((a, l) => a + Number(l.tong_ky_thuc || 0), 0)); }
@@ -6527,7 +6529,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     await tronGhi(tronSuaMot(id, x => { delete x.tra_du; }), `Đã huỷ trả dư ${tronTen(t)}`);
     renderGuiKhoList();
   }
-  function renderTronCard(TT) { const el = document.getElementById('tronCard'); if (el) el.innerHTML = tronPanelHtml(TT || tronTinh()); }
+  function renderTronCard(TT) { const el = document.getElementById('tronCard'); if (el) el.innerHTML = TRON_BAT ? tronPanelHtml(TT || tronTinh()) : ''; }
   // Mở to: khung lô trộn phủ cả màn hình (bấm lần nữa để thu nhỏ)
   function tronMoTo() {
     const el = document.getElementById('tronCard'); if (!el) return;
@@ -6607,6 +6609,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   // ----- Cửa sổ tạo / sửa lô trộn -----
   let tronSua = '';
   function moTron(id) {
+    if (!TRON_BAT) return;
     tronSua = id || '';
     const t = tronDs().find(x => x.id === tronSua);
     const sel = document.getElementById('tronLoai');
