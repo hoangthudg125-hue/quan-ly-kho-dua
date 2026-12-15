@@ -617,6 +617,11 @@ body.role-ql .hdr-ls { display:inline-block; }
 .ck-row { display:grid; grid-template-columns:28px repeat(2,minmax(0,1fr)) minmax(0,.7fr) minmax(0,1fr) 28px; gap:6px; align-items:center; margin-top:6px; }
 .ck-row input { width:100%; min-width:0; box-sizing:border-box; }
 .ck-net { text-align:right; font-weight:900; color:var(--green-dark); }
+.ck-cho .ck-mhead, .ck-cho .ck-row { grid-template-columns:50px repeat(2,minmax(0,1fr)) minmax(0,.8fr) minmax(0,.85fr) 26px; gap:4px; }
+.ck-cho .ck-row input { padding-left:6px; padding-right:4px; }
+.ck-row select.ck-hang { width:100%; min-width:0; padding:6px 2px; font-weight:800; }
+.cc-sum { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.cc-sum span { background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:3px 8px; font-size:0.8rem; }
 .ck-x { border:1px solid #e3b4b4; background:#fff; color:#c0392b; border-radius:8px; height:32px; cursor:pointer; }
 .ck-kq { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-top:12px; }
 .ck-kq > div { background:#f9fafb; border-radius:10px; padding:8px; text-align:center; }
@@ -907,7 +912,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-65</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-66</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -947,7 +952,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       <div class="gk-h"><span>⚖ Cân kiểm <small>(chỉ để báo cáo — không cộng vào hàng nhập làm PO)</small></span><button type="button" class="gk-close" onclick="setGkSub('kho')" aria-label="Đóng">✕</button></div>
       <div id="ckHead" class="nh-src on" style="margin:8px 0;"></div>
       <div class="ck-vo"><label for="ckVo">Vỏ thùng (kg)</label><input type="number" step="0.01" inputmode="decimal" id="ckVo" value="0.9" oninput="ckTinh()" /></div>
-      <div class="nh-mhead ck-mhead"><span>#</span><span>CÂN TỔNG</span><span>XÁC PALLET</span><span>THÙNG</span><span>KÝ THỰC</span><span></span></div>
+      <div class="nh-mhead ck-mhead" id="ckMhead"><span>#</span><span>CÂN TỔNG</span><span>XÁC PALLET</span><span>THÙNG</span><span>KÝ THỰC</span><span></span></div>
       <div id="ckRows"></div>
       <button type="button" class="btn btn-outline" style="margin-top:8px;" onclick="ckThemPallet()">＋ Thêm pallet</button>
       <div id="ckKq" class="ck-kq"></div>
@@ -3873,8 +3878,11 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     setGkSub('kiem');
   }
   function ckRender() {
+    const cho = ckMode === 'cho';
+    const card = document.querySelector('#tab-guikho .gk-sheet[data-sub="kiem"]'); if (card) card.classList.toggle('ck-cho', cho);
+    const mh = document.getElementById('ckMhead'); if (mh) mh.firstElementChild.textContent = cho ? 'LOẠI' : '#';
     document.getElementById('ckRows').innerHTML = ckPallets.map((p, i) => `<div class="ck-row">
-      <b>#${i + 1}</b>
+      ${cho ? `<select class="ck-hang" title="Loại của pallet #${i + 1}" onchange="ckPallets[${i}].hang=this.value;ckTinh()">${state.hangDuaList.map(h => `<option value="${h}" ${String(h) === String(p.hang) ? 'selected' : ''}>L${h}</option>`).join('')}</select>` : `<b>#${i + 1}</b>`}
       <input type="number" step="0.1" inputmode="decimal" value="${p.can_tong}" placeholder="0" oninput="ckPallets[${i}].can_tong=this.value;ckTinh()" />
       <input type="number" step="0.1" inputmode="decimal" value="${p.can_pallet}" placeholder="0" oninput="ckPallets[${i}].can_pallet=this.value;ckTinh()" />
       <input type="number" inputmode="numeric" value="${p.so_thung}" placeholder="0" oninput="ckPallets[${i}].so_thung=this.value;ckTinh()" onkeydown="if(event.key==='Enter'){event.preventDefault();ckThemPallet();}" />
@@ -3882,7 +3890,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       ${ckPallets.length > 1 ? `<button type="button" class="ck-x" onclick="ckPallets.splice(${i},1);ckRender()">✕</button>` : '<span></span>'}</div>`).join('');
     ckTinh();
   }
-  function ckThemPallet() { ckPallets.push({ can_tong: '', can_pallet: ckPallets.length ? ckPallets[ckPallets.length - 1].can_pallet : '', so_thung: '' }); ckRender(); const r = document.querySelectorAll('#ckRows .ck-row'); const el = r[r.length - 1]; if (el) el.querySelector('input').focus(); }
+  function ckThemPallet() { const tr = ckPallets[ckPallets.length - 1]; ckPallets.push({ can_tong: '', can_pallet: tr ? tr.can_pallet : '', so_thung: '', ...(ckMode === 'cho' ? { hang: tr && tr.hang ? tr.hang : (state.hangDuaList[0] || '1') } : {}) }); ckRender(); const r = document.querySelectorAll('#ckRows .ck-row'); const el = r[r.length - 1]; if (el) el.querySelector('input').focus(); }
   function ckTinh() {
     const vo = parseFloat(document.getElementById('ckVo').value) || 0;
     let tong = 0, thung = 0, n = 0;
@@ -3894,7 +3902,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     });
     tong = r1(tong);
     if (ckMode === 'cho') {
-      document.getElementById('ckKq').innerHTML = `<div><small>KHO CÂN</small><b>${fmtNum(tong)}</b></div><div><small>PHIẾU TÀI XẾ</small><b style="color:#9ca3af;">chưa có</b></div><div><small>CHÊNH</small><b style="color:#9ca3af;">—</b><small>khi có phiếu</small></div><div><small>${n} PALLET · ${thung} THÙNG</small></div>`;
+      const g = ccTheoLoai(ckPallets, parseFloat(document.getElementById('ckVo').value) || 0);
+      document.getElementById('ckKq').innerHTML = (g.length > 1 ? `<div style="grid-column:1/-1;" class="cc-sum">${g.map(x => `<span>L${escHtml(x.hang)}: <b>${fmtNum(x.ky)} kg</b> · ${x.thung} thùng</span>`).join('')}</div>` : '') + `<div><small>KHO CÂN</small><b>${fmtNum(tong)}</b></div><div><small>PHIẾU TÀI XẾ</small><b style="color:#9ca3af;">chưa có</b></div><div><small>CHÊNH</small><b style="color:#9ca3af;">—</b><small>khi có phiếu</small></div><div><small>${n} PALLET · ${thung} THÙNG</small></div>`;
       return { tong, thung, n };
     }
     const f = gkFindLine(ckLineId);
@@ -3906,7 +3915,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const kq = ckTinh();
     if (!kq.n) return showMsg('Nhập cân tổng ít nhất 1 pallet', true);
     const vo = parseFloat(document.getElementById('ckVo').value) || 0;
-    const pallets = ckPallets.filter(p => (parseFloat(p.can_tong) || 0) > 0).map(p => ({ can_tong: parseFloat(p.can_tong) || 0, can_pallet: parseFloat(p.can_pallet) || 0, so_thung: parseInt(p.so_thung) || 0, ...(p.vo != null && p.vo !== '' ? { vo: Number(p.vo) } : {}) }));
+    const pallets = ckPallets.filter(p => (parseFloat(p.can_tong) || 0) > 0).map(p => ({ can_tong: parseFloat(p.can_tong) || 0, can_pallet: parseFloat(p.can_pallet) || 0, so_thung: parseInt(p.so_thung) || 0, ...(p.vo != null && p.vo !== '' ? { vo: Number(p.vo) } : {}), ...(ckMode === 'cho' ? { hang: String(p.hang || state.hangDuaList[0] || '1') } : {}) }));
     if (ckMode === 'cho') return ccLuu(kq, vo, pallets);
     let ph0 = null, l0 = null;
     try {
@@ -3921,7 +3930,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     showMsg(`Đã cân kiểm TX ${ph0.tai_xe} · ${l0.loai_dua} L${l0.hang}: kho cân ${fmtNum(kq.tong)} kg / phiếu ${fmtNum(l0.ky)} kg · chênh ${ch >= 0 ? '+' : ''}${fmtNum(ch)} kg`);
   }
   async function ckXoa() {
-    if (ckMode === 'cho') return ccXoa(ckChoId);
+    if (ckMode === 'cho') return ccXoa(ckChoId, true);
     if (!chiQuanLy()) return;
     if (!confirm('Xoá kết quả cân kiểm của dòng này?')) return;
     let nhan = '';
@@ -3971,56 +3980,79 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       + (ds.length ? `<button type="button" class="cho ${tre ? 'tre' : ''}" onclick="setGkSub('cho')">⏳ ${ds.length} lần cân chờ phiếu · ${fmtNum(kg)} kg${tre ? ` · ${tre} quá 1 ngày` : ''}</button>` : '');
   }
   function ccNhanHang(m) { return String(m || '').replace(/^dưa (lưới )?/i, '').replace(/^./, c => c.toUpperCase()); }
+  function ccNhom(c) { return c.nhom || c.id; }
   function moCanTruoc(id) {
     const c = id ? (state.canCho || []).find(x => x.id === id) : null;
-    ckMode = 'cho'; ckChoId = c ? c.id : ''; ckLineId = '';
-    document.getElementById('ckVo').value = c ? c.vo : (document.getElementById('nhapKyVoThung').value || 0.9);
-    ckPallets = c && c.pallets && c.pallets.length ? c.pallets.map(x => ({ ...x })) : [{ can_tong: '', can_pallet: '', so_thung: '' }];
+    const nhom = c ? ccConLai().filter(x => ccNhom(x) === ccNhom(c)) : [];
+    ckMode = 'cho'; ckChoId = c ? ccNhom(c) : ''; ckLineId = '';
+    const vo0 = c ? c.vo : (document.getElementById('nhapKyVoThung').value || 0.9);
+    document.getElementById('ckVo').value = vo0;
+    ckPallets = [];
+    nhom.forEach(x => (x.pallets || []).forEach(p => ckPallets.push({ ...p, hang: String(p.hang || x.hang), ...(Number(x.vo) !== Number(vo0) && p.vo == null ? { vo: x.vo } : {}) })));
+    if (!ckPallets.length) ckPallets = [{ can_tong: '', can_pallet: '', so_thung: '', hang: state.hangDuaList[0] || '1' }];
     document.getElementById('ckXoaBtn').style.display = c ? '' : 'none';
     const mh = c ? c.loai_dua : (state.loaiDua[0] ? state.loaiDua[0].ten_loai : '');
-    const hg = c ? String(c.hang) : (state.hangDuaList[0] || '1');
     document.getElementById('ckHead').innerHTML = `<div class="nh-src-t">${c ? '✎ Sửa lần cân chờ phiếu' : 'Kho cân trước — chưa có phiếu tài xế'}</div>
       <div class="cc-f" style="margin-top:6px;">
         <div><label for="ccNgay">Ngày (theo phiếu)</label><input type="date" id="ccNgay" value="${escHtml(c ? c.ngay : todayStr())}" /></div>
         <div><label for="ccTx">Tài xế</label><input type="text" id="ccTx" list="dbTaiXeList" autocomplete="off" placeholder="VD: Tiến" value="${escHtml(c ? c.tai_xe : '')}" /></div>
         <div><label for="ccVuon">Nhà vườn</label><input type="text" id="ccVuon" list="listNhaVuon" placeholder="nếu biết" value="${escHtml(c ? c.vuon || '' : '')}" /></div>
         <div><label for="ccMh">Mặt hàng</label><select id="ccMh">${state.loaiDua.map(d => `<option value="${escHtml(d.ten_loai)}" ${d.ten_loai === mh ? 'selected' : ''}>${escHtml(ccNhanHang(d.ten_loai))}</option>`).join('')}</select></div>
-        <div><label for="ccHang">Loại</label><select id="ccHang">${state.hangDuaList.map(h => `<option value="${h}" ${String(h) === hg ? 'selected' : ''}>Loại ${h}</option>`).join('')}</select></div>
-      </div>`;
+      </div><div class="cc-it-s" style="margin-top:6px;">Chọn <b>loại cho từng pallet</b> ở cột LOẠI — app tự tách theo loại để ghép đúng dòng trên phiếu tài xế.</div>`;
     ckRender();
     setGkSub('kiem');
+  }
+  // Gom pallet theo loại → [{hang, ky, thung, pallets}]
+  function ccTheoLoai(ps, vo) {
+    const m = new Map();
+    ps.forEach(p => {
+      const g = parseFloat(p.can_tong) || 0; if (g <= 0) return;
+      const h = String(p.hang || state.hangDuaList[0] || '1');
+      const v = p.vo != null && p.vo !== '' ? Number(p.vo) : vo;
+      const x = m.get(h) || { hang: h, ky: 0, thung: 0, pallets: [] };
+      x.ky += Math.max(0, g - (parseFloat(p.can_pallet) || 0) - (parseInt(p.so_thung) || 0) * v);
+      x.thung += parseInt(p.so_thung) || 0; x.pallets.push(p); m.set(h, x);
+    });
+    return [...m.values()].map(x => ({ ...x, ky: r1(x.ky) })).sort((a, b) => state.hangDuaList.indexOf(a.hang) - state.hangDuaList.indexOf(b.hang));
   }
   async function ccLuu(kq, vo, pallets) {
     const ngay = document.getElementById('ccNgay').value || todayStr();
     const tai_xe = document.getElementById('ccTx').value.trim();
     const vuon = document.getElementById('ccVuon').value.trim();
-    const loai_dua = document.getElementById('ccMh').value, hang = document.getElementById('ccHang').value;
+    const loai_dua = document.getElementById('ccMh').value;
     if (!tai_xe) return showMsg('Nhập tên tài xế (để ghép với phiếu sau này)', true);
-    const id = ckChoId || 'cc' + Date.now().toString(36);
-    const rec = { id, ngay, tai_xe, vuon, loai_dua, hang, ky: kq.tong, thung: kq.thung, vo, pallets, gio: new Date().toTimeString().slice(0, 5), u: state.user ? state.user.ten : '' };
+    const nhom = ckChoId || 'cc' + Date.now().toString(36);
+    const gio = new Date().toTimeString().slice(0, 5), u = state.user ? state.user.ten : '';
+    const recs = ccTheoLoai(pallets, vo).map(x => ({ id: `${nhom}_${x.hang}`, nhom, ngay, tai_xe, vuon, loai_dua, hang: x.hang, ky: x.ky, thung: x.thung, vo,
+      pallets: x.pallets.map(p => { const q = { ...p }; delete q.hang; return q; }), gio, u }));
     try {
       const list = await fetchCanCho();
-      const cu = list.find(x => x.id === id);
-      if (ckChoId && (!cu || cu.xoa)) return showMsg('Lần cân này vừa bị ghép / xoá ở máy khác', true);
-      if (cu) Object.assign(cu, rec, { sua_luc: new Date().toISOString() }); else list.unshift({ ...rec, tao_luc: new Date().toISOString() });
+      if (ckChoId) {
+        const cu = list.filter(x => ccNhom(x) === ckChoId && !x.xoa);
+        if (!cu.length) return showMsg('Lần cân này vừa bị ghép / xoá ở máy khác', true);
+        cu.forEach(x => list.splice(list.indexOf(x), 1));
+      }
+      const luc = new Date().toISOString();
+      recs.slice().reverse().forEach(r => list.unshift({ ...r, tao_luc: luc }));
       await writeCanCho(list);
     } catch (e) { return showMsg('Lỗi lưu cân: ' + (e.message || ''), true); }
     ckMode = ''; ckChoId = '';
     setGkSub('kho'); renderGuiKhoList();
-    showMsg(`Đã lưu cân kho TX ${tai_xe} · ${ccNhanHang(loai_dua)} L${hang}: ${fmtNum(kq.tong)} kg (${kq.thung} thùng) — chờ phiếu tài xế`);
-    // Phiếu đã có sẵn thì hỏi ghép luôn
-    const m = []; state.guiKho.forEach(ph => (ph.dong || []).forEach(l => { if (ccKhop(rec, ph, l)) m.push(l.id); }));
-    if (m.length === 1 && confirm('Đã có phiếu tài xế khớp lần cân này. Ghép luôn để ra chênh lệch?')) ccGhep([[id, m[0]]]);
+    showMsg(`Đã lưu cân kho TX ${tai_xe} · ${ccNhanHang(loai_dua)}: ${recs.map(r => `L${r.hang} ${fmtNum(r.ky)} kg (${r.thung} th)`).join(' · ')} — chờ phiếu tài xế`);
+    // Phiếu đã có sẵn thì hỏi ghép luôn (mỗi loại chỉ ghép khi khớp đúng 1 dòng)
+    const cap = [];
+    recs.forEach(r => { const m = []; state.guiKho.forEach(ph => (ph.dong || []).forEach(l => { if (ccKhop(r, ph, l)) m.push(l.id); })); if (m.length === 1) cap.push([r.id, m[0]]); });
+    if (cap.length && confirm(`Đã có phiếu tài xế khớp ${cap.length} loại vừa cân. Ghép luôn để ra chênh lệch?`)) ccGhep(cap);
   }
-  async function ccXoa(id) {
-    const c = (state.canCho || []).find(x => x.id === id); if (!c) return;
+  async function ccXoa(id, caNhom) {
+    const c = caNhom ? ccConLai().find(x => ccNhom(x) === id) : (state.canCho || []).find(x => x.id === id); if (!c) return;
     let ly_do = '';
     if (laNhanVienKho()) { ly_do = (prompt('Lý do xoá lần cân này?') || '').trim(); if (!ly_do) return showMsg('Cần ghi lý do để xoá', true); }
-    else if (!confirm(`Xoá lần cân ${fmtNum(c.ky)} kg của TX ${c.tai_xe}?`)) return;
+    else if (!confirm(caNhom ? `Xoá cả lần cân của TX ${c.tai_xe} (mọi loại)?` : `Xoá lần cân L${c.hang} ${fmtNum(c.ky)} kg của TX ${c.tai_xe}?`)) return;
     try {
       const list = await fetchCanCho();
-      const x = list.find(y => y.id === id); if (!x) return;
-      x.xoa = { ly_do, u: state.user ? state.user.ten : '', luc: new Date().toISOString() };
+      const xs = list.filter(y => !y.xoa && (caNhom ? ccNhom(y) === id : y.id === id)); if (!xs.length) return;
+      xs.forEach(x => { x.xoa = { ly_do, u: state.user ? state.user.ten : '', luc: new Date().toISOString() }; });
       await writeCanCho(list);
     } catch (e) { return showMsg('Lỗi: ' + (e.message || ''), true); }
     ckMode = ''; ckChoId = '';
