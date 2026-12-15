@@ -918,7 +918,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-70</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-71</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -6083,7 +6083,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       // Lô nằm trong lô trộn không tính riêng; phần được chia từ lô trộn dành cho đợt giao sớm trước.
       const tSet = tronLotSet();
       const gan = state.loNhap.filter(l => l.loai_dua === m && lotKh(l) === state.khach && !tSet.has(l.id) && dotPo[lotDot(l)] !== undefined);
-      const chua = khOwnLots(state.khach, m).filter(l => dotPo[lotDot(l)] === undefined);
+      const chua = khOwnLots(state.khach, m).filter(l => !lotDot(l));
       const lots = [...gan, ...chua].sort((a, b) => String(b.ngay_nhap || '').localeCompare(String(a.ngay_nhap || '')));
       const kgOf = xs => r1(xs.reduce((a, l) => a + Number(l.tong_ky_thuc || 0), 0));
       const daGan = kgOf(gan), chuaGan = kgOf(chua), daLay = r1(daGan + chuaGan);
