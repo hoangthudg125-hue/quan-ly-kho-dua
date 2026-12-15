@@ -850,6 +850,40 @@ body.role-ql .hdr-ls { display:inline-block; }
   .gk-fabs { bottom:calc(74px + env(safe-area-inset-bottom)); right:auto; gap:10px; width:max-content; }
   .gk-fabs .gk-fab { min-width:0; padding:12px 20px; font-size:0.98rem; }
 }
+/* ===== v14.12-80 — Phiếu Nhập Anfarm: Mẫu 2 "bảng gọn theo dòng" (chỉ đổi giao diện) ===== */
+.gk-trips { grid-template-columns:minmax(0,1fr); gap:10px; }
+.gk-trip { border-radius:10px; box-shadow:none; }
+.gk-trip-h { padding:6px 12px; gap:8px; border-radius:10px 10px 0 0; }
+.gk-trip-ic { font-size:1.05rem; }
+.gk-trip-t { display:flex; align-items:baseline; gap:8px; }
+.gk-trip-t b { display:inline; flex:none; font-size:0.95rem; }
+.gk-trip-t small { display:inline; min-width:0; }
+.gk-badge { font-size:0.72rem; padding:2px 8px; border-radius:7px; }
+.gk-trip-b { padding:0 12px; }
+.gk-ln { padding:5px 0; gap:8px; }
+.gk-ln-l { display:flex; flex-wrap:wrap; align-items:center; column-gap:14px; row-gap:2px; }
+.gk-ln-a { flex:0 0 130px; white-space:nowrap; font-size:0.85rem; }
+.gk-ln-kg { flex:0 0 125px; white-space:nowrap; font-size:0.82rem; }
+.gk-ln-kg b { font-size:1.1rem; font-weight:800; }
+.gk-ln .gk-pbar { flex:0 0 70px; margin:0; }
+.gk-ln-s { margin:0; }
+.gk-ln-ck0 { margin:0; padding:2px 8px; font-size:0.74rem; }
+.gk-trip .gk-act { gap:6px; }
+.gk-trip .gk-act > .btn { min-width:0; padding:5px 10px; font-size:0.85rem; border-radius:8px; }
+.gk-trip .gk-act svg { width:14px; height:14px; }
+.gk-trip .gk-can { border-width:1.5px; }
+.gk-trip .gk-more summary { padding:4px 9px; border-radius:8px; }
+.gk-trip-f { padding:5px 12px; font-size:0.8rem; }
+@media (max-width:760px) {
+  .gk-trips { gap:8px; }
+  .gk-trip-h, .gk-trip-f { padding:5px 10px; }
+  .gk-trip-b { padding:0 10px; }
+  .gk-ln-l { column-gap:10px; }
+  .gk-ln-a { flex:0 0 100%; font-size:0.8rem; }
+  .gk-ln-kg { flex:none; }
+  .gk-ln-kg b { font-size:1.05rem; }
+  .gk-trip .gk-act > .btn { padding:5px 8px; font-size:0.8rem; }
+}
 
 
 /* ===== Bàn phím số riêng (Cân nhập) ===== */
@@ -922,7 +956,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-79</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-80</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
