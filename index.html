@@ -469,10 +469,18 @@ body.tron-full-on { overflow:hidden; }
 .tron-list { max-height:40vh; overflow:auto; border:1px solid #e5e7eb; border-radius:8px; padding:4px; display:flex; flex-direction:column; gap:2px; }
 #tronOv .tron-lo, .tron-lo { display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:6px; background:#fff; border:1px solid #f1f5f9; font-size:0.86rem; margin:0; cursor:pointer; }
 #tronOv .tron-lo input { width:18px; height:18px; flex:0 0 auto; }
-.pt-row { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,.8fr) auto; gap:8px; align-items:end; }
+.pt-row { display:grid; grid-template-columns:minmax(200px,2fr) minmax(150px,1fr) minmax(150px,1fr) minmax(170px,1.2fr) minmax(140px,1fr) auto; gap:10px; align-items:end; }
+.pt-row input, .pt-row select { height:2.8rem; font-size:1rem; }
+@media (max-width:1100px) { .pt-row { grid-template-columns:repeat(3, minmax(0,1fr)); } }
+@media (min-width:761px) {
+  body:not(.sheet-open) #tab-soche .sc-split > #scTpCard { display:none; }
+  body.sheet-open #tab-soche .sc-split > .sc-left { display:none; }
+  body.sheet-open #tab-soche .sc-split > #scTpCard { flex:1 1 100%; border:1.5px solid var(--green-main); }
+  body.sheet-open #scBackBtn { display:inline-flex !important; }
+}
 .pt-row input, .pt-row select { width:100%; }
 .pt-row .btn { height:2.6rem; padding:0 12px; white-space:nowrap; }
-@media (max-width:760px) { .pt-row { gap:5px; } .pt-row label { font-size:0.7rem; } .pt-row input, .pt-row select { font-size:0.85rem !important; padding-left:6px !important; padding-right:4px !important; } .pt-row .btn { padding:0 8px; font-size:0.8rem; } }
+@media (max-width:760px) { .pt-row { gap:6px; grid-template-columns:1fr 1fr; } .pt-row > div:first-child, .pt-row > .btn { grid-column:1 / -1; } .pt-row label { font-size:0.7rem; } .pt-row input, .pt-row select { font-size:0.85rem !important; padding-left:6px !important; padding-right:4px !important; } .pt-row .btn { padding:0 8px; font-size:0.8rem; } }
 .hh-add { margin-top:10px; border:1px solid #e5e7eb; border-radius:12px; padding:0 10px 10px; background:#fff; }
 .gk-btns2 { display:flex; gap:6px; margin-left:auto; flex-wrap:nowrap; }
 .gk-btns2 .pill-btn { white-space:nowrap; }
@@ -956,7 +964,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-88</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-89</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1190,7 +1198,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       <div class="sheet-handle" aria-hidden="true"></div>
       <div class="card-title">
         <span>Cân Thành Phẩm (Đóng Rổ) <small id="scTpHubHead" style="display:block;font-weight:600;color:var(--muted);font-size:0.82rem;margin-top:2px;">Chạm 1 HUB bên trái để làm hàng</small></span>
-        <span style="display:flex;gap:6px;"><button type="button" class="btn m-only" style="background:#e5e7eb;" onclick="closeScSheet()">‹ HUB</button><button class="btn btn-outline" onclick="addScTpPallet()">+ Thêm Pallet</button></span>
+        <span style="display:flex;gap:6px;"><button type="button" id="scBackBtn" class="btn m-only" style="background:#e5e7eb;" onclick="closeScSheet()">‹ HUB</button><button class="btn btn-outline" onclick="addScTpPallet()">+ Thêm Pallet</button></span>
       </div>
       <div class="sc-tp-scroll" id="scTpScroll">
         <table class="sc-table sc-tp-tbl">
@@ -3529,7 +3537,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       if (o.tab === 'tab-guikho' && o.ck && gkFindLine(o.ck.id)) {
         moCanKiem(o.ck.id); ckPallets = o.ck.pallets; dat('ckVo', o.ck.vo); ckRender(); cs.push('cân kiểm');
       } else if (o.tab === 'tab-guikho' && ['nhap', 'xuat'].includes(o.sub) && ((o.sub === 'nhap' && o.gk) || (o.sub === 'xuat' && o.gx))) setGkSub(o.sub);
-      if (o.tab === 'tab-soche' && o.sc && o.sc.sheet && (scCho || poGroupFor(o.sc.maPo)) && window.matchMedia('(max-width: 760px)').matches) openScSheet();
+      if (o.tab === 'tab-soche' && o.sc && o.sc.sheet && (scCho || poGroupFor(o.sc.maPo))) openScSheet();
     } catch (e) { console.warn('Khôi phục nháp lỗi', e); }
     if (cs.length) showMsg(`Đã khôi phục số đang làm dở: ${cs.join(', ')}`);
     luuNhapTam();
@@ -3568,8 +3576,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     renderPoHub();
     syncDraftRows();
     renderPoSaved();
-    if (window.matchMedia('(max-width: 760px)').matches) openScSheet();
-    else if (window.innerWidth < 960) document.getElementById('scTpCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    openScSheet();
   }
   // Bảng chuyển pallet chờ sang HUB (hiện ở dưới bảng cân khi đang ở kho chờ)
   let choChon = null;
@@ -6831,8 +6838,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     renderPoHub();
     syncDraftRows();
     renderPoSaved();
-    if (window.matchMedia('(max-width: 760px)').matches) openScSheet();
-    else if (window.innerWidth < 960) document.getElementById('scTpCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    openScSheet();
   }
 
   // ===== PO nhập tay =====
