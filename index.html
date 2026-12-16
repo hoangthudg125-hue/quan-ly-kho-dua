@@ -756,6 +756,10 @@ body.role-ql .hdr-ls { display:inline-block; }
 .lx-b { padding:4px 8px !important; font-size:0.75rem !important; }
 .lx-huy { background:#fee2e2; color:#991b1b; border:0; }
 .role-kho .lx-huy { display:none; }
+.lx-tra { background:#fef3c7; color:#92400e; border:0; }
+.role-kho .lx-tra { display:none; }
+.tx-r { display:grid; grid-template-columns:1fr 70px 90px; gap:6px; align-items:center; padding:6px 0; border-bottom:1px solid #f3f4f6; font-size:0.85rem; }
+.tx-r input { height:36px; padding:0 6px; text-align:right; }
 .gk-het { font-size:0.75rem; font-weight:800; color:#166534; background:#dcfce7; border-radius:8px; padding:3px 8px; margin-top:4px; display:inline-block; }
 .gk-het-note { flex:1; font-size:0.75rem; color:#6b7280; align-self:center; }
 .gk-het-bar { grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; background:#f3f4f6; border-radius:10px; padding:8px 10px; font-size:0.85rem; }
@@ -965,7 +969,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-93</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-94</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1360,7 +1364,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     <div style="display:flex;align-items:center;gap:8px;"><h2 id="plTit" style="margin:0;flex:1;color:var(--green-dark);font-size:1.15rem;">📜 Lịch sử PO</h2></div>
     <div class="pl-seg" id="plSeg"><button type="button" data-v="dot" onclick="plSet('dot')">Từng đợt PO</button><button type="button" data-v="thang" class="ql-only" onclick="plSet('thang')">Tổng tháng · lãi lỗ</button></div>
     <div class="ls-filter">
-      <div><label for="plThang">Tháng</label><input type="month" id="plThang" onchange="renderPoLs()" /></div>
+      <div id="plThangWrap"><label for="plThang">Tháng</label><input type="month" id="plThang" onchange="renderPoLs()" /></div>
+      <div id="plDotWrap"><label for="plDot">Đợt giao</label><select id="plDot" onchange="renderPoLs()"></select></div>
       <div><label for="plKhach">Khách</label><select id="plKhach" onchange="renderPoLs()"></select></div>
     </div>
     <div style="display:flex;gap:6px;margin-bottom:6px;"><button type="button" class="btn btn-outline" style="flex:1;" onclick="plAnh()">📷 Gửi ảnh báo cáo</button><button type="button" class="btn btn-outline" style="flex:1;" onclick="plExcel()">⬇ Tải Excel</button></div>
@@ -2612,6 +2617,56 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     } catch (e) { return showMsg('Lỗi huỷ: ' + (e.message || ''), true); }
     renderGkXuatForm(); renderGuiKhoList(); renderNhuCauPO();
     showMsg(`Đã huỷ phiếu bán cho ${px.khach} (${fmtNum((px.dong || []).reduce((a, d) => a + Number(d.ky || 0), 0))} kg) — hàng cộng lại vào phiếu nhập`);
+  }
+  // ===== v14.12-94: KHÁCH TRẢ 1 PHẦN VỀ KHO =====
+  // Trừ bớt thùng/kg trên dòng phiếu xuất → hàng tự cộng lại vào phiếu nhập (còn trong kho). Mỗi lần trả lưu lại trong d.tra (ngày, người, lý do).
+  let traXuatId = '', traXuatBusy = false;
+  function moTraXuat(id) {
+    if (!chiQuanLy()) return;
+    const px = state.gkXuat.find(x => x.id === id); if (!px) return;
+    traXuatId = id;
+    document.getElementById('traXuatInfo').innerHTML = `<b>${escHtml(px.khach)}</b> · ngày ${escHtml((px.ngay || '').slice(8, 10) + '/' + (px.ngay || '').slice(5, 7))}${px.tai_xe ? ' · xe ' + escHtml(px.tai_xe) : ''}<br><small>Nhập phần khách trả lại. Hàng trả được cộng lại vào kho (phiếu nhập gốc).</small>`;
+    document.getElementById('traXuatDong').innerHTML = (px.dong || []).map((d, i) => `<div class="tx-r"><span>${escHtml(gkLineLabel(d.gk_line))}<br><small style="color:#6b7280;">${d.thung ? d.thung + ' thùng · ' : ''}${fmtNum(d.ky)} kg</small></span><input type="number" inputmode="numeric" min="0" id="txT_${i}" placeholder="0" aria-label="Thùng trả dòng ${i + 1}" /><input type="number" step="0.1" inputmode="decimal" min="0" id="txK_${i}" placeholder="0" aria-label="Kg trả dòng ${i + 1}" /></div>`).join('');
+    document.getElementById('traXuatLyDo').value = '';
+    document.getElementById('traXuatOv').classList.add('open');
+  }
+  function dongTraXuat() { document.getElementById('traXuatOv').classList.remove('open'); traXuatId = ''; }
+  async function luuTraXuat() {
+    if (!traXuatId || traXuatBusy || !chiQuanLy()) return;
+    const px0 = state.gkXuat.find(x => x.id === traXuatId); if (!px0) return dongTraXuat();
+    const lyDo = document.getElementById('traXuatLyDo').value.trim();
+    if (lyDo.length < 3) return showMsg('Ghi lý do khách trả (ít nhất 3 chữ)', true);
+    const nhap = (px0.dong || []).map((d, i) => ({ i, thung: parseInt(document.getElementById('txT_' + i).value) || 0, ky: r1(parseFloat(document.getElementById('txK_' + i).value) || 0) })).filter(x => x.ky > 0 || x.thung > 0);
+    if (!nhap.length) return showMsg('Nhập số kg (và thùng) khách trả', true);
+    for (const x of nhap) {
+      const d = px0.dong[x.i];
+      if (x.ky <= 0) return showMsg('Dòng có số thùng trả thì phải nhập cả số kg trả', true);
+      if (x.ky > Number(d.ky || 0) + 0.05) return showMsg(`${gkLineLabel(d.gk_line)}: trả ${fmtNum(x.ky)} kg nhiều hơn số đang xuất ${fmtNum(d.ky)} kg`, true);
+      if (x.thung > Number(d.thung || 0)) return showMsg(`${gkLineLabel(d.gk_line)}: trả ${x.thung} thùng nhiều hơn số đang xuất ${d.thung || 0} thùng`, true);
+    }
+    const tongTra = r1(nhap.reduce((a, x) => a + x.ky, 0));
+    if (!confirm(`Lưu ${px0.khach} trả về kho ${fmtNum(tongTra)} kg?\nPhiếu xuất sẽ giảm đúng số này, hàng cộng lại vào kho.`)) return;
+    traXuatBusy = true; document.getElementById('traXuatNut').disabled = true;
+    try {
+      const list = await fetchGkXuatLatest();
+      const px = list.find(x => x.id === traXuatId);
+      if (!px) throw new Error('Phiếu này đã bị huỷ ở máy khác');
+      const now = new Date(), u = state.user ? (state.user.ten || state.user.tk || '') : '';
+      for (const x of nhap) {
+        const d = (px.dong || [])[x.i], d0 = px0.dong[x.i];
+        if (!d || d.gk_line !== d0.gk_line || Math.abs(Number(d.ky || 0) - Number(d0.ky || 0)) > 0.05) throw new Error('Phiếu vừa được sửa ở máy khác — mở lại rồi nhập lại');
+        if (d.ky_goc == null) { d.ky_goc = Number(d.ky || 0); d.thung_goc = Number(d.thung || 0); }
+        d.ky = r1(Math.max(0, Number(d.ky || 0) - x.ky));
+        d.thung = Math.max(0, Number(d.thung || 0) - x.thung);
+        (d.tra = d.tra || []).push({ ky: x.ky, thung: x.thung, ngay: todayStr(), gio: now.toTimeString().slice(0, 5), u, ly_do: lyDo, luc: now.toISOString() });
+      }
+      await writeGkXuat(list);
+    } catch (e) { traXuatBusy = false; document.getElementById('traXuatNut').disabled = false; return showMsg('Lỗi lưu trả hàng: ' + (e.message || ''), true); }
+    traXuatBusy = false; document.getElementById('traXuatNut').disabled = false;
+    dongTraXuat();
+    renderLsXuat(); renderGkXuatForm(); renderGuiKhoList(); renderNhuCauPO();
+    const msg = `${px0.khach} trả về kho ${fmtNum(tongTra)} kg — đã trừ phiếu xuất, hàng cộng lại vào kho`;
+    showMsg(msg); try { ghiLichSu(msg); } catch (_) {} try { rtBao(msg); } catch (_) {}
   }
   function renderGkXuatHistory() {
     const box = document.getElementById('gxHistory');
@@ -4820,12 +4875,13 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       return head + `<div class="lx-row">
         <div style="flex:1;min-width:0;">
           <div class="lx-k">${escHtml(px.khach)}${px.tai_xe ? ` <small>· xe ${escHtml(px.tai_xe)}</small>` : ''}</div>
-          ${(px.dong || []).map(d => `<div class="lx-h">${escHtml(gkLineLabel(d.gk_line))}${d.thung ? ' · ' + d.thung + ' thùng' : ''} · <b>${fmtNum(d.ky)} kg</b>${d.ghi_chu ? ' · ' + escHtml(d.ghi_chu) : ''}</div>`).join('')}
+          ${(px.dong || []).map(d => `<div class="lx-h">${escHtml(gkLineLabel(d.gk_line))}${d.thung ? ' · ' + d.thung + ' thùng' : ''} · <b>${fmtNum(d.ky)} kg</b>${d.ghi_chu ? ' · ' + escHtml(d.ghi_chu) : ''}${(d.tra || []).length ? `<br><span style="color:#b45309;">↩ đã trả về kho ${fmtNum(r1(d.tra.reduce((a, t) => a + Number(t.ky || 0), 0)))} kg${d.tra.some(t => t.thung) ? ' · ' + d.tra.reduce((a, t) => a + Number(t.thung || 0), 0) + ' thùng' : ''} (${d.tra.map(t => escHtml((t.ngay || '').slice(8, 10) + '/' + (t.ngay || '').slice(5, 7)) + (t.ly_do ? ' · ' + escHtml(t.ly_do) : '')).join('; ')})</span>` : ''}</div>`).join('')}
           ${px.ghi_chu ? `<div class="lx-h" style="color:#6b7280;">${escHtml(px.ghi_chu)}</div>` : ''}
         </div>
         <div style="text-align:right;flex:none;">
           <div class="lx-kg">${fmtNum(tong)} kg</div>${th ? `<small style="color:#6b7280;">${th} thùng</small>` : ''}
           <div style="display:flex;gap:4px;margin-top:4px;justify-content:flex-end;"><button type="button" class="btn btn-outline lx-b" onclick="document.getElementById('lxOv').classList.remove('open');inPhieuXuat('${px.id}')">📄 Phiếu</button><button type="button" class="btn lx-b lx-huy" onclick="huyGkXuat('${px.id}').then(renderLsXuat)">Huỷ</button></div>
+          <div style="margin-top:4px;text-align:right;"><button type="button" class="btn lx-b lx-tra" onclick="moTraXuat('${px.id}')">↩ Trả 1 phần</button></div>
         </div></div>`;
     }).join('');
   }
@@ -4902,11 +4958,23 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     plView = v;
     document.querySelectorAll('#plSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
     document.getElementById('plTit').textContent = v === 'dot' ? '📜 Lịch sử PO' : '📊 Báo cáo tháng · lãi lỗ';
+    document.getElementById('plThangWrap').style.display = v === 'dot' ? 'none' : '';
+    document.getElementById('plDotWrap').style.display = v === 'dot' ? '' : 'none';
     renderPoLs();
   }
-  function renderPoLs() { if (plView === 'thang') renderPlThang(); else renderPlDot(); }
+  function renderPoLs() { if (plView === 'thang') renderPlThang(); else { plDotOpts(); renderPlDot(); } }
+  // v14.12-94: Từng đợt PO — chọn 1 đợt giao (mới nhất trước) thay cho cả tháng, bảng gọn lại
+  function plDotOpts() {
+    const sel = document.getElementById('plDot'); if (!sel) return;
+    const kh = document.getElementById('plKhach').value, cur = sel.value;
+    const ds = poCacDot().filter(d => !kh || d.khach === kh);
+    const chon = ds.some(d => d.id === cur) ? cur : (ds[0] ? ds[0].id : '');
+    sel.innerHTML = ds.length ? ds.map(d => `<option value="${escHtml(d.id)}"${d.id === chon ? ' selected' : ''}>${kh ? '' : escHtml(khTen(d.khach)) + ' · '}${escHtml(dotMa(d.dot, d.khach))} · giao ${escHtml(dotNhan(d.dot))}${d.dangLam ? ' (đang làm)' : ' ✓'}</option>`).join('') : '<option value="">Chưa có đợt</option>';
+    sel.value = chon;
+  }
   function plDotLoc() {
     const th = document.getElementById('plThang').value, kh = document.getElementById('plKhach').value;
+    if (plView === 'dot') { const id = (document.getElementById('plDot') || {}).value; return poCacDot().filter(d => d.id === id); }
     return poCacDot().filter(d => (!th || thangOf(d.dot) === th) && (!kh || d.khach === kh));
   }
   function plTrangThai(g, giao) {
@@ -4916,7 +4984,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   }
   function renderPlDot() {
     const box = document.getElementById('plBody'), ds = plDotLoc();
-    if (!ds.length) { box.innerHTML = '<div class="pallet-row">Chưa có đợt PO nào trong tháng này.</div>'; return; }
+    if (!ds.length) { box.innerHTML = '<div class="pallet-row">Chưa có đợt PO nào.</div>'; return; }
     box.innerHTML = ds.map(d => {
       let tD = 0, tG = 0, tT = 0;
       const rows = d.nhom.map((g, gi) => {
@@ -7798,6 +7866,17 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 </div>
 <div id="printArea"></div>
 <div id="printPreview"><div class="pv-bar"><button type="button" id="pvAnhBtn" class="btn btn-green" onclick="pvTaiAnh()">📷 Tải ảnh phiếu</button><button type="button" class="btn btn-outline" onclick="pvPrint()">🖨 In</button><span class="pv-hint" style="display:none;">App mở từ màn hình chính có thể không in được — mở bằng Safari/Chrome để in, hoặc chụp màn hình phiếu.</span><span style="flex:1;"></span><button type="button" class="btn btn-outline" onclick="pvClose()">Đóng</button></div><div id="pvImgWrap" style="display:none;max-width:780px;margin:0 auto 10px;background:#fff;border-radius:12px;padding:8px;"><div style="font-size:0.75rem;color:#6b7280;margin-bottom:4px;">Ảnh phiếu — giữ ngón tay lên ảnh để Lưu / Chia sẻ:</div><img id="pvImg" alt="Ảnh phiếu" style="width:100%;height:auto;display:block;-webkit-touch-callout:default;" /></div><div class="pv-body"></div></div>
+<div id="traXuatOv" class="ov" onclick="if(event.target===this)dongTraXuat()">
+  <div class="ov-box xoa-box">
+    <div class="xoa-h" style="color:#92400e;">↩ Khách trả 1 phần về kho</div>
+    <div id="traXuatInfo" class="xoa-info"></div>
+    <div class="tx-r" style="font-weight:700;color:#6b7280;"><span>Mặt hàng (đang xuất)</span><span style="text-align:right;">Thùng trả</span><span style="text-align:right;">Kg trả</span></div>
+    <div id="traXuatDong"></div>
+    <label style="margin-top:8px;">Lý do <small>(bắt buộc)</small></label>
+    <textarea id="traXuatLyDo" rows="2" placeholder="VD: khách trả hàng dạt, giao dư…"></textarea>
+    <div class="xoa-btns"><button type="button" class="btn" style="background:#e5e7eb;" onclick="dongTraXuat()">Huỷ</button><button type="button" id="traXuatNut" class="btn" style="background:#b45309;color:#fff;" onclick="luuTraXuat()">Lưu trả về kho</button></div>
+  </div>
+</div>
 <div id="xoaPlOv" class="ov" onclick="if(event.target===this)xoaPlDong()">
   <div class="ov-box xoa-box">
     <div class="xoa-h">🗑 Xoá pallet đã lưu</div>
