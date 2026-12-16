@@ -956,7 +956,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-85</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-86</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -4426,32 +4426,44 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 
   // ===================== BÁO CÁO HÀNG DẠT (ảnh gửi sếp / in) =====================
   function datDuLieu() {
-    const tu = document.getElementById('datTu').value || '0000', den = document.getElementById('datDen').value || '9999', khSel = document.getElementById('datKh').value;
+    const khSel = document.getElementById('datKh').value, doSel = document.getElementById('datDo').value;
     const out = [];
     Object.entries(state.doiSoat || {}).forEach(([k, byM]) => {
       const kh = k.includes('|') ? k.split('|')[0] : 'BHX';
       if (khSel && kh !== khSel) return;
       Object.entries(byM || {}).forEach(([m, arr]) => (arr || []).forEach(x => {
         if (x.muc !== 'dat') return;
+        if (doSel === '-' ? !!x.dot : x.dot !== doSel) return;
         const t = parseInt(String(x.id).slice(0, 8), 36), d = new Date(isNaN(t) ? Date.now() : t);
         const ngay = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        if (ngay < tu || ngay > den) return;
         out.push({ ngay, gio: x.gio || '', kh, m, hang: x.hang || '', ha: x.ha_loai || '', ly: x.ly_do || 'Size không đạt', ky: Number(x.ky || 0), tx: x.tai_xe || '',
           can: Array.isArray(x.can) && x.can.length ? x.can.map(Number) : [Number(x.ky || 0)], anh: x.anh || [] });
       }));
     });
     return out.sort((a, b) => (a.ngay + a.gio).localeCompare(b.ngay + b.gio));
   }
+  // Danh sách mã DO của khách đang chọn (đang làm + đã xong); mặc định mã gần nhất có hàng dạt
+  function datDoList() {
+    const kh = document.getElementById('datKh').value || state.khach, sel = document.getElementById('datDo');
+    const ds = doTatCa(kh), dong = hhTatCaDong(kh).filter(x => x.muc === 'dat');
+    const coDat = ds.filter(d => dong.some(x => x.dot === d)), khongMa = dong.filter(x => !x.dot).length;
+    const cu = kh === state.khach ? hhDotCur() : '';
+    const chon = coDat.includes(cu) ? cu : (coDat.slice(-1)[0] || (ds.includes(cu) ? cu : ds[ds.length - 1]) || (khongMa ? '-' : ''));
+    const dang = new Set(poCacDot().filter(x => x.khach === kh && x.dangLam).map(x => x.dot));
+    sel.innerHTML = ds.slice().reverse().map(d => `<option value="${d}"${d === chon ? ' selected' : ''}>${escHtml(dotMa(d, kh))}${dang.has(d) ? ' · đang làm' : ''}</option>`).join('')
+      + (khongMa ? `<option value="-"${chon === '-' ? ' selected' : ''}>Chưa gán mã DO (${khongMa} dòng)</option>` : '')
+      + (!ds.length && !khongMa ? '<option value="">Chưa có mã DO</option>' : '');
+  }
   function moBaoCaoDat() {
-    const t = document.getElementById('datTu'), d = document.getElementById('datDen');
-    if (!t.value) t.value = todayStr(); if (!d.value) d.value = todayStr();
     try { const k = localStorage.getItem('kho_tenkho'); if (k && !document.getElementById('datKho').value) document.getElementById('datKho').value = k; } catch (_) {}
     const sel = document.getElementById('datKh'), cur = sel.value;
-    sel.innerHTML = '<option value="">Tất cả khách</option>' + (state.khachList.length ? state.khachList : ['BHX', 'Jeny']).map(k => `<option value="${escHtml(k)}" ${k === cur ? 'selected' : ''}>${escHtml(khTen(k))}</option>`).join('');
+    sel.innerHTML = (state.khachList.length ? state.khachList : ['BHX', 'Jeny']).map(k => `<option value="${escHtml(k)}" ${k === (cur || state.khach) ? 'selected' : ''}>${escHtml(khTen(k))}</option>`).join('');
+    datDoList();
     renderBaoCaoDat();
     document.getElementById('datOv').classList.add('open');
   }
   let datBlob = null;
+  function datTenFile() { const d = document.getElementById('datDo').value, kh = document.getElementById('datKh').value; return `${khTen(kh)} ${d === '-' ? 'chua gan ma' : dotMa(d, kh)}`; }
   function veBaoCaoDat(rows, anhs) {
     anhs = anhs || [];
     const W = 1080, P = 40, RH = 84;
@@ -4478,10 +4490,10 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const MAU = { 'Size không đạt': '#d97706', 'Gãy cuống': '#dc2626', 'Hàng xấu': '#7c3aed', 'Khác': '#6b7280' };
     c.fillStyle = '#f3f4f6'; c.fillRect(0, 0, W, H);
     const gr = c.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, '#7c2d12'); gr.addColorStop(1, '#c2410c'); c.fillStyle = gr; c.fillRect(0, 0, W, 150);
-    const tu = document.getElementById('datTu').value, den = document.getElementById('datDen').value, kho = document.getElementById('datKho').value.trim(), khSel = document.getElementById('datKh').value;
+    const doSel = document.getElementById('datDo').value, kho = document.getElementById('datKho').value.trim(), khSel = document.getElementById('datKh').value;
     txt('BÁO CÁO HÀNG DẠT', P, 52, F(800, 44), '#fff');
     txt(`${kho ? 'Kho ' + kho + ' · ' : ''}${khSel ? 'Khách ' + khTen(khSel) : 'Tất cả khách'}`, P, 104, F(500, 28), '#ffedd5');
-    txt(tu === den ? 'Ngày ' + nd(tu) : nd(tu) + ' → ' + nd(den), W - P, 52, F(700, 28), '#fde68a', 'right');
+    txt(doSel === '-' ? 'Chưa gán mã DO' : 'Mã ' + dotMa(doSel, khSel) + ' · giao ' + dotNhan(doSel), W - P, 52, F(700, 28), '#fde68a', 'right');
     let y = 170;
     if (lys.length) {
       const cw = (W - P * 2 - (lys.length - 1) * 14) / lys.length;
@@ -4520,7 +4532,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   async function renderBaoCaoDat() {
     try { const k = document.getElementById('datKho').value.trim(); if (k) localStorage.setItem('kho_tenkho', k); } catch (_) {}
     const rows = datDuLieu(), box = document.getElementById('datBc');
-    if (!rows.length) { datBlob = null; box.innerHTML = '<div class="pallet-row">Chưa có hàng dạt trong khoảng ngày này.</div>'; return; }
+    if (!rows.length) { datBlob = null; box.innerHTML = '<div class="pallet-row">Chưa có hàng dạt ở mã DO này.</div>'; return; }
     const lan = ++datLan;
     const ds = []; rows.forEach(r => (r.anh || []).forEach(p => ds.push({ path: p, cap: `${r.gio} · ${r.ly} · ${fmtNum(r.ky)} kg` })));
     if (ds.length) box.innerHTML = '<div class="pallet-row">Đang tải hình…</div>';
@@ -4532,13 +4544,13 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   }
   function datChiaSe() {
     if (!datBlob) return showMsg('Ảnh đang tạo, bấm lại sau 1 giây', true);
-    const file = new File([datBlob], `Bao cao hang dat ${todayStr()}.png`, { type: 'image/png' });
+    const file = new File([datBlob], `Bao cao hang dat ${datTenFile()}.png`, { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: 'Báo cáo hàng dạt' }).catch(e => { if (!e || e.name !== 'AbortError') datTaiVe(); }); return; }
     datTaiVe();
   }
   function datTaiVe() {
     if (!datBlob) return;
-    const a = document.createElement('a'); a.href = URL.createObjectURL(datBlob); a.download = `Bao cao hang dat ${todayStr()}.png`;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(datBlob); a.download = `Bao cao hang dat ${datTenFile()}.png`;
     document.body.appendChild(a); a.click(); a.remove();
   }
 
@@ -7655,9 +7667,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   <div class="ov-box ls-box">
     <div style="display:flex;align-items:center;gap:8px;"><h3 style="margin:0;flex:1;color:var(--green-dark);">📷 Báo cáo hàng dạt</h3><button type="button" class="gk-close" onclick="document.getElementById('datOv').classList.remove('open')" aria-label="Đóng">✕</button></div>
     <div class="ls-filter">
-      <div><label for="datTu">Từ ngày</label><input type="date" id="datTu" onchange="renderBaoCaoDat()" /></div>
-      <div><label for="datDen">Đến ngày</label><input type="date" id="datDen" onchange="renderBaoCaoDat()" /></div>
-      <div><label for="datKh">Khách</label><select id="datKh" onchange="renderBaoCaoDat()"></select></div>
+      <div><label for="datKh">Khách</label><select id="datKh" onchange="datDoList();renderBaoCaoDat()"></select></div>
+      <div><label for="datDo">Mã DO</label><select id="datDo" onchange="renderBaoCaoDat()" style="min-width:11rem;"></select></div>
       <div><label for="datKho">Tên kho</label><input type="text" id="datKho" placeholder="Bình Nhâm" oninput="renderBaoCaoDat()" /></div>
     </div>
     <div style="display:flex;gap:6px;margin-bottom:6px;"><button type="button" class="btn btn-green" style="flex:1;" onclick="datChiaSe()">📤 Gửi ảnh</button><button type="button" class="btn btn-outline" style="flex:1;" onclick="datTaiVe()">⬇ Tải / In ảnh</button></div>
