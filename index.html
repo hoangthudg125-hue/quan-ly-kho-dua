@@ -964,7 +964,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-89</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-90</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -4855,7 +4855,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const rec = { id, khach: kh, dot, ngay_nhan: dotNgayNhan(dot, kh), xong_luc: new Date().toISOString(), u: state.user ? state.user.ten : '', nhom: poNhom(ds) };
     const i = list.findIndex(x => x.id === id);
     if (i >= 0) { // đợt đã từng xong 1 phần: gộp thêm HUB mới
-      const cu = list[i]; rec.nhom.forEach(g => { if (!cu.nhom.some(x => x.hub === g.hub && x.melon === g.melon)) cu.nhom.push(g); else Object.assign(cu.nhom.find(x => x.hub === g.hub && x.melon === g.melon), g); }); cu.xong_luc = rec.xong_luc;
+      const cu = list[i]; const trung = g => cu.nhom.find(x => x.hub === g.hub && x.melon === g.melon && (x.codes || []).some(c => (g.codes || []).includes(c)));
+      rec.nhom.forEach(g => { const x = trung(g); if (x) Object.assign(x, g); else cu.nhom.push(g); }); cu.xong_luc = rec.xong_luc;
     } else list.unshift(rec);
     await writeKey('PO_LICH_SU', list, 'Lịch sử các đợt PO đã xong');
     state.poLs = list;
@@ -4866,7 +4867,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const live = new Map();
     (state.poHub || []).forEach(p => { const k = `${khOf(p)}|${dotOf(p)}`; if (!live.has(k)) live.set(k, []); live.get(k).push(p); });
     live.forEach((ds, k) => { const [kh, dot] = k.split('|'); const cu = out.find(x => x.id === k); const nhom = poNhom(ds);
-      if (cu) { nhom.forEach(g => { if (!cu.nhom.some(x => x.hub === g.hub && x.melon === g.melon)) cu.nhom.push(g); }); cu.dangLam = true; }
+      if (cu) { cu.nhom = cu.nhom.slice(); nhom.forEach(g => { if (!cu.nhom.some(x => x.hub === g.hub && x.melon === g.melon && (x.codes || []).some(c => (g.codes || []).includes(c)))) cu.nhom.push(g); }); cu.dangLam = true; }
       else out.push({ id: k, khach: kh, dot, nhom, dangLam: true }); });
     return out.sort((a, b) => String(b.dot).localeCompare(String(a.dot)));
   }
@@ -5062,7 +5063,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     ds.forEach(d => {
       T.fill('#fff', P, y, W - P * 2, (d.nhom.length + 2) * RH + 10, 16);
       T.fill('#dcfce7', P, y, W - P * 2, RH, 16);
-      T.txt(`${khTen(d.khach)} · đợt ${nd(d.dot)}${d.dangLam ? ' (đang làm)' : ''}`, X[0], y + RH / 2, T.F(800, 24), '#14532d');
+      T.txt(`${khTen(d.khach)} · đợt ${dotNhan(d.dot)}${d.dangLam ? ' (đang làm)' : ''}`, X[0], y + RH / 2, T.F(800, 24), '#14532d');
       ['ĐẶT', 'ĐÃ GIAO', 'HUB TRẢ', 'SO MIN–MAX'].forEach((h, i) => T.txt(h, X[i + 1], y + RH / 2, T.F(800, 17), '#166534', 'right'));
       y += RH; let tD = 0, tG = 0, tT = 0;
       d.nhom.forEach(g => { const tra = r1(hubTraCua(d.khach, d.dot, g.hub, g.melon).reduce((a, x) => a + Number(x.ky || 0), 0)); const [cls, tt] = plTrangThai(g, g.ky); tD += g.slpo; tG += g.ky; tT += tra;
@@ -5518,15 +5519,27 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
     return '';
   }
-  function dotNhan(d) { return d ? `${d.slice(8, 10)}/${d.slice(5, 7)}` : 'không rõ ngày'; }
+  // v14.12-90: đơn bổ sung sau khi đợt đã Xong → đợt riêng 'YYYY-MM-DD#2' (mã DO1712-2), không gộp vào đợt gốc
+  function dotNgay(d) { return String(d || '').slice(0, 10); }
+  function dotLan(d) { const m = String(d || '').match(/#(\d+)$/); return m ? Number(m[1]) : 1; }
+  function dotMaMacDinh(d) { return 'DO' + d.slice(8, 10) + d.slice(5, 7) + (dotLan(d) > 1 ? '-' + dotLan(d) : ''); }
+  // Đợt cho PO mới có ngày giao d: đợt gốc đã Xong (có trong Lịch sử PO) → sang đợt bổ sung #2, #3...
+  function dotChoPoMoi(kh, d) {
+    if (!d) return d;
+    const daXong = k => (state.poLs || []).some(x => x.id === `${kh}|${k}`);
+    let n = 1, k = d;
+    while (daXong(k) && n < 50) { n++; k = `${d}#${n}`; }
+    return k;
+  }
+  function dotNhan(d) { return d ? `${d.slice(8, 10)}/${d.slice(5, 7)}${dotLan(d) > 1 ? ' (bổ sung ' + dotLan(d) + ')' : ''}` : 'không rõ ngày'; }
   // ===== MÃ PO CHO LÔ NHẬP (v14.12-68): DO + ngày giao (DO1712). Lô gắn mã chỉ tính cho đúng đợt đó =====
-  function dotMa(d, kh) { if (!d) return ''; const t = ((state.dotTen || {})[kh || state.khach] || {})[d]; return t || 'DO' + d.slice(8, 10) + d.slice(5, 7); }
+  function dotMa(d, kh) { if (!d) return ''; const t = ((state.dotTen || {})[kh || state.khach] || {})[d]; return t || dotMaMacDinh(d); }
   async function doiTenDot(d) {
     const cu = dotMa(d), moi = prompt(`Đặt mã cho đợt giao ${dotNhan(d)}:`, cu);
     if (moi === null) return;
     const t = moi.trim().replace(/[\[\]]/g, '');
     const m = { ...(state.dotTen || {}) }; m[state.khach] = { ...(m[state.khach] || {}) };
-    if (!t || t === 'DO' + d.slice(8, 10) + d.slice(5, 7)) delete m[state.khach][d]; else m[state.khach][d] = t;
+    if (!t || t === dotMaMacDinh(d)) delete m[state.khach][d]; else m[state.khach][d] = t;
     const { error } = await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'PO_DOT_MA', gia_tri: JSON.stringify(m), ghi_chu: 'Tên mã PO theo đợt giao, theo khách' });
     if (error) return showMsg('Lỗi lưu mã: ' + error.message, true);
     state.dotTen = m; renderNhuCauPO(); showMsg(`Đợt ${dotNhan(d)} giờ có mã ${dotMa(d)}`);
@@ -6849,7 +6862,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     renderPoTay();
     if (b.style.display === 'block') {
       const ng = document.getElementById('ptNgay'), dS = dotSel();
-      if (ng && !ng.value) ng.value = (dS && dS !== '*') ? dS : todayStr();
+      if (ng && !ng.value) ng.value = (dS && dS !== '*') ? dotNgay(dS) : todayStr();
       document.getElementById('ptHub').focus();
     }
   }
@@ -6878,23 +6891,25 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (!hub) return showMsg('Nhập tên HUB / khách', true);
     if (kg <= 0) return showMsg('Nhập số ký PO', true);
     const ngIn = document.getElementById('ptNgay');
-    if (ngIn && !ngIn.value) { const dS0 = dotSel(); ngIn.value = (dS0 && dS0 !== '*') ? dS0 : todayStr(); }
+    if (ngIn && !ngIn.value) { const dS0 = dotSel(); ngIn.value = (dS0 && dS0 !== '*') ? dotNgay(dS0) : todayStr(); }
     const d = (ngIn && /^\d{4}-\d{2}-\d{2}$/.test(ngIn.value)) ? ngIn.value : todayStr();
     if (!ma) {
       let n = 1; const pre = `PO-TAY-${d.slice(8, 10)}${d.slice(5, 7)}-`;
-      while (state.poHub.some(p => p.po === pre + n)) n++;
+      const daDung = c => state.poHub.some(p => p.po === c) || (state.poLs || []).some(r => (r.nhom || []).some(g => (g.codes || []).includes(c)));
+      while (daDung(pre + n)) n++;
       ma = pre + n;
     }
     if (state.poHub.some(p => p.po === ma)) return showMsg('Mã PO này đã có trong danh sách', true);
-    const dotCu = dotList().includes(d);
+    const dot = dotChoPoMoi(state.khach, d);
+    const dotCu = dotList().includes(dot);
     const nnIn = document.getElementById('ptNgayNhan');
     const nn = (nnIn && /^\d{4}-\d{2}-\d{2}$/.test(nnIn.value)) ? nnIn.value : todayStr();
-    const list = [...state.poHub, { po: ma, hub, area: '', time: '', ten_hang: melon, ngay_giao: d, ngay_nhan: nn, slpo: kg, tay: true, kh: state.khach, dot: d }];
+    const list = [...state.poHub, { po: ma, hub, area: '', time: '', ten_hang: melon, ngay_giao: d, ngay_nhan: nn, slpo: kg, tay: true, kh: state.khach, dot }];
     if (!(await savePoList(list))) return;
     if (!state.poNgayMap[state.khach]) await setPoNgayCur(d);
     ['ptKg'].forEach(id => document.getElementById(id).value = '');
     renderPoTay(); renderPoHub(); renderNhuCauPO(); renderHaoHut();
-    showMsg(`Đã thêm PO: ${hub} · ${melon} · ${fmtNum(kg)} kg · giao ${dotNhan(d)}${dotCu ? '' : ' (đợt mới)'}`);
+    showMsg(`Đã thêm PO: ${hub} · ${melon} · ${fmtNum(kg)} kg · giao ${dotNhan(dot)} · mã ${dotMa(dot)}${dotCu ? '' : ' (đợt mới)'}`);
     document.getElementById('ptHub').focus();
   }
   // Xoá cả HUB (mọi PO của HUB đó, đúng khách + loại dưa) khỏi danh sách — dùng khi HUB ít quá, bỏ qua không làm
@@ -6967,7 +6982,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const coTruoc = state.poHub.some(p => khOf(p) === state.khach);
     const nnV = (document.getElementById('poNgayNhan') || {}).value;
     const nnPo = /^\d{4}-\d{2}-\d{2}$/.test(nnV || '') ? nnV : todayStr();
-    out.forEach(o => { o.kh = state.khach; o.dot = dotOf(o) || todayStr(); const cu = state.poHub.find(p => p.po === o.po); o.ngay_nhan = (cu && cu.ngay_nhan) || nnPo; });
+    out.forEach(o => { o.kh = state.khach; const cu = state.poHub.find(p => p.po === o.po); const ls = (state.poLs || []).find(r => r.khach === state.khach && (r.nhom || []).some(g => (g.codes || []).includes(o.po)));
+      const d0 = dotOf(o) || todayStr(); o.dot = cu && dotNgay(dotOf(cu)) === d0 ? dotOf(cu) : ls && dotNgay(ls.dot) === d0 ? ls.dot : dotChoPoMoi(state.khach, d0); o.ngay_nhan = (cu && cu.ngay_nhan) || nnPo; });
     const nMoi = out.length;
     const dotMoi = [...new Set(out.map(o => o.dot))];
     const manual = state.poHub.filter(p => khOf(p) === state.khach && !out.some(o => o.po === p.po));
