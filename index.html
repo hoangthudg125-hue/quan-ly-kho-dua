@@ -956,7 +956,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-84</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-85</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -4555,7 +4555,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (!document.getElementById('rpNgay').value) document.getElementById('rpNgay').value = todayStr();
     if (loai === 'hao') {
       const ds = doTatCa(state.khach), cu = hhDotCur(), sel = document.getElementById('rpDo');
-      const chon = ds.includes(cu) ? cu : (ds.filter(d => doTinh(state.khach, d).length).slice(-1)[0] || ds[ds.length - 1] || '');
+      const coSo = ds.filter(d => doTinh(state.khach, d).some(c => !c.v.chua)), chon = coSo.includes(cu) ? cu : (coSo.slice(-1)[0] || (ds.includes(cu) ? cu : ds[ds.length - 1]) || '');
       sel.innerHTML = ds.length ? ds.slice().reverse().map(d => `<option value="${d}"${d === chon ? ' selected' : ''}>${escHtml(dotMa(d))}${dotList().includes(d) ? ' · đang làm' : ''}</option>`).join('') : '<option value="">Chưa có mã DO</option>';
     }
     try { const k = localStorage.getItem('kho_tenkho'); if (k && !document.getElementById('rpKho').value) document.getElementById('rpKho').value = k; } catch (_) {}
