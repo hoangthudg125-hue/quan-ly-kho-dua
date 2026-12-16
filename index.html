@@ -964,7 +964,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-91</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-92</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -4616,9 +4616,9 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   function poKhMelon(maPo) {
     const t = String(maPo || '').trim(); if (!t) return null;
     if (laChoKey(t)) { const a = t.split('|'); return { kh: a[1], m: a[2] }; }
-    const p = (state.poHub || []).find(x => x.po && t.includes(String(x.po)));
+    const p = (state.poHub || []).find(x => x.po && coMa(t, x.po));
     if (p) return { kh: khOf(p), m: poMelonOf(p.ten_hang) || String(p.ten_hang || '').trim() };
-    for (const rec of (state.poLs || [])) for (const g of (rec.nhom || [])) if ((g.codes || []).some(c => c && t.includes(String(c)))) return { kh: rec.khach, m: poMelonOf(g.melon) || g.melon };
+    for (const rec of (state.poLs || [])) for (const g of (rec.nhom || [])) if ((g.codes || []).some(c => c && coMa(t, c))) return { kh: rec.khach, m: poMelonOf(g.melon) || g.melon };
     return null;
   }
   // Hao hụt theo ngày: nhập = lô cân nhập trong ngày; sơ chế = pallet thành phẩm cân trong ngày; Trả/Tồn/Dạt/Test/Hủy = dòng ghi trong ngày
@@ -5661,31 +5661,38 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     });
     return [...map.values()].map(g => ({ ...g, maPo: g.codes.join(' + ') }));
   }
+  // v14.12-92: so mã PO nguyên mã, không so 1 phần (PO-TAY-1712-1 KHÔNG khớp PO-TAY-1712-10)
+  function coMa(text, c) {
+    c = String(c || ''); if (!c) return false;
+    const t = String(text || ''); let i = t.indexOf(c);
+    while (i >= 0) { const a = t[i - 1], b = t[i + c.length]; if (!(a && /[A-Za-z0-9-]/.test(a)) && !(b && /[A-Za-z0-9-]/.test(b))) return true; i = t.indexOf(c, i + 1); }
+    return false;
+  }
   function poDone(codes) {
     let ky = 0, ro = 0;
     state.phieuSoChe.forEach(p => {
       const m = String(p.ma_po || '');
-      if (codes.some(c => m.includes(c))) { ky += Number(p.ky_thanh_pham || 0); ro += Number(p.so_ro_thanh_pham || 0); }
+      if (codes.some(c => coMa(m, c))) { ky += Number(p.ky_thanh_pham || 0); ro += Number(p.so_ro_thanh_pham || 0); }
     });
     // Cộng/trừ các lần chuyển dư giữa HUB
     state.poMoves.forEach(mv => {
-      if (codes.some(c => String(mv.den || '').includes(c))) { ky += Number(mv.ky || 0); ro += Number(mv.ro || 0); }
-      if (codes.some(c => String(mv.tu || '').includes(c))) { ky -= Number(mv.ky || 0); ro -= Number(mv.ro || 0); }
+      if (codes.some(c => coMa(mv.den, c))) { ky += Number(mv.ky || 0); ro += Number(mv.ro || 0); }
+      if (codes.some(c => coMa(mv.tu, c))) { ky -= Number(mv.ky || 0); ro -= Number(mv.ro || 0); }
     });
     return { ky: r1(ky), ro };
   }
   // Tìm tên HUB từ mã PO (cả PO khách khác và các đợt đã xong trong Lịch sử PO)
   function hubTheoMaPo(maPoText) {
     const t = String(maPoText || '').trim(); if (!t) return t;
-    const p = (state.poHub || []).find(x => x.po && t.includes(String(x.po)));
+    const p = (state.poHub || []).find(x => x.po && coMa(t, x.po));
     if (p && p.hub) return String(p.hub).trim();
-    for (const rec of (state.poLs || [])) for (const g of (rec.nhom || [])) if ((g.codes || []).some(c => c && t.includes(String(c)))) return g.hub;
+    for (const rec of (state.poLs || [])) for (const g of (rec.nhom || [])) if ((g.codes || []).some(c => c && coMa(t, c))) return g.hub;
     return t;
   }
   function poGroupFor(maPoText) {
     const t = String(maPoText || '').trim();
     if (!t) return null;
-    return poGroups(true).find(g => g.maPo === t || g.codes.some(c => t.includes(c))) || null;
+    return poGroups(true).find(g => g.maPo === t || g.codes.some(c => coMa(t, c))) || null;
   }
   // Mục tiêu làm hàng: PO / Min / Max (Max luôn là mức chặn dư)
   function poTargetKg(slpo, mn, mx) { return state.poTarget === 'MIN' ? mn : state.poTarget === 'MAX' ? mx : r1(slpo); }
@@ -6292,11 +6299,11 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       let soChe = 0;
       groups.filter(g => g.melonApp === m).forEach(g => {
         soChe += poDone(g.codes).ky + poDraftSum(g.maPo).ky;
-        state.poMoves.forEach(mv => { if (mv.den === 'KHO' && g.codes.some(c => String(mv.tu || '').includes(c))) soChe += Number(mv.ky || 0); });
+        state.poMoves.forEach(mv => { if (mv.den === 'KHO' && g.codes.some(c => coMa(mv.tu, c))) soChe += Number(mv.ky || 0); });
       });
       if (hd === '*') soChe += poDraftSum(choKey(m)).ky;
       else { const rec = poCacDot().find(x => x.khach === state.khach && x.dot === hd); if (rec) soChe = (rec.nhom || []).filter(g => (poMelonOf(g.melon) || g.melon) === m).reduce((a, g) => a + Number(g.ky || 0), 0)
-        + state.poMoves.filter(mv => mv.den === 'KHO' && (rec.nhom || []).some(g => (poMelonOf(g.melon) || g.melon) === m && (g.codes || []).some(c => String(mv.tu || '').includes(c)))).reduce((a, mv) => a + Number(mv.ky || 0), 0); }
+        + state.poMoves.filter(mv => mv.den === 'KHO' && (rec.nhom || []).some(g => (poMelonOf(g.melon) || g.melon) === m && (g.codes || []).some(c => coMa(mv.tu, c)))).reduce((a, mv) => a + Number(mv.ky || 0), 0); }
       const sum = key => (dongDo ? dongDo.filter(x => x.m === m) : (entries[m] || [])).filter(x => x.muc === key).reduce((a, x) => a + Number(x.ky || 0), 0);
       const v = { nhap, soChe, tra: sum('tra'), ton: sum('ton'), dat: sum('dat'), test: sum('test'), huy: sum('huy') };
       const daXuLy = v.soChe + v.tra + v.ton + v.dat + v.test + v.huy;
@@ -6949,7 +6956,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (!chiQuanLy()) return;
     const p = state.poHub.find(x => x.po === ma);
     if (!p) return;
-    const coLam = poDone([ma]).ky > 0 || Object.values(state.scDraft || {}).length && Object.keys(state.scDraft).some(k => k.includes(ma) && (state.scDraft[k] || []).length);
+    const coLam = poDone([ma]).ky > 0 || Object.values(state.scDraft || {}).length && Object.keys(state.scDraft).some(k => coMa(k, ma) && (state.scDraft[k] || []).length);
     if (coLam && !confirm(`PO ${ma} đã có thành phẩm cân. Vẫn xoá PO khỏi danh sách? (pallet đã cân vẫn giữ)`)) return;
     if (!coLam && !confirm(`Xoá PO ${ma} (${p.hub} · ${fmtNum(p.slpo)} kg)?`)) return;
     if (!(await savePoList(state.poHub.filter(x => x.po !== ma)))) return;
@@ -7075,8 +7082,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (scCho) return renderChoChuyen();
     const g = poGroupFor(document.getElementById('scMaPO').value);
     if (!g) { box.innerHTML = ''; return; }
-    const phieu = state.phieuSoChe.filter(p => g.codes.some(c => String(p.ma_po || '').includes(c)));
-    const moves = state.poMoves.map((mv, i) => ({ ...mv, i })).filter(mv => g.codes.some(c => String(mv.tu || '').includes(c) || String(mv.den || '').includes(c)));
+    const phieu = state.phieuSoChe.filter(p => g.codes.some(c => coMa(p.ma_po, c)));
+    const moves = state.poMoves.map((mv, i) => ({ ...mv, i })).filter(mv => g.codes.some(c => coMa(mv.tu, c) || coMa(mv.den, c)));
     const { mn, mx } = poMinMax(g.slpo);
     const tg = poTargetKg(g.slpo, mn, mx);
     const d0 = poDone(g.codes), dr = poDraftSum(g.maPo);
@@ -7093,7 +7100,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
           <td class="num"><button class="btn btn-red" onclick="huyPhieuSoChe('${p.id}')">Huỷ phiếu</button></td></tr>`;
       });
       moves.forEach(mv => {
-        const out = g.codes.some(c => String(mv.tu || '').includes(c));
+        const out = g.codes.some(c => coMa(mv.tu, c));
         const other = out ? (mv.den === 'KHO' ? 'Về kho thành phẩm' : mv.den_hub) : mv.tu_hub;
         html += `<tr><td>${escHtml(mv.ngay || '')}</td><td><small>${out ? 'Chuyển đi → ' : 'Nhận từ ← '}${escHtml(other || '')}</small></td><td class="num" style="color:${out ? 'var(--red)' : 'var(--green-dark)'};"><strong>${out ? '−' : '+'}${fmtNum(mv.ky)}</strong></td><td class="num">${out ? '−' : '+'}${Number(mv.ro || 0)}</td>
           <td class="num"><button class="btn btn-red" onclick="huyChuyenDu(${mv.i})">Bỏ</button></td></tr>`;
