@@ -956,7 +956,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-82</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-83</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -4548,8 +4548,11 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   function moRp(loai) {
     rpLoai = loai;
     document.getElementById('rpTitle').textContent = loai === 'hao' ? '📷 Báo cáo hao hụt' : '📷 Báo cáo các lần cân';
-    document.getElementById('rpNgayWrap').style.display = loai === 'can' ? '' : 'none';
+    document.getElementById('rpNgayWrap').style.display = '';
+    document.getElementById('rpDenWrap').style.display = loai === 'hao' ? '' : 'none';
+    document.getElementById('rpNgayLb').textContent = loai === 'hao' ? 'Từ ngày' : 'Ngày';
     if (!document.getElementById('rpNgay').value) document.getElementById('rpNgay').value = todayStr();
+    if (loai === 'hao') document.getElementById('rpDen').value = document.getElementById('rpNgay').value;
     try { const k = localStorage.getItem('kho_tenkho'); if (k && !document.getElementById('rpKho').value) document.getElementById('rpKho').value = k; } catch (_) {}
     document.getElementById('rpOv').classList.add('open');
     veRp();
@@ -4567,21 +4570,65 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const gr = c.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, c1); gr.addColorStop(1, c2); c.fillStyle = gr; c.fillRect(0, 0, W, 150);
     T.txt(title, 40, 52, T.F(800, 42), '#fff'); T.txt(sub, 40, 104, T.F(500, 26), '#e5e7eb'); T.txt(right, W - 40, 52, T.F(700, 28), '#fde68a', 'right');
   }
+  function rpKhoangNgay() {
+    const tu = document.getElementById('rpNgay').value || todayStr();
+    let den = document.getElementById('rpDen').value || tu; if (den < tu) den = tu;
+    return [tu, den];
+  }
+  // Khách + loại dưa của 1 mã PO / ô chờ PO (kể cả đợt đã xong)
+  function poKhMelon(maPo) {
+    const t = String(maPo || '').trim(); if (!t) return null;
+    if (laChoKey(t)) { const a = t.split('|'); return { kh: a[1], m: a[2] }; }
+    const p = (state.poHub || []).find(x => x.po && t.includes(String(x.po)));
+    if (p) return { kh: khOf(p), m: poMelonOf(p.ten_hang) || String(p.ten_hang || '').trim() };
+    for (const rec of (state.poLs || [])) for (const g of (rec.nhom || [])) if ((g.codes || []).some(c => c && t.includes(String(c)))) return { kh: rec.khach, m: poMelonOf(g.melon) || g.melon };
+    return null;
+  }
+  // Hao hụt theo ngày: nhập = lô cân nhập trong ngày; sơ chế = pallet thành phẩm cân trong ngày; Trả/Tồn/Dạt/Test/Hủy = dòng ghi trong ngày
+  function hhTheoNgay(tu, den) {
+    const kh = state.khach, inR = d => !!d && d >= tu && d <= den;
+    const kyRo = parseFloat(document.getElementById('scKyRo').value) || state.kyRoMacDinh || 1.6;
+    const acc = {};
+    const add = (m, k, v) => { if (!m || !(v > 0)) return; acc[m] = acc[m] || { nhap: 0, soChe: 0, tra: 0, ton: 0, dat: 0, test: 0, huy: 0 }; acc[m][k] += v; };
+    const ngayMs = id => { const t = parseInt(String(id).slice(0, 13), 10); if (isNaN(t)) return ''; const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    const tr = tronLotSet();
+    state.loNhap.forEach(l => { if (lotKh(l) === kh && !tr.has(l.id) && inR(String(l.ngay_nhap || '').slice(0, 10))) add(l.loai_dua, 'nhap', Number(l.tong_ky_thuc || 0)); });
+    Object.entries(state.scDraft || {}).forEach(([maPo, arr]) => {
+      const info = poKhMelon(maPo); if (!info || info.kh !== kh) return;
+      (arr || []).forEach(p => { if (inR(ngayMs(p.id))) add(info.m, 'soChe', Math.max(0, (parseFloat(p.can_tong) || 0) - (parseFloat(p.can_pallet) || 0) - (parseInt(p.so_ro) || 0) * kyRo)); });
+    });
+    (state.phieuSoChe || []).forEach(p => {
+      if (!inR(String(p.ngay_so_che || '').slice(0, 10))) return;
+      const info = poKhMelon(p.ma_po); if (info ? info.kh !== kh : kh !== 'BHX') return;
+      add(p.loai_dua || (info && info.m), 'soChe', Number(p.ky_thanh_pham || 0));
+    });
+    hhTatCaDong(kh).forEach(x => { if (['tra', 'ton', 'dat', 'test', 'huy'].includes(x.muc) && inR(ngayTuId(x.id))) add(x.m, x.muc, Number(x.ky || 0)); });
+    return state.loaiDua.map(d => d.ten_loai).filter(m => acc[m]).map(m => {
+      const v = acc[m]; Object.keys(v).forEach(k => { v[k] = r1(v[k]); });
+      const daXuLy = v.soChe + v.tra + v.ton + v.dat + v.test + v.huy;
+      v.hao = daXuLy > 0 ? r1(v.nhap - daXuLy) : 0;
+      v.tyLe = v.nhap > 0 && daXuLy > 0 ? v.hao / v.nhap * 100 : 0;
+      v.chua = daXuLy <= 0;
+      return { m, v };
+    });
+  }
   function hhAnhBaoCao() {
-    const ds = [], en = state.doiSoat[hhKey()] || {};
+    const ds = [], [tu, den] = rpKhoangNgay(), en = {};
+    hhTatCaDong(state.khach).forEach(x => { const d = ngayTuId(x.id); if (d >= tu && d <= den) (en[x.m] = en[x.m] || []).push(x); });
     Object.entries(en).forEach(([m, arr]) => (arr || []).forEach(x => { if (['huy', 'test'].includes(x.muc)) (x.anh || []).forEach(p => ds.push({ path: p, cap: `${x.gio || ''} · ${HH_MUC[x.muc] || x.muc} · ${fmtNum(x.ky)} kg` })); }));
     return ds;
   }
   function veHaoHut(anhs) {
     anhs = anhs || [];
-    const col = state.hhCol || [], kho = document.getElementById('rpKho').value.trim();
+    const [tu, den] = rpKhoangNgay();
+    const col = hhTheoNgay(tu, den), kho = document.getElementById('rpKho').value.trim();
     const rows = [['Nhập (kho cân lại)', 'nhap', 1], ['Sơ chế (thành phẩm)', 'soChe', 0], ['Trả NCC', 'tra', 0], ['Tồn sau sơ chế', 'ton', 0], ['Dạt', 'dat', 0], ['Test HUB', 'test', 0], ['Hủy', 'huy', 0], ['HAO HỤT', 'hao', 2], ['TỶ LỆ HAO HỤT', 'tyLe', 3]];
     const W = 1080, P = 40, RH = 62, n = Math.max(1, col.length);
     const H = 170 + 70 + rows.length * RH + 60 + (anhs.length ? anhLuoiCao(anhs.length) + 10 : 0);
     const cv = rpCanvas(H), c = cv.getContext('2d'), T = rpTools(c);
     c.fillStyle = '#f3f4f6'; c.fillRect(0, 0, W, H);
-    const kd = poNgayCur();
-    rpHeader(c, T, W, 'BÁO CÁO HAO HỤT', `${kho ? 'Kho ' + kho + ' · ' : ''}Khách ${khTen(state.khach)} · tính từ ${T.nd(kd)}`, 'Ngày ' + T.nd(todayStr()), '#1e3a8a', '#2563eb');
+    const nNgan = x => x.slice(8, 10) + '/' + x.slice(5, 7);
+    rpHeader(c, T, W, 'BÁO CÁO HAO HỤT', `${kho ? 'Kho ' + kho + ' · ' : ''}Khách ${khTen(state.khach)}`, tu === den ? 'Ngày ' + T.nd(tu) : nNgan(tu) + ' – ' + T.nd(den), '#1e3a8a', '#2563eb');
     let y = 170;
     const lw = 400, cw = (W - P * 2 - lw) / n;
     T.fill('#fff', P, y, W - P * 2, 70 + rows.length * RH, 18);
@@ -4601,7 +4648,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       y += RH;
     });
     if (anhs.length) veAnhLuoi(c, T, y + 30, W, anhs, 'HÌNH ẢNH HỦY / TEST');
-    rpTen = `Bao cao hao hut ${khTen(state.khach)} ${todayStr()}.png`;
+    rpTen = `Bao cao hao hut ${khTen(state.khach)} ${tu}${den !== tu ? ' den ' + den : ''}.png`;
     return col.length ? cv : null;
   }
   async function veCan() {
@@ -4663,7 +4710,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     let cv;
     if (rpLoai === 'hao') { const ds = hhAnhBaoCao(); if (ds.length && !box.querySelector('img')) box.innerHTML = '<div class="pallet-row">Đang tải hình…</div>'; cv = veHaoHut(ds.length ? await anhTaiDs(ds) : []); }
     else cv = await veCan();
-    if (!cv) { rpBlob = null; box.innerHTML = '<div class="pallet-row">Chưa có số liệu hao hụt cho khách này.</div>'; return; }
+    if (!cv) { rpBlob = null; box.innerHTML = `<div class="pallet-row">Chưa có số liệu hao hụt cho khách này${rpLoai === 'hao' ? ' trong ngày đã chọn' : ''}.</div>`; return; }
     box.innerHTML = `<img class="ton-img" alt="Báo cáo" src="${cv.toDataURL('image/png')}" />`;
     rpBlob = null; cv.toBlob(b => { rpBlob = b; }, 'image/png');
   }
@@ -6058,7 +6105,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (!ds.length) return '<tr class="th-ct"><td colspan="12" style="background:#f9fafb;color:var(--muted);">Chưa có dòng Trả / Tồn / Dạt / Test / Hủy.</td></tr>';
     const thu = ['tra', 'ton', 'dat', 'test', 'huy'];
     const xs = ds.slice().sort((a, b) => thu.indexOf(a.muc) - thu.indexOf(b.muc) || String(a._ngay || '').localeCompare(String(b._ngay || '')) || String(a.gio || '').localeCompare(String(b.gio || '')));
-    const ngay = x => { const d = String(x.ngay || x._ngay || ''); return /^\d{4}-\d{2}-\d{2}/.test(d) ? d.slice(8, 10) + '/' + d.slice(5, 7) : ''; };
+    const ngay = x => { const d = String(x.ngay || ngayTuId(x.id) || x._ngay || ''); return /^\d{4}-\d{2}-\d{2}/.test(d) ? d.slice(8, 10) + '/' + d.slice(5, 7) : ''; };
     const ct = x => x.muc === 'dat' ? `${x.ly_do ? escHtml(x.ly_do) + ' · ' : ''}L${escHtml(x.hang || '')} → L${escHtml(x.ha_loai || '')}${x.tai_xe ? ' · xe ' + escHtml(x.tai_xe) : ''}` : (x.hang ? 'L' + escHtml(x.hang) : '');
     return `<tr class="th-ct"><td colspan="12" style="background:#f9fafb;padding:6px 8px;"><table class="sc-table" style="font-size:0.8rem;background:#fff;"><thead><tr><th>Ngày</th><th>Giờ</th><th>Mục</th><th>Chi tiết</th><th class="num">Ký</th></tr></thead><tbody>`
       + xs.map(x => `<tr><td>${ngay(x)}</td><td>${escHtml(x.gio || '')}</td><td><b>${escHtml(HH_MUC[x.muc] || x.muc)}</b></td><td><small>${ct(x)}</small></td><td class="num"><b>${fmtNum(x.ky)}</b></td></tr>`).join('')
@@ -7600,7 +7647,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   <div class="ov-box ls-box">
     <div style="display:flex;align-items:center;gap:8px;"><h3 id="rpTitle" style="margin:0;flex:1;color:var(--green-dark);">Báo cáo</h3><button type="button" class="gk-close" onclick="document.getElementById('rpOv').classList.remove('open')" aria-label="Đóng">✕</button></div>
     <div class="ls-filter" id="rpFilter">
-      <div id="rpNgayWrap"><label for="rpNgay">Ngày</label><input type="date" id="rpNgay" onchange="veRp()" /></div>
+      <div id="rpNgayWrap"><label for="rpNgay" id="rpNgayLb">Ngày</label><input type="date" id="rpNgay" onchange="veRp()" /></div>
+      <div id="rpDenWrap" style="display:none;"><label for="rpDen">Đến ngày</label><input type="date" id="rpDen" onchange="veRp()" /></div>
       <div><label for="rpKho">Tên kho</label><input type="text" id="rpKho" placeholder="Bình Nhâm" oninput="veRp()" /></div>
     </div>
     <div style="display:flex;gap:6px;margin-bottom:6px;"><button type="button" class="btn btn-green" style="flex:1;" onclick="rpChiaSe()">📤 Gửi ảnh</button><button type="button" class="btn btn-outline" style="flex:1;" onclick="rpTaiVe()">⬇ Tải / In ảnh</button></div>
