@@ -964,7 +964,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-90</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-91</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1555,6 +1555,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   let nhapPallets = [];
   let scSelectedLots = {};
   let scTpPallets = [];
+  // v14.12-91: dòng pallet đang gõ dở (chưa bấm Lưu) thuộc về đúng HUB đã gõ — đổi HUB thì cất lại, không đi theo sang HUB khác
+  let scGoDo = {}, scGoDoKey = '', scGoDoHub = '';
   let scSubRows = { TRA_NCC: [], XUONG_LOAI: [], HU_HUY: [] };
 
   // Ngày theo giờ máy (giờ Việt Nam), không dùng giờ quốc tế UTC
@@ -3488,7 +3490,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       if (tamCo(gxLines, l => !gxTrong(l))) o.gx = { lines: gxLines, kh: gt('gxKhach'), ngay: gt('gxNgay'), tx: gt('gxTaiXe'), gc: gt('gxGhiChu') };
       if (sub === 'kiem' && ckLineId && tamCo(ckPallets, p => parseFloat(p.can_tong) > 0 || parseInt(p.so_thung) > 0)) o.ck = { id: ckLineId, pallets: ckPallets, vo: gt('ckVo') };
       const scRows = scTpPallets.filter(p => !p.saved && (String(p.can_tong) !== '' || String(p.so_ro) !== ''));
-      if (scRows.length || scCho || gt('scMaPO')) o.sc = { cho: scCho, maPo: gt('scMaPO'), hub: gt('scKhachPO'), rows: scRows, sheet: document.body.classList.contains('sheet-open') };
+      if (scRows.length || scCho || gt('scMaPO') || Object.keys(scGoDo).length) o.sc = { cho: scCho, maPo: gt('scMaPO'), hub: gt('scKhachPO'), rows: scRows, goDo: scGoDo, sheet: document.body.classList.contains('sheet-open') };
       if (hhCans.length || hhSo(gt('hhTong')) > 0) o.hh = { cans: hhCans, cur: gt('hhTong'), melon: gt('hhMelon'), muc: gt('hhMuc') };
       localStorage.setItem(TAM_KEY, JSON.stringify(o));
     } catch (_) {}
@@ -3520,6 +3522,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       }
       if (o.khach === state.khach && o.sc) {
         const rows = (o.sc.rows || []).map(p => ({ can_tong: p.can_tong, can_pallet: p.can_pallet, so_ro: p.so_ro }));
+        scGoDo = (o.sc.goDo && typeof o.sc.goDo === 'object') ? o.sc.goDo : {}; scGoDoKey = '';
         if (o.sc.cho && state.loaiDua.some(d => d.ten_loai === o.sc.cho)) { scCho = o.sc.cho; dat('scMaPO', ''); dat('scKhachPO', ''); if (document.getElementById('scLoaiDua').value !== scCho) selectScMelon(scCho); }
         else if (o.sc.maPo && poGroupFor(o.sc.maPo)) { scCho = ''; dat('scMaPO', o.sc.maPo); dat('scKhachPO', o.sc.hub); }
         scTpPallets = rows;
@@ -3659,7 +3662,17 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   // Đưa pallet đã lưu của HUB đang chọn vào bảng, giữ dòng đang gõ dở
   function syncDraftRows() {
     const g = scNhom();
-    const editing = scTpPallets.filter(p => !p.saved && (String(p.can_tong) !== '' || String(p.so_ro) !== ''));
+    let editing = scTpPallets.filter(p => !p.saved && (String(p.can_tong) !== '' || String(p.so_ro) !== ''));
+    const key = g ? g.maPo : '';
+    if (key !== scGoDoKey) { // vừa đổi sang HUB khác
+      if (scGoDoKey) {
+        if (editing.length) { scGoDo[scGoDoKey] = { hub: scGoDo[scGoDoKey]?.hub || scGoDoHub, rows: editing }; showMsg(`Dòng đang gõ dở của ${scGoDo[scGoDoKey].hub || 'HUB trước'} chưa lưu — đã giữ lại cho HUB đó, không chuyển sang HUB này`); }
+        else delete scGoDo[scGoDoKey];
+        editing = key && scGoDo[key] ? scGoDo[key].rows : [];
+        delete scGoDo[key];
+      }
+      scGoDoKey = key; scGoDoHub = g ? (g.cho ? 'Chờ PO' : g.hub) : '';
+    }
     const saved = g ? (state.scDraft[g.maPo] || []).map(p => ({ ...p, saved: true })) : [];
     const lastXac = (editing[editing.length - 1] || saved[saved.length - 1] || {}).can_pallet ?? '';
     scTpPallets = [...saved, ...editing];
