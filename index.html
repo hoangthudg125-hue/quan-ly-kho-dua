@@ -956,7 +956,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-87</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-88</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -6078,9 +6078,9 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     renderHaoHut(); renderGuiKhoList(); renderNhuCauPO();
     showMsg(`Đã cân thêm ${fmtNum(cong)} kg vào ${HH_MUC[ent0.muc] || ent0.muc} (${m}) → ${fmtNum(moi)} kg`);
   }
-  async function hhDel(m, id) {
+  async function hhDel(m, id, k0) {
     if (!chiQuanLy()) return;
-    const k = hhKey();
+    const k = k0 || hhKey();
     const ent = ((state.doiSoat[k] || {})[m] || []).find(x => x.id === id);
     if (ent && ent.gk_line && gkCanLai(ent.gk_line).ky > 0) return showMsg('Hàng này đã được cân nhập lại từ Phiếu Nhập Anfarm — không xoá được.', true);
     if (!confirm('Xoá dòng này?' + (ent && ent.gk_line ? ' Dòng tương ứng ở Phiếu Nhập Anfarm cũng bị xoá.' : ''))) return;
@@ -6120,13 +6120,13 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     Object.entries(state.doiSoat || {}).forEach(([k, byM]) => {
       const k0 = k.includes('|') ? k.split('|')[0] : 'BHX'; if (k0 !== kh) return;
       const ngayK = k.includes('|') ? k.split('|')[1] : k;
-      Object.entries(byM || {}).forEach(([m, arr]) => (arr || []).forEach(x => out.push({ m, _ngay: ngayK, ...x })));
+      Object.entries(byM || {}).forEach(([m, arr]) => (arr || []).forEach(x => out.push({ m, _ngay: ngayK, _k: k, ...x })));
     });
     return out;
   }
   function lotsCuaDo(kh, m, d) { const t = tronLotSet(); return state.loNhap.filter(l => l.loai_dua === m && lotKh(l) === kh && !t.has(l.id) && lotDot(l) === d); }
-  async function hhGanDot(m, id, d) {
-    const k = hhKey();
+  async function hhGanDot(m, id, d, k0) {
+    const k = k0 || hhKey();
     try {
       const o = await fetchDoiSoat();
       const e = (((o[k] || {})[m]) || []).find(x => x.id === id); if (!e) return showMsg('Không tìm thấy dòng', true);
@@ -6176,9 +6176,10 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const xs = ds.slice().sort((a, b) => thu.indexOf(a.muc) - thu.indexOf(b.muc) || String(a._ngay || '').localeCompare(String(b._ngay || '')) || String(a.gio || '').localeCompare(String(b.gio || '')));
     const ngay = x => { const d = String(x.ngay || ngayTuId(x.id) || x._ngay || ''); return /^\d{4}-\d{2}-\d{2}/.test(d) ? d.slice(8, 10) + '/' + d.slice(5, 7) : ''; };
     const ct = x => x.muc === 'dat' ? `${x.ly_do ? escHtml(x.ly_do) + ' · ' : ''}L${escHtml(x.hang || '')} → L${escHtml(x.ha_loai || '')}${x.tai_xe ? ' · xe ' + escHtml(x.tai_xe) : ''}` : (x.hang ? 'L' + escHtml(x.hang) : '');
-    return `<tr class="th-ct"><td colspan="12" style="background:#f9fafb;padding:6px 8px;"><table class="sc-table" style="font-size:0.8rem;background:#fff;"><thead><tr><th>Ngày</th><th>Giờ</th><th>Mục</th><th>Chi tiết</th><th class="num">Ký</th></tr></thead><tbody>`
-      + xs.map(x => `<tr><td>${ngay(x)}</td><td>${escHtml(x.gio || '')}</td><td><b>${escHtml(HH_MUC[x.muc] || x.muc)}</b></td><td><small>${ct(x)}</small></td><td class="num"><b>${fmtNum(x.ky)}</b></td></tr>`).join('')
-      + `<tr style="font-weight:800;"><td colspan="4">Cộng ${xs.length} dòng</td><td class="num">${fmtNum(r1(xs.reduce((a, x) => a + Number(x.ky || 0), 0)))}</td></tr></tbody></table></td></tr>`;
+    return `<tr class="th-ct"><td colspan="12" style="background:#f9fafb;padding:6px 8px;"><table class="sc-table" style="font-size:0.8rem;background:#fff;"><thead><tr><th>Ngày</th><th>Giờ</th><th>Mục</th><th>Chi tiết</th><th>Mã DO</th><th class="num">Ký</th><th></th></tr></thead><tbody>`
+      + xs.map(x => { const am = JSON.stringify(x.m).replace(/"/g, '&quot;'), ak = JSON.stringify(x._k || '').replace(/"/g, '&quot;'), dsDo = [...new Set([...doTatCa(state.khach), ...(x.dot ? [x.dot] : [])])].sort().reverse();
+        return `<tr><td>${ngay(x)}</td><td>${escHtml(x.gio || '')}</td><td><b>${escHtml(HH_MUC[x.muc] || x.muc)}</b></td><td><small>${ct(x)}</small></td><td><select title="Gắn mã DO" onclick="event.stopPropagation()" onchange="hhGanDot(${am}, '${x.id}', this.value, ${ak})" style="height:26px;font-size:0.75rem;width:auto;padding:0 4px;"><option value="">Chưa gán mã</option>${dsDo.map(d => `<option value="${d}"${x.dot === d ? ' selected' : ''}>${escHtml(dotMa(d))}</option>`).join('')}</select></td><td class="num"><b>${fmtNum(x.ky)}</b></td><td class="num"><button type="button" class="btn btn-red" style="padding:2px 8px;" title="Xoá dòng này" onclick="event.stopPropagation();hhDel(${am}, '${x.id}', ${ak})">✕</button></td></tr>`; }).join('')
+      + `<tr style="font-weight:800;"><td colspan="5">Cộng ${xs.length} dòng</td><td class="num">${fmtNum(r1(xs.reduce((a, x) => a + Number(x.ky || 0), 0)))}</td><td></td></tr></tbody></table></td></tr>`;
   }
   function renderTongHopDo() {
     const box = document.getElementById('thDo'); if (!box) return;
@@ -6223,7 +6224,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     });
     const khongMa = dong.filter(x => !x.dot && ['tra', 'ton', 'dat', 'test', 'huy'].includes(x.muc)).length;
     box.innerHTML = (html || '<div class="pallet-row">Chưa có số liệu theo mã DO.</div>')
-      + `<div style="font-size:0.75rem;color:var(--muted);margin-top:6px;">Nhập = các lô đã gán mã DO (cột Mã PO khi cân nhập). Sơ chế = thành phẩm đã cân cho các HUB của đợt. Trả/Tồn/Dạt/Test/Hủy = các dòng Hao Hụt đã gắn mã DO. <b>Bấm vào 1 dòng mã DO để xem lịch sử hao hụt của mã đó.</b>${khongMa ? ` <b style="color:#b45309;">Còn ${khongMa} dòng hao hụt chưa gắn mã DO — gắn ở Lịch sử chi tiết.</b>` : ''}</div>`;
+      + `<div style="font-size:0.75rem;color:var(--muted);margin-top:6px;">Nhập = các lô đã gán mã DO (cột Mã PO khi cân nhập). Sơ chế = thành phẩm đã cân cho các HUB của đợt. Trả/Tồn/Dạt/Test/Hủy = các dòng Hao Hụt đã gắn mã DO. <b>Bấm vào 1 dòng mã DO để xem lịch sử hao hụt của mã đó.</b>${khongMa ? ` <b style="color:#b45309;">Còn ${khongMa} dòng hao hụt chưa gắn mã DO — bấm dòng "Chưa gán mã DO" ở bảng trên để gắn mã hoặc xoá.</b>` : ''}</div>`;
   }
   function renderHaoHut() {
     const box = document.getElementById('hhTable');
