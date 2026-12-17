@@ -1022,7 +1022,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-113</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-114</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1300,6 +1300,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         <div id="hhHangWrap"><label for="hhHang">Hạng</label><select id="hhHang"></select></div>
         <div id="hhLyDoWrap" style="display:none;"><label for="hhLyDo">Lý do dạt</label><select id="hhLyDo"><option>Size không đạt</option><option>Gãy cuống</option><option>Hàng xấu</option><option>Khác</option></select></div>
         <div id="hhHaWrap" style="display:none;"><label for="hhHaLoai">Hạ loại thành</label><select id="hhHaLoai"></select></div>
+        <div id="hhNoiWrap" style="display:none;"><label for="hhNoi">Hàng dạt</label><select id="hhNoi" onchange="hhToggleFields()"><option value="xe">🚚 Bốc xe ra chợ</option><option value="kho">📦 Để kho bán (vào Phiếu nhập)</option></select></div>
         <div id="hhXeWrap" style="display:none;"><label for="hhTaiXe">Bốc lên xe tài xế</label><input type="text" id="hhTaiXe" placeholder="VD: Tiến" /></div>
         <div id="hhAnhWrap" class="hh-anh" style="display:none;"><label>Hình <small>(tuỳ chọn)</small></label><div class="hh-anh-in"><label class="hh-anh-btn">📷 Chụp hình<input type="file" accept="image/*" capture="environment" hidden onchange="hhChonAnh(this)" /></label><label class="hh-anh-btn">🖼 Chọn ảnh có sẵn<input type="file" accept="image/*" multiple hidden onchange="hhChonAnh(this)" /></label><div id="hhAnhList" class="hh-anh-list"></div></div></div>
         <div class="hh-can"><label for="hhTong">Cân (kg) <small>gõ 365 = 36,5 · có phẩy: 8,5 · tự thêm thùng</small></label><div class="hh-can-in"><input type="text" inputmode="decimal" autocomplete="off" id="hhTong" oninput="hhTuNhay(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();hhThemLan();}" placeholder="0" /><span id="hhNet" class="hh-net">0,0 kg</span><button type="button" title="Thêm thùng cân" onclick="hhThemLan()">＋</button></div></div>
@@ -2906,7 +2907,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       const d = (ph.ngay || '').slice(8, 10) + '/' + (ph.ngay || '').slice(5, 7);
       const ten = ph.noi_bo || (ph.kho_can && ph.tai_xe === ph.vuon) ? escHtml(ph.tai_xe) : 'TX ' + escHtml(ph.tai_xe);
       const nhieuGiong = new Set(g.ln.map(x => x.l.loai_dua)).size > 1;
-      const badge = !g.conMo ? ['gb-xam', 'Đã hết'] : ph.noi_bo ? ['gb-lam', ph.loai_nb === 'tra' ? 'Trả Anfarm' : ph.loai_nb === 'hubtra' ? 'HUB trả' : 'Lưu kho'] : g.daLay ? ['gb-xanh', 'Đang lấy'] : ph.kho_can ? ['gb-lam', 'Kho cân'] : ['gb-vang', 'Chờ cân'];
+      const badge = !g.conMo ? ['gb-xam', 'Đã hết'] : ph.noi_bo ? ['gb-lam', ph.loai_nb === 'tra' ? 'Trả Anfarm' : ph.loai_nb === 'hubtra' ? 'HUB trả' : ph.loai_nb === 'datkho' ? 'Dạt để bán' : 'Lưu kho'] : g.daLay ? ['gb-xanh', 'Đang lấy'] : ph.kho_can ? ['gb-lam', 'Kho cân'] : ['gb-vang', 'Chờ cân'];
       const sub = [ph.kho_can ? '<b style="color:#1d4ed8;">⚖ kho cân</b>' : '', ph.vuon && ph.vuon !== ph.tai_xe ? escHtml(ph.vuon) : '', !nhieuGiong && g.ln[0] && state.loaiDua.length > 1 && Object.keys(tong).length > 1 ? escHtml(ngan(g.ln[0].l.loai_dua)) : '', ph.ghi_chu ? escHtml(ph.ghi_chu) : ''].filter(Boolean).join(' · ');
       const rows = g.ln.map(({ l, c0, b, ky, ra, het, con }) => {
         const le = het && !l.xong ? Math.max(0, r1(ky - ra)) : 0;
@@ -4873,7 +4874,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       const kh = k.includes('|') ? k.split('|')[0] : 'BHX';
       if (tonCua !== '*' && tonCua !== kh) return;
       Object.entries(byM || {}).forEach(([m, arr]) => (arr || []).forEach(x => {
-        if (x.muc !== 'dat') return;
+        if (x.muc !== 'dat' || x.de_kho) return;
         const t = parseInt(String(x.id).slice(0, 8), 36), d0 = new Date(isNaN(t) ? 0 : t);
         const nd = `${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, '0')}-${String(d0.getDate()).padStart(2, '0')}`;
         if (nd !== hn) return;
@@ -4883,7 +4884,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         d.kg = r1(d.kg + Number(x.ky || 0)); grp.kg = r1(grp.kg + Number(x.ky || 0));
       }));
     });
-    const thuTu = x => x.nb === '' ? '0' + x.key : x.nb === 'ton' ? '1' : x.nb === 'hubtra' ? '15' : x.nb === 'tra' ? '2' : '3';
+    const thuTu = x => x.nb === '' ? '0' + x.key : x.nb === 'ton' ? '1' : x.nb === 'hubtra' ? '15' : x.nb === 'datkho' ? '16' : x.nb === 'tra' ? '2' : '3';
     return Object.values(g).sort((a, b) => a.nb === '' && b.nb === '' ? (tonBy === 'ngay' ? a.key.localeCompare(b.key) : a.key.localeCompare(b.key, 'vi')) : thuTu(a).localeCompare(thuTu(b)));
   }
   function tonText() {
@@ -4949,8 +4950,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     y += 64;
     rows.forEach((r, i) => {
       if (r.g) {
-        const nhan = r.g.nb === 'ton' ? 'Tồn sau sơ chế (dư)' : r.g.nb === 'tra' ? 'Kho BN trả Anfarm' : r.g.nb === 'hubtra' ? 'HUB trả về kho' : r.g.nb === 'dat' ? 'Dạt hôm nay — đã bốc xe (không tính tồn)' : (tonBy === 'vuon' ? 'Vườn ' + r.g.key : 'Lô ngày ' + nd(r.g.key));
-        const nen = r.g.nb === 'tra' ? '#fef3c7' : r.g.nb === 'hubtra' ? '#ede9fe' : r.g.nb === 'dat' ? '#fee2e2' : r.g.nb === 'ton' ? '#e0f2fe' : '#ecfdf5';
+        const nhan = r.g.nb === 'ton' ? 'Tồn sau sơ chế (dư)' : r.g.nb === 'tra' ? 'Kho BN trả Anfarm' : r.g.nb === 'hubtra' ? 'HUB trả về kho' : r.g.nb === 'datkho' ? 'Dạt để kho bán' : r.g.nb === 'dat' ? 'Dạt hôm nay — đã bốc xe (không tính tồn)' : (tonBy === 'vuon' ? 'Vườn ' + r.g.key : 'Lô ngày ' + nd(r.g.key));
+        const nen = r.g.nb === 'tra' ? '#fef3c7' : r.g.nb === 'hubtra' ? '#ede9fe' : r.g.nb === 'datkho' ? '#ffe4e6' : r.g.nb === 'dat' ? '#fee2e2' : r.g.nb === 'ton' ? '#e0f2fe' : '#ecfdf5';
         fill(nen, P, y, W - P * 2, GH);
         txt(nhan, col[0], y + GH / 2, F(800, 26), '#14532d');
         txt(`${r.g.thung ? r.g.thung + ' thùng · ' : ''}${fmtNum(r.g.kg)} kg`, col[3], y + GH / 2, F(800, 26), '#14532d', 'right');
@@ -5016,7 +5017,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         if (doSel === '-' ? !!x.dot : x.dot !== doSel) return;
         const t = parseInt(String(x.id).slice(0, 8), 36), d = new Date(isNaN(t) ? Date.now() : t);
         const ngay = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        out.push({ ngay, gio: x.gio || '', kh, m, hang: x.hang || '', ha: x.ha_loai || '', ly: x.ly_do || 'Size không đạt', ky: Number(x.ky || 0), tx: x.tai_xe || '',
+        out.push({ ngay, gio: x.gio || '', kh, m, hang: x.hang || '', ha: x.ha_loai || '', ly: x.ly_do || 'Size không đạt', ky: Number(x.ky || 0), tx: x.tai_xe || (x.de_kho ? 'Để kho bán' : ''),
           can: Array.isArray(x.can) && x.can.length ? x.can.map(Number) : [Number(x.ky || 0)], anh: x.anh || [] });
       }));
     });
@@ -6477,7 +6478,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     { const aw = document.getElementById('hhAnhWrap'); if (aw) aw.style.display = ANH_MUC.includes(muc) ? '' : 'none'; }
     document.getElementById('hhHangWrap').style.display = ['tra', 'ton', 'dat'].includes(muc) ? '' : 'none';
     document.getElementById('hhHaWrap').style.display = muc === 'dat' ? '' : 'none';
-    document.getElementById('hhXeWrap').style.display = muc === 'dat' ? '' : 'none';
+    document.getElementById('hhNoiWrap').style.display = muc === 'dat' ? '' : 'none';
+    document.getElementById('hhXeWrap').style.display = muc === 'dat' && document.getElementById('hhNoi').value !== 'kho' ? '' : 'none';
     document.getElementById('hhLyDoWrap').style.display = muc === 'dat' ? '' : 'none';
   }
   // ===== HÌNH CHỤP cho Hủy / Test / Dạt (lưu ở Supabase Storage, bucket kho-anh) =====
@@ -6639,16 +6641,19 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (net <= 0) return showMsg('Nhập số cân', true);
     const hang = document.getElementById('hhHang').value, haLoai = document.getElementById('hhHaLoai').value;
     const taiXe = document.getElementById('hhTaiXe').value.trim();
-    if (muc === 'dat' && !taiXe) return showMsg('Nhập tên tài xế bốc hàng dạt ra chợ', true);
+    const noi = muc === 'dat' ? document.getElementById('hhNoi').value : '';
+    if (muc === 'dat' && noi !== 'kho' && !taiXe) return showMsg('Nhập tên tài xế bốc hàng dạt ra chợ (hoặc chọn "Để kho bán")', true);
     if (hhEdit) return hhLuuSua({ m, muc, net, cans, hang, haLoai, taiXe });
     const eid = Date.now().toString(36);
     const entry = { id: eid, muc, tong, ro, ky: net, can: cans, gio: new Date().toTimeString().slice(0, 5), u: state.user ? state.user.ten : '' };   // v14.12-113: ghi tên người lưu
     { const hd = hhDotCur(); if (hd !== '*') entry.dot = hd; }
     if (['tra', 'ton', 'dat'].includes(muc)) entry.hang = hang;
-    if (muc === 'dat') { entry.ha_loai = haLoai; entry.tai_xe = taiXe; entry.ly_do = document.getElementById('hhLyDo').value; }
+    if (muc === 'dat') { entry.ha_loai = haLoai; entry.ly_do = document.getElementById('hhLyDo').value; if (noi === 'kho') entry.de_kho = true; else entry.tai_xe = taiXe; }
     if (ANH_MUC.includes(muc) && hhAnhMoi.length) { const anh = await hhGuiAnh(eid); if (anh === null) return; if (anh.length) entry.anh = anh; }
     try {
       // Tồn / Trả NCC: tạo dòng trong Hàng Gửi Kho để làm PO sau hoặc bán tiếp
+      // v14.12-114: Dạt "để kho bán" → cũng tạo dòng Phiếu nhập · Lưu kho (hạng sau hạ loại)
+      if (entry.de_kho) await hhDatVaoKho(entry, m, hhDotCur());
       if (muc === 'ton' || muc === 'tra') {
         const list = await fetchGuiKhoLatest();
         const dd = todayStr();
@@ -6686,6 +6691,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (e.ha_loai) document.getElementById('hhHaLoai').value = e.ha_loai;
     if (e.ly_do) document.getElementById('hhLyDo').value = e.ly_do;
     document.getElementById('hhTaiXe').value = e.tai_xe || '';
+    document.getElementById('hhNoi').value = e.de_kho ? 'kho' : 'xe'; hhToggleFields();
     hhCans = Array.isArray(e.can) && e.can.length ? [...e.can] : [Number(e.ky || 0)];
     hhXoaAnhTam(); hhAnhCu = [...(e.anh || [])]; renderHhAnh();
     document.getElementById('hhTong').value = '';
@@ -6733,7 +6739,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         if (v.net < da - 0.05) return showMsg(`Hàng dòng này đã lấy ra ${fmtNum(da)} kg — số ký không được nhỏ hơn`, true);
         if (da > 0 && String(v.hang) !== String(e.hang)) return showMsg('Hàng đã lấy ra một phần — không đổi hạng được', true);
         const list = await fetchGuiKhoLatest();
-        list.forEach(ph => (ph.dong || []).forEach(l => { if (l.id === e.gk_line) { l.ky = v.net; l.hang = v.hang; } }));
+        list.forEach(ph => (ph.dong || []).forEach(l => { if (l.id === e.gk_line) { l.ky = v.net; l.hang = e.de_kho ? (v.haLoai || v.hang) : v.hang; } }));
         await writeGuiKho(list);
       }
       const truoc = `${HH_MUC[e.muc] || e.muc} ${fmtNum(e.ky)} kg${e.tai_xe ? ' · TX ' + e.tai_xe : ''}`;
@@ -6747,7 +6753,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       Object.assign(e, { ky: v.net, tong: v.net, can: v.cans, sua_luc: new Date().toISOString(), sua_u: state.user ? state.user.ten : '' });
       if (!e.gk_line) e.muc = v.muc;
       if (['tra', 'ton', 'dat'].includes(e.muc)) e.hang = v.hang; else delete e.hang;
-      if (e.muc === 'dat') { e.ha_loai = v.haLoai; e.tai_xe = v.taiXe; e.ly_do = document.getElementById('hhLyDo').value; } else { delete e.ha_loai; delete e.tai_xe; delete e.ly_do; }
+      if (e.muc === 'dat') { e.ha_loai = v.haLoai; if (!e.de_kho) e.tai_xe = v.taiXe; e.ly_do = document.getElementById('hhLyDo').value; } else { delete e.ha_loai; delete e.tai_xe; delete e.ly_do; }
       if (!e.gk_line && v.m !== m0) { o[k][m0] = arr0.filter(x => x.id !== id); o[k][v.m] = o[k][v.m] || []; o[k][v.m].push(e); }
       await writeDoiSoat(o);
       msg = `Đã sửa dòng hao hụt: ${truoc} → ${HH_MUC[e.muc] || e.muc} ${fmtNum(e.ky)} kg${e.tai_xe ? ' · TX ' + e.tai_xe : ''}${e.ly_do ? ' · ' + e.ly_do : ''}`;
@@ -6787,7 +6793,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (!chiQuanLy()) return;
     const k = k0 || hhKey();
     const ent = ((state.doiSoat[k] || {})[m] || []).find(x => x.id === id);
-    if (ent && ent.gk_line && gkCanLai(ent.gk_line).ky > 0) return showMsg('Hàng này đã được cân nhập lại từ Phiếu Nhập Anfarm — không xoá được.', true);
+    if (ent && ent.gk_line && (gkCanLai(ent.gk_line).ky > 0 || gkBan(ent.gk_line).ky > 0)) return showMsg('Hàng này đã được lấy làm PO / bán từ Phiếu nhập — không xoá được.', true);
     if (!confirm('Xoá dòng này?' + (ent && ent.gk_line ? ' Dòng tương ứng ở Phiếu Nhập Anfarm cũng bị xoá.' : ''))) return;
     try {
       if (ent && ent.gk_line) {
@@ -6820,6 +6826,17 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       + `<option value="*"${cur === '*' ? ' selected' : ''}>Tất cả</option></select>`;
   }
   // Mọi dòng Trả/Tồn/Dạt/Test/Hủy của khách (mọi ngày), kèm loại dưa
+  async function hhDatVaoKho(entry, m, dot) {
+    const list = await fetchGuiKhoLatest();
+    const lineId = `${entry.id}_0`;
+    if (list.some(ph => (ph.dong || []).some(l => l.id === lineId))) { entry.gk_line = lineId; return; }
+    const dd = todayStr();
+    list.unshift({ id: entry.id, ngay: dd, noi_bo: true, tai_xe: 'Kho (dạt để bán)', loai_nb: 'datkho', vuon: '',
+      ghi_chu: `Dạt ${entry.ly_do || ''}${dot && dot !== '*' ? ' · ' + dotMa(dot) : ''} · L${entry.hang || ''}→${entry.ha_loai || ''}`,
+      dong: [{ id: lineId, loai_dua: m, hang: entry.ha_loai || entry.hang || '1', thung: parseInt(entry.ro) || (entry.can || []).length || 0, ky: r1(entry.ky), xong: false }], tao_luc: new Date().toISOString() });
+    await writeGuiKho(list);
+    entry.gk_line = lineId;
+  }
   function hhNguoi(x) { const a = x.u ? escHtml(x.u) : '', b = x.sua_u && x.sua_u !== x.u ? '✎ ' + escHtml(x.sua_u) : ''; return a || b ? `<br><small style="color:var(--muted);">${[a, b].filter(Boolean).join(' · ')}</small>` : ''; }
   function hhTatCaDong(kh) {
     const out = [];
@@ -6881,7 +6898,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const thu = ['tra', 'ton', 'dat', 'test', 'huy'];
     const xs = ds.slice().sort((a, b) => thu.indexOf(a.muc) - thu.indexOf(b.muc) || String(a._ngay || '').localeCompare(String(b._ngay || '')) || String(a.gio || '').localeCompare(String(b.gio || '')));
     const ngay = x => { const d = String(x.ngay || ngayTuId(x.id) || x._ngay || ''); return /^\d{4}-\d{2}-\d{2}/.test(d) ? d.slice(8, 10) + '/' + d.slice(5, 7) : ''; };
-    const ct = x => x.muc === 'dat' ? `${x.ly_do ? escHtml(x.ly_do) + ' · ' : ''}L${escHtml(x.hang || '')} → L${escHtml(x.ha_loai || '')}${x.tai_xe ? ' · xe ' + escHtml(x.tai_xe) : ''}` : (x.hang ? 'L' + escHtml(x.hang) : '');
+    const ct = x => x.muc === 'dat' ? `${x.ly_do ? escHtml(x.ly_do) + ' · ' : ''}L${escHtml(x.hang || '')} → L${escHtml(x.ha_loai || '')}${x.tai_xe ? ' · xe ' + escHtml(x.tai_xe) : x.de_kho ? ' · để kho bán' : ''}` : (x.hang ? 'L' + escHtml(x.hang) : '');
     return `<tr class="th-ct"><td colspan="12" style="background:#f9fafb;padding:6px 8px;"><table class="sc-table" style="font-size:0.8rem;background:#fff;"><thead><tr><th>Ngày</th><th>Giờ</th><th>Mục</th><th>Chi tiết</th><th>Mã DO</th><th class="num">Ký</th><th></th></tr></thead><tbody>`
       + xs.map(x => { const am = JSON.stringify(x.m).replace(/"/g, '&quot;'), ak = JSON.stringify(x._k || '').replace(/"/g, '&quot;'), dsDo = [...new Set([...doTatCa(state.khach), ...(x.dot ? [x.dot] : [])])].sort().reverse();
         return `<tr><td>${ngay(x)}</td><td>${escHtml(x.gio || '')}${hhNguoi(x)}</td><td><b>${escHtml(HH_MUC[x.muc] || x.muc)}</b></td><td><small>${ct(x)}</small></td><td><select title="Gắn mã DO" onclick="event.stopPropagation()" onchange="hhGanDot(${am}, '${x.id}', this.value, ${ak})" style="height:26px;font-size:0.75rem;width:auto;padding:0 4px;"><option value="">Chưa gán mã</option>${dsDo.map(d => `<option value="${d}"${x.dot === d ? ' selected' : ''}>${escHtml(dotMa(d))}</option>`).join('')}</select></td><td class="num"><b>${fmtNum(x.ky)}</b></td><td class="num"><button type="button" class="btn btn-red" style="padding:2px 8px;" title="Xoá dòng này" onclick="event.stopPropagation();hhDel(${am}, '${x.id}', ${ak})">✕</button></td></tr>`; }).join('')
@@ -7017,7 +7034,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     // Danh sách các lần cân trả / tồn / dạt / test / hủy
     const list = [];
     Object.keys(entries).forEach(m => (entries[m] || []).forEach(x => list.push({ m, ...x })));
-    const chiTiet = x => x.muc === 'dat' ? `${x.ly_do ? '<b>' + escHtml(x.ly_do) + '</b> · ' : ''}L${escHtml(x.hang || '')} → <b>L${escHtml(x.ha_loai || '')}</b> · xe ${escHtml(x.tai_xe || '')}`
+    const chiTiet = x => x.muc === 'dat' ? `${x.ly_do ? '<b>' + escHtml(x.ly_do) + '</b> · ' : ''}L${escHtml(x.hang || '')} → <b>L${escHtml(x.ha_loai || '')}</b> · ${x.de_kho ? '📦 để kho bán' : 'xe ' + escHtml(x.tai_xe || '')}`
       : (x.muc === 'ton' || x.muc === 'tra') ? `L${escHtml(x.hang || '')} · <span style="color:var(--green-dark);">về Phiếu Nhập</span>` : '';
     const thuTuMuc = ['tra', 'ton', 'dat', 'test', 'huy'];
     list.sort((a, b) => thuTuMuc.indexOf(a.muc) - thuTuMuc.indexOf(b.muc) || String(a.gio).localeCompare(String(b.gio)));
@@ -7028,7 +7045,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       x._hdr + `<tr class="hh-row hh-g-${x.muc}${hhEdit && hhEdit.id === x.id ? ' hh-dang-sua' : ''}" ${hhGop[x.muc] ? 'style="display:none;"' : ''} title="Bấm để sửa dòng này" onclick="hhSua(${JSON.stringify(x.m).replace(/"/g, '&quot;')}, '${x.id}')"><td>${escHtml(x.gio || '')}${hhNguoi(x)}</td><td>${escHtml(x.m)}</td><td><b>${escHtml(HH_MUC[x.muc] || x.muc)}</b> <span class="hh-plus">✎ sửa</span>${(x.anh || []).length ? `<button type="button" class="hh-anh-xem" onclick="event.stopPropagation();moXemAnh(${JSON.stringify(x.m).replace(/"/g, '&quot;')}, '${x.id}')">🖼 ${x.anh.length}</button>` : ''}</td><td><small>${chiTiet(x)}</small> <select class="hh-dot-sel" title="Mã DO" onclick="event.stopPropagation()" onchange="hhGanDot(${JSON.stringify(x.m).replace(/"/g, '&quot;')}, '${x.id}', this.value)" style="height:26px;font-size:0.75rem;width:auto;padding:0 4px;"><option value="">Chưa gán mã</option>${dotList().filter(Boolean).map(d => `<option value="${d}"${x.dot === d ? ' selected' : ''}>${escHtml(dotMa(d))}</option>`).join('')}${x.dot && !dotList().includes(x.dot) ? `<option value="${x.dot}" selected>${escHtml(dotMa(x.dot))}</option>` : ''}</select></td><td class="num"><small>${Array.isArray(x.can) && x.can.length > 1 ? x.can.map(v => fmtNum(v)).join(' + ') : (Number(x.ro || 0) ? fmtNum(x.tong) + ' − ' + Number(x.ro) + ' rổ' : '')}</small></td><td class="num"><strong>${fmtNum(x.ky)}</strong></td><td class="num"><button class="btn btn-red" onclick="event.stopPropagation();hhDel(${JSON.stringify(x.m).replace(/"/g, '&quot;')}, '${x.id}')">✕</button></td></tr>`).join('')}</tbody></table></div>` : '';
     // Tổng dạt đã bốc xe theo tài xế + hạng sau hạ loại
     const dat = {};
-    list.filter(x => x.muc === 'dat').forEach(x => { const kk = `${x.tai_xe}||${x.m}||${x.ha_loai}`; dat[kk] = (dat[kk] || 0) + Number(x.ky || 0); });
+    list.filter(x => x.muc === 'dat' && !x.de_kho).forEach(x => { const kk = `${x.tai_xe}||${x.m}||${x.ha_loai}`; dat[kk] = (dat[kk] || 0) + Number(x.ky || 0); });
     const dk = Object.keys(dat);
     if (dk.length) eh += `<div style="margin-top:10px;font-weight:800;color:var(--green-dark);">Dạt đã bốc xe ra chợ</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">${dk.map(kk => { const [tx, mm, hl] = kk.split('||'); return `<span class="tag" style="background:#fef3c7;color:#92400e;">Xe ${escHtml(tx)} · ${escHtml(mm)} L${escHtml(hl)} · ${fmtNum(dat[kk])} kg</span>`; }).join('')}</div>`;
     document.getElementById('hhEntries').innerHTML = eh || '<div class="pallet-row">Chưa ghi dòng nào.</div>';
