@@ -732,6 +732,8 @@ body.role-ql .hdr-ls { display:inline-block; }
 .gk-fabs { position:fixed; right:18px; bottom:22px; z-index:45; display:flex; flex-direction:column; gap:10px; align-items:flex-end; }
 .gk-fabs .gk-fab { position:static; }
 .gk-fab-x { background:#ea580c !important; }
+.gk-fab-c { background:#1d4ed8 !important; }
+.nc-slot-gk .nc-card { margin:0 0 10px; }
 @media (max-width:760px) { .gk-fabs { bottom:calc(78px + env(safe-area-inset-bottom)); right:14px; gap:8px; } .gk-fabs .gk-fab { padding:11px 15px; font-size:0.85rem; } }
 .gx-hrow { grid-template-columns:repeat(4, minmax(0,1fr)); }
 @media (max-width:760px) { .gx-hrow { grid-template-columns:repeat(2, minmax(0,1fr)); } }
@@ -869,6 +871,7 @@ body.role-ql .hdr-ls { display:inline-block; }
   .gk-fabs { bottom:calc(74px + env(safe-area-inset-bottom)); right:auto; gap:10px; width:max-content; }
   .gk-fabs .gk-fab { min-width:0; padding:12px 20px; font-size:0.98rem; }
 }
+@media (max-width:480px) { .gk-fabs { gap:6px; } .gk-fabs .gk-fab { padding:11px 12px; font-size:0.88rem; gap:5px; white-space:nowrap; } .gk-fabs .gk-fab svg { width:16px; height:16px; } }
 /* ===== v14.12-80 — Phiếu Nhập Anfarm: Mẫu 2 "bảng gọn theo dòng" (chỉ đổi giao diện) ===== */
 .gk-trips { grid-template-columns:minmax(0,1fr); gap:10px; }
 .gk-trip { border-radius:10px; box-shadow:none; }
@@ -976,7 +979,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-98</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-99</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1089,15 +1092,15 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
           </div></details>
         </div>
       </div>
+      <div id="ncSlotGk" class="nc-slot-gk"></div>
       <div id="gkChoBar" class="gk-cho-bar"></div>
       <div id="gkTxBar" class="gk-txbar"></div>
       <div id="gkLocSum" class="gk-locsum"></div>
       <div id="gkList" class="gk-trips"></div>
       <div id="gkHetLink" style="text-align:center;margin-top:8px;"></div>
-      <button type="button" class="ln-pal-btn" onclick="switchTab('tab-nhap')"><span>⚖ <b>Cân pallet</b> <small>(xe ngoài không phiếu · cân kỹ từng pallet)</small></span><span>›</span></button>
       <datalist id="dbKhachList"></datalist><datalist id="dbTaiXeList"></datalist>
       <div style="font-size:0.78rem;color:var(--muted);margin:8px 2px 90px;">Bấm <b>⚡ Lấy làm PO</b> trên dòng hàng: gõ số thùng (app tự gợi ý số ký theo phiếu), chọn mã DO, lưu — không cần cân pallet. Muốn cân kỹ từng pallet thì bấm <b>△ Cân</b>. Lấy hết hàng thì bấm <b>⋯ → Đã lấy hết</b> để chốt chênh lệch = ký cân lại + bán − ký phiếu.</div>
-      <div class="gk-fabs"><button type="button" class="gk-fab" onclick="gkMoiPhieu()">＋ Phiếu Nhập</button><button type="button" class="gk-fab gk-fab-x" onclick="gxMoiPhieu()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg> Phiếu Xuất</button></div>
+      <div class="gk-fabs"><button type="button" class="gk-fab" onclick="gkMoiPhieu()">＋ Phiếu Nhập</button><button type="button" class="gk-fab gk-fab-c" onclick="switchTab('tab-nhap')" title="Cân pallet (xe ngoài không phiếu · cân kỹ từng pallet)">⚖ Cân Pallet</button><button type="button" class="gk-fab gk-fab-x" onclick="gxMoiPhieu()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg> Phiếu Xuất</button></div>
     </div>
   </div>
 
@@ -1156,7 +1159,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         <button class="btn btn-green" onclick="savePhieuNhap()">💾 LƯU</button></div>
     </div>
 
-    <div class="card nc-card" style="flex:1 1 380px;">
+    <div class="card nc-card" id="ncCard" style="flex:1 1 380px;">
       <details id="ncDet" class="nc-det" ontoggle="try{localStorage.setItem('kho_nc_open', this.open ? '1' : '0')}catch(_){}">
         <summary class="nc-sum"><div class="nc-sum-t"><span>Hàng Cần Nhập Cho PO</span><span class="nc-chev">▾</span></div><div id="ncSumLine" class="nc-sum-line"></div></summary>
         <div class="nc-tools"><span style="font-size:0.8rem;color:var(--muted);">Làm theo</span><span id="ncTargetBtns" class="pill-group"></span></div>
@@ -1167,6 +1170,9 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     </div>
     <div class="card" id="tronCard" style="margin-top:12px;"></div>
   </div>
+  <script>/* v14.12-99: Hàng Cần Nhập Cho PO hiện luôn ở tab Phiếu nhập */
+  (function(){ var c=document.getElementById('ncCard'); c && (window.__ncHome=c.parentNode); var g=document.getElementById('ncSlotGk'); if (c && g) g.appendChild(c); })();
+  </script>
 
   <!-- TAB 3: SƠ CHẾ PO -->
   <div id="tab-soche" class="tab-panel">
@@ -1619,6 +1625,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.getElementById(id).classList.add('active');
+    { const c = document.getElementById('ncCard'), g = document.getElementById('ncSlotGk');
+      if (c && g && window.__ncHome) { if (id === 'tab-nhap') window.__ncHome.appendChild(c); else if (c.parentNode !== g) g.appendChild(c); } }
     const idx = ['tab-guikho','tab-nhap','tab-soche','tab-po','tab-quanly'].indexOf(id);
     if (idx >= 0) document.querySelectorAll('.tab-btn')[idx].classList.add('active');
     document.querySelectorAll('.m-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
@@ -1626,7 +1634,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     closeScSheet();
     window.scrollTo(0, 0);
     if (id === 'tab-nhap') { renderNhapPallets(); renderNhuCauPO(); }
-    if (id === 'tab-guikho') { renderGuiKhoForm(); renderGuiKhoList(); renderGkXuatForm(); }
+    if (id === 'tab-guikho') { renderNhuCauPO(); renderGuiKhoForm(); renderGuiKhoList(); renderGkXuatForm(); }
     if (id === 'tab-soche' || id === 'tab-chot') { renderScMelonPills(); renderScSourceLots(); recalcSoChe(); renderHaoHut(); }
     if (id === 'tab-quanly' && state.adminUnlocked) renderFinanceReport();
     if (id === 'tab-po') plMoTab();
