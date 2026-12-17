@@ -1022,7 +1022,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-114</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-115</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -2916,10 +2916,11 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         const ck = l.can_kiem, ckCh = ck ? r1(ck.ky - ky) : 0;
         return `<div class="gk-ln ${l.xong ? 'xong' : ''}">
           <div class="gk-ln-l">
-            <div class="gk-ln-a">• ${nhieuGiong ? `<span style="text-transform:capitalize;">${escHtml(ngan(l.loai_dua))}</span> ` : ''}L${escHtml(l.hang)}${l.thung ? ' · ' + l.thung + (ph.loai_nb === 'hubtra' ? ' rổ' : ' thùng') : ''}</div>
+            <div class="gk-ln-a">• ${nhieuGiong ? `<span style="text-transform:capitalize;">${escHtml(ngan(l.loai_dua))}</span> ` : ''}L${escHtml(l.hang)}${l.thung ? ' · ' + l.thung + (gkLaRo(ph, l) ? ' rổ' : ' thùng') : ''}</div>
             <div class="gk-ln-kg"><b>${fmtNum(con)}</b> kg${ra > 0.05 || het ? `<small> / ${fmtNum(ky)}</small>` : ''}</div>
             ${ra > 0.05 ? `<div class="gk-pbar"><i style="width:${pc(c0.ky)};background:#15803d;"></i><i style="width:${pc(b.ky)};background:#f59e0b;"></i></div><div class="gk-ln-s">Cân lại <b>${fmtNum(c0.ky)}</b> · Bán <b>${fmtNum(b.ky)}</b></div>` : ''}
             ${l.xong ? `<div class="gk-ln-s" style="color:${ch < -0.05 ? '#991b1b' : '#166534'};font-weight:700;">Đã chốt · chênh ${ch >= 0 ? '+' : ''}${fmtNum(ch)} kg</div>` : het ? `<div class="gk-ln-s" style="color:#166534;font-weight:700;">✓ Đã hết hàng${le > 0.05 ? ` · lẻ ${fmtNum(le)} kg` : ''}</div>` : ''}
+            ${l.dong_thung ? `<div class="gk-ln-s" style="color:#6d28d9;">📦 Đã đóng thùng giấy: ${l.dong_thung.ro_goc} rổ ${fmtNum(l.dong_thung.ky_goc)} kg → ${l.thung} thùng ${fmtNum(l.ky)} kg${l.dong_thung.hao > 0.05 ? ` · hao <b>${fmtNum(l.dong_thung.hao)} kg</b>` : l.dong_thung.hao < -0.05 ? ` · dư <b>${fmtNum(-l.dong_thung.hao)} kg</b>` : ''}</div>` : gkLaRo(ph, l) && !het && !l.xong ? `<button type="button" class="gk-ln-ck" style="color:#6d28d9;border-color:#c4b5fd;" onclick="dtMo('${l.id}')">📦 Đóng thùng giấy</button>` : ''}
             ${ck ? `<button type="button" class="gk-ln-ck" onclick="moCanKiem('${l.id}')">⚖ Cân kiểm ${fmtNum(ck.ky)} · <b style="color:${ckCh < -0.05 ? '#b91c1c' : '#166534'};">${ckCh >= 0 ? '+' : ''}${fmtNum(ckCh)} kg</b>${ck.thung && l.thung && ck.thung !== l.thung ? ` <b style="color:#b45309;">⚠ ${ck.thung}/${l.thung} thùng</b>` : ''}</button>` : ''}
           </div>
           <div class="gk-act">${l.xong
@@ -2996,7 +2997,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     lnId = id; lnLo = null; lnKySua = false;
     const { ph, l } = f, cl = lnConLai(l);
     const d = (ph.ngay || '').slice(8, 10) + '/' + (ph.ngay || '').slice(5, 7);
-    document.getElementById('lnSrc').innerHTML = `<b>${ph.noi_bo ? escHtml(ph.tai_xe) : 'TX ' + escHtml(ph.tai_xe)} · ${d}</b>${ph.vuon ? ' · ' + escHtml(ph.vuon) : ''}<br>${escHtml(l.loai_dua)} <b>L${escHtml(l.hang)}</b> · còn <b>${cl.coThung ? cl.thung + (ph.loai_nb === 'hubtra' ? ' rổ · ' : ' thùng · ') : ''}${fmtNum(cl.ky)} kg</b>${cl.coThung && cl.thung ? ` · TB ${fmtNum(r1(cl.ky / cl.thung))} kg/${ph.loai_nb === 'hubtra' ? 'rổ' : 'thùng'}` : ''}`;
+    document.getElementById('lnSrc').innerHTML = `<b>${ph.noi_bo ? escHtml(ph.tai_xe) : 'TX ' + escHtml(ph.tai_xe)} · ${d}</b>${ph.vuon ? ' · ' + escHtml(ph.vuon) : ''}<br>${escHtml(l.loai_dua)} <b>L${escHtml(l.hang)}</b> · còn <b>${cl.coThung ? cl.thung + (gkLaRo(ph, l) ? ' rổ · ' : ' thùng · ') : ''}${fmtNum(cl.ky)} kg</b>${cl.coThung && cl.thung ? ` · TB ${fmtNum(r1(cl.ky / cl.thung))} kg/${gkLaRo(ph, l) ? 'rổ' : 'thùng'}` : ''}`;
     const kh = document.getElementById('lnKh'), kl = state.khachList.length ? state.khachList : ['BHX'];
     const mac = ph.kh && kl.includes(ph.kh) ? ph.kh : state.khach;
     kh.innerHTML = kl.map(k => `<option value="${escHtml(k)}" ${k === mac ? 'selected' : ''}>${escHtml(khTen(k))}</option>`).join('');
@@ -5553,6 +5554,55 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     renderPoLs();
     renderGuiKhoList(); renderNhuCauPO();
     showMsg(`Đã ghi ${hub} trả về kho ${ro ? ro + ' rổ · ' : ''}${fmtNum(ky)} kg (${khTen(kh)} đợt ${dotNhan(dot)}) — đã vào phiếu nhập · Lưu kho`);
+  }
+  // v14.12-115: hàng HUB trả về dạng RỔ → kho đóng lại THÙNG GIẤY: cân từng thùng, dòng tồn đổi sang số thùng + ký mới, ghi hao khi đóng
+  function gkLaRo(ph, l) { return !!ph && ph.loai_nb === 'hubtra' && !(l && l.dong_thung); }
+  let dtId = null, dtCan = [], dtDangLuu = false;
+  function dtMo(id) {
+    const f = gkFindLine(id); if (!f) return showMsg('Không tìm thấy dòng', true);
+    if (r1(gkCanLai(id).ky + gkBan(id).ky) > 0.05) return showMsg('Dòng này đã lấy làm PO / bán một phần — chỉ đóng thùng khi chưa lấy ra gì', true);
+    dtId = id; dtCan = [];
+    const { ph, l } = f;
+    document.getElementById('dtSrc').innerHTML = `<b>${escHtml(ph.tai_xe)}</b> · ${escHtml((ph.ngay || '').slice(8, 10) + '/' + (ph.ngay || '').slice(5, 7))}<br>${escHtml(l.loai_dua)} <b>L${escHtml(l.hang)}</b> · đang có <b>${l.thung || 0} rổ · ${fmtNum(l.ky)} kg</b>`;
+    document.getElementById('dtIn').value = ''; dtVe();
+    document.getElementById('dtOv').classList.add('open');
+    setTimeout(() => document.getElementById('dtIn').focus(), 60);
+  }
+  function dtDong() { dtId = null; dtCan = []; document.getElementById('dtOv').classList.remove('open'); }
+  function dtGo() {
+    const el = document.getElementById('dtIn'), t = String(el.value).trim(); let v = 0;
+    if (/^\d{3}$/.test(t)) v = parseInt(t, 10) / 10; else if (/^\d{1,2}[.,]\d$/.test(t)) v = parseFloat(t.replace(',', '.')); else return;
+    if (v > 0) { dtCan.push(r1(v)); el.value = ''; dtVe(); el.focus(); }
+  }
+  function dtThem() { const el = document.getElementById('dtIn'), v = r1(parseFloat(String(el.value).replace(',', '.')) || 0); if (v <= 0) { el.focus(); return; } dtCan.push(v); el.value = ''; dtVe(); el.focus(); }
+  function dtXoa(i) { dtCan.splice(i, 1); dtVe(); }
+  function dtVe() {
+    const f = dtId && gkFindLine(dtId);
+    document.getElementById('dtIn').placeholder = 'Ký thùng ' + (dtCan.length + 1);
+    document.getElementById('dtDs').innerHTML = dtCan.map((v, i) => `<span>${i + 1}: <b>${fmtNum(v)}</b><button type="button" aria-label="Bỏ thùng ${i + 1}" onclick="dtXoa(${i})">✕</button></span>`).join('');
+    const tong = r1(dtCan.reduce((a, v) => a + v, 0)), goc = f ? Number(f.l.ky) || 0 : 0, hao = r1(goc - tong);
+    document.getElementById('dtKq').innerHTML = dtCan.length ? `<b>${dtCan.length} thùng · ${fmtNum(tong)} kg</b> — so với ${fmtNum(goc)} kg rổ: ${hao > 0.05 ? `<b style="color:#b91c1c;">hao ${fmtNum(hao)} kg</b>` : hao < -0.05 ? `<b style="color:#b45309;">dư ${fmtNum(-hao)} kg</b>` : '<b style="color:#166534;">khớp</b>'}` : 'Gõ 3 số liền: 125 = 12,5 kg — tự nhảy thùng kế. Dưới 10 kg gõ có phẩy: 9,5.';
+  }
+  async function dtLuu() {
+    if (!dtId || dtDangLuu) return;
+    if (!dtCan.length) return showMsg('Cân ít nhất 1 thùng giấy', true);
+    const tong = r1(dtCan.reduce((a, v) => a + v, 0));
+    const nut = document.getElementById('dtLuuBtn'); dtDangLuu = true; nut.disabled = true;
+    let msg = '';
+    try {
+      const list = await fetchGuiKhoLatest(); let ok = false;
+      list.forEach(ph => (ph.dong || []).forEach(l => {
+        if (l.id !== dtId || l.dong_thung) return;
+        const goc = Number(l.ky) || 0;
+        l.dong_thung = { ro_goc: parseInt(l.thung) || 0, ky_goc: goc, hao: r1(goc - tong), can: dtCan.slice(), luc: new Date().toISOString(), u: state.user ? state.user.ten : '' };
+        l.thung = dtCan.length; l.ky = tong; ok = true;
+        msg = `Đã đóng thùng giấy: ${l.dong_thung.ro_goc} rổ ${fmtNum(goc)} kg → ${l.thung} thùng ${fmtNum(tong)} kg${l.dong_thung.hao > 0.05 ? ' · hao ' + fmtNum(l.dong_thung.hao) + ' kg' : ''}`;
+      }));
+      if (!ok) throw new Error('dòng không còn hoặc đã đóng thùng rồi');
+      await writeGuiKho(list);
+    } catch (e) { dtDangLuu = false; nut.disabled = false; return showMsg('Lỗi lưu: ' + (e.message || 'mạng'), true); }
+    dtDangLuu = false; nut.disabled = false; dtDong();
+    renderGuiKhoList(); renderNhuCauPO(); showMsg(msg);
   }
   // v14.12-107: hàng HUB trả → 1 phiếu nhập Lưu kho (nội bộ), gắn id lần trả [hub_tra]
   async function htVaoKho(x) {
@@ -8432,6 +8482,17 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     <div style="display:flex;gap:6px;margin-bottom:6px;"><button type="button" class="btn btn-green" style="flex:1;" onclick="datChiaSe()">📤 Gửi ảnh</button><button type="button" class="btn btn-outline" style="flex:1;" onclick="datTaiVe()">⬇ Tải / In ảnh</button></div>
     <div style="font-size:0.72rem;color:var(--muted);margin-bottom:6px;">Giữ ngón tay lên ảnh → Lưu vào Ảnh / Chia sẻ / In.</div>
     <div id="datBc" class="ls-list" style="background:#fff;"></div>
+  </div>
+</div>
+ <div id="dtOv" class="ov" onclick="if(event.target===this)dtDong()">
+  <div class="ov-box" style="width:min(420px,100%);">
+    <div style="display:flex;align-items:center;gap:8px;"><h3 style="margin:0;flex:1;color:#6d28d9;text-align:left;">📦 Đóng thùng giấy</h3><button type="button" class="gk-close" onclick="dtDong()" aria-label="Đóng">✕</button></div>
+    <div id="dtSrc" class="ln-src" style="background:#f5f3ff;border-color:#ddd6fe;"></div>
+    <label for="dtIn" style="text-align:left;display:block;">Cân từng thùng giấy (kg)</label>
+    <div class="ln-tt-row"><input type="text" inputmode="decimal" id="dtIn" placeholder="Ký thùng 1" autocomplete="off" oninput="dtGo()" onkeydown="if(event.key==='Enter'){event.preventDefault();dtThem();}" /><button type="button" class="btn btn-green" onclick="dtThem()">＋ Thêm</button></div>
+    <div id="dtDs" class="ln-tt-ds"></div>
+    <div id="dtKq" class="ln-goi"></div>
+    <div style="display:flex;gap:8px;margin-top:12px;"><button type="button" class="btn btn-outline" style="flex:1;" onclick="dtDong()">Thôi</button><button type="button" class="btn btn-green" id="dtLuuBtn" style="flex:2;" onclick="dtLuu()">💾 Lưu đóng thùng</button></div>
   </div>
 </div>
  <div id="htOv" class="ov" onclick="if(event.target===this)htDong()">
