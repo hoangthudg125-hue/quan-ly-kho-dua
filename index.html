@@ -1022,7 +1022,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-117</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-118</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -6720,7 +6720,9 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const cur = hhSo(document.getElementById('hhTong').value);
     const cans = [...hhCans, ...(cur > 0 ? [r1(cur)] : [])];
     const tong = net;
+    if (!hhEdit && hhDotCur() === '*') return showMsg('Chọn mã DO trước (không ghi vào "Tất cả")', true);
     if (!m) return showMsg('Chọn loại dưa', true);
+    { const cho = hhLoaiCuaDot(); if (!hhEdit && cho && cho.length && !cho.includes(m)) return showMsg(`Mã ${dotMa(hhDotCur())} không có PO loại dưa này`, true); }
     if (net <= 0) return showMsg('Nhập số cân', true);
     const hang = document.getElementById('hhHang').value, haLoai = document.getElementById('hhHaLoai').value;
     const taiXe = document.getElementById('hhTaiXe').value.trim();
@@ -6766,6 +6768,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const e = ((state.doiSoat[k] || {})[m] || []).find(x => x.id === id);
     if (!e) return;
     hhEdit = { m, id, k };
+    hhApMelon();
     const det = document.querySelector('.hh-add'); if (det) det.open = true;
     document.getElementById('hhMelon').value = m;
     document.getElementById('hhMuc').value = e.muc;
@@ -6788,6 +6791,26 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     hhCalc(); renderHaoHut();
     document.querySelector('.hh-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
+  // v14.12-118: Loại dưa theo PO của mã DO đang chọn — 1 loại thì tự chọn + khoá; 2 loại thì bắt chọn; loại không có PO trong mã thì không hiện
+  function hhLoaiCuaDot() {
+    const hd = hhDotCur(); if (hd === '*') return null;
+    const s = new Set(); poGroups(true).filter(g => g.dot === hd).forEach(g => { if (g.melonApp) s.add(g.melonApp); });
+    return [...s];
+  }
+  function hhApMelon() {
+    const sel = document.getElementById('hhMelon'); if (!sel) return;
+    const ten = t => escHtml(String(t).replace(/^dưa (lưới )?/i, '').replace(/^./, c => c.toUpperCase()));
+    const cur = sel.value;
+    const cho = hhLoaiCuaDot();
+    let ds = state.loaiDua.map(d => d.ten_loai);
+    if (!hhEdit && cho && cho.length) ds = ds.filter(m => cho.includes(m));
+    if (hhEdit && cur && !ds.includes(cur)) ds.push(cur);
+    const motLoai = !hhEdit && cho && cho.length === 1;
+    const giu = motLoai ? ds[0] : (ds.includes(cur) ? cur : '');
+    sel.innerHTML = (motLoai ? '' : `<option value="" ${giu ? '' : 'selected'}>— Chọn loại dưa —</option>`) + ds.map(m => `<option value="${escHtml(m)}" ${m === giu ? 'selected' : ''}>${ten(m)}</option>`).join('');
+    if (!hhEdit) sel.disabled = motLoai;
+    sel.title = motLoai ? 'Mã DO này chỉ có PO loại này nên tự chọn sẵn' : '';
+  }
   // Đổi Mục / Loại dưa khi đang sửa = muốn ghi dòng MỚI → thoát chế độ sửa, không đụng dòng cũ
   function hhDoiChon() {
     if (hhEdit) {
@@ -6807,7 +6830,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     document.querySelector('.hh-save').textContent = 'Lưu';
     document.getElementById('hhHuySua').style.display = 'none';
     document.getElementById('hhSuaNote').textContent = '';
-    document.getElementById('hhTong').value = ''; hhCalc();
+    document.getElementById('hhTong').value = ''; hhCalc(); hhApMelon();
   }
   async function hhLuuSua(v) {
     const { m: m0, id, k } = hhEdit;
@@ -7048,8 +7071,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const TT = tronTinh();
     const melons = state.loaiDua.map(d => d.ten_loai).filter(m =>
       groups.some(g => g.melonApp === m) || choList(m).length || khOwnLots(state.khach, m).length || khTronKg(TT, state.khach, m) > 0 || (entries[m] || []).length);
-    const sel = document.getElementById('hhMelon');
-    if (sel) { const cur = sel.value; sel.innerHTML = state.loaiDua.map(d => `<option value="${escHtml(d.ten_loai)}" ${d.ten_loai === cur ? 'selected' : ''}>${escHtml(String(d.ten_loai).replace(/^dưa (lưới )?/i, '').replace(/^./, c => c.toUpperCase()))}</option>`).join(''); }
+    hhApMelon();
     ['hhHang', 'hhHaLoai'].forEach(id => { const e = document.getElementById(id); if (e) { const cur = e.value; e.innerHTML = state.hangDuaList.map(h => `<option value="${h}" ${h === cur ? 'selected' : ''}>L${h}</option>`).join(''); } });
     hhToggleFields();
     if (!melons.length) { const hs0 = document.getElementById('hhSumLine'); if (hs0) hs0.innerHTML = '<span class="nc-chip" style="background:#f3f4f6;color:#374151;">Chưa có số liệu</span>'; box.innerHTML = '<div class="pallet-row">Chưa có nguyên liệu nhập hoặc PO.</div>'; document.getElementById('hhEntries').innerHTML = ''; ['hhTiles', 'hhWarn'].forEach(id => { const e = document.getElementById(id); if (e) e.innerHTML = ''; }); const lt0 = document.getElementById('hhLsTit'); if (lt0) lt0.textContent = 'Lịch sử chi tiết (0)'; renderTongHopDo(); return; }
