@@ -969,7 +969,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-96</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-97</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -6022,8 +6022,10 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   function renderHhMucBar() {
     const bar = document.getElementById('hhMucBar'); if (!bar) return;
     const sel = document.getElementById('hhMuc'), cur = sel.value, khoa = sel.disabled;
-    const en = state.doiSoat[hhKey()] || {};
-    const tong = k => r1(Object.values(en).flat().filter(x => x && x.muc === k).reduce((a, x) => a + Number(x.ky || 0), 0));
+    // v14.12-97: chọn 1 mã DO → ô chỉ cộng các dòng của đúng mã đó (mọi ngày), không dồn mã khác; "Tất cả" → như cũ
+    const hd = hhDotCur();
+    const ds = hd !== '*' ? hhTatCaDong(state.khach).filter(x => x.dot === hd) : Object.values(state.doiSoat[hhKey()] || {}).flat();
+    const tong = k => r1(ds.filter(x => x && x.muc === k).reduce((a, x) => a + Number(x.ky || 0), 0));
     const TEN = { tra: 'Trả NCC', ton: 'Tồn', dat: 'Dạt', test: 'Test', huy: 'Hủy' };
     bar.innerHTML = ['tra', 'ton', 'dat', 'test', 'huy'].map(k => `<button type="button" class="${k === cur ? 'on' : ''}" ${khoa && k !== cur ? 'disabled' : ''} onclick="hhChonMuc('${k}')"><b>${TEN[k]}</b><span>${fmtNum(tong(k))} kg</span></button>`).join('');
   }
