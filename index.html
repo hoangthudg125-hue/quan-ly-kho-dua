@@ -585,6 +585,13 @@ body.tron-full-on { overflow:hidden; }
 .ln-g { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 .ln-g label { margin-top:0; font-size:0.8rem; }
 .ln-goi { font-size:0.78rem; color:#6b7280; text-align:left; margin-top:6px; }
+.ln-tt { margin-top:8px; text-align:left; }
+.ln-tt-btn { border:1px dashed #15803d; background:#f0fdf4; color:#15803d; border-radius:8px; padding:6px 10px; font:inherit; font-size:0.85rem; font-weight:700; cursor:pointer; width:100%; }
+.ln-tt-row { display:flex; gap:6px; margin-top:6px; }
+.ln-tt-row input { flex:1; min-width:0; }
+.ln-tt-ds { display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; max-height:96px; overflow-y:auto; }
+.ln-tt-ds span { background:#ecfdf5; border:1px solid #bbf7d0; border-radius:12px; padding:2px 4px 2px 8px; font-size:0.8rem; display:inline-flex; align-items:center; gap:2px; }
+.ln-tt-ds button { border:0; background:none; color:#b91c1c; font:inherit; cursor:pointer; padding:0 4px; }
 .ov { display:none; position:fixed; inset:0; z-index:300; background:rgba(17,24,39,.55); align-items:center; justify-content:center; padding:16px; }
 .ov.open { display:flex; }
 .ov-box { background:#fff; border-radius:16px; padding:20px; width:min(380px, 100%); box-shadow:0 10px 30px rgba(0,0,0,.25); text-align:center; max-height:92vh; overflow:auto; box-sizing:border-box; }
@@ -1011,7 +1018,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-107</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-108</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -2976,16 +2983,37 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     lnId = id; lnLo = null; lnKySua = false;
     const { ph, l } = f, cl = lnConLai(l);
     const d = (ph.ngay || '').slice(8, 10) + '/' + (ph.ngay || '').slice(5, 7);
-    document.getElementById('lnSrc').innerHTML = `<b>${ph.noi_bo ? escHtml(ph.tai_xe) : 'TX ' + escHtml(ph.tai_xe)} · ${d}</b>${ph.vuon ? ' · ' + escHtml(ph.vuon) : ''}<br>${escHtml(l.loai_dua)} <b>L${escHtml(l.hang)}</b> · còn <b>${cl.coThung ? cl.thung + ' thùng · ' : ''}${fmtNum(cl.ky)} kg</b>${cl.coThung && cl.thung ? ` · TB ${fmtNum(r1(cl.ky / cl.thung))} kg/thùng` : ''}`;
+    document.getElementById('lnSrc').innerHTML = `<b>${ph.noi_bo ? escHtml(ph.tai_xe) : 'TX ' + escHtml(ph.tai_xe)} · ${d}</b>${ph.vuon ? ' · ' + escHtml(ph.vuon) : ''}<br>${escHtml(l.loai_dua)} <b>L${escHtml(l.hang)}</b> · còn <b>${cl.coThung ? cl.thung + (ph.loai_nb === 'hubtra' ? ' rổ · ' : ' thùng · ') : ''}${fmtNum(cl.ky)} kg</b>${cl.coThung && cl.thung ? ` · TB ${fmtNum(r1(cl.ky / cl.thung))} kg/${ph.loai_nb === 'hubtra' ? 'rổ' : 'thùng'}` : ''}`;
     const kh = document.getElementById('lnKh'), kl = state.khachList.length ? state.khachList : ['BHX'];
     const mac = ph.kh && kl.includes(ph.kh) ? ph.kh : state.khach;
     kh.innerHTML = kl.map(k => `<option value="${escHtml(k)}" ${k === mac ? 'selected' : ''}>${escHtml(khTen(k))}</option>`).join('');
     document.getElementById('lnThung').value = ''; document.getElementById('lnKy').value = '';
-    lnVeDo(); lnGoi();
+    lnVeDo(); lnGoi(); lnTtReset();
     document.getElementById('lnOv').classList.add('open');
     setTimeout(() => document.getElementById('lnThung').focus(), 60);
   }
-  function lnDong() { lnId = null; lnLo = null; document.getElementById('lnOv').classList.remove('open'); }
+  // v14.12-108: nhập ký từng thùng → tự cộng số thùng + ký tịnh
+  let lnTt = [];
+  function lnTtReset() { lnTt = []; const b = document.getElementById('lnTtBox'); if (b) b.style.display = 'none'; const n = document.getElementById('lnTtBtn'); if (n) n.style.display = ''; lnTtVe(); }
+  function lnTtBat() { document.getElementById('lnTtBox').style.display = ''; document.getElementById('lnTtBtn').style.display = 'none'; lnTtVe(); setTimeout(() => document.getElementById('lnTtIn').focus(), 30); }
+  function lnTtThem() {
+    const el = document.getElementById('lnTtIn'), v = r1(parseFloat(String(el.value).replace(',', '.')) || 0);
+    if (v <= 0) { el.focus(); return; }
+    lnTt.push(v); el.value = ''; lnTtVe(); el.focus();
+  }
+  function lnTtXoa(i) { lnTt.splice(i, 1); lnTtVe(); }
+  function lnTtVe() {
+    const ds = document.getElementById('lnTtDs'); if (!ds) return;
+    const inp = document.getElementById('lnTtIn'); if (inp) inp.placeholder = 'Ký thùng ' + (lnTt.length + 1);
+    ds.innerHTML = lnTt.map((v, i) => `<span>${i + 1}: <b>${fmtNum(v)}</b><button type="button" aria-label="Bỏ thùng ${i + 1}" onclick="lnTtXoa(${i})">✕</button></span>`).join('');
+    if (!lnTt.length && document.getElementById('lnTtBox').style.display === 'none') return;
+    const tong = r1(lnTt.reduce((a, v) => a + v, 0));
+    document.getElementById('lnThung').value = lnTt.length || '';
+    document.getElementById('lnKy').value = lnTt.length ? String(tong) : '';
+    lnKySua = lnTt.length > 0;
+    document.getElementById('lnGoi').innerHTML = lnTt.length ? `Đã nhập <b>${lnTt.length} thùng</b> · tổng <b>${fmtNum(tong)} kg</b> · TB ${fmtNum(r1(tong / lnTt.length))} kg/thùng` : 'Gõ ký từng thùng rồi bấm ＋ Thêm (hoặc Enter).';
+  }
+  function lnDong() { lnTtReset(); lnId = null; lnLo = null; document.getElementById('lnOv').classList.remove('open'); }
   // Mã DO theo khách đang chọn trong hộp (đợt đang làm + đợt chờ), mặc định = mã đang chọn ở Cân nhập của khách đó
   function lnVeDo() {
     const kh = document.getElementById('lnKh').value, cu = state.khach;
@@ -3048,6 +3076,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     document.getElementById('lnSrc').innerHTML = `<b>Kho cân · ${escHtml(lo.ten_vuon || '')} · ${d}</b><br>${escHtml(ccNhanHang(lo.loai_dua))} <b>L${escHtml(lo.hang_dua)}</b> · còn <b>${th ? th + ' thùng · ' : ''}${fmtNum(ky)} kg</b>${th ? ` · TB ${fmtNum(r1(ky / th))} kg/thùng` : ''}`;
     const kh = document.getElementById('lnKh'), kl = state.khachList.length ? state.khachList : ['BHX'];
     kh.innerHTML = kl.map(k => `<option value="${escHtml(k)}" ${k === state.khach ? 'selected' : ''}>${escHtml(khTen(k))}</option>`).join('');
+    lnTtReset();
     document.getElementById('lnThung').value = th || ''; document.getElementById('lnKy').value = th ? '' : String(r1(ky));
     lnVeDo(); if (th) lnGoThungLo(); else lnGoi();
     document.getElementById('lnOv').classList.add('open');
@@ -8345,6 +8374,13 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       <div><label for="lnKy">Ký tịnh (kg)</label><input type="number" step="0.1" min="0" inputmode="decimal" id="lnKy" autocomplete="off" oninput="lnKySua=true;lnGoi()" /></div>
       <div><label for="lnKh">Khách</label><select id="lnKh" onchange="lnVeDo()"></select></div>
       <div><label for="lnDo">Mã DO</label><select id="lnDo"></select></div>
+    </div>
+    <div class="ln-tt">
+      <button type="button" id="lnTtBtn" class="ln-tt-btn" onclick="lnTtBat()">⚖ Nhập ký từng thùng (app tự cộng)</button>
+      <div id="lnTtBox" style="display:none;">
+        <div class="ln-tt-row"><input type="number" step="0.1" min="0" inputmode="decimal" id="lnTtIn" placeholder="Ký thùng 1" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();lnTtThem();}" /><button type="button" class="btn btn-green" onclick="lnTtThem()">＋ Thêm</button></div>
+        <div id="lnTtDs" class="ln-tt-ds"></div>
+      </div>
     </div>
     <div id="lnGoi" class="ln-goi"></div>
     <div style="display:flex;gap:8px;margin-top:12px;"><button type="button" class="btn btn-outline" style="flex:1;" onclick="lnDong()">Thôi</button><button type="button" class="btn btn-green" id="lnLuuBtn" style="flex:2;" onclick="lnLuu()">💾 Lưu</button></div>
