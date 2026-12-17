@@ -1018,7 +1018,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-108</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-109</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -3001,6 +3001,16 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (v <= 0) { el.focus(); return; }
     lnTt.push(v); el.value = ''; lnTtVe(); el.focus();
   }
+  // v14.12-109: gõ 3 số liền (125 → 12,5) hoặc số có phẩy + 1 số lẻ (9,5) → tự thêm, nhảy thùng kế
+  function lnTtGo() {
+    const el = document.getElementById('lnTtIn'), t = String(el.value).trim();
+    let v = 0;
+    if (/^\d{3}$/.test(t)) v = parseInt(t, 10) / 10;
+    else if (/^\d{1,2}[.,]\d$/.test(t)) v = parseFloat(t.replace(',', '.'));
+    else return;
+    if (v <= 0) return;
+    lnTt.push(r1(v)); el.value = ''; lnTtVe(); el.focus();
+  }
   function lnTtXoa(i) { lnTt.splice(i, 1); lnTtVe(); }
   function lnTtVe() {
     const ds = document.getElementById('lnTtDs'); if (!ds) return;
@@ -3011,7 +3021,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     document.getElementById('lnThung').value = lnTt.length || '';
     document.getElementById('lnKy').value = lnTt.length ? String(tong) : '';
     lnKySua = lnTt.length > 0;
-    document.getElementById('lnGoi').innerHTML = lnTt.length ? `Đã nhập <b>${lnTt.length} thùng</b> · tổng <b>${fmtNum(tong)} kg</b> · TB ${fmtNum(r1(tong / lnTt.length))} kg/thùng` : 'Gõ ký từng thùng rồi bấm ＋ Thêm (hoặc Enter).';
+    document.getElementById('lnGoi').innerHTML = lnTt.length ? `Đã nhập <b>${lnTt.length} thùng</b> · tổng <b>${fmtNum(tong)} kg</b> · TB ${fmtNum(r1(tong / lnTt.length))} kg/thùng` : 'Gõ 3 số liền: 125 = 12,5 kg — tự nhảy thùng kế. Dưới 10 kg gõ có phẩy: 9,5.';
   }
   function lnDong() { lnTtReset(); lnId = null; lnLo = null; document.getElementById('lnOv').classList.remove('open'); }
   // Mã DO theo khách đang chọn trong hộp (đợt đang làm + đợt chờ), mặc định = mã đang chọn ở Cân nhập của khách đó
@@ -8378,7 +8388,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     <div class="ln-tt">
       <button type="button" id="lnTtBtn" class="ln-tt-btn" onclick="lnTtBat()">⚖ Nhập ký từng thùng (app tự cộng)</button>
       <div id="lnTtBox" style="display:none;">
-        <div class="ln-tt-row"><input type="number" step="0.1" min="0" inputmode="decimal" id="lnTtIn" placeholder="Ký thùng 1" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();lnTtThem();}" /><button type="button" class="btn btn-green" onclick="lnTtThem()">＋ Thêm</button></div>
+        <div class="ln-tt-row"><input type="text" inputmode="decimal" id="lnTtIn" placeholder="Ký thùng 1" autocomplete="off" oninput="lnTtGo()" onkeydown="if(event.key==='Enter'){event.preventDefault();lnTtThem();}" /><button type="button" class="btn btn-green" onclick="lnTtThem()">＋ Thêm</button></div>
         <div id="lnTtDs" class="ln-tt-ds"></div>
       </div>
     </div>
