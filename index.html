@@ -1022,7 +1022,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-112</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-113</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -6642,7 +6642,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (muc === 'dat' && !taiXe) return showMsg('Nhập tên tài xế bốc hàng dạt ra chợ', true);
     if (hhEdit) return hhLuuSua({ m, muc, net, cans, hang, haLoai, taiXe });
     const eid = Date.now().toString(36);
-    const entry = { id: eid, muc, tong, ro, ky: net, can: cans, gio: new Date().toTimeString().slice(0, 5) };
+    const entry = { id: eid, muc, tong, ro, ky: net, can: cans, gio: new Date().toTimeString().slice(0, 5), u: state.user ? state.user.ten : '' };   // v14.12-113: ghi tên người lưu
     { const hd = hhDotCur(); if (hd !== '*') entry.dot = hd; }
     if (['tra', 'ton', 'dat'].includes(muc)) entry.hang = hang;
     if (muc === 'dat') { entry.ha_loai = haLoai; entry.tai_xe = taiXe; entry.ly_do = document.getElementById('hhLyDo').value; }
@@ -6744,7 +6744,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         if (ds.length) e.anh = ds; else delete e.anh;
         if (bo.length) db.storage.from(ANH_BUCKET).remove(bo).catch(() => {});
       }
-      Object.assign(e, { ky: v.net, tong: v.net, can: v.cans, sua_luc: new Date().toISOString() });
+      Object.assign(e, { ky: v.net, tong: v.net, can: v.cans, sua_luc: new Date().toISOString(), sua_u: state.user ? state.user.ten : '' });
       if (!e.gk_line) e.muc = v.muc;
       if (['tra', 'ton', 'dat'].includes(e.muc)) e.hang = v.hang; else delete e.hang;
       if (e.muc === 'dat') { e.ha_loai = v.haLoai; e.tai_xe = v.taiXe; e.ly_do = document.getElementById('hhLyDo').value; } else { delete e.ha_loai; delete e.tai_xe; delete e.ly_do; }
@@ -6820,6 +6820,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       + `<option value="*"${cur === '*' ? ' selected' : ''}>Tất cả</option></select>`;
   }
   // Mọi dòng Trả/Tồn/Dạt/Test/Hủy của khách (mọi ngày), kèm loại dưa
+  function hhNguoi(x) { const a = x.u ? escHtml(x.u) : '', b = x.sua_u && x.sua_u !== x.u ? '✎ ' + escHtml(x.sua_u) : ''; return a || b ? `<br><small style="color:var(--muted);">${[a, b].filter(Boolean).join(' · ')}</small>` : ''; }
   function hhTatCaDong(kh) {
     const out = [];
     Object.entries(state.doiSoat || {}).forEach(([k, byM]) => {
@@ -6883,7 +6884,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const ct = x => x.muc === 'dat' ? `${x.ly_do ? escHtml(x.ly_do) + ' · ' : ''}L${escHtml(x.hang || '')} → L${escHtml(x.ha_loai || '')}${x.tai_xe ? ' · xe ' + escHtml(x.tai_xe) : ''}` : (x.hang ? 'L' + escHtml(x.hang) : '');
     return `<tr class="th-ct"><td colspan="12" style="background:#f9fafb;padding:6px 8px;"><table class="sc-table" style="font-size:0.8rem;background:#fff;"><thead><tr><th>Ngày</th><th>Giờ</th><th>Mục</th><th>Chi tiết</th><th>Mã DO</th><th class="num">Ký</th><th></th></tr></thead><tbody>`
       + xs.map(x => { const am = JSON.stringify(x.m).replace(/"/g, '&quot;'), ak = JSON.stringify(x._k || '').replace(/"/g, '&quot;'), dsDo = [...new Set([...doTatCa(state.khach), ...(x.dot ? [x.dot] : [])])].sort().reverse();
-        return `<tr><td>${ngay(x)}</td><td>${escHtml(x.gio || '')}</td><td><b>${escHtml(HH_MUC[x.muc] || x.muc)}</b></td><td><small>${ct(x)}</small></td><td><select title="Gắn mã DO" onclick="event.stopPropagation()" onchange="hhGanDot(${am}, '${x.id}', this.value, ${ak})" style="height:26px;font-size:0.75rem;width:auto;padding:0 4px;"><option value="">Chưa gán mã</option>${dsDo.map(d => `<option value="${d}"${x.dot === d ? ' selected' : ''}>${escHtml(dotMa(d))}</option>`).join('')}</select></td><td class="num"><b>${fmtNum(x.ky)}</b></td><td class="num"><button type="button" class="btn btn-red" style="padding:2px 8px;" title="Xoá dòng này" onclick="event.stopPropagation();hhDel(${am}, '${x.id}', ${ak})">✕</button></td></tr>`; }).join('')
+        return `<tr><td>${ngay(x)}</td><td>${escHtml(x.gio || '')}${hhNguoi(x)}</td><td><b>${escHtml(HH_MUC[x.muc] || x.muc)}</b></td><td><small>${ct(x)}</small></td><td><select title="Gắn mã DO" onclick="event.stopPropagation()" onchange="hhGanDot(${am}, '${x.id}', this.value, ${ak})" style="height:26px;font-size:0.75rem;width:auto;padding:0 4px;"><option value="">Chưa gán mã</option>${dsDo.map(d => `<option value="${d}"${x.dot === d ? ' selected' : ''}>${escHtml(dotMa(d))}</option>`).join('')}</select></td><td class="num"><b>${fmtNum(x.ky)}</b></td><td class="num"><button type="button" class="btn btn-red" style="padding:2px 8px;" title="Xoá dòng này" onclick="event.stopPropagation();hhDel(${am}, '${x.id}', ${ak})">✕</button></td></tr>`; }).join('')
       + `<tr style="font-weight:800;"><td colspan="5">Cộng ${xs.length} dòng</td><td class="num">${fmtNum(r1(xs.reduce((a, x) => a + Number(x.ky || 0), 0)))}</td><td></td></tr></tbody></table></td></tr>`;
   }
   function renderTongHopDo() {
@@ -7024,7 +7025,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     let lastMuc = '';
     list.forEach(x => { x._hdr = x.muc !== lastMuc ? nhomHdr(x.muc) : ''; lastMuc = x.muc; });
     let eh = list.length ? `<div class="hh-gop-bar"><button type="button" class="pill-btn" onclick="hhGopTat(true)">▸ Gộp tất cả</button><button type="button" class="pill-btn" onclick="hhGopTat(false)">▾ Mở tất cả</button></div><div style="overflow-x:auto;"><table class="sc-table"><thead><tr><th>Giờ</th><th>Loại dưa</th><th>Mục</th><th>Chi tiết</th><th class="num">Các lần cân</th><th class="num">Ký</th><th></th></tr></thead><tbody>${list.map(x =>
-      x._hdr + `<tr class="hh-row hh-g-${x.muc}${hhEdit && hhEdit.id === x.id ? ' hh-dang-sua' : ''}" ${hhGop[x.muc] ? 'style="display:none;"' : ''} title="Bấm để sửa dòng này" onclick="hhSua(${JSON.stringify(x.m).replace(/"/g, '&quot;')}, '${x.id}')"><td>${escHtml(x.gio || '')}</td><td>${escHtml(x.m)}</td><td><b>${escHtml(HH_MUC[x.muc] || x.muc)}</b> <span class="hh-plus">✎ sửa</span>${(x.anh || []).length ? `<button type="button" class="hh-anh-xem" onclick="event.stopPropagation();moXemAnh(${JSON.stringify(x.m).replace(/"/g, '&quot;')}, '${x.id}')">🖼 ${x.anh.length}</button>` : ''}</td><td><small>${chiTiet(x)}</small> <select class="hh-dot-sel" title="Mã DO" onclick="event.stopPropagation()" onchange="hhGanDot(${JSON.stringify(x.m).replace(/"/g, '&quot;')}, '${x.id}', this.value)" style="height:26px;font-size:0.75rem;width:auto;padding:0 4px;"><option value="">Chưa gán mã</option>${dotList().filter(Boolean).map(d => `<option value="${d}"${x.dot === d ? ' selected' : ''}>${escHtml(dotMa(d))}</option>`).join('')}${x.dot && !dotList().includes(x.dot) ? `<option value="${x.dot}" selected>${escHtml(dotMa(x.dot))}</option>` : ''}</select></td><td class="num"><small>${Array.isArray(x.can) && x.can.length > 1 ? x.can.map(v => fmtNum(v)).join(' + ') : (Number(x.ro || 0) ? fmtNum(x.tong) + ' − ' + Number(x.ro) + ' rổ' : '')}</small></td><td class="num"><strong>${fmtNum(x.ky)}</strong></td><td class="num"><button class="btn btn-red" onclick="event.stopPropagation();hhDel(${JSON.stringify(x.m).replace(/"/g, '&quot;')}, '${x.id}')">✕</button></td></tr>`).join('')}</tbody></table></div>` : '';
+      x._hdr + `<tr class="hh-row hh-g-${x.muc}${hhEdit && hhEdit.id === x.id ? ' hh-dang-sua' : ''}" ${hhGop[x.muc] ? 'style="display:none;"' : ''} title="Bấm để sửa dòng này" onclick="hhSua(${JSON.stringify(x.m).replace(/"/g, '&quot;')}, '${x.id}')"><td>${escHtml(x.gio || '')}${hhNguoi(x)}</td><td>${escHtml(x.m)}</td><td><b>${escHtml(HH_MUC[x.muc] || x.muc)}</b> <span class="hh-plus">✎ sửa</span>${(x.anh || []).length ? `<button type="button" class="hh-anh-xem" onclick="event.stopPropagation();moXemAnh(${JSON.stringify(x.m).replace(/"/g, '&quot;')}, '${x.id}')">🖼 ${x.anh.length}</button>` : ''}</td><td><small>${chiTiet(x)}</small> <select class="hh-dot-sel" title="Mã DO" onclick="event.stopPropagation()" onchange="hhGanDot(${JSON.stringify(x.m).replace(/"/g, '&quot;')}, '${x.id}', this.value)" style="height:26px;font-size:0.75rem;width:auto;padding:0 4px;"><option value="">Chưa gán mã</option>${dotList().filter(Boolean).map(d => `<option value="${d}"${x.dot === d ? ' selected' : ''}>${escHtml(dotMa(d))}</option>`).join('')}${x.dot && !dotList().includes(x.dot) ? `<option value="${x.dot}" selected>${escHtml(dotMa(x.dot))}</option>` : ''}</select></td><td class="num"><small>${Array.isArray(x.can) && x.can.length > 1 ? x.can.map(v => fmtNum(v)).join(' + ') : (Number(x.ro || 0) ? fmtNum(x.tong) + ' − ' + Number(x.ro) + ' rổ' : '')}</small></td><td class="num"><strong>${fmtNum(x.ky)}</strong></td><td class="num"><button class="btn btn-red" onclick="event.stopPropagation();hhDel(${JSON.stringify(x.m).replace(/"/g, '&quot;')}, '${x.id}')">✕</button></td></tr>`).join('')}</tbody></table></div>` : '';
     // Tổng dạt đã bốc xe theo tài xế + hạng sau hạ loại
     const dat = {};
     list.filter(x => x.muc === 'dat').forEach(x => { const kk = `${x.tai_xe}||${x.m}||${x.ha_loai}`; dat[kk] = (dat[kk] || 0) + Number(x.ky || 0); });
