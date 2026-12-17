@@ -578,6 +578,13 @@ body.tron-full-on { overflow:hidden; }
 .hdr-ic, .hdr-user { border:0; background:rgba(255,255,255,0.18); color:#fff; border-radius:99px; height:32px; min-width:32px; padding:0 10px; font:inherit; font-size:0.95rem; font-weight:700; cursor:pointer; }
 .hdr-ic:hover, .hdr-user:hover { background:rgba(255,255,255,0.3); }
 .hdr-user { font-size:0.8rem; max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.gk-lay { background:#16a34a; color:#fff; font-weight:800; }
+.ln-pal-btn { display:flex; justify-content:space-between; align-items:center; width:100%; margin-top:12px; padding:12px 14px; background:#fff; border:1px dashed #86efac; border-radius:12px; color:#166534; font-size:0.95rem; cursor:pointer; text-align:left; }
+.ln-pal-btn small { color:#6b7280; font-weight:500; }
+.ln-src { background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:8px 10px; text-align:left; font-size:0.85rem; margin:8px 0; }
+.ln-g { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.ln-g label { margin-top:0; font-size:0.8rem; }
+.ln-goi { font-size:0.78rem; color:#6b7280; text-align:left; margin-top:6px; }
 .ov { display:none; position:fixed; inset:0; z-index:300; background:rgba(17,24,39,.55); align-items:center; justify-content:center; padding:16px; }
 .ov.open { display:flex; }
 .ov-box { background:#fff; border-radius:16px; padding:20px; width:min(380px, 100%); box-shadow:0 10px 30px rgba(0,0,0,.25); text-align:center; max-height:92vh; overflow:auto; box-sizing:border-box; }
@@ -969,7 +976,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-97</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-98</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -982,17 +989,17 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <nav>
   <div class="nav-inner">
     <button class="tab-btn active" onclick="switchTab('tab-guikho')">1. Phiếu Nhập Anfarm</button>
-    <button class="tab-btn" onclick="switchTab('tab-nhap')">2. Cân Nhập Kho</button>
-    <button class="tab-btn" onclick="switchTab('tab-soche')">3. Sơ Chế PO</button>
-    <button class="tab-btn" onclick="switchTab('tab-po')">4. Lịch Sử PO</button>
-    <button class="tab-btn" onclick="switchTab('tab-quanly')">5. Lãi Lỗ & Cài Đặt</button>
+    <button class="tab-btn" style="display:none;" onclick="switchTab('tab-nhap')">2. Cân Nhập Kho</button>
+    <button class="tab-btn" onclick="switchTab('tab-soche')">2. Sơ Chế PO</button>
+    <button class="tab-btn" onclick="switchTab('tab-po')">3. Lịch Sử PO</button>
+    <button class="tab-btn" onclick="switchTab('tab-quanly')">4. Lãi Lỗ & Cài Đặt</button>
   </div>
 </nav>
 
 <div id="sheetBackdrop" onclick="closeScSheet()"></div>
 <div id="mNav" role="navigation" aria-label="Tab chính">
   <button type="button" class="m-tab active" data-tab="tab-guikho" onclick="switchTab('tab-guikho')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18M5 7v12h14V7M9 11h6"/></svg>Phiếu nhập</button>
-  <button type="button" class="m-tab" data-tab="tab-nhap" onclick="switchTab('tab-nhap')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M7 16l5-10 5 10"/></svg>Cân nhập</button>
+  <button type="button" class="m-tab" data-tab="tab-nhap" style="display:none;" onclick="switchTab('tab-nhap')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M7 16l5-10 5 10"/></svg>Cân nhập</button>
   <button type="button" class="m-tab" data-tab="tab-soche" onclick="switchTab('tab-soche')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>Sơ chế</button>
   <button type="button" class="m-tab" data-tab="tab-po" onclick="switchTab('tab-po')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>Lịch sử PO</button>
   <button type="button" class="m-tab" data-tab="tab-quanly" onclick="switchTab('tab-quanly')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18l6-6 4 4 6-8"/></svg>Cài đặt</button>
@@ -1087,8 +1094,9 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       <div id="gkLocSum" class="gk-locsum"></div>
       <div id="gkList" class="gk-trips"></div>
       <div id="gkHetLink" style="text-align:center;margin-top:8px;"></div>
+      <button type="button" class="ln-pal-btn" onclick="switchTab('tab-nhap')"><span>⚖ <b>Cân pallet</b> <small>(xe ngoài không phiếu · cân kỹ từng pallet)</small></span><span>›</span></button>
       <datalist id="dbKhachList"></datalist><datalist id="dbTaiXeList"></datalist>
-      <div style="font-size:0.78rem;color:var(--muted);margin:8px 2px 90px;">Bấm <b>△ Cân</b> trên dòng hàng để sang tab Cân Nhập Kho, nguồn hàng chọn sẵn. Lấy hết hàng thì bấm <b>⋯ → Đã lấy hết</b> để chốt chênh lệch = ký cân lại + bán − ký phiếu.</div>
+      <div style="font-size:0.78rem;color:var(--muted);margin:8px 2px 90px;">Bấm <b>⚡ Lấy làm PO</b> trên dòng hàng: gõ số thùng (app tự gợi ý số ký theo phiếu), chọn mã DO, lưu — không cần cân pallet. Muốn cân kỹ từng pallet thì bấm <b>△ Cân</b>. Lấy hết hàng thì bấm <b>⋯ → Đã lấy hết</b> để chốt chênh lệch = ký cân lại + bán − ký phiếu.</div>
       <div class="gk-fabs"><button type="button" class="gk-fab" onclick="gkMoiPhieu()">＋ Phiếu Nhập</button><button type="button" class="gk-fab gk-fab-x" onclick="gxMoiPhieu()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg> Phiếu Xuất</button></div>
     </div>
   </div>
@@ -1098,7 +1106,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     <div class="sc-split">
     <div class="card" style="flex:1.5 1 600px;">
       <div class="card-title">
-        <span>Cân Nhập Kho <small id="nhapKhLbl" style="color:var(--green-dark);"></small></span>
+        <span><button type="button" class="btn btn-outline" style="padding:4px 10px;margin-right:6px;" onclick="switchTab('tab-guikho')">‹ Phiếu nhập</button>Cân Pallet <small id="nhapKhLbl" style="color:var(--green-dark);"></small></span>
         <button type="button" class="btn btn-red" onclick="clearNhapDraft()">Xoá nháp làm lại</button>
       </div>
       <div id="nhapSrcCard" class="nh-src">
@@ -2838,7 +2846,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
           <div class="gk-act">${l.xong
             ? `<button type="button" class="btn btn-outline" onclick="gkSetXong('${l.id}', false)">Mở lại</button>`
             : het ? ''
-            : `<button type="button" class="btn gk-can" onclick="gkCanNhap('${l.id}')"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M12 5L4 19h16z"/></svg> Cân</button><button type="button" class="btn gk-ban" onclick="gxBanTu('${l.id}')"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg> Bán</button>`}
+            : `<button type="button" class="btn gk-lay" onclick="lnMo('${l.id}')">⚡ Lấy làm PO</button><button type="button" class="btn gk-can" onclick="gkCanNhap('${l.id}')"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M12 5L4 19h16z"/></svg> Cân</button><button type="button" class="btn gk-ban" onclick="gxBanTu('${l.id}')"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg> Bán</button>`}
             <details class="gk-more"><summary aria-label="Thêm">⋯</summary><div>
               ${ph.noi_bo ? '' : `<button type="button" onclick="this.closest('details').open=false;gkSuaPhieu('${ph.id}')">✎ Sửa phiếu (ngày, tài xế, vườn, số ký…)</button>`}
               ${l.xong ? '' : `<button type="button" onclick="gkSetXong('${l.id}', true)">✓ Đã lấy hết (chốt chênh lệch)</button>`}
@@ -2896,6 +2904,78 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const lk = document.getElementById('gkHetLink');
     if (lk) lk.innerHTML = gkFilter === 'open' ? (soHet ? `<button type="button" class="gk-het-link" onclick="setGkFilter('het')">📁 Xem phiếu đã hết (${soHet})</button>` : `<span class="gk-het-link" style="cursor:default;text-decoration:none;">📁 Phiếu đã hết (0) — bán hết phiếu nào sẽ vào đây</span>`) : '';
   }
+  // ===== v14.12-98: LẤY LÀM PO — nhập nhanh từ 1 dòng phiếu (không cân pallet) =====
+  // Gõ số thùng → gợi ý ký theo trung bình ký/thùng còn lại của dòng phiếu; chọn khách + mã DO; lưu thành 1 lô nhập gắn [GK:dòng]
+  // → dòng phiếu tự trừ thùng/ký (như cân pallet), hao hụt/PO của mã DO tính ngay.
+  let lnId = null, lnKySua = false;
+  function lnConLai(l) {
+    const c = gkCanLai(l.id), b = gkBan(l.id);
+    return { ky: r1(Math.max(0, Number(l.ky || 0) - c.ky - b.ky)), thung: thungCon(l), coThung: (parseInt(l.thung) || 0) > 0 };
+  }
+  function lnMo(id) {
+    const f = gkFindLine(id); if (!f) return showMsg('Không tìm thấy dòng phiếu', true);
+    lnId = id; lnKySua = false;
+    const { ph, l } = f, cl = lnConLai(l);
+    const d = (ph.ngay || '').slice(8, 10) + '/' + (ph.ngay || '').slice(5, 7);
+    document.getElementById('lnSrc').innerHTML = `<b>${ph.noi_bo ? escHtml(ph.tai_xe) : 'TX ' + escHtml(ph.tai_xe)} · ${d}</b>${ph.vuon ? ' · ' + escHtml(ph.vuon) : ''}<br>${escHtml(l.loai_dua)} <b>L${escHtml(l.hang)}</b> · còn <b>${cl.coThung ? cl.thung + ' thùng · ' : ''}${fmtNum(cl.ky)} kg</b>${cl.coThung && cl.thung ? ` · TB ${fmtNum(r1(cl.ky / cl.thung))} kg/thùng` : ''}`;
+    const kh = document.getElementById('lnKh'), kl = state.khachList.length ? state.khachList : ['BHX'];
+    const mac = ph.kh && kl.includes(ph.kh) ? ph.kh : state.khach;
+    kh.innerHTML = kl.map(k => `<option value="${escHtml(k)}" ${k === mac ? 'selected' : ''}>${escHtml(khTen(k))}</option>`).join('');
+    document.getElementById('lnThung').value = ''; document.getElementById('lnKy').value = '';
+    lnVeDo(); lnGoi();
+    document.getElementById('lnOv').classList.add('open');
+    setTimeout(() => document.getElementById('lnThung').focus(), 60);
+  }
+  function lnDong() { lnId = null; document.getElementById('lnOv').classList.remove('open'); }
+  // Mã DO theo khách đang chọn trong hộp (đợt đang làm + đợt chờ), mặc định = mã đang chọn ở Cân nhập của khách đó
+  function lnVeDo() {
+    const kh = document.getElementById('lnKh').value, cu = state.khach;
+    state.khach = kh; let ds = [], cho = [], mac = '';
+    try { ds = dotList(); cho = dotChoList(kh); mac = nhapDotCur(); } finally { state.khach = cu; }
+    const all = [...ds, ...cho];
+    document.getElementById('lnDo').innerHTML = all.map(d => `<option value="${d}" ${d === (mac || all[0]) ? 'selected' : ''}>${escHtml(dotLabel(d, kh))}</option>`).join('') + `<option value="" ${!all.length ? 'selected' : ''}>Chưa gán mã (không tính cho PO nào)</option>`;
+  }
+  function lnGoThung() {
+    const f = lnId && gkFindLine(lnId); if (!f) return;
+    const t = parseInt(document.getElementById('lnThung').value) || 0, cl = lnConLai(f.l);
+    if (!lnKySua) document.getElementById('lnKy').value = t > 0 && cl.thung > 0 ? String(r1(t >= cl.thung ? cl.ky : cl.ky / cl.thung * t)) : '';
+    lnGoi();
+  }
+  function lnGoi(loi) {
+    const el = document.getElementById('lnGoi');
+    if (loi) { el.innerHTML = `<span style="color:#b91c1c;font-weight:700;">${loi}</span>`; return; }
+    el.textContent = lnKySua ? 'Đã sửa số ký theo cân kho.' : 'Số ký tự gợi ý theo trung bình phiếu — kho có cân thì sửa lại số thật.';
+  }
+  let lnDangLuu = false;
+  async function lnLuu() {
+    if (lnDangLuu) return;
+    const f = lnId && gkFindLine(lnId); if (!f) return lnGoi('Dòng phiếu không còn (có thể đã bị xoá)');
+    const { ph, l } = f, cl = lnConLai(l);
+    const t = parseInt(document.getElementById('lnThung').value) || 0;
+    const ky = r1(parseFloat(String(document.getElementById('lnKy').value).replace(',', '.')) || 0);
+    if (cl.coThung && t <= 0) return lnGoi('Gõ số thùng lấy');
+    if (ky <= 0) return lnGoi('Gõ số ký');
+    if (cl.coThung && t > cl.thung) return lnGoi(`Dòng này chỉ còn ${cl.thung} thùng`);
+    if (ky > cl.ky + 0.5 && !confirm(`Số ký ${fmtNum(ky)} kg nhiều hơn phần còn trên phiếu (${fmtNum(cl.ky)} kg). Vẫn lưu?`)) return;
+    const kh = document.getElementById('lnKh').value || state.khach, dot = document.getElementById('lnDo').value;
+    const ngay = todayStr(), dShort = ngay.slice(8, 10) + '/' + ngay.slice(5, 7);
+    const ten = ph.vuon || (ph.noi_bo ? ph.tai_xe : 'TX ' + ph.tai_xe);
+    const maLo = `${dShort} - ${ten} - ${String(l.loai_dua).replace('Dưa lưới ', '').replace('Dưa ', '')} [Hạng ${l.hang}]`;
+    lnDangLuu = true; const nut = document.getElementById('lnLuuBtn'); nut.disabled = true;
+    try {
+      const { data: lo, error } = await db.from('kho_lo_nhap').insert({
+        ma_lo_hien_thi: maLo, ngay_nhap: ngay, ten_vuon: ten, loai_dua: l.loai_dua, hang_dua: l.hang, ky_vo_thung: 0,
+        tong_so_pallet: 1, tong_so_thung: t, tong_can_tong: ky, tong_can_pallet: 0, tong_bi_thung: 0, tong_ky_thuc: ky,
+        ton_so_thung: t, ton_ky_thuc: ky, ghi_chu: `Lấy nhanh theo phiếu [GK:${l.id}] [KH:${kh}]` + (dot ? ` [DOT:${dot}]` : '')
+      }).select().single();
+      if (error) throw error;
+      await db.from('kho_pallet_nhap').insert([{ lo_nhap_id: lo.id, stt_pallet: 1, can_tong: ky, can_pallet: 0, so_thung: t, bi_thung: 0, ky_thuc: ky }]);
+    } catch (e) { lnDangLuu = false; nut.disabled = false; return lnGoi('Lỗi lưu: ' + (e.message || 'mạng')); }
+    lnDangLuu = false; nut.disabled = false; lnDong();
+    await loadAllData();
+    showMsg(`Đã lấy làm PO ${t ? t + ' thùng · ' : ''}${fmtNum(ky)} kg ${escHtml(l.loai_dua)} L${escHtml(l.hang)} cho ${escHtml(khTen(kh))}${dot ? ' · mã ' + escHtml(dotMa(dot, kh)) : ' · chưa gán mã'}`);
+  }
+
   // Từ thẻ phiếu sang tab Cân Nhập Kho: chọn đúng khách, chọn sẵn nguồn cho pallet đang làm
   function gkCanNhap(id) {
     const f = gkFindLine(id);
@@ -3389,7 +3469,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     document.getElementById('nhapGhiChu').value = '';
     await loadAllData();
     showMsg(`Đã lưu nhập kho cho khách ${khTen(state.khach)}${nhapDotGan ? ' · mã ' + dotMa(nhapDotGan) : ''} — ${totalSavedLots} lô (Tổng ${fmtNum(grandNet)} kg)!`);
-    switchTab('tab-nhap');
+    switchTab('tab-guikho');
   }
 
   // ================= TAB 3: SƠ CHẾ THEO PO =================
@@ -7865,7 +7945,21 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     <div id="datBc" class="ls-list" style="background:#fff;"></div>
   </div>
 </div>
- <div id="anhOv" class="ov" onclick="if(event.target===this)this.classList.remove('open')">
+ <div id="lnOv" class="ov" onclick="if(event.target===this)lnDong()">
+  <div class="ov-box" style="width:min(420px,100%);">
+    <div style="display:flex;align-items:center;gap:8px;"><h3 style="margin:0;flex:1;color:var(--green-dark);text-align:left;">⚡ Lấy làm PO</h3><button type="button" class="gk-close" onclick="lnDong()" aria-label="Đóng">✕</button></div>
+    <div id="lnSrc" class="ln-src"></div>
+    <div class="ln-g">
+      <div><label for="lnThung">Số thùng lấy</label><input type="number" step="1" min="0" inputmode="numeric" id="lnThung" autocomplete="off" oninput="lnGoThung()" /></div>
+      <div><label for="lnKy">Ký tịnh (kg)</label><input type="number" step="0.1" min="0" inputmode="decimal" id="lnKy" autocomplete="off" oninput="lnKySua=true;lnGoi()" /></div>
+      <div><label for="lnKh">Khách</label><select id="lnKh" onchange="lnVeDo()"></select></div>
+      <div><label for="lnDo">Mã DO</label><select id="lnDo"></select></div>
+    </div>
+    <div id="lnGoi" class="ln-goi"></div>
+    <div style="display:flex;gap:8px;margin-top:12px;"><button type="button" class="btn btn-outline" style="flex:1;" onclick="lnDong()">Thôi</button><button type="button" class="btn btn-green" id="lnLuuBtn" style="flex:2;" onclick="lnLuu()">💾 Lưu</button></div>
+  </div>
+</div>
+<div id="anhOv" class="ov" onclick="if(event.target===this)this.classList.remove('open')">
   <div class="ov-box ls-box"><div style="display:flex;align-items:center;gap:8px;"><h3 id="anhTit" style="margin:0;flex:1;color:var(--green-dark);text-align:left;">Hình</h3><button type="button" class="gk-close" onclick="document.getElementById('anhOv').classList.remove('open')" aria-label="Đóng">✕</button></div><div id="anhBox" class="anh-box"></div></div>
 </div>
 <div id="rpOv" class="ov" onclick="if(event.target===this)this.classList.remove('open')">
