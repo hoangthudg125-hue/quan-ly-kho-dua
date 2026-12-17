@@ -989,7 +989,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-102</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-103</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1106,13 +1106,12 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       </div>
       <div id="ncSlotGk" class="nc-slot-gk"></div>
       <div id="gkChoBar" class="gk-cho-bar"></div>
-      <div id="khoCanList" class="kc-box"></div>
       <div id="gkTxBar" class="gk-txbar"></div>
       <div id="gkLocSum" class="gk-locsum"></div>
       <div id="gkList" class="gk-trips"></div>
       <div id="gkHetLink" style="text-align:center;margin-top:8px;"></div>
       <datalist id="dbKhachList"></datalist><datalist id="dbTaiXeList"></datalist>
-      <div style="font-size:0.78rem;color:var(--muted);margin:8px 2px 90px;">Kho cân pallet: bấm <b>⚖ Cân Pallet</b> ở dưới — chỉ nhập hàng vào kho, không chọn khách / mã DO. Cân xong, hàng nằm ở mục <b>🏬 Hàng kho đã cân</b> — bấm <b>⚡ Lấy làm PO</b> để chọn khách + mã DO. Cũng có thể bấm <b>⚡ Lấy làm PO</b> thẳng trên dòng phiếu (không cân pallet). Lấy hết hàng thì bấm <b>⋯ → Đã lấy hết</b> để chốt chênh lệch = ký cân lại + bán − ký phiếu.</div>
+      <div style="font-size:0.78rem;color:var(--muted);margin:8px 2px 90px;">Kho cân pallet: bấm <b>⚖ Cân Pallet</b> ở dưới — lưu xong thành <b>phiếu nhập</b> (dấu ⚖ kho cân), số ký là ký thực kho cân. Muốn làm PO thì bấm <b>⚡ Lấy làm PO</b> trên dòng: gõ số thùng, chọn khách + mã DO. Lấy hết hàng thì bấm <b>⋯ → Đã lấy hết</b> để chốt chênh lệch = ký cân lại + bán − ký phiếu.</div>
       <div class="gk-fabs"><button type="button" class="gk-fab" onclick="gkMoiPhieu()">＋ Phiếu Nhập</button><button type="button" class="gk-fab gk-fab-c" onclick="moCanPallet()" title="Cân pallet — số nhập kho, số gốc làm PO">⚖ Cân Pallet</button><button type="button" class="gk-fab gk-fab-x" onclick="gxMoiPhieu()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg> Phiếu Xuất</button></div>
     </div>
   </div>
@@ -2265,7 +2264,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const id0 = editId || Date.now().toString(36);
     let k0 = 0;
     const dong = gkLines.filter(l => (parseFloat(l.ky) || 0) > 0).map(l => ({
-      id: l.id || `${id0}_${Date.now().toString(36)}${k0++}`, loai_dua: l.loai_dua, hang: l.hang, thung: parseInt(l.thung) || 0, ky: r1(parseFloat(l.ky)), xong: !!l.xong, ...(l.can_kiem ? { can_kiem: l.can_kiem } : {})
+      id: l.id || `${id0}_${Date.now().toString(36)}${k0++}`, loai_dua: l.loai_dua, hang: l.hang, thung: parseInt(l.thung) || 0, ky: r1(parseFloat(l.ky)), xong: !!l.xong, ...(l.can_kiem ? { can_kiem: l.can_kiem } : {}), ...(l.pallets ? { pallets: l.pallets } : {})
     }));
     if (!dong.length) return showMsg('Nhập tổng ký ít nhất 1 dòng', true);
     const cho = (document.getElementById('gkCho') || {}).value || '';
@@ -2833,7 +2832,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   function renderGuiKhoList() {
     const box = document.getElementById('gkList');
     if (!box) return;
-    renderCanChoBar(); renderKhoCan();
+    renderCanChoBar();
     const kl = state.khachList.length ? state.khachList : ['BHX', 'Jeny'];
     const tong = {}, txDem = {}, cuaDem = {}, chuyen = new Map(); let soHet = 0;
     const tan = kg => (kg / 1000).toFixed(1) + 't';
@@ -2864,10 +2863,10 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const cards = [...chuyen.values()].map(g => {
       const ph = g.ph;
       const d = (ph.ngay || '').slice(8, 10) + '/' + (ph.ngay || '').slice(5, 7);
-      const ten = ph.noi_bo ? escHtml(ph.tai_xe) : 'TX ' + escHtml(ph.tai_xe);
+      const ten = ph.noi_bo || (ph.kho_can && ph.tai_xe === ph.vuon) ? escHtml(ph.tai_xe) : 'TX ' + escHtml(ph.tai_xe);
       const nhieuGiong = new Set(g.ln.map(x => x.l.loai_dua)).size > 1;
-      const badge = !g.conMo ? ['gb-xam', 'Đã hết'] : ph.noi_bo ? ['gb-lam', ph.loai_nb === 'tra' ? 'Trả Anfarm' : 'Lưu kho'] : g.daLay ? ['gb-xanh', 'Đang lấy'] : ['gb-vang', 'Chờ cân'];
-      const sub = [ph.vuon ? escHtml(ph.vuon) : '', !nhieuGiong && g.ln[0] && state.loaiDua.length > 1 && Object.keys(tong).length > 1 ? escHtml(ngan(g.ln[0].l.loai_dua)) : '', ph.ghi_chu ? escHtml(ph.ghi_chu) : ''].filter(Boolean).join(' · ');
+      const badge = !g.conMo ? ['gb-xam', 'Đã hết'] : ph.noi_bo ? ['gb-lam', ph.loai_nb === 'tra' ? 'Trả Anfarm' : 'Lưu kho'] : g.daLay ? ['gb-xanh', 'Đang lấy'] : ph.kho_can ? ['gb-lam', 'Kho cân'] : ['gb-vang', 'Chờ cân'];
+      const sub = [ph.kho_can ? '<b style="color:#1d4ed8;">⚖ kho cân</b>' : '', ph.vuon && ph.vuon !== ph.tai_xe ? escHtml(ph.vuon) : '', !nhieuGiong && g.ln[0] && state.loaiDua.length > 1 && Object.keys(tong).length > 1 ? escHtml(ngan(g.ln[0].l.loai_dua)) : '', ph.ghi_chu ? escHtml(ph.ghi_chu) : ''].filter(Boolean).join(' · ');
       const rows = g.ln.map(({ l, c0, b, ky, ra, het, con }) => {
         const le = het && !l.xong ? Math.max(0, r1(ky - ra)) : 0;
         const ch = r1(ra - ky);
@@ -4326,7 +4325,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         <div><label for="ccTx">Tài xế</label><input type="text" id="ccTx" list="dbTaiXeList" autocomplete="off" placeholder="VD: Tiến" value="${v('tx', '')}" oninput="cpLuuNhap()" /></div>
         <div><label for="ccVuon">Nhà vườn</label><input type="text" id="ccVuon" list="listNhaVuon" placeholder="nếu biết" value="${v('vuon', '')}" oninput="cpLuuNhap()" /></div>
         <div><label for="ccMh">Mặt hàng</label><select id="ccMh" onchange="ckTinh()">${mhDs.map(m => `<option value="${escHtml(m)}" ${m === mh0 ? 'selected' : ''}>${escHtml(ccNhanHang(m))}</option>`).join('')}</select></div>
-      </div><div class="cc-it-s" style="margin-top:6px;">Chọn <b>loại cho từng pallet</b> ở cột LOẠI. Số cân pallet là <b>số nhập kho</b>. Lưu xong, hàng nằm ở mục <b>Hàng kho đã cân</b> — bấm <b>⚡ Lấy làm PO</b> để đưa vào PO của khách.</div>`;
+      </div><div class="cc-it-s" style="margin-top:6px;">Chọn <b>loại cho từng pallet</b> ở cột LOẠI. Số cân pallet là <b>số nhập kho</b>. Lưu xong, app tạo <b>phiếu nhập</b> theo ngày trên (số ký = ký thực kho cân) — có nút <b>Bán</b> và <b>⚡ Lấy làm PO</b> trên từng dòng.</div>`;
   }
   function cpVeDo() {}
   function cpChonPh(id) { cpPh = id; cpVeHead(null); ckRender(); }
@@ -4362,66 +4361,39 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       + `<div><small>${n} PALLET · ${thung} THÙNG</small></div>`;
     return { tong, thung, n };
   }
+  // v14.12-103: Cân Pallet lưu thẳng thành PHIẾU NHẬP (Lưu kho) — số ký = ký thực kho cân.
+  // Nhờ vậy hàng cân pallet có đủ: tách theo ngày, nút Bán, ⚡ Lấy làm PO, Tổng tồn, Báo cáo tồn.
   let cpDangLuu = false;
   async function cpLuu(kq, vo) {
     if (cpDangLuu) return;
-    const ph = cpPh ? state.guiKho.find(x => x.id === cpPh) : null;
-    if (cpPh && !ph) return showMsg('Phiếu tài xế vừa bị xoá — chọn lại phiếu', true);
-    const ngayPh = ph ? ph.ngay : (document.getElementById('ccNgay').value || todayStr());
-    const tx = ph ? ph.tai_xe : document.getElementById('ccTx').value.trim();
-    const vuon = ph ? (ph.vuon || '') : document.getElementById('ccVuon').value.trim();
-    const mh = document.getElementById('ccMh').value, kh = KHO_CHUNG, dot = '';
+    const ngay = document.getElementById('ccNgay').value || todayStr();
+    const tx = document.getElementById('ccTx').value.trim();
+    const vuon = document.getElementById('ccVuon').value.trim();
+    const mh = document.getElementById('ccMh').value;
     if (!mh) return showMsg('Chọn mặt hàng', true);
-    if (!ph && !tx && !vuon) return showMsg('Xe ngoài / chưa có phiếu: nhập tên tài xế hoặc nhà vườn', true);
-    const nhoms = ccTheoLoai(ckPallets, vo);
-    const lines = {};
-    if (ph) for (const x of nhoms) {
-      const l = cpDongCuaLoai(ph, mh, x.hang);
-      if (!l) return showMsg(`Phiếu ${cpPhNhan(ph)} không có ${ccNhanHang(mh)} L${x.hang}. Sửa loại pallet, hoặc chọn "Xe ngoài / chưa có phiếu".`, true);
-      lines[x.hang] = l;
-    }
-    const ngay = todayStr(), dShort = ngay.slice(8, 10) + '/' + ngay.slice(5, 7);
-    const ten = vuon || (ph && ph.noi_bo ? tx : 'TX ' + tx);
+    if (!tx && !vuon) return showMsg('Nhập tên tài xế hoặc nhà vườn', true);
+    const nhoms = ccTheoLoai(ckPallets, vo).filter(x => x.ky > 0);
+    if (!nhoms.length) return showMsg('Nhập số cân ít nhất 1 pallet', true);
+    const id0 = Date.now().toString(36);
+    const dong = nhoms.map((x, k) => ({
+      id: `${id0}_${k}`, loai_dua: mh, hang: x.hang, thung: x.thung, ky: r1(x.ky), xong: false,
+      pallets: x.pallets.map(p => ({ can_tong: parseFloat(p.can_tong) || 0, can_pallet: parseFloat(p.can_pallet) || 0, so_thung: parseInt(p.so_thung) || 0, vo: p.vo != null && p.vo !== '' ? Number(p.vo) : vo }))
+    }));
     const nut = document.getElementById('ckLuuBtn'); cpDangLuu = true; if (nut) { nut.disabled = true; nut.textContent = '⏳ Đang lưu...'; }
-    let tongKy = 0;
     try {
-      if (!ph && vuon) await db.from('kho_nha_vuon').upsert({ ten_vuon: vuon, ky_vo_thung_gan_nhat: vo }, { onConflict: 'ten_vuon' });
-      for (const x of nhoms) {
-        let sT = 0, sG = 0, sP = 0, sB = 0, sN = 0;
-        const rows = x.pallets.map((p, i) => {
-          const v = p.vo != null && p.vo !== '' ? Number(p.vo) : vo;
-          const g = parseFloat(p.can_tong) || 0, pal = parseFloat(p.can_pallet) || 0, t = parseInt(p.so_thung) || 0;
-          const bi = Number((t * v).toFixed(2)), net = Number(Math.max(0, g - pal - bi).toFixed(2));
-          sT += t; sG += g; sP += pal; sB += bi; sN += net;
-          return { stt_pallet: i + 1, can_tong: g, can_pallet: pal, so_thung: t, bi_thung: bi, ky_thuc: net };
-        });
-        const l = lines[x.hang];
-        const tags = '[CP]' + (l ? ` [GK:${l.id}]` : ` [TX:${tx.replace(/[\[\]]/g, '')}] [NP:${ngayPh}]` + (vuon ? ` [VUON:${vuon.replace(/[\[\]]/g, '')}]` : '')) + ` [KH:${kh}]` + (dot ? ` [DOT:${dot}]` : '');
-        const { data: lo, error } = await db.from('kho_lo_nhap').insert({
-          ma_lo_hien_thi: `${dShort} - ${ten} - ${String(mh).replace('Dưa lưới ', '').replace('Dưa ', '')} [Hạng ${x.hang}]`, ngay_nhap: ngay, ten_vuon: ten,
-          loai_dua: mh, hang_dua: x.hang, ky_vo_thung: vo, tong_so_pallet: rows.length, tong_so_thung: sT,
-          tong_can_tong: r1(sG), tong_can_pallet: r1(sP), tong_bi_thung: Number(sB.toFixed(2)), tong_ky_thuc: Number(sN.toFixed(2)),
-          ton_so_thung: sT, ton_ky_thuc: Number(sN.toFixed(2)), ghi_chu: `Cân pallet ${tags}`
-        }).select().single();
-        if (error) throw error;
-        const { error: e2 } = await db.from('kho_pallet_nhap').insert(rows.map(r => ({ ...r, lo_nhap_id: lo.id })));
-        if (e2) throw e2;
-        tongKy += sN;
-      }
+      if (vuon) await db.from('kho_nha_vuon').upsert({ ten_vuon: vuon, ky_vo_thung_gan_nhat: vo }, { onConflict: 'ten_vuon' });
+      const list = await fetchGuiKhoLatest();
+      list.unshift({ id: id0, ngay, tai_xe: tx || vuon, vuon, ghi_chu: '', kh: '', kho_can: true, dong, tao_luc: new Date().toISOString() });
+      await writeGuiKho(list);
     } catch (e) {
       cpDangLuu = false; if (nut) { nut.disabled = false; nut.textContent = '💾 Lưu nhập kho'; }
-      await loadAllData();
-      return showMsg('Lỗi lưu cân pallet: ' + (e.message || 'mạng') + ' — kiểm tra lại danh sách trước khi lưu lại', true);
+      return showMsg('Lỗi lưu cân pallet: ' + (e.message || 'mạng'), true);
     }
     cpDangLuu = false; if (nut) { nut.disabled = false; nut.textContent = '💾 Lưu nhập kho'; }
     cpXoaNhap(); ckMode = ''; cpPh = '';
     setGkSub('kho');
-    await loadAllData();
-    showMsg(`Đã nhập kho ${ccNhanHang(mh)}: ${nhoms.map(x => `L${x.hang} ${fmtNum(x.ky)} kg (${x.thung} th)`).join(' · ')} — bấm ⚡ Lấy làm PO ở mục Hàng kho đã cân để đưa vào PO`);
-    if (!ph) setTimeout(() => {
-      const cap = cpTimKhop(cpChoPhieu());
-      if (cap.length && confirm(`Đã có phiếu tài xế khớp ${cap.length} loại vừa cân. Ghép luôn để trừ phiếu và ra chênh lệch?`)) cpGhep(cap);
-    }, 50);
+    renderGuiKhoList(); renderNhuCauPO();
+    showMsg(`Đã nhập kho (phiếu ngày ${ngay.slice(8, 10)}/${ngay.slice(5, 7)}) ${ccNhanHang(mh)}: ${nhoms.map(x => `L${x.hang} ${fmtNum(x.ky)} kg (${x.thung} th)`).join(' · ')}`);
   }
   // Ghép lô cân pallet chưa có phiếu với dòng phiếu: khớp ngày + tài xế + mặt hàng + loại (+ vườn nếu cả 2 có)
   function cpKhop(lo, ph, l) {
