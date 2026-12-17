@@ -988,10 +988,30 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 </head>
 <body>
 
+<style>
+/* v14.12-106: Mẫu A — danh sách HUB trên điện thoại: dòng 1 = số + tên + ✕, dòng 2 = vạch tiến độ + số đã làm + nhãn */
+.po-tbl td.po-mbar, .po-tbl td.po-mx { display:none; }
+@media (max-width:760px) {
+  .po-tbl thead { display:none; }
+  .po-tbl tbody tr.po-row { display:grid; grid-template-columns:minmax(0,1fr) 92px 128px; grid-template-areas:"hub hub x" "bar num st"; column-gap:8px; row-gap:6px; align-items:center; padding:10px 4px; border-bottom:1px solid #eef0f2; }
+  .po-tbl tbody tr.po-row td { display:block; border:0 !important; padding:0 !important; background:none !important; }
+  .po-tbl tbody tr.po-row.act { background:var(--green-soft); border-radius:8px; }
+  .po-tbl tbody tr.po-row td:nth-child(1) { grid-area:hub; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .po-tbl tbody tr.po-row td:nth-child(1) .sc-hub-btn { display:inline; }
+  .po-tbl tbody tr.po-row td:nth-child(2), .po-tbl tbody tr.po-row td:nth-child(4) { display:none !important; }
+  .po-tbl tbody tr.po-row td:nth-child(3) { grid-area:num; text-align:right; }
+  .po-tbl tbody tr.po-row td:nth-child(5) { grid-area:st; text-align:right; white-space:nowrap; }
+  .po-tbl tbody tr.po-row td:nth-child(5) .po-del { display:none; }
+  .po-tbl tbody tr.po-row td.po-mbar { display:block; grid-area:bar; min-width:0; }
+  .po-tbl tbody tr.po-row td.po-mbar .m-bar { margin-top:0; height:5px; }
+  .po-tbl tbody tr.po-row td.po-mx { display:block; grid-area:x; justify-self:end; }
+  .po-tbl tbody tr.po-row td.po-mx .po-del { margin:0; width:30px; height:30px; padding:0; }
+}
+</style>
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-105</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-106</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -6298,11 +6318,13 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       const mBar = `<div class="m-bar"><i style="left:${(mn / sc * 100).toFixed(1)}%;width:${((mx - mn) / sc * 100).toFixed(1)}%;"></i><b style="width:${(Math.min(d.ky, sc) / sc * 100).toFixed(1)}%;background:${barCol};"></b></div>`;
       const stt = (rowsBy[mk] = rowsBy[mk] || []).length + 1;
       rowsBy[mk].push(`<tr class="po-row ${act ? 'act' : ''}" onclick="pickPoHub(${i})">
-        <td><span class="po-stt">${stt}</span><button type="button" class="sc-hub-btn" onclick="event.stopPropagation();pickPoHub(${i})"><strong>${escHtml(p.hub)}</strong></button>${dotSel() === '*' ? ` <span class="tag" style="background:#eef2ff;color:#3730a3;">giao ${dotNhan(p.dot)}</span>` : ''}${p.items.length > 1 ? ` <small style="color:var(--muted);">· ${p.items.length} PO</small>` : ''}${mBar}</td>
+        <td><span class="po-stt">${stt}</span><button type="button" class="sc-hub-btn" onclick="event.stopPropagation();pickPoHub(${i})"><strong>${escHtml(p.hub)}</strong></button>${dotSel() === '*' ? ` <span class="tag" style="background:#eef2ff;color:#3730a3;">giao ${dotNhan(p.dot)}</span>` : ''}${p.items.length > 1 ? ` <small style="color:var(--muted);">· ${p.items.length} PO</small>` : ''}</td>
         <td class="num">${fmtNum(p.slpo)}</td>
         <td class="num"><strong>${fmtNum(d.ky)}</strong><small class="m-po"> / ${fmtNum(p.slpo)}</small></td>
         <td class="num" style="color:var(--muted);">${d.ro}</td>
         <td class="num"><span class="tag" style="background:${S.bg};color:${S.fg};white-space:nowrap;">${s === 'gan' ? 'Chưa tới' : s === 'vuot' ? 'Vượt ' + poTargetName() : S.label}${diff}</span><button type="button" class="po-del" title="Xoá HUB này khỏi danh sách PO" onclick="event.stopPropagation();xoaPoHub(${i})">✕</button></td>
+        <td class="po-mbar">${mBar}</td>
+        <td class="po-mx"><button type="button" class="po-del" title="Xoá HUB này khỏi danh sách PO" aria-label="Xoá HUB ${escHtml(p.hub)}" onclick="event.stopPropagation();xoaPoHub(${i})">✕</button></td>
       </tr>`);
     });
     const orderOf = k => { const i = state.loaiDua.findIndex(d => d.ten_loai === k); return i < 0 ? 999 : i; };
