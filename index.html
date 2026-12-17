@@ -979,7 +979,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-99</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-100</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1099,7 +1099,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       <div id="gkList" class="gk-trips"></div>
       <div id="gkHetLink" style="text-align:center;margin-top:8px;"></div>
       <datalist id="dbKhachList"></datalist><datalist id="dbTaiXeList"></datalist>
-      <div style="font-size:0.78rem;color:var(--muted);margin:8px 2px 90px;">Bấm <b>⚡ Lấy làm PO</b> trên dòng hàng: gõ số thùng (app tự gợi ý số ký theo phiếu), chọn mã DO, lưu — không cần cân pallet. Muốn cân kỹ từng pallet thì bấm <b>△ Cân</b>. Lấy hết hàng thì bấm <b>⋯ → Đã lấy hết</b> để chốt chênh lệch = ký cân lại + bán − ký phiếu.</div>
+      <div style="font-size:0.78rem;color:var(--muted);margin:8px 2px 90px;">Bấm <b>⚡ Lấy làm PO</b> trên dòng hàng: gõ số thùng (app tự gợi ý số ký theo phiếu), chọn mã DO, lưu — không cần cân pallet. Muốn cân kỹ từng pallet thì bấm nút <b>⚖ Cân Pallet</b> ở dưới. Lấy hết hàng thì bấm <b>⋯ → Đã lấy hết</b> để chốt chênh lệch = ký cân lại + bán − ký phiếu.</div>
       <div class="gk-fabs"><button type="button" class="gk-fab" onclick="gkMoiPhieu()">＋ Phiếu Nhập</button><button type="button" class="gk-fab gk-fab-c" onclick="switchTab('tab-nhap')" title="Cân pallet (xe ngoài không phiếu · cân kỹ từng pallet)">⚖ Cân Pallet</button><button type="button" class="gk-fab gk-fab-x" onclick="gxMoiPhieu()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg> Phiếu Xuất</button></div>
     </div>
   </div>
@@ -2854,7 +2854,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
           <div class="gk-act">${l.xong
             ? `<button type="button" class="btn btn-outline" onclick="gkSetXong('${l.id}', false)">Mở lại</button>`
             : het ? ''
-            : `<button type="button" class="btn gk-lay" onclick="lnMo('${l.id}')">⚡ Lấy làm PO</button><button type="button" class="btn gk-can" onclick="gkCanNhap('${l.id}')"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M12 5L4 19h16z"/></svg> Cân</button><button type="button" class="btn gk-ban" onclick="gxBanTu('${l.id}')"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg> Bán</button>`}
+            : `<button type="button" class="btn gk-lay" onclick="lnMo('${l.id}')">⚡ Lấy làm PO</button><button type="button" class="btn gk-ban" onclick="gxBanTu('${l.id}')"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg> Bán</button>`}
             <details class="gk-more"><summary aria-label="Thêm">⋯</summary><div>
               ${ph.noi_bo ? '' : `<button type="button" onclick="this.closest('details').open=false;gkSuaPhieu('${ph.id}')">✎ Sửa phiếu (ngày, tài xế, vườn, số ký…)</button>`}
               ${l.xong ? '' : `<button type="button" onclick="gkSetXong('${l.id}', true)">✓ Đã lấy hết (chốt chênh lệch)</button>`}
