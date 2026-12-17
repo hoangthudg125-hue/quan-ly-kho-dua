@@ -733,6 +733,8 @@ body.role-ql .hdr-ls { display:inline-block; }
 .gk-fabs .gk-fab { position:static; }
 .gk-fab-x { background:#ea580c !important; }
 .gk-fab-c { background:#1d4ed8 !important; }
+/* v14.12-104: Phiếu tay là nút phụ — Cân Pallet là cách nhập chính */
+.gk-fabs .gk-fab.gk-fab-tay { background:#fff !important; color:#15803d; border:2px solid #15803d; min-width:0; padding:9px 14px; font-size:0.85rem; box-shadow:0 3px 10px rgba(0,0,0,.15); }
 .nc-slot-gk .nc-card { margin:0 0 10px; }
 .nc-slot-tab .nc-card { margin:0; }
 .kc-box:empty { display:none; }
@@ -989,7 +991,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-103</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-104</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1046,7 +1048,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     </div>
 
     <div class="card gk-sub gk-sheet gk-form" data-sub="nhap">
-      <div class="gk-h"><span><span id="gkFormTitle">Phiếu nhập mới</span> <small>(gõ lại từ phiếu tài xế Anfarm)</small></span><button type="button" class="gk-close" onclick="setGkSub('kho')" aria-label="Đóng">✕</button></div>
+      <div class="gk-h"><span><span id="gkFormTitle">Phiếu tay</span> <small>(gõ số ký trên phiếu tài xế — không cân pallet)</small></span><button type="button" class="gk-close" onclick="setGkSub('kho')" aria-label="Đóng">✕</button></div>
       <div class="gk-hrow">
         <div class="gx-f"><label for="gkNgay">Ngày</label><input type="date" id="gkNgay" /></div>
         <div class="gx-f"><label for="gkTaiXe">Tài xế</label><input type="text" id="gkTaiXe" list="dbTaiXeList" autocomplete="off" placeholder="VD: Tiến" /></div>
@@ -1111,8 +1113,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       <div id="gkList" class="gk-trips"></div>
       <div id="gkHetLink" style="text-align:center;margin-top:8px;"></div>
       <datalist id="dbKhachList"></datalist><datalist id="dbTaiXeList"></datalist>
-      <div style="font-size:0.78rem;color:var(--muted);margin:8px 2px 90px;">Kho cân pallet: bấm <b>⚖ Cân Pallet</b> ở dưới — lưu xong thành <b>phiếu nhập</b> (dấu ⚖ kho cân), số ký là ký thực kho cân. Muốn làm PO thì bấm <b>⚡ Lấy làm PO</b> trên dòng: gõ số thùng, chọn khách + mã DO. Lấy hết hàng thì bấm <b>⋯ → Đã lấy hết</b> để chốt chênh lệch = ký cân lại + bán − ký phiếu.</div>
-      <div class="gk-fabs"><button type="button" class="gk-fab" onclick="gkMoiPhieu()">＋ Phiếu Nhập</button><button type="button" class="gk-fab gk-fab-c" onclick="moCanPallet()" title="Cân pallet — số nhập kho, số gốc làm PO">⚖ Cân Pallet</button><button type="button" class="gk-fab gk-fab-x" onclick="gxMoiPhieu()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg> Phiếu Xuất</button></div>
+      <div style="font-size:0.78rem;color:var(--muted);margin:8px 2px 90px;">Kho cân pallet: bấm <b>⚖ Cân Pallet</b> ở dưới — lưu xong thành <b>phiếu nhập</b> (dấu ⚖ kho cân), số ký là ký thực kho cân. Muốn làm PO thì bấm <b>⚡ Lấy làm PO</b> trên dòng: gõ số thùng, chọn khách + mã DO. Hàng không kịp cân thì bấm <b>＋ Phiếu tay</b> (gõ số ký trên phiếu tài xế). Mỗi chuyến chỉ nhập 1 cách để tồn không bị gấp đôi. Lấy hết hàng thì bấm <b>⋯ → Đã lấy hết</b> để chốt chênh lệch = ký cân lại + bán − ký phiếu.</div>
+      <div class="gk-fabs"><button type="button" class="gk-fab gk-fab-tay" onclick="gkMoiPhieu()" title="Nhập tay theo số ký trên phiếu tài xế (không cân pallet)">＋ Phiếu tay</button><button type="button" class="gk-fab gk-fab-c" onclick="moCanPallet()" title="Kho cân pallet — số cân thật làm số nhập kho">⚖ Cân Pallet</button><button type="button" class="gk-fab gk-fab-x" onclick="gxMoiPhieu()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg> Phiếu Xuất</button></div>
     </div>
   </div>
 
@@ -2290,7 +2292,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       }
       await writeGuiKho(list);
     } catch (e) { return showMsg('Lỗi lưu phiếu nhập: ' + (e.message || ''), true); }
-    gkEditId = ''; document.getElementById('gkFormTitle').textContent = 'Phiếu nhập mới';
+    gkEditId = ''; document.getElementById('gkFormTitle').textContent = 'Phiếu tay';
     if (gkCua !== '*' && gkCua !== cho) { gkCua = cho; try { localStorage.setItem('kho_gkcua', cho); } catch (_) {} }
     gkLines = [];
     ['gkTaiXe', 'gkVuon', 'gkGhiChu'].forEach(id => document.getElementById(id).value = '');
@@ -2314,7 +2316,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   }
   function gkMoiPhieu() {
     if (gkEditId) { gkEditId = ''; gkLines = []; ['gkTaiXe', 'gkVuon', 'gkGhiChu'].forEach(id => document.getElementById(id).value = ''); document.getElementById('gkNgay').value = todayStr(); renderGuiKhoForm(); }
-    document.getElementById('gkFormTitle').textContent = 'Phiếu nhập mới';
+    document.getElementById('gkFormTitle').textContent = 'Phiếu tay';
     renderGuiKhoForm();
     setGkSub('nhap');
   }
@@ -2937,7 +2939,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     }
     capNhatDanhBaList();
     box.innerHTML = (gkFilter === 'het' ? `<div class="gk-het-bar">📁 Đang xem <b>phiếu đã hết</b> (chỉ để sửa / cân kiểm / xem chênh) <button type="button" class="btn btn-green" onclick="setGkFilter('open')">‹ Về hàng còn trong kho</button></div>` : '')
-      + (cards.length ? cards.join('') : `<div class="pallet-row">${gkFilter === 'open' ? 'Không có phiếu nào còn hàng. Bấm <b>＋ Phiếu Nhập</b> khi tài xế giao phiếu.' : 'Chưa có phiếu đã hết.'}</div>`);
+      + (cards.length ? cards.join('') : `<div class="pallet-row">${gkFilter === 'open' ? 'Không có phiếu nào còn hàng. Bấm <b>⚖ Cân Pallet</b> khi nhận hàng (hoặc <b>＋ Phiếu tay</b> nếu không cân).' : 'Chưa có phiếu đã hết.'}</div>`);
     const lk = document.getElementById('gkHetLink');
     if (lk) lk.innerHTML = gkFilter === 'open' ? (soHet ? `<button type="button" class="gk-het-link" onclick="setGkFilter('het')">📁 Xem phiếu đã hết (${soHet})</button>` : `<span class="gk-het-link" style="cursor:default;text-decoration:none;">📁 Phiếu đã hết (0) — bán hết phiếu nào sẽ vào đây</span>`) : '';
   }
@@ -3766,7 +3768,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       if (o.gk && tamCo(o.gk.lines, l => !gkTrong(l))) {
         gkLines = o.gk.lines; gkEditId = o.gk.edit && state.guiKho.some(x => x.id === o.gk.edit) ? o.gk.edit : '';
         dat('gkNgay', o.gk.ngay); dat('gkTaiXe', o.gk.tx); dat('gkVuon', o.gk.vuon); dat('gkGhiChu', o.gk.gc);
-        document.getElementById('gkFormTitle').textContent = gkEditId ? '✎ Sửa phiếu' : 'Phiếu nhập mới';
+        document.getElementById('gkFormTitle').textContent = gkEditId ? '✎ Sửa phiếu' : 'Phiếu tay';
         renderGuiKhoForm(); dat('gkCho', o.gk.cho);
         cs.push('phiếu nhập');
       }
