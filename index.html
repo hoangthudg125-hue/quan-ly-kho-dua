@@ -645,6 +645,10 @@ body.role-ql .hdr-ls { display:inline-block; }
 .ck-btn.done { border-style:solid; background:#f8fafc; color:#334155; border-color:#cbd5e1; }
 .ck-vo { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
 .ck-vo label { margin:0; font-size:0.8rem; } .ck-vo input { width:90px; }
+.ck-vo { flex-wrap:wrap; }
+.cp-po { display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; margin-left:auto; }
+.cp-po select { width:auto; min-width:8rem; height:2.4rem; }
+.cp-po select.on { border-color:#15803d; background:#f0fdf4; font-weight:700; }
 .ck-mhead { display:grid !important; grid-template-columns:28px repeat(2,minmax(0,1fr)) minmax(0,.7fr) minmax(0,1fr) 28px; gap:6px; font-size:0.68rem; font-weight:800; color:#6b7280; }
 .ck-row { display:grid; grid-template-columns:28px repeat(2,minmax(0,1fr)) minmax(0,.7fr) minmax(0,1fr) 28px; gap:6px; align-items:center; margin-top:6px; }
 .ck-row input { width:100%; min-width:0; box-sizing:border-box; }
@@ -1018,7 +1022,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-110</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-111</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1059,7 +1063,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     <div class="card gk-sub gk-sheet" data-sub="kiem">
       <div class="gk-h"><span id="ckTitle">⚖ Cân kiểm <small>(chỉ để báo cáo — không cộng vào hàng nhập làm PO)</small></span><button type="button" class="gk-close" onclick="setGkSub('kho')" aria-label="Đóng">✕</button></div>
       <div id="ckHead" class="nh-src on" style="margin:8px 0;"></div>
-      <div class="ck-vo"><label for="ckVo">Vỏ thùng (kg)</label><input type="number" step="0.01" inputmode="decimal" id="ckVo" value="0.9" oninput="ckTinh()" /></div>
+      <div class="ck-vo"><label for="ckVo">Vỏ thùng (kg)</label><input type="number" step="0.01" inputmode="decimal" id="ckVo" value="0.9" oninput="ckTinh()" />
+        <span id="cpPoWrap" class="cp-po" style="display:none;"><label for="cpPoKh">Làm PO</label><select id="cpPoKh" onchange="cpVePoDo();cpLuuNhap()"></select><select id="cpPoDo" onchange="cpLuuNhap()" style="display:none;"></select></span></div>
       <div class="nh-mhead ck-mhead" id="ckMhead"><span>#</span><span>CÂN TỔNG</span><span>XÁC PALLET</span><span>THÙNG</span><span>KÝ THỰC</span><span></span></div>
       <div id="ckRows"></div>
       <button type="button" class="btn btn-outline" style="margin-top:8px;" onclick="ckThemPallet()">＋ Thêm pallet</button>
@@ -4356,6 +4361,25 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (t) t.innerHTML = nhap ? '⚖ CÂN PALLET <small>(nhập kho — số gốc làm PO)</small>' : '⚖ Cân kiểm <small>(chỉ để báo cáo — không cộng vào hàng nhập làm PO)</small>';
     if (b) b.textContent = nhap ? '💾 Lưu nhập kho' : '💾 Lưu cân kiểm';
     const x = document.getElementById('ckXoaBtn'); if (x && !nhap) x.textContent = 'Xoá cân kiểm';
+    const w = document.getElementById('cpPoWrap'); if (w) w.style.display = nhap ? '' : 'none';
+  }
+  // v14.12-111: Cân Pallet chọn luôn PO (khách + mã DO) — lưu xong tự Lấy làm PO toàn bộ hàng vừa cân
+  function cpVePo(kh0, do0) {
+    const kl = state.khachList.length ? state.khachList : ['BHX'];
+    const sel = document.getElementById('cpPoKh'); if (!sel) return;
+    sel.innerHTML = `<option value="">Chỉ nhập kho</option>` + kl.map(k => `<option value="${escHtml(k)}" ${k === kh0 ? 'selected' : ''}>PO ${escHtml(khTen(k))}</option>`).join('');
+    cpVePoDo(do0);
+  }
+  function cpVePoDo(chon) {
+    const kh = document.getElementById('cpPoKh').value, sel = document.getElementById('cpPoDo');
+    document.getElementById('cpPoKh').classList.toggle('on', !!kh);
+    { const b = document.getElementById('ckLuuBtn'); if (b && ckMode === 'nhap') b.textContent = kh ? '💾 Lưu & làm PO' : '💾 Lưu nhập kho'; }
+    if (!kh) { sel.style.display = 'none'; sel.innerHTML = ''; return; }
+    const cu = state.khach; state.khach = kh; let ds = [], cho = [], mac = '';
+    try { ds = dotList(); cho = dotChoList(kh); mac = nhapDotCur(); } finally { state.khach = cu; }
+    const all = [...ds, ...cho].filter(Boolean), c = chon != null && (chon === '' || all.includes(chon)) ? chon : (mac || all[0] || '');
+    sel.innerHTML = all.map(d => `<option value="${d}" ${d === c ? 'selected' : ''}>${escHtml(dotLabel(d, kh))}</option>`).join('') + `<option value="" ${c === '' ? 'selected' : ''}>Chưa gán mã</option>`;
+    sel.style.display = ''; sel.classList.add('on');
   }
   function cpTag(g, k) { const m = String(g || '').match(new RegExp('\\[' + k + ':([^\\]]*)\\]')); return m ? m[1] : ''; }
   function cpChoPhieu() { return (state.loNhap || []).filter(l => { const g = String(l.ghi_chu || ''); return g.includes('[CP]') && !g.includes('[GK:'); }); }
@@ -4379,6 +4403,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       document.getElementById('ckVo').value = document.getElementById('nhapKyVoThung').value || 0.9;
     }
     cpVeHead(dr);
+    cpVePo(dr && dr.pokh, dr && dr.podo);
     document.getElementById('ckXoaBtn').style.display = coNhap && dr ? '' : 'none';
     document.getElementById('ckXoaBtn').textContent = 'Xoá nháp';
     ckRender();
@@ -4403,7 +4428,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   function cpLuuNhap() {
     if (ckMode !== 'nhap') return;
     const g = id => { const e = document.getElementById(id); return e ? e.value : ''; };
-    try { localStorage.setItem(CP_DRAFT, JSON.stringify({ ph: '', ngay: g('ccNgay'), tx: g('ccTx'), vuon: g('ccVuon'), mh: g('ccMh'), vo: g('ckVo'), pallets: ckPallets })); } catch (_) {}
+    try { localStorage.setItem(CP_DRAFT, JSON.stringify({ ph: '', ngay: g('ccNgay'), tx: g('ccTx'), vuon: g('ccVuon'), mh: g('ccMh'), vo: g('ckVo'), pokh: g('cpPoKh'), podo: g('cpPoDo'), pallets: ckPallets })); } catch (_) {}
   }
   function cpXoaNhap() { try { localStorage.removeItem(CP_DRAFT); } catch (_) {} }
   // Dòng phiếu cho 1 loại (mặt hàng + hạng) — ưu tiên dòng còn hàng
@@ -4460,11 +4485,29 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       cpDangLuu = false; if (nut) { nut.disabled = false; nut.textContent = '💾 Lưu nhập kho'; }
       return showMsg('Lỗi lưu cân pallet: ' + (e.message || 'mạng'), true);
     }
+    const poKh = (document.getElementById('cpPoKh') || {}).value || '', poDo = poKh ? ((document.getElementById('cpPoDo') || {}).value || '') : '';
+    let poLoi = '';
+    if (poKh) try {
+      const nt = todayStr(), dS = nt.slice(8, 10) + '/' + nt.slice(5, 7), ten = vuon || tx;
+      for (const l of dong) {
+        const { data: lo, error } = await db.from('kho_lo_nhap').insert({
+          ma_lo_hien_thi: `${dS} - ${ten} - ${String(l.loai_dua).replace('Dưa lưới ', '').replace('Dưa ', '')} [Hạng ${l.hang}]`, ngay_nhap: nt, ten_vuon: ten, loai_dua: l.loai_dua, hang_dua: l.hang, ky_vo_thung: vo,
+          tong_so_pallet: l.pallets.length, tong_so_thung: l.thung, tong_can_tong: r1(l.pallets.reduce((a, p) => a + p.can_tong, 0)), tong_can_pallet: r1(l.pallets.reduce((a, p) => a + p.can_pallet, 0)), tong_bi_thung: Number(l.pallets.reduce((a, p) => a + p.so_thung * p.vo, 0).toFixed(2)), tong_ky_thuc: l.ky,
+          ton_so_thung: l.thung, ton_ky_thuc: l.ky, ghi_chu: `Cân pallet làm PO [GK:${l.id}] [KH:${poKh}]` + (poDo ? ` [DOT:${poDo}]` : '')
+        }).select().single();
+        if (error) throw error;
+        const e2 = (await db.from('kho_pallet_nhap').insert(l.pallets.map((p, k) => ({ lo_nhap_id: lo.id, stt_pallet: k + 1, can_tong: p.can_tong, can_pallet: p.can_pallet, so_thung: p.so_thung, bi_thung: Number((p.so_thung * p.vo).toFixed(2)), ky_thuc: Number(Math.max(0, p.can_tong - p.can_pallet - p.so_thung * p.vo).toFixed(2)) })))).error;
+        if (e2) throw e2;
+      }
+    } catch (e) { poLoi = e.message || 'mạng'; }
+    if (poKh) { try { await loadAllData(); } catch (_) {} }
     cpDangLuu = false; if (nut) { nut.disabled = false; nut.textContent = '💾 Lưu nhập kho'; }
+    { const k = document.getElementById('cpPoKh'); if (k) k.value = ''; }
     cpXoaNhap(); ckMode = ''; cpPh = '';
     setGkSub('kho');
     renderGuiKhoList(); renderNhuCauPO();
-    showMsg(`Đã nhập kho (phiếu ngày ${ngay.slice(8, 10)}/${ngay.slice(5, 7)}) ${ccNhanHang(mh)}: ${nhoms.map(x => `L${x.hang} ${fmtNum(x.ky)} kg (${x.thung} th)`).join(' · ')}`);
+    if (poLoi) return showMsg(`Đã nhập kho nhưng LỖI khi làm PO: ${poLoi} — kiểm tra phiếu, dòng nào chưa lấy thì bấm ⚡ Lấy làm PO`, true);
+    showMsg(`Đã nhập kho (phiếu ngày ${ngay.slice(8, 10)}/${ngay.slice(5, 7)}) ${ccNhanHang(mh)}: ${nhoms.map(x => `L${x.hang} ${fmtNum(x.ky)} kg (${x.thung} th)`).join(' · ')}${poKh ? ` — đã làm PO cho ${khTen(poKh)}${poDo ? ' · mã ' + dotMa(poDo, poKh) : ' · chưa gán mã'}` : ''}`);
   }
   // Ghép lô cân pallet chưa có phiếu với dòng phiếu: khớp ngày + tài xế + mặt hàng + loại (+ vườn nếu cả 2 có)
   function cpKhop(lo, ph, l) {
