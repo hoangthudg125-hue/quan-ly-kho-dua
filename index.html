@@ -969,7 +969,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-94</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-95</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -5136,26 +5136,41 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       plTen = `Bao cao thang ${th}.png`; return cv;
     }
     const ds = plDotLoc(); if (!ds.length) return null;
-    const n = ds.reduce((a, d) => a + d.nhom.length + 2, 0);
-    const H = 170 + n * RH + ds.length * 30 + 40;
+    // Bố cục gọn: tiêu đề đợt 1 dòng riêng, hàng tiêu đề cột riêng, mỗi HUB 2 dòng (tên HUB / loại dưa), có cột SỐ RỔ
+    const TH = 58, CH = 44, RR = 74, TR = 58, TG = 40;
+    const H = 170 + ds.reduce((a, d) => a + TH + CH + d.nhom.length * RR + TR + TG + 14 + 40, 0);
     const cv = rpCanvas(H), c = cv.getContext('2d'), T = rpTools(c);
+    // Cắt chữ dài thêm "…" để không đè lên cột bên cạnh
+    const vua = (t, f, w) => { c.font = f; t = String(t); if (c.measureText(t).width <= w) return t; while (t.length > 1 && c.measureText(t + '…').width > w) t = t.slice(0, -1); return t.trimEnd() + '…'; };
     c.fillStyle = '#f3f4f6'; c.fillRect(0, 0, W, H);
     rpHeader(c, T, W, 'LỊCH SỬ PO', sub, 'Ngày ' + T.nd(todayStr()), '#14532d', '#16a34a');
-    let y = 170; const X = [P + 18, P + 420, P + 570, P + 760, W - P - 18];
+    let y = 170; const X = [P + 18, P + 500, P + 620, P + 715, P + 835, W - P - 18], TEN_W = X[1] - 110 - X[0];
     ds.forEach(d => {
-      T.fill('#fff', P, y, W - P * 2, (d.nhom.length + 2) * RH + 10, 16);
-      T.fill('#dcfce7', P, y, W - P * 2, RH, 16);
-      T.txt(`${khTen(d.khach)} · đợt ${dotNhan(d.dot)}${d.dangLam ? ' (đang làm)' : ''}`, X[0], y + RH / 2, T.F(800, 24), '#14532d');
-      ['ĐẶT', 'ĐÃ GIAO', 'HUB TRẢ', 'SO MIN–MAX'].forEach((h, i) => T.txt(h, X[i + 1], y + RH / 2, T.F(800, 17), '#166534', 'right'));
-      y += RH; let tD = 0, tG = 0, tT = 0;
-      d.nhom.forEach(g => { const tra = r1(hubTraCua(d.khach, d.dot, g.hub, g.melon).reduce((a, x) => a + Number(x.ky || 0), 0)); const [cls, tt] = plTrangThai(g, g.ky); tD += g.slpo; tG += g.ky; tT += tra;
-        T.txt(`${g.hub} · ${poMelonTen(g.melon)}`, X[0], y + RH / 2, T.F(600, 22), '#111827');
-        T.txt(fmtNum(g.slpo), X[1], y + RH / 2, T.F(600, 22), '#111827', 'right'); T.txt(fmtNum(g.ky), X[2], y + RH / 2, T.F(700, 22), '#111827', 'right');
-        T.txt(tra ? fmtNum(tra) : '—', X[3], y + RH / 2, T.F(600, 22), tra ? '#b91c1c' : '#9ca3af', 'right');
-        T.txt(tt, X[4], y + RH / 2, T.F(800, 20), cls === 'pl-thieu' ? '#b91c1c' : cls === 'pl-du' ? '#b45309' : '#15803d', 'right');
-        c.fillStyle = '#e5e7eb'; c.fillRect(P + 16, y + RH - 1, W - P * 2 - 32, 1); y += RH; });
-      T.txt('TỔNG', X[0], y + RH / 2, T.F(800, 22), '#111827'); T.txt(fmtNum(r1(tD)), X[1], y + RH / 2, T.F(800, 22), '#111827', 'right'); T.txt(fmtNum(r1(tG)), X[2], y + RH / 2, T.F(800, 22), '#111827', 'right'); T.txt(fmtNum(r1(tT)), X[3], y + RH / 2, T.F(800, 22), '#b91c1c', 'right'); T.txt('Thực giao ' + fmtNum(r1(tG - tT)), X[4], y + RH / 2, T.F(800, 20), '#14532d', 'right');
-      y += RH + 40;
+      const hBox = TH + CH + d.nhom.length * RR + TR + TG + 14;
+      T.fill('#fff', P, y, W - P * 2, hBox, 16);
+      T.fill('#dcfce7', P, y, W - P * 2, TH, 16); c.fillStyle = '#dcfce7'; c.fillRect(P, y + TH - 16, W - P * 2, 16);
+      const tieuDe = `${khTen(d.khach)} · đợt ${dotNhan(d.dot)}${d.dangLam ? ' (đang làm)' : ''}`;
+      T.txt(vua(tieuDe, T.F(800, 25), W - P * 2 - 36), X[0], y + TH / 2, T.F(800, 25), '#14532d');
+      y += TH;
+      ['HUB · LOẠI DƯA', 'ĐẶT', 'ĐÃ GIAO', 'SỐ RỔ', 'HUB TRẢ', 'SO MIN–MAX'].forEach((h, i) => T.txt(h, X[i], y + CH / 2, T.F(800, 16), '#6b7280', i ? 'right' : 'left'));
+      c.fillStyle = '#d1d5db'; c.fillRect(P + 16, y + CH - 1, W - P * 2 - 32, 1);
+      y += CH; let tD = 0, tG = 0, tT = 0, tR = 0;
+      d.nhom.forEach(g => { const tra = r1(hubTraCua(d.khach, d.dot, g.hub, g.melon).reduce((a, x) => a + Number(x.ky || 0), 0)); const [cls, tt] = plTrangThai(g, g.ky); tD += g.slpo; tG += g.ky; tT += tra; tR += Number(g.ro || 0);
+        T.txt(vua(g.hub, T.F(700, 22), TEN_W), X[0], y + 26, T.F(700, 22), '#111827');
+        T.txt(vua(poMelonTen(g.melon), T.F(500, 17), TEN_W), X[0], y + 52, T.F(500, 17), '#6b7280');
+        const m = y + RR / 2;
+        T.txt(fmtNum(g.slpo), X[1], m, T.F(600, 22), '#374151', 'right'); T.txt(fmtNum(g.ky), X[2], m, T.F(800, 22), '#111827', 'right');
+        T.txt(g.ro ? String(g.ro) : '—', X[3], m, T.F(700, 22), g.ro ? '#1d4ed8' : '#9ca3af', 'right');
+        T.txt(tra ? fmtNum(tra) : '—', X[4], m, T.F(600, 22), tra ? '#b91c1c' : '#9ca3af', 'right');
+        T.txt(tt, X[5], m, T.F(800, 20), cls === 'pl-thieu' ? '#b91c1c' : cls === 'pl-du' ? '#b45309' : '#15803d', 'right');
+        c.fillStyle = '#e5e7eb'; c.fillRect(P + 16, y + RR - 1, W - P * 2 - 32, 1); y += RR; });
+      const m = y + TR / 2;
+      T.txt('TỔNG', X[0], m, T.F(800, 23), '#111827'); T.txt(fmtNum(r1(tD)), X[1], m, T.F(800, 22), '#111827', 'right'); T.txt(fmtNum(r1(tG)), X[2], m, T.F(800, 22), '#111827', 'right');
+      T.txt(String(tR), X[3], m, T.F(800, 22), '#1d4ed8', 'right'); T.txt(fmtNum(r1(tT)), X[4], m, T.F(800, 22), tT ? '#b91c1c' : '#9ca3af', 'right');
+      y += TR;
+      T.fill('#f0fdf4', P + 16, y, W - P * 2 - 32, TG, 10);
+      T.txt(`Thực giao (đã trừ HUB trả): ${fmtNum(r1(tG - tT))} kg · ${tR} rổ`, X[5] - 8, y + TG / 2, T.F(800, 20), '#14532d', 'right');
+      y += TG + 14 + 40;
     });
     plTen = `Lich su PO ${th}.png`; return cv;
   }
