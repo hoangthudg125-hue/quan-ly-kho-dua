@@ -991,7 +991,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-104</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-105</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -5379,10 +5379,11 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     box.innerHTML = ds.map(d => {
       let tD = 0, tG = 0, tT = 0;
       const rows = d.nhom.map((g, gi) => {
-        const tra = r1(hubTraCua(d.khach, d.dot, g.hub, g.melon).reduce((a, x) => a + Number(x.ky || 0), 0));
+        const trs = hubTraCua(d.khach, d.dot, g.hub, g.melon);
+        const tra = r1(trs.reduce((a, x) => a + Number(x.ky || 0), 0)), roTra = trs.reduce((a, x) => a + (parseInt(x.ro) || 0), 0);
         const [cls, tt] = plTrangThai(g, g.ky);
         tD += g.slpo; tG += g.ky; tT += tra;
-        return `<tr><td><span class="po-stt">${gi + 1}</span><b>${escHtml(g.hub)}</b><br><small>${escHtml(poMelonTen(g.melon))}</small></td><td>${fmtNum(g.slpo)}</td><td>${fmtNum(g.ky)}<br><small>${g.ro || 0} rổ</small></td><td class="${cls}">${tt}</td><td>${tra ? `<span class="pl-thieu">${fmtNum(tra)}</span>` : '—'}${chiQuanLy() ? `<br><button type="button" class="pl-tra" onclick='plHubTra(${JSON.stringify([d.khach, d.dot, g.hub, g.melon]).replace(/'/g, "&#39;")})'>↩ HUB trả</button>` : ''}</td><td><b>${fmtNum(r1(g.ky - tra))}</b></td></tr>`;
+        return `<tr><td><span class="po-stt">${gi + 1}</span><b>${escHtml(g.hub)}</b><br><small>${escHtml(poMelonTen(g.melon))}</small></td><td>${fmtNum(g.slpo)}</td><td>${fmtNum(g.ky)}<br><small>${g.ro || 0} rổ</small></td><td class="${cls}">${tt}</td><td>${tra ? `<span class="pl-thieu">${fmtNum(tra)}</span>${roTra ? `<br><small class="pl-thieu">${roTra} rổ</small>` : ''}` : '—'}${chiQuanLy() ? `<br><button type="button" class="pl-tra" onclick='plHubTra(${JSON.stringify([d.khach, d.dot, g.hub, g.melon]).replace(/'/g, "&#39;")})'>↩ HUB trả</button>` : ''}</td><td><b>${fmtNum(r1(g.ky - tra))}</b>${g.ro ? `<br><small>${Math.max(0, (g.ro || 0) - roTra)} rổ</small>` : ''}</td></tr>`;
       }).join('');
       return `<div class="pl-dot"><div class="pl-dot-h"><span>${escHtml(khTen(d.khach))} · đợt ${dotNhan(d.dot)} ${d.dangLam ? '<small>(đang làm)</small>' : '<small>✓ đã xong</small>'}</span><small>${d.nhom.length} HUB</small></div>
         <div class="pl-wrap"><table class="pl-t"><thead><tr><th>HUB</th><th>Đặt (kg)</th><th>Đã giao</th><th>So với Min–Max</th><th>HUB trả</th><th>Thực giao</th></tr></thead><tbody>${rows}
@@ -5391,31 +5392,56 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   }
   function plDsTra(ds) {
     const xs = (state.hubTra || []).filter(x => ds.some(d => d.id === `${x.khach}|${x.dot}`)).sort((a, b) => String(b.ngay).localeCompare(String(a.ngay)));
-    return `<div style="font-weight:800;color:#b91c1c;margin:4px 0;">↩ Các lần HUB trả hàng</div>` + xs.map(x => `<div class="pallet-row" style="display:flex;gap:8px;align-items:center;"><span style="flex:1;">${escHtml(x.ngay.slice(8, 10) + '/' + x.ngay.slice(5, 7))} · ${escHtml(khTen(x.khach))} · <b>${escHtml(x.hub)}</b> · ${escHtml(poMelonTen(x.melon))} · <b>${fmtNum(x.ky)} kg</b>${x.ghi_chu ? ' · ' + escHtml(x.ghi_chu) : ''}</span>${chiQuanLy() ? `<button type="button" class="btn btn-red" onclick="plXoaTra('${x.id}')">✕</button>` : ''}</div>`).join('');
+    return `<div style="font-weight:800;color:#b91c1c;margin:4px 0;">↩ Các lần HUB trả hàng</div>` + xs.map(x => `<div class="pallet-row" style="display:flex;gap:8px;align-items:center;"><span style="flex:1;">${escHtml(x.ngay.slice(8, 10) + '/' + x.ngay.slice(5, 7))} · ${escHtml(khTen(x.khach))} · <b>${escHtml(x.hub)}</b> · ${escHtml(poMelonTen(x.melon))} · <b>${x.ro ? x.ro + ' rổ · ' : ''}${fmtNum(x.ky)} kg</b>${x.ghi_chu ? ' · ' + escHtml(x.ghi_chu) : ''}</span>${chiQuanLy() ? `<button type="button" class="btn btn-red" onclick="plXoaTra('${x.id}')">✕</button>` : ''}</div>`).join('');
   }
-  async function plHubTra(a) {
+  // v14.12-105: HUB trả — hộp nhập có số rổ + số ký (thay cho các ô hỏi prompt)
+  let htA = null, htKySua = false, htDangLuu = false;
+  function plHubTra(a) {
     if (!chiQuanLy()) return;
+    htA = a; htKySua = false;
     const [kh, dot, hub, melon] = a;
-    const raw = prompt(`${hub} · ${poMelonTen(melon)} (đợt ${dotNhan(dot)}) trả về kho bao nhiêu kg?`);
-    if (raw === null) return;
-    const ky = r1(parseFloat(String(raw).replace(',', '.')) || 0);
-    if (ky <= 0) return showMsg('Chưa gõ số ký hợp lệ', true);
-    const ly = prompt('Lý do trả (có thể bỏ trống):', '') || '';
-    const ngay = prompt('Ngày HUB trả (năm-tháng-ngày):', todayStr()) || todayStr();
+    const d = poCacDot().find(x => x.id === `${kh}|${dot}`), g = d && d.nhom.find(x => x.hub === hub && x.melon === melon);
+    const tb = g && g.ro ? r1(g.ky / g.ro) : 0;
+    document.getElementById('htSrc').innerHTML = `<b>${escHtml(hub)}</b> · ${escHtml(poMelonTen(melon))}<br>${escHtml(khTen(kh))} · đợt ${escHtml(dotNhan(dot))}${g ? ` · đã giao <b>${fmtNum(g.ky)} kg${g.ro ? ' · ' + g.ro + ' rổ' : ''}</b>${tb ? ` (TB ${fmtNum(tb)} kg/rổ)` : ''}` : ''}`;
+    document.getElementById('htRo').value = ''; document.getElementById('htKy').value = '';
+    document.getElementById('htNgay').value = todayStr(); document.getElementById('htLy').value = '';
+    document.getElementById('htGoi').textContent = 'Gõ số rổ, app gợi ý số ký theo TB kg/rổ đã giao — có cân thì sửa lại số thật.';
+    document.getElementById('htOv').classList.add('open');
+    setTimeout(() => document.getElementById('htRo').focus(), 60);
+  }
+  function htDong() { htA = null; document.getElementById('htOv').classList.remove('open'); }
+  function htGoRo() {
+    if (!htA || htKySua) return;
+    const [kh, dot, hub, melon] = htA;
+    const d = poCacDot().find(x => x.id === `${kh}|${dot}`), g = d && d.nhom.find(x => x.hub === hub && x.melon === melon);
+    const ro = parseInt(document.getElementById('htRo').value) || 0;
+    document.getElementById('htKy').value = ro > 0 && g && g.ro ? String(r1(g.ky / g.ro * ro)) : '';
+  }
+  async function htLuu() {
+    if (!htA || htDangLuu) return;
+    const [kh, dot, hub, melon] = htA;
+    const ro = parseInt(document.getElementById('htRo').value) || 0;
+    const ky = r1(parseFloat(String(document.getElementById('htKy').value).replace(',', '.')) || 0);
+    const goi = t => { const el = document.getElementById('htGoi'); el.innerHTML = `<span style="color:#b91c1c;font-weight:700;">${t}</span>`; };
+    if (ky <= 0) return goi('Gõ số ký trả');
+    const ngay0 = document.getElementById('htNgay').value, ngay = /^\d{4}-\d{2}-\d{2}$/.test(ngay0) ? ngay0 : todayStr();
+    const ly = document.getElementById('htLy').value.trim();
+    const nut = document.getElementById('htLuuBtn'); htDangLuu = true; nut.disabled = true;
     try {
       const list = await fetchKey('HUB_TRA', []);
-      list.unshift({ id: Date.now().toString(36), ngay: /^\d{4}-\d{2}-\d{2}$/.test(ngay) ? ngay : todayStr(), khach: kh, dot, hub, melon, ky, ghi_chu: ly.trim(), tao_luc: new Date().toISOString(), u: state.user ? state.user.ten : '' });
+      list.unshift({ id: Date.now().toString(36), ngay, khach: kh, dot, hub, melon, ky, ro, ghi_chu: ly, tao_luc: new Date().toISOString(), u: state.user ? state.user.ten : '' });
       await writeKey('HUB_TRA', list, 'Hàng HUB trả về kho'); state.hubTra = list;
-    } catch (e) { return showMsg('Lỗi lưu: ' + (e.message || ''), true); }
+    } catch (e) { htDangLuu = false; nut.disabled = false; return goi('Lỗi lưu: ' + (e.message || 'mạng')); }
+    htDangLuu = false; nut.disabled = false; htDong();
     renderPoLs();
-    showMsg(`Đã ghi ${hub} trả về kho ${fmtNum(ky)} kg (${khTen(kh)} đợt ${dotNhan(dot)})`);
+    showMsg(`Đã ghi ${hub} trả về kho ${ro ? ro + ' rổ · ' : ''}${fmtNum(ky)} kg (${khTen(kh)} đợt ${dotNhan(dot)})`);
   }
   async function plXoaTra(id) {
     if (!chiQuanLy() || !confirm('Xoá lần HUB trả này?')) return;
     let x0 = null;
     try { const list = await fetchKey('HUB_TRA', []); x0 = list.find(x => x.id === id); const l2 = list.filter(x => x.id !== id); await writeKey('HUB_TRA', l2, 'Hàng HUB trả về kho'); state.hubTra = l2; }
     catch (e) { return showMsg('Lỗi xoá: ' + (e.message || ''), true); }
-    renderPoLs(); showMsg(`Đã xoá lần HUB trả ${x0 ? x0.hub + ' ' + fmtNum(x0.ky) + ' kg' : ''}`);
+    renderPoLs(); showMsg(`Đã xoá lần HUB trả ${x0 ? x0.hub + ' ' + (x0.ro ? x0.ro + ' rổ · ' : '') + fmtNum(x0.ky) + ' kg' : ''}`);
   }
   // ---- Tổng tháng: theo khách × loại dưa ----
   function plSoLieuThang(th, khLoc) {
@@ -8255,6 +8281,20 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     <div style="display:flex;gap:6px;margin-bottom:6px;"><button type="button" class="btn btn-green" style="flex:1;" onclick="datChiaSe()">📤 Gửi ảnh</button><button type="button" class="btn btn-outline" style="flex:1;" onclick="datTaiVe()">⬇ Tải / In ảnh</button></div>
     <div style="font-size:0.72rem;color:var(--muted);margin-bottom:6px;">Giữ ngón tay lên ảnh → Lưu vào Ảnh / Chia sẻ / In.</div>
     <div id="datBc" class="ls-list" style="background:#fff;"></div>
+  </div>
+</div>
+ <div id="htOv" class="ov" onclick="if(event.target===this)htDong()">
+  <div class="ov-box" style="width:min(420px,100%);">
+    <div style="display:flex;align-items:center;gap:8px;"><h3 style="margin:0;flex:1;color:var(--green-dark);text-align:left;">↩ HUB trả về kho</h3><button type="button" class="gk-close" onclick="htDong()" aria-label="Đóng">✕</button></div>
+    <div id="htSrc" class="ln-src"></div>
+    <div class="ln-g">
+      <div><label for="htRo">Số rổ trả</label><input type="number" step="1" min="0" inputmode="numeric" id="htRo" autocomplete="off" oninput="htGoRo()" /></div>
+      <div><label for="htKy">Số ký trả (kg)</label><input type="number" step="0.1" min="0" inputmode="decimal" id="htKy" autocomplete="off" oninput="htKySua=true" /></div>
+      <div><label for="htNgay">Ngày HUB trả</label><input type="date" id="htNgay" /></div>
+      <div><label for="htLy">Lý do</label><input type="text" id="htLy" placeholder="có thể bỏ trống" /></div>
+    </div>
+    <div id="htGoi" class="ln-goi"></div>
+    <div style="display:flex;gap:8px;margin-top:12px;"><button type="button" class="btn btn-outline" style="flex:1;" onclick="htDong()">Thôi</button><button type="button" class="btn btn-green" id="htLuuBtn" style="flex:2;" onclick="htLuu()">💾 Lưu</button></div>
   </div>
 </div>
  <div id="lnOv" class="ov" onclick="if(event.target===this)lnDong()">
