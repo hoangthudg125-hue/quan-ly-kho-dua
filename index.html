@@ -1022,7 +1022,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-111</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-112</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -3289,6 +3289,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   function kpDong() {
     kpGRoi();
     document.body.classList.remove('kp-on');
+    if (typeof rtCho !== 'undefined' && rtCho) setTimeout(() => { if (!document.body.classList.contains('kp-on')) rtLamMoi(); }, 600);
     const b = document.getElementById('kpBox'); if (b) b.classList.remove('open');
     document.querySelectorAll('#nhapPalletList input.kp-dang').forEach(x => x.classList.remove('kp-dang'));
     kpR = -1;
@@ -5783,6 +5784,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     try { rtKenh.send({ type: 'broadcast', event: 'doi', payload: { may: rtMay, u: state.user ? state.user.ten : '', m: String(text).replace(/<[^>]+>/g, '').slice(0, 200) } }); } catch (_) {}
   }
   function dangGo() {
+    // v14.12-112: bàn phím số riêng của app (điện thoại) đang mở = đang gõ — trước đây không tính, nên máy khác lưu là màn hình tự vẽ lại giữa chừng (nhảy ô, mất số)
+    if (document.body.classList.contains('kp-on') || kpG || kpR >= 0) return true;
     const a = document.activeElement;
     return !!a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT') && a.type !== 'button';
   }
