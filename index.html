@@ -1022,7 +1022,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-115</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-116</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -2907,7 +2907,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       const d = (ph.ngay || '').slice(8, 10) + '/' + (ph.ngay || '').slice(5, 7);
       const ten = ph.noi_bo || (ph.kho_can && ph.tai_xe === ph.vuon) ? escHtml(ph.tai_xe) : 'TX ' + escHtml(ph.tai_xe);
       const nhieuGiong = new Set(g.ln.map(x => x.l.loai_dua)).size > 1;
-      const badge = !g.conMo ? ['gb-xam', 'Đã hết'] : ph.noi_bo ? ['gb-lam', ph.loai_nb === 'tra' ? 'Trả Anfarm' : ph.loai_nb === 'hubtra' ? 'HUB trả' : ph.loai_nb === 'datkho' ? 'Dạt để bán' : 'Lưu kho'] : g.daLay ? ['gb-xanh', 'Đang lấy'] : ph.kho_can ? ['gb-lam', 'Kho cân'] : ['gb-vang', 'Chờ cân'];
+      const badge = !g.conMo ? ['gb-xam', 'Đã hết'] : ph.noi_bo ? ['gb-lam', ph.loai_nb === 'tra' ? 'Trả Anfarm' : ph.loai_nb === 'hubtra' ? 'HUB trả' : ph.loai_nb === 'datkho' ? 'Dạt PO ' + khTen(ph.kh_po || 'BHX') : 'Lưu kho'] : g.daLay ? ['gb-xanh', 'Đang lấy'] : ph.kho_can ? ['gb-lam', 'Kho cân'] : ['gb-vang', 'Chờ cân'];
       const sub = [ph.kho_can ? '<b style="color:#1d4ed8;">⚖ kho cân</b>' : '', ph.vuon && ph.vuon !== ph.tai_xe ? escHtml(ph.vuon) : '', !nhieuGiong && g.ln[0] && state.loaiDua.length > 1 && Object.keys(tong).length > 1 ? escHtml(ngan(g.ln[0].l.loai_dua)) : '', ph.ghi_chu ? escHtml(ph.ghi_chu) : ''].filter(Boolean).join(' · ');
       const rows = g.ln.map(({ l, c0, b, ky, ra, het, con }) => {
         const le = het && !l.xong ? Math.max(0, r1(ky - ra)) : 0;
@@ -4862,9 +4862,12 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       const cua = ph.kh || '';
       if (tonCua !== '*' && cua !== tonCua) return;
       const nb = ph.noi_bo ? (ph.loai_nb || 'ton') : '';
-      const key0 = nb ? '~' + nb : (tonBy === 'vuon' ? (dbNorm(ph.vuon) || '(chưa ghi vườn)') : (ph.ngay || ''));
-      const grp = g[key0] = g[key0] || { key: key0, nb, dong: {}, kg: 0, thung: 0 };
-      const phu = nb ? ph.ngay : (tonBy === 'vuon' ? ph.ngay : dbNorm(ph.vuon));
+      // v14.12-116: Dạt để bán chia nhóm theo khách của PO (Dạt PO BHX, Dạt PO Loan…); dạt / HUB trả ghi rõ ngày
+      const khpo = nb === 'datkho' ? (ph.kh_po || 'BHX') : '';
+      const key0 = nb ? '~' + nb + (khpo ? '|' + khpo : '') : (tonBy === 'vuon' ? (dbNorm(ph.vuon) || '(chưa ghi vườn)') : (ph.ngay || ''));
+      const grp = g[key0] = g[key0] || { key: key0, nb, khpo, dong: {}, kg: 0, thung: 0 };
+      const ddm = String(ph.ngay || '').slice(8, 10) + '/' + String(ph.ngay || '').slice(5, 7);
+      const phu = nb === 'datkho' ? 'dạt ngày ' + ddm : nb === 'hubtra' ? 'trả ngày ' + ddm : nb ? ph.ngay : (tonBy === 'vuon' ? ph.ngay : dbNorm(ph.vuon));
       const dk = `${l.loai_dua}|${l.hang}|${phu}|${tonCua === '*' ? cua : ''}`;
       const d = grp.dong[dk] = grp.dong[dk] || { m: l.loai_dua, h: l.hang, phu, cua: tonCua === '*' ? cua : null, kg: 0, thung: 0 };
       d.kg = r1(d.kg + con); d.thung += thungCon(l); grp.kg = r1(grp.kg + con); grp.thung += thungCon(l);
@@ -4899,7 +4902,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       if (i) t += '.................\n';
       if (tonBy === 'vuon') t += `Vườn ${g.key}:\n`;
       Object.values(g.dong).sort((a, b) => String(a.h).localeCompare(String(b.h))).forEach(x => {
-        t += `${ten(x.m)} L${x.h} ${x.thung ? x.thung + 't ' : ''}(${tonBy === 'vuon' ? nd(x.phu) : nd(g.key)}${tonBy === 'ngay' && x.phu ? ' · ' + x.phu : ''}) = ${fmtNum(x.kg)}kg\n`;
+        t += `${ten(x.m)} L${x.h} ${x.thung ? x.thung + 't ' : ''}(${g.nb ? (g.nb === 'datkho' ? 'Dạt PO ' + khTen(g.khpo || 'BHX') + ' · ' : '') + (/^\d{4}-/.test(x.phu) ? nd(x.phu) : x.phu) : tonBy === 'vuon' ? nd(x.phu) : nd(g.key)}${!g.nb && tonBy === 'ngay' && x.phu ? ' · ' + x.phu : ''}) = ${fmtNum(x.kg)}kg\n`;
       });
       tk += g.kg; tt += g.thung;
     });
@@ -4951,7 +4954,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     y += 64;
     rows.forEach((r, i) => {
       if (r.g) {
-        const nhan = r.g.nb === 'ton' ? 'Tồn sau sơ chế (dư)' : r.g.nb === 'tra' ? 'Kho BN trả Anfarm' : r.g.nb === 'hubtra' ? 'HUB trả về kho' : r.g.nb === 'datkho' ? 'Dạt để kho bán' : r.g.nb === 'dat' ? 'Dạt hôm nay — đã bốc xe (không tính tồn)' : (tonBy === 'vuon' ? 'Vườn ' + r.g.key : 'Lô ngày ' + nd(r.g.key));
+        const nhan = r.g.nb === 'ton' ? 'Tồn sau sơ chế (dư)' : r.g.nb === 'tra' ? 'Kho BN trả Anfarm' : r.g.nb === 'hubtra' ? 'HUB trả về kho' : r.g.nb === 'datkho' ? 'Dạt PO ' + khTen(r.g.khpo || 'BHX') : r.g.nb === 'dat' ? 'Dạt hôm nay — đã bốc xe (không tính tồn)' : (tonBy === 'vuon' ? 'Vườn ' + r.g.key : 'Lô ngày ' + nd(r.g.key));
         const nen = r.g.nb === 'tra' ? '#fef3c7' : r.g.nb === 'hubtra' ? '#ede9fe' : r.g.nb === 'datkho' ? '#ffe4e6' : r.g.nb === 'dat' ? '#fee2e2' : r.g.nb === 'ton' ? '#e0f2fe' : '#ecfdf5';
         fill(nen, P, y, W - P * 2, GH);
         txt(nhan, col[0], y + GH / 2, F(800, 26), '#14532d');
@@ -6881,7 +6884,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const lineId = `${entry.id}_0`;
     if (list.some(ph => (ph.dong || []).some(l => l.id === lineId))) { entry.gk_line = lineId; return; }
     const dd = todayStr();
-    list.unshift({ id: entry.id, ngay: dd, noi_bo: true, tai_xe: 'Kho (dạt để bán)', loai_nb: 'datkho', vuon: '',
+    list.unshift({ id: entry.id, ngay: dd, noi_bo: true, tai_xe: 'Dạt PO ' + khTen(state.khach), kh_po: state.khach, loai_nb: 'datkho', vuon: '',
       ghi_chu: `Dạt ${entry.ly_do || ''}${dot && dot !== '*' ? ' · ' + dotMa(dot) : ''} · L${entry.hang || ''}→${entry.ha_loai || ''}`,
       dong: [{ id: lineId, loai_dua: m, hang: entry.ha_loai || entry.hang || '1', thung: parseInt(entry.ro) || (entry.can || []).length || 0, ky: r1(entry.ky), xong: false }], tao_luc: new Date().toISOString() });
     await writeGuiKho(list);
