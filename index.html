@@ -1033,7 +1033,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-123</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-124</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -3976,17 +3976,17 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const kyChon = r1(ds.filter(p => choChon.has(p.id)).reduce((a, p) => a + choNet(p), 0));
     const roChon = ds.filter(p => choChon.has(p.id)).reduce((a, p) => a + (parseInt(p.so_ro) || 0), 0);
     const opt = g => {
-      const { mn, mx } = poMinMax(g.slpo), tg = poTargetKg(g.slpo, mn, mx);
+      const { mn, mx } = poMinMax(g.slpo), tg = poTargetKg(g.slpo, mn, mx, g.dot);
       const da = r1(poDone(g.codes).ky + poDraftSum(g.maPo).ky), thieu = r1(tg - da);
-      return `<option value="${escHtml(g.maPo)}" ${cur === g.maPo ? 'selected' : ''}>${escHtml(g.hub)} — ${thieu > 0.05 ? 'thiếu ' + fmtNum(thieu) + ' kg' : 'đã đủ ' + poTargetName()}</option>`;
+      return `<option value="${escHtml(g.maPo)}" ${cur === g.maPo ? 'selected' : ''}>${escHtml(g.hub)} — ${thieu > 0.05 ? 'thiếu ' + fmtNum(thieu) + ' kg' : 'đã đủ ' + poTargetName(g.dot)}</option>`;
     };
     let goiY = '';
     const g = hubs.find(x => x.maPo === cur) || hubs[0];
     if (g && kyChon > 0) {
-      const { mn, mx } = poMinMax(g.slpo), tg = poTargetKg(g.slpo, mn, mx);
+      const { mn, mx } = poMinMax(g.slpo), tg = poTargetKg(g.slpo, mn, mx, g.dot);
       const sau = r1(poDone(g.codes).ky + poDraftSum(g.maPo).ky + kyChon);
       const st = poStatus(sau, mn, mx, tg, 0), S = PO_STY[st];
-      goiY = `<div class="sc-cho-goiy" style="background:${S.bg};color:${S.fg};">Sau khi chuyển: ${escHtml(g.hub)} có <b>${fmtNum(sau)} kg</b> / ${poTargetName()} ${fmtNum(tg)} (Max ${fmtNum(mx)}) → <b>${S.label}</b></div>`;
+      goiY = `<div class="sc-cho-goiy" style="background:${S.bg};color:${S.fg};">Sau khi chuyển: ${escHtml(g.hub)} có <b>${fmtNum(sau)} kg</b> / ${poTargetName(g.dot)} ${fmtNum(tg)} (Max ${fmtNum(mx)}) → <b>${S.label}</b></div>`;
     }
     box.innerHTML = `<div class="sc-cho-h2">Chuyển pallet chờ cho HUB</div>
       <div class="sc-cho-list">${ds.map((p, i) => `<label class="sc-cho-p"><input type="checkbox" ${choChon.has(p.id) ? 'checked' : ''} onchange="choTick('${p.id}', this.checked)" /><span>#${i + 1} <small>${escHtml(p.ngay ? p.ngay.slice(8, 10) + '/' + p.ngay.slice(5, 7) + ' ' : '')}${escHtml(p.gio || '')}</small></span><span>${Number(p.so_ro || 0)} rổ</span><b>${fmtNum(choNet(p))} kg</b></label>`).join('')}</div>
@@ -6435,9 +6435,10 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const add = m => { const n = ngan(m); if (n && !set.includes(n)) set.push(n); };
     (state.poHub || []).forEach(p => { if (khOf(p) === kh && dotOf(p) === d) add(poMelonOf(p.ten_hang) || p.ten_hang); });
     if (!set.length) { const r = (state.poLs || []).find(x => x.khach === kh && x.dot === d); if (r) (r.nhom || []).forEach(g => add(poMelonOf(g.melon) || g.melon)); }
-    return set.join(' + ');
+    // Hoàng kim (vỏ vàng) → 🟡, các loại vỏ xanh → 🍈. Đợt có cả 2 loại → hiện cả 2 biểu tượng
+    return set.map(n => (/hoàng kim|vàng/i.test(n) ? '🟡 ' : '🍈 ') + n).join(' + ');
   }
-  function dotLabel(d, kh) { if (!d) return 'không rõ ngày'; const nn = dotNgayNhan(d, kh); const ld = dotLoaiDua(d, kh); return `${dotMa(d, kh)}${ld ? ' · 🍈 ' + ld : ''} · ${nn ? 'nhận ' + dotNhan(nn) + ' · ' : ''}giao ${dotNhan(d)}`; }
+  function dotLabel(d, kh) { if (!d) return 'không rõ ngày'; const nn = dotNgayNhan(d, kh); const ld = dotLoaiDua(d, kh); return `${dotMa(d, kh)}${ld ? ' · ' + ld : ''} · ${nn ? 'nhận ' + dotNhan(nn) + ' · ' : ''}giao ${dotNhan(d)}`; }
   // Đợt giao chờ PO: kho chọn ngày giao trước khi PO về (lô gán mã sẵn, PO về tự khớp)
   function dotChoList(kh) { kh = kh || state.khach; const ds = dotList(); return (((state.dotCho || {})[kh]) || []).filter(d => !ds.includes(d)).sort(); }
   async function themDotCho(d) {
@@ -6567,8 +6568,10 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     return poGroups(true).find(g => g.maPo === t || g.codes.some(c => coMa(t, c))) || null;
   }
   // Mục tiêu làm hàng: PO / Min / Max (Max luôn là mức chặn dư)
-  function poTargetKg(slpo, mn, mx) { return state.poTarget === 'MIN' ? mn : state.poTarget === 'MAX' ? mx : r1(slpo); }
-  function poTargetName() { return state.poTarget === 'MIN' ? 'Min' : state.poTarget === 'MAX' ? 'Max' : 'PO'; }
+  // v14.12-124: mục tiêu PO / Min / Max theo TỪNG ĐỢT (mã DO). Truyền dot của HUB; không truyền → đợt đang chọn ở Sơ chế
+  function poTgOf(dot) { if (dot === undefined) { const d = dotSel(); dot = d === '*' ? '' : d; } return khTarget(state.khach, dot); }
+  function poTargetKg(slpo, mn, mx, dot) { const t = poTgOf(dot); return t === 'MIN' ? mn : t === 'MAX' ? mx : r1(slpo); }
+  function poTargetName(dot) { const t = poTgOf(dot); return t === 'MIN' ? 'Min' : t === 'MAX' ? 'Max' : 'PO'; }
   // per = ký trung bình 1 rổ: vượt mục tiêu ít hơn 1 rổ vẫn tính Đạt; vượt từ 1 rổ trở lên báo "Vượt"
   function poStatus(d, mn, mx, tg, per) {
     if (d <= 0) return 'chua';
@@ -6579,12 +6582,19 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     return 'dat';
   }
   // Mỗi khách chọn làm theo PO / Min / Max riêng (v14.12-58). Khách chưa chọn → theo mục tiêu chung cũ.
-  function khTarget(kh) { const v = (state.poTargetMap || {})[kh]; return ['PO', 'MIN', 'MAX'].includes(v) ? v : (state.poTargetMac || 'PO'); }
+  // v14.12-124: ưu tiên mục tiêu riêng của đợt (khóa "khách|đợt"); đợt chưa chọn → theo mục tiêu của khách
+  function khTarget(kh, dot) {
+    const m = state.poTargetMap || {}, ok = v => ['PO', 'MIN', 'MAX'].includes(v);
+    if (dot && ok(m[kh + '|' + dot])) return m[kh + '|' + dot];
+    return ok(m[kh]) ? m[kh] : (state.poTargetMac || 'PO');
+  }
   function tgTen(v) { return v === 'MIN' ? 'Min' : v === 'MAX' ? 'Max' : 'PO'; }
-  async function setPoTarget(v) { return setPoTargetKh(state.khach, v); }
-  async function setPoTargetKh(kh, v) {
+  // v14.12-124: bấm PO/Min/Max chỉ đổi cho đợt (mã DO) đang chọn; đợt khác giữ nguyên. Đang xem "Tất cả" → đổi mặc định của khách
+  async function setPoTarget(v, dot) { if (dot === undefined) { const d = dotSel(); dot = d === '*' ? '' : d; } return setPoTargetKh(state.khach, v, dot); }
+  async function setPoTargetKh(kh, v, dot) {
     if (!['PO', 'MIN', 'MAX'].includes(v)) return;
-    state.poTargetMap = { ...(state.poTargetMap || {}), [kh]: v };
+    const key = dot ? kh + '|' + dot : kh;
+    state.poTargetMap = { ...(state.poTargetMap || {}), [key]: v };
     if (kh === state.khach) state.poTarget = v;
     renderNhuCauPO();
     renderPoHub();
@@ -6592,10 +6602,10 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     renderHaoHut();
     try {
       const o = await fetchKey('PO_MUC_TIEU_KHACH', {});
-      const moi = { ...(o && typeof o === 'object' ? o : {}), [kh]: v };
-      await writeKey('PO_MUC_TIEU_KHACH', moi, 'Làm hàng theo PO / MIN / MAX — riêng từng khách');
+      const moi = { ...(o && typeof o === 'object' ? o : {}), [key]: v };
+      await writeKey('PO_MUC_TIEU_KHACH', moi, 'Làm hàng theo PO / MIN / MAX — riêng từng khách, từng đợt');
       state.poTargetMap = moi;
-      rtBao(`Đã đổi ${khTen(kh)} làm theo ${tgTen(v)}`);
+      rtBao(`Đã đổi ${khTen(kh)}${dot ? ' · ' + dotMa(dot, kh) : ''} làm theo ${tgTen(v)}`);
     } catch (e) { showMsg('Lỗi lưu mục tiêu PO: ' + (e.message || ''), true); }
   }
   const PO_STY = {
@@ -6613,7 +6623,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     document.getElementById('poTolTxt').textContent = state.poTol;
     const tb = document.getElementById('poTargetBtns');
     if (tb) tb.innerHTML = [['PO', 'PO'], ['MIN', 'Min'], ['MAX', 'Max']].map(([v, l]) =>
-      `<button type="button" class="pill-btn ${state.poTarget === v ? 'active-grade' : ''}" onclick="setPoTarget('${v}')">${l}</button>`).join('');
+      `<button type="button" class="pill-btn ${poTgOf() === v ? 'active-grade' : ''}" onclick="setPoTarget('${v}')">${l}</button>`).join('');
     renderDotBar();
     renderScCho();
     if (!state.poHub.some(p => khOf(p) === state.khach)) {
@@ -6628,7 +6638,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       const { mn, mx } = poMinMax(p.slpo);
       const d0 = poDone(p.codes), dr = poDraftSum(p.maPo);
       const d = { ky: r1(d0.ky + dr.ky), ro: d0.ro + dr.ro };
-      const tg = poTargetKg(p.slpo, mn, mx);
+      const tg = poTargetKg(p.slpo, mn, mx, p.dot);
       const s = poStatus(d.ky, mn, mx, tg, d.ro > 0 ? d.ky / d.ro : 0), S = PO_STY[s];
       const diff = (s === 'thieu' || s === 'gan' || s === 'chua') ? ' −' + fmtNum(tg - d.ky) : s === 'du' ? ' +' + fmtNum(d.ky - mx) : (d.ky - tg > 0.05 ? ' +' + fmtNum(d.ky - tg) : '');
       const mk = p.melon || '—';
@@ -6645,7 +6655,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         <td class="num">${fmtNum(p.slpo)}</td>
         <td class="num"><strong>${fmtNum(d.ky)}</strong><small class="m-po"> / ${fmtNum(p.slpo)}</small></td>
         <td class="num" style="color:var(--muted);">${d.ro}</td>
-        <td class="num"><span class="tag" style="background:${S.bg};color:${S.fg};white-space:nowrap;">${s === 'gan' ? 'Chưa tới' : s === 'vuot' ? 'Vượt ' + poTargetName() : S.label}${diff}</span><button type="button" class="po-del" title="Xoá HUB này khỏi danh sách PO" onclick="event.stopPropagation();xoaPoHub(${i})">✕</button></td>
+        <td class="num"><span class="tag" style="background:${S.bg};color:${S.fg};white-space:nowrap;">${s === 'gan' ? 'Chưa tới' : s === 'vuot' ? 'Vượt ' + poTargetName(p.dot) : S.label}${diff}</span><button type="button" class="po-del" title="Xoá HUB này khỏi danh sách PO" onclick="event.stopPropagation();xoaPoHub(${i})">✕</button></td>
         <td class="po-mbar">${mBar}</td>
         <td class="po-mx"><button type="button" class="po-del" title="Xoá HUB này khỏi danh sách PO" aria-label="Xoá HUB ${escHtml(p.hub)}" onclick="event.stopPropagation();xoaPoHub(${i})">✕</button></td>
       </tr>`);
@@ -7392,7 +7402,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (!box) return;
     const tb = document.getElementById('ncTargetBtns');
     if (tb) tb.innerHTML = [['PO', 'PO'], ['MIN', 'Min'], ['MAX', 'Max']].map(([v, l]) =>
-      `<button type="button" class="pill-btn ${state.poTarget === v ? 'active-grade' : ''}" style="padding:4px 9px;font-size:0.8rem;" onclick="setPoTarget('${v}')">${l}</button>`).join('');
+      `<button type="button" class="pill-btn ${khTarget(state.khach, ncDotCur() === '*' ? '' : ncDotCur()) === v ? 'active-grade' : ''}" style="padding:4px 9px;font-size:0.8rem;" onclick="setPoTarget('${v}', ncDotCur() === '*' ? '' : ncDotCur())">${l}</button>`).join('');
     const groups = poGroups(true);
     const TT = tronTinh();
     const melons = state.loaiDua.map(d => d.ten_loai).filter(m => groups.some(g => g.melonApp === m) || gkOpenLines().some(l => l.loai_dua === m && gkChoKhach(l)) || khTronKg(TT, state.khach, m) > 0);
@@ -7417,7 +7427,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       const daGan = kgOf(gan), chuaGan = kgOf(chua), daLay = r1(daGan + chuaGan);
       const tron = khTronKg(TT, state.khach, m);
       const kd = (daGan + tron) * (1 - p);
-      const tg = state.poTarget === 'MIN' ? mm.mn : state.poTarget === 'MAX' ? mm.mx : po;
+      const tgNc = khTarget(state.khach, ncDotCur() === '*' ? '' : ncDotCur());
+      const tg = tgNc === 'MIN' ? mm.mn : tgNc === 'MAX' ? mm.mx : po;
       const theoMa = key => {
         const tgOf = x => { const q = poMinMax(x); return key === 'MIN' ? q.mn : key === 'MAX' ? q.mx : r1(x); };
         let tronCon = tron * (1 - p); const out = {};
@@ -7430,7 +7441,11 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         const xs = Object.values(out), duong = xs.reduce((a, x) => a + Math.max(0, x.can), 0);
         return { out, tong: duong > 0.05 ? r1(duong) : r1(xs.reduce((a, x) => a + x.can, 0)) };
       };
-      const kPO = theoMa('PO'), kMin = theoMa('MIN'), kMax = theoMa('MAX'), kTg = state.poTarget === 'MIN' ? kMin : state.poTarget === 'MAX' ? kMax : kPO;
+      const kPO = theoMa('PO'), kMin = theoMa('MIN'), kMax = theoMa('MAX');
+      // v14.12-124: mỗi mã DO lấy theo mục tiêu riêng của đợt đó
+      const kTg = (() => { const out = {}; Object.keys(kPO.out).forEach(d => { const t = khTarget(state.khach, d); out[d] = (t === 'MIN' ? kMin : t === 'MAX' ? kMax : kPO).out[d]; });
+        const xs = Object.values(out), duong = xs.reduce((a, x) => a + Math.max(0, x.can), 0);
+        return { out, tong: duong > 0.05 ? r1(duong) : r1(xs.reduce((a, x) => a + x.can, 0)) }; })();
       const ncD = ncDotCur();
       if (ncD !== '*') { // chỉ xem 1 mã DO: số liệu riêng của mã đó
         const pick = k => k.out[ncD] ? k.out[ncD].can : 0;
@@ -7449,7 +7464,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       const bg = opt.hl ? (v > 0.05 ? 'background:#fee2e2;' : 'background:#dcfce7;') : '';
       return `<td class="num" style="${colr}${bg}">${fmtNum(v)}</td>`;
     }).join('')}</tr>`;
-    const tgKey = state.poTarget;
+    const tgKey = khTarget(state.khach, ncDotCur() === '*' ? '' : ncDotCur());
     const tuNgayV = poNgayCur();
     const ncD = ncDotCur(), dsNc = dotList().filter(Boolean);
     let html = dsNc.length ? `<div class="po-dot-bar po-dot-big"><label class="po-dot-l" for="ncDotSel">📅 Mã DO</label><select id="ncDotSel" class="po-dot-sel" onchange="setNcDot(this.value)">${dsNc.map(d => `<option value="${d}"${ncD === d ? ' selected' : ''}>${escHtml(dotLabel(d))}</option>`).join('')}<option value="*"${ncD === '*' ? ' selected' : ''}>Tất cả mã</option></select></div>` : '';
@@ -8011,7 +8026,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const { mn, mx } = poMinMax(po.slpo);
     const before = poDone(po.codes);
     const total = r1(before.ky + Number(sumKyTp || 0));
-    const tg = poTargetKg(po.slpo, mn, mx);
+    const tg = poTargetKg(po.slpo, mn, mx, po.dot);
     const ro = Number(sumRoTp || 0), ky = Number(sumKyTp || 0), roAll = before.ro + ro;
     const tinh = scKyTinh();
     const per = tinh > 0 ? tinh : (ro > 0 && ky > 0 ? ky / ro : (roAll > 0 ? total / roAll : 0));
@@ -8028,7 +8043,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (!c) { el.style.display = 'none'; return; }
     const S = PO_STY[c.s];
     const per = c.per;
-    const nm = poTargetName();
+    const nm = poTargetName(c.po.dot);
     // Rút tối đa bao nhiêu rổ mà vẫn ≥ mục tiêu (và ≤ Max)
     const kKeep = per > 0 ? Math.floor((c.total - c.tg) / per + 1e-9) : 0;
     const kMax = per > 0 ? Math.ceil((c.total - c.mx) / per - 1e-9) : 0;
@@ -8067,7 +8082,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const phieu = state.phieuSoChe.filter(p => g.codes.some(c => coMa(p.ma_po, c)));
     const moves = state.poMoves.map((mv, i) => ({ ...mv, i })).filter(mv => g.codes.some(c => coMa(mv.tu, c) || coMa(mv.den, c)));
     const { mn, mx } = poMinMax(g.slpo);
-    const tg = poTargetKg(g.slpo, mn, mx);
+    const tg = poTargetKg(g.slpo, mn, mx, g.dot);
     const d0 = poDone(g.codes), dr = poDraftSum(g.maPo);
     const d = { ky: r1(d0.ky + dr.ky), ro: d0.ro + dr.ro };
     const per = d.ro > 0 ? d.ky / d.ro : 0;
@@ -8093,12 +8108,12 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     // Chỉ hiện ô chuyển khi vượt mục tiêu từ 1 rổ trở lên hoặc vượt Max
     if (du > 0.05 && (d.ky > mx + 1e-9 || per <= 0 || du >= per - 1e-9)) {
       const opts = poGroups().filter(x => x.maPo !== g.maPo).map(x => {
-        const mm = poMinMax(x.slpo); const t2 = poTargetKg(x.slpo, mm.mn, mm.mx); const d2 = poDone(x.codes);
+        const mm = poMinMax(x.slpo); const t2 = poTargetKg(x.slpo, mm.mn, mm.mx, x.dot); const d2 = poDone(x.codes);
         const thieu = r1(t2 - d2.ky);
         return `<option value="${escHtml(x.maPo)}">${escHtml(x.hub)}${thieu > 0 ? ' (thiếu ' + fmtNum(thieu) + ' kg)' : ' (đã đủ)'}</option>`;
       }).join('');
       html += `<div style="margin-top:10px;padding:12px;border:2px dashed #fb923c;border-radius:10px;background:#fff7ed;">
-        <div style="font-weight:800;color:#9a3412;margin-bottom:8px;">Chuyển phần dư ${fmtNum(du)} kg (so với ${poTargetName()})</div>
+        <div style="font-weight:800;color:#9a3412;margin-bottom:8px;">Chuyển phần dư ${fmtNum(du)} kg (so với ${poTargetName(g.dot)})</div>
         <div class="grid-3">
           <div><label>Chuyển sang</label><select id="mvDen"><option value="KHO">Về kho thành phẩm (chưa giao HUB nào)</option>${opts}</select></div>
           <div><label>Số ký</label><input type="number" step="0.1" inputmode="decimal" id="mvKy" value="${du}" /></div>
