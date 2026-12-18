@@ -129,6 +129,12 @@
     .sc-tp-tbl .btn { padding: 5px 6px !important; font-size: 0.78rem !important; min-width: 0; width: 100%; }
     #scTpCard .sc-hint { font-size: 0.72rem !important; }
     #scTpCard .card-title .btn { padding: 6px 10px; font-size: 0.82rem; }
+    /* v14.12-133: chọn PO/Min/Max + báo thiếu ngay trên bảng cân thành phẩm (điện thoại không thấy nút bên danh sách HUB) */
+    .sc-tp-tg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 8px; padding: 8px 10px; border-radius: 10px; background: #f9fafb; border: 1px solid #e5e7eb; }
+    .sc-tp-tg .tg-lb { font-size: 0.82rem; font-weight: 800; color: var(--muted); }
+    .sc-tp-tg .pill-group { display: flex; gap: 4px; }
+    .sc-tp-tg .pill-btn { padding: 7px 14px; font-size: 0.9rem; font-weight: 800; }
+    .sc-tp-tg .tg-kq { flex: 1 1 100%; font-size: 0.92rem; font-weight: 800; }
     .sc-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.92rem; }
     .sc-table th { font-size: 0.78rem; color: var(--muted); font-weight: 700; text-align: left; padding: 8px; background: #f9fafb; border-bottom: 1px solid #e5e7eb; }
     .sc-table td { padding: 7px 8px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
@@ -1063,7 +1069,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-132</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-133</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1309,6 +1315,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         <span>Cân Thành Phẩm (Đóng Rổ) <small id="scTpHubHead" style="display:block;font-weight:600;color:var(--muted);font-size:0.82rem;margin-top:2px;">Chạm 1 HUB bên trái để làm hàng</small></span>
         <span style="display:flex;gap:6px;"><button type="button" id="scBackBtn" class="btn m-only" style="background:#e5e7eb;" onclick="closeScSheet()">‹ HUB</button><button class="btn btn-outline" onclick="addScTpPallet()">+ Thêm Pallet</button></span>
       </div>
+      <div id="scTpTgBar" class="sc-tp-tg" style="display:none;"></div>
       <div class="sc-tp-scroll" id="scTpScroll">
         <table class="sc-table sc-tp-tbl">
           <thead><tr><th style="width:15%;">#</th><th class="num" style="width:15%;">Cân tổng</th><th class="num" style="width:12%;">Xác</th><th class="num" style="width:9%;">Rổ</th><th class="num" style="width:17%;">Thành phẩm</th><th class="num sc-acc" style="width:17%;">Cộng dồn</th><th style="width:15%;"></th></tr></thead>
@@ -8154,6 +8161,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (!el) return;
     const c = poCheck(sumKyTp, sumRoTp);
     const head = document.getElementById('scTpHubHead');
+    const tgBar = document.getElementById('scTpTgBar');
+    if (tgBar) tgBar.style.display = 'none';
     if (scCho) { if (head) head.textContent = `📦 Thành phẩm chờ PO · ${String(scCho).replace(/^dưa (lưới )?/i, '')} · ${khTen(state.khach)}`; el.style.display = 'none'; return; }
     if (head) head.textContent = c ? `${(() => { const gs = poGroups().filter(x => (x.melon || '—') === (c.po.melon || '—')); const n = gs.findIndex(x => x.maPo === c.po.maPo) + 1; return n ? '#' + n + ' · ' : ''; })()}${c.po.hub} · PO ${fmtNum(c.po.slpo)} · Min ${fmtNum(c.mn)} · Max ${fmtNum(c.mx)}` : 'Chạm 1 HUB bên trái để làm hàng';
     if (!c) { el.style.display = 'none'; return; }
@@ -8185,6 +8194,19 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     el.style.background = S.bg;
     el.style.color = S.fg;
     el.textContent = text;
+    // v14.12-133: thanh "Làm theo PO / Min / Max" + số ký còn thiếu ngay trên bảng cân (đổi riêng cho đợt + loại dưa của HUB này)
+    if (tgBar) {
+      const cur = poTgOf(c.po.dot, c.po.melon);
+      const mel = JSON.stringify(c.po.melon || '').replace(/"/g, '&quot;'), dotJ = JSON.stringify(c.po.dot || '').replace(/"/g, '&quot;');
+      const btns = [['PO', 'PO', c.po.slpo], ['MIN', 'Min', c.mn], ['MAX', 'Max', c.mx]].map(([v, l]) =>
+        `<button type="button" class="pill-btn ${cur === v ? 'active-grade' : ''}" onclick="setPoTarget('${v}', ${dotJ}, ${mel})">${l}</button>`).join('');
+      const con = r1(c.tg - c.total);
+      const kq = con > 0.05
+        ? `<span style="color:#92400e;">Làm ${nm} ${fmtNum(c.tg)} kg · đã có ${fmtNum(c.total)} · <b>THIẾU ${fmtNum(con)} kg</b>${roTxt(con)}</span>`
+        : `<span style="color:#166534;">Làm ${nm} ${fmtNum(c.tg)} kg · đã có ${fmtNum(c.total)} · <b>ĐỦ</b>${con < -0.05 ? ' (+' + fmtNum(-con) + ' kg)' : ''}</span>`;
+      tgBar.innerHTML = `<span class="tg-lb">Làm theo:</span><span class="pill-group">${btns}</span><div class="tg-kq">${kq}</div>`;
+      tgBar.style.display = 'flex';
+    }
   }
 
   // ===== Phiếu đã lưu của HUB + chuyển phần dư / huỷ phiếu =====
