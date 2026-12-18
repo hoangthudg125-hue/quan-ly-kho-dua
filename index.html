@@ -130,6 +130,13 @@
     #scTpCard .sc-hint { font-size: 0.72rem !important; }
     #scTpCard .card-title .btn { padding: 6px 10px; font-size: 0.82rem; }
     /* v14.12-133: chọn PO/Min/Max + báo thiếu ngay trên bảng cân thành phẩm (điện thoại không thấy nút bên danh sách HUB) */
+    .gk-boc-all { margin-left: auto; margin-right: 6px; padding: 5px 10px !important; font-size: 0.8rem !important; white-space: nowrap; }
+    .gls-h .gk-boc-all { margin-left: 8px; margin-right: 0; }
+    .gx-gon-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 0.82rem; font-weight: 700; color: var(--muted); }
+    .gx-gon-h .btn { padding: 5px 10px; font-size: 0.78rem; white-space: nowrap; }
+    .gx-gon { table-layout: fixed; }
+    .gx-gon td { padding: 5px 4px !important; vertical-align: middle; }
+    .gx-gon input { width: 100% !important; min-width: 0 !important; box-sizing: border-box; height: 2.4rem; font-size: 1rem !important; padding: 0 5px !important; }
     .sc-tp-tg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 8px; padding: 8px 10px; border-radius: 10px; background: #f9fafb; border: 1px solid #e5e7eb; }
     .sc-tp-tg .tg-lb { font-size: 0.82rem; font-weight: 800; color: var(--muted); }
     .sc-tp-tg .pill-group { display: flex; gap: 4px; }
@@ -1070,7 +1077,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-135</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-136</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -2435,7 +2442,9 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const box = document.getElementById('gxLines');
     if (!box) return;
     if (!document.getElementById('gxNgay').value) document.getElementById('gxNgay').value = todayStr();
-    if (!gxLines.length) gxLines = [newGxLine()];
+    if (!gxLines.length) { gxLines = [newGxLine()]; gxGon = false; }
+    if (gxGon && (!gxBoc || gxLines.some(l => l.canMode || !l.gk_line))) gxGon = false;
+    if (gxGon) { box.innerHTML = gxGonHtml(); gxSum(); return; }
     const open = gkOpenLines();
     box.innerHTML = gxLines.map((l, i) => {
       const mode = l.canMode ? (l.auto ? 'auto' : 'thung') : 'go';
@@ -2620,6 +2629,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   let gxBoc = false;
   function gxSetBoc(on) {
     gxBoc = !!on;
+    if (!gxBoc) gxGon = false;
     const t = document.getElementById('gxTitle'); if (t) t.textContent = gxBoc ? '🚚 Bốc lên xe tài xế' : 'Xuất bán cho khách';
     const k = document.getElementById('gxKhach'); if (k) k.placeholder = gxBoc ? 'để trống = Xe <tài xế>' : 'Gõ hoặc chọn khách';
     const x = document.getElementById('gxTaiXe'); if (x) x.placeholder = gxBoc ? 'Tên tài xế bốc (bắt buộc)' : 'nếu có';
@@ -2632,6 +2642,49 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     renderGkXuatForm();
     setGkSub('xuat');
     setTimeout(() => { const x = document.getElementById('gxTaiXe'); if (x && !x.value.trim()) x.focus(); else { const i = gxLines.findIndex(l => l.gk_line === id); const c = document.getElementById(`gxCan_${i}_${Math.max(0, gxLines[i].can.length - 1)}`); if (c) c.focus(); } }, 300);
+  }
+  // v14.12-136: BỐC NHIỀU LÔ 1 LẦN — điền sẵn mỗi lô 1 dòng (đủ số thùng + số ký còn), hiện bảng gọn; sửa dòng nào bốc ít hơn rồi bấm Lưu 1 lần
+  let gxGon = false;
+  function gxBocNhieu(ids) {
+    ids = (ids || []).filter(Boolean);
+    if (!ids.length) return showMsg('Không còn hàng để bốc', true);
+    if (!gxBoc) { ['gxKhach', 'gxTaiXe', 'gxGhiChu'].forEach(e => { const el = document.getElementById(e); if (el) el.value = ''; }); document.getElementById('gxNgay').value = todayStr(); }
+    gxSetBoc(true);
+    const open = gkOpenLines();
+    gxLines = ids.map(id => {
+      const l = newGxLine(id), f = gkFindLine(id), o = open.find(x => x.id === id);
+      const th = f ? thungCon(f.l) : 0;
+      l.thung = th ? String(th) : '';
+      l.ky = o ? String(o.con) : '';
+      l.kyDuTinh = !!th;
+      return l;
+    });
+    gxGon = true;
+    renderGkXuatForm();
+    setGkSub('xuat');
+    setTimeout(() => { const x = document.getElementById('gxTaiXe'); if (x && !x.value.trim()) x.focus(); }, 300);
+  }
+  function gxGonHtml() {
+    const open = gkOpenLines();
+    const tenNgan = id => {
+      const f = gkFindLine(id); if (!f) return 'Phiếu đã xoá';
+      const d = (f.ph.ngay || '').slice(8, 10) + '/' + (f.ph.ngay || '').slice(5, 7);
+      const ai = f.ph.noi_bo ? f.ph.tai_xe : 'TX ' + f.ph.tai_xe;
+      const m = String(f.l.loai_dua || '').replace(/^dưa (lưới )?/i, '');
+      return `<b>L${escHtml(f.l.hang)}</b> <small style="text-transform:capitalize;">${escHtml(m)}</small><br><small style="color:var(--muted);">${escHtml(ai)} · ${d}</small>`;
+    };
+    const rows = gxLines.map((l, i) => {
+      const o = open.find(x => x.id === l.gk_line), f = gkFindLine(l.gk_line), th = f ? thungCon(f.l) : 0;
+      return `<tr>
+        <td>${tenNgan(l.gk_line)}</td>
+        <td class="num" style="font-size:0.78rem;color:var(--muted);">${th ? th + ' th<br>' : ''}${o ? fmtNum(o.con) : '—'}</td>
+        <td><input type="number" inputmode="numeric" id="gxThung_${i}" value="${l.thung}" aria-label="Số thùng bốc hàng ${i + 1}" oninput="gxSetThung(${i}, this.value, false)" placeholder="0" /></td>
+        <td><input type="number" step="0.1" inputmode="decimal" id="gxKy_${i}" value="${l.ky}" aria-label="Số ký bốc hàng ${i + 1}" style="font-weight:800;color:var(--green-dark);" oninput="gxLines[${i}].ky=this.value;gxLines[${i}].kyTay=this.value!=='';gxLines[${i}].kyDuTinh=false;gxSum()" placeholder="0" /><small id="gxKyHint_${i}" style="display:none;"></small></td>
+        <td><button type="button" class="ck-x" title="Bỏ dòng này" aria-label="Bỏ dòng ${i + 1}" onclick="gxLines.splice(${i},1);if(!gxLines.length)gxGon=false;renderGkXuatForm()">✕</button></td>
+      </tr>`;
+    }).join('');
+    return `<div class="gx-gon-h"><span>Bốc ${gxLines.length} lô — sửa số thùng nếu bốc ít hơn (số ký tự tính lại)</span><button type="button" class="btn btn-outline" onclick="gxGon=false;renderGkXuatForm()">Dạng đầy đủ</button></div>
+      <div style="overflow-x:auto;"><table class="sc-table gx-gon"><thead><tr><th style="width:38%;">Lô</th><th class="num" style="width:17%;">Còn</th><th style="width:18%;">Thùng</th><th style="width:21%;">Ký</th><th style="width:6%;"></th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
   function gxMoiPhieu() {
     gxSetBoc(false);
@@ -3060,6 +3113,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       return `<div class="gk-trip">
         <div class="gk-trip-h"><span class="gk-trip-ic">${ph.noi_bo ? '📦' : '🚚'}</span>
           <div class="gk-trip-t"><b>Chuyến: ${ten} · ${d}</b>${sub ? `<small>${sub}</small>` : ''}</div>
+          ${g.conMo && g.ln.filter(x => !x.het && !x.l.xong).length > 1 ? `<button type="button" class="btn gk-boc gk-boc-all" title="Bốc hết hàng còn của chuyến này lên xe (bảng gọn, xem lại trước khi lưu)" onclick='gxBocNhieu(${JSON.stringify(g.ln.filter(x => !x.het && !x.l.xong).map(x => x.l.id))})'>🚚 Bốc hết chuyến</button>` : ''}
           <span class="gk-badge ${badge[0]}">${badge[1]}</span></div>
         <div class="gk-trip-b">${rows}</div>
         <div class="gk-trip-f"><span>${g.ban > 0.05 || g.can > 0.05 ? `Nhập: <b>${g.nT ? g.nT + ' th · ' : ''}${fmtNum(r1(g.con + g.ban + g.can))} kg</b>${g.can > 0.05 ? ` · Lấy PO: <b>${g.pT ? g.pT + ' th · ' : ''}${fmtNum(g.can)} kg</b>` : ''} · Đã bán: <b>${g.bT ? g.bT + ' th · ' : ''}${fmtNum(g.ban)} kg</b> · Còn: <b style="color:#15803d;">${g.nT ? g.cT + ' th · ' : ''}${fmtNum(g.con)} kg</b>` : `Tổng: <b>${g.nT ? g.nT + ' thùng · ' : ''}${fmtNum(g.con)} kg</b>${!ph.noi_bo ? ` · Đã bán: <b>0,0 kg</b>` : ''}`}</span>
@@ -3099,7 +3153,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const sumBox = document.getElementById('gkLocSum');
     if (sumBox) {
       const x = gkTx ? txDem[gkTx] : null;
-      sumBox.innerHTML = x ? `<div class="gls-h"><b>${gkLocBy === 'ngay' ? 'Lô ngày ' : gkLocBy === 'vuon' ? 'Vườn ' : 'TX '}${escHtml(gkLocNhan(gkTx))}</b><span>${x.ph.size} phiếu · ${x.thung ? x.thung + ' thùng · ' : ''}<b>${fmtNum(x.kg)} kg</b> ${gkFilter === 'open' ? 'còn' : ''}</span></div>`
+      sumBox.innerHTML = x ? `<div class="gls-h"><b>${gkLocBy === 'ngay' ? 'Lô ngày ' : gkLocBy === 'vuon' ? 'Vườn ' : 'TX '}${escHtml(gkLocNhan(gkTx))}</b><span>${x.ph.size} phiếu · ${x.thung ? x.thung + ' thùng · ' : ''}<b>${fmtNum(x.kg)} kg</b> ${gkFilter === 'open' ? 'còn' : ''}</span>${gkFilter === 'open' && x.kg > 0.05 ? `<button type="button" class="btn gk-boc gk-boc-all" title="Bốc hết hàng còn của ${gkLocBy === 'ngay' ? 'lô ngày' : gkLocBy === 'vuon' ? 'vườn' : 'tài xế'} này lên xe" onclick='gxBocNhieu(${JSON.stringify(gkOpenLines().filter(o => { const f = gkFindLine(o.id); return f && x.ph.has(f.ph.id) && (gkCua === "*" || (f.ph.kh || "") === gkCua); }).map(o => o.id))})'>🚚 Bốc cả ${gkLocBy === 'ngay' ? 'lô' : gkLocBy === 'vuon' ? 'vườn' : 'tài xế'}</button>` : ''}</div>`
         + (() => {
           // v14.12-128: chia cột theo loại dưa — mỗi loại 1 cột riêng
           const ls = Object.values(x.loai).filter(o => o.kg > 0.05 || gkFilter !== 'open');
