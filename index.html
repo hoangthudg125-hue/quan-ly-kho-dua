@@ -826,6 +826,26 @@ body.role-ql .hdr-ls { display:inline-block; }
 .gk-sum-ms { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:0.78rem; color:#4b5563; margin-top:2px; }
 .gk-sum-ms span { text-transform:capitalize; display:inline-flex; align-items:center; gap:4px; }
 .gk-sum-ms i, .gk-split-leg i { display:inline-block; width:10px; height:10px; border-radius:3px; }
+.gk-sum-cols { display:grid; gap:8px; margin-top:6px; max-width:440px; }
+.gk-sum-col { border:1px solid #e5e7eb; border-top:3px solid #ea580c; border-radius:10px; padding:5px 9px; background:#fafafa; min-width:0; }
+.gsc-t { display:flex; align-items:center; gap:5px; font-size:0.76rem; font-weight:700; color:#4b5563; text-transform:capitalize; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.gsc-t i { display:inline-block; width:9px; height:9px; border-radius:3px; flex:none; }
+.gsc-kg { font-size:1.05rem; font-weight:900; color:#111827; }
+.gsc-kg small { font-size:0.7rem; font-weight:600; color:#6b7280; }
+.gsc-th { font-size:0.72rem; color:#6b7280; }
+.glc-wrap { display:grid; gap:8px; margin-top:4px; }
+.glc { border:1px solid #e5e7eb; border-top:3px solid #ea580c; border-radius:10px; padding:5px 8px; min-width:0; }
+.glc-h { display:flex; align-items:center; gap:5px; font-weight:800; font-size:0.84rem; text-transform:capitalize; color:#111827; padding-bottom:3px; border-bottom:1px dashed #e5e7eb; }
+.glc-h i { display:inline-block; width:9px; height:9px; border-radius:3px; flex:none; }
+.glc-r { padding:4px 0; border-bottom:1px dashed #f1f5f9; }
+.glc-r:last-child { border-bottom:none; }
+.glc-a { display:flex; justify-content:space-between; gap:6px; font-size:0.82rem; }
+.glc-a b { color:#15803d; white-space:nowrap; }
+.glc-s { font-size:0.7rem; color:#6b7280; line-height:1.3; }
+.glc-s .gls-ban { color:#b45309; }
+.glc-sum { border-top:1px solid #bbf7d0; font-weight:700; }
+.glc-0 { font-size:0.75rem; color:#9ca3af; padding:6px 0; text-align:center; }
+.glc-note { font-size:0.68rem; color:#9ca3af; margin-top:4px; }
 .gk-split { display:flex; gap:3px; height:9px; margin-top:8px; max-width:420px; }
 .gk-split i { display:block; border-radius:5px; min-width:6px; }
 .gk-split:empty { display:none; }
@@ -1041,7 +1061,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-127</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-128</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -2913,7 +2933,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (!box) return;
     renderCanChoBar();
     const kl = state.khachList.length ? state.khachList : ['BHX', 'Jeny'];
-    const tong = {}, txDem = {}, cuaDem = {}, chuyen = new Map(); let soHet = 0;
+    const tong = {}, tongT = {}, txDem = {}, cuaDem = {}, chuyen = new Map(); let soHet = 0;
     const tan = kg => (kg / 1000).toFixed(1) + 't';
     const ngan = m => String(m || '').replace(/^dưa (lưới )?/i, '');
     state.guiKho.forEach(ph => (ph.dong || []).forEach(l => {
@@ -2924,7 +2944,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       const cuaL = ph.kh || '';
       cuaDem[cuaL] = r1((cuaDem[cuaL] || 0) + con);
       if (gkCua !== '*' && cuaL !== gkCua) return;
-      if (!l.xong) tong[l.loai_dua] = r1((tong[l.loai_dua] || 0) + con);
+      if (!l.xong) { tong[l.loai_dua] = r1((tong[l.loai_dua] || 0) + con); tongT[l.loai_dua] = (tongT[l.loai_dua] || 0) + (het ? 0 : thungCon(l)); }
       if (het) soHet++;
       if (gkFilter === 'open' && het) return;
       if (gkFilter === 'het' && !het) return;
@@ -2993,7 +3013,9 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const tenCua = '';
     if (lbl) lbl.textContent = (ms.length === 1 ? 'Tổng tồn ' + ms[0] : 'Tổng tồn') + (gkFilter === 'het' ? '' : tenCua) + ':';
     const tb = document.getElementById('gkTong');
-    if (tb) tb.innerHTML = `<b>${fmtNum(tongAll)} kg</b>` + (ms.length > 1 ? `<div class="gk-sum-ms">${ms.map(m => `<span><i style="background:${melonIndex(m) % 2 ? '#ca8a04' : '#ea580c'};"></i>${escHtml(ngan(m))} <b>${fmtNum(tong[m] || 0)}</b></span>`).join('')}</div>` : '');
+    // v14.12-128: mỗi loại dưa báo riêng 1 cột (Tròn ruột cam | Hoàng kim)
+    const mauLoai = m => melonIndex(m) % 2 ? '#ca8a04' : '#ea580c';
+    if (tb) tb.innerHTML = `<b>${fmtNum(tongAll)} kg</b>` + (ms.length > 1 ? `<div class="gk-sum-cols" style="grid-template-columns:repeat(${ms.length},1fr);">${ms.map(m => `<div class="gk-sum-col" style="border-top-color:${mauLoai(m)};"><div class="gsc-t"><i style="background:${mauLoai(m)};"></i>${escHtml(ngan(m))}</div><div class="gsc-kg">${fmtNum(tong[m] || 0)} <small>kg</small></div>${tongT[m] ? `<div class="gsc-th">${tongT[m]} thùng</div>` : ''}</div>`).join('')}</div>` : '');
     const cuaKs = ['', ...kl].filter((k, i, a) => a.indexOf(k) === i);
     const cuaTong = cuaKs.reduce((a, k) => a + (cuaDem[k] || 0), 0);
     const mau = k => k === '' ? '#15803d' : ['#f59e0b', '#3b82f6', '#a855f7', '#ec4899', '#14b8a6'][Math.max(0, kl.indexOf(k)) % 5];
@@ -3019,12 +3041,20 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       const x = gkTx ? txDem[gkTx] : null;
       sumBox.innerHTML = x ? `<div class="gls-h"><b>${gkLocBy === 'ngay' ? 'Lô ngày ' : gkLocBy === 'vuon' ? 'Vườn ' : 'TX '}${escHtml(gkLocNhan(gkTx))}</b><span>${x.ph.size} phiếu · ${x.thung ? x.thung + ' thùng · ' : ''}<b>${fmtNum(x.kg)} kg</b> ${gkFilter === 'open' ? 'còn' : ''}</span></div>`
         + (() => {
+          // v14.12-128: chia cột theo loại dưa — mỗi loại 1 cột riêng
           const ls = Object.values(x.loai).filter(o => o.kg > 0.05 || gkFilter !== 'open');
           const coPO = x.pK > 0.05;
-          const o2 = (t, k, cls) => `<td class="${cls || ''}">${t ? t + ' th<br>' : ''}<b>${fmtNum(k)}</b></td>`;
-          return `<table class="gls-t"><thead><tr><th>Loại</th><th>Tổng nhập</th><th>Đã bán</th>${coPO ? '<th>Lấy PO</th>' : ''}<th>Còn lại</th></tr></thead><tbody>`
-            + ls.map(o => `<tr><td class="gls-l">${escHtml(ngan(o.m))} · L${escHtml(o.h)}</td>${o2(o.nT, o.nK)}${o2(o.bT, o.bK, 'gls-ban')}${coPO ? o2(o.pT, o.pK) : ''}${o2(o.thung, o.kg, 'gls-con')}</tr>`).join('')
-            + `<tr class="gls-sum"><td class="gls-l">Tổng</td>${o2(x.nT, x.nK)}${o2(x.bT, x.bK, 'gls-ban')}${coPO ? o2(x.pT, x.pK) : ''}${o2(x.thung, x.kg, 'gls-con')}</tr></tbody></table>`;
+          const mL = [...state.loaiDua.map(o => o.ten_loai).filter(m => ms.includes(m) || ls.some(o => o.m === m)), ...ls.map(o => o.m).filter(m => !state.loaiDua.some(o => o.ten_loai === m))].filter((m, i, a) => a.indexOf(m) === i);
+          const tk = (t, k) => `${t ? t + ' th · ' : ''}${fmtNum(k)}`;
+          const cot = m => {
+            const ds = ls.filter(o => o.m === m);
+            const S = ds.reduce((a, o) => ({ nT: a.nT + o.nT, nK: r1(a.nK + o.nK), bT: a.bT + o.bT, bK: r1(a.bK + o.bK), pT: a.pT + o.pT, pK: r1(a.pK + o.pK), t: a.t + o.thung, k: r1(a.k + o.kg) }), { nT: 0, nK: 0, bT: 0, bK: 0, pT: 0, pK: 0, t: 0, k: 0 });
+            const dong = (nhan, o, sum) => `<div class="glc-r ${sum ? 'glc-sum' : ''}"><div class="glc-a"><span>${nhan}</span><b>${tk(o.t, o.k)}</b></div><div class="glc-s">Nhập ${tk(o.nT, o.nK)} · <span class="gls-ban">Bán ${tk(o.bT, o.bK)}</span>${coPO && o.pK > 0.05 ? ` · PO ${tk(o.pT, o.pK)}` : ''}</div></div>`;
+            return `<div class="glc" style="border-top-color:${mauLoai(m)};"><div class="glc-h"><i style="background:${mauLoai(m)};"></i>${escHtml(ngan(m))}</div>`
+              + (ds.length ? ds.map(o => dong('L' + escHtml(o.h), { ...o, t: o.thung, k: o.kg })).join('') + (ds.length > 1 ? dong('Tổng', S, true) : '') : '<div class="glc-0">— không có —</div>')
+              + `</div>`;
+          };
+          return `<div class="glc-wrap" style="grid-template-columns:repeat(${Math.max(1, mL.length)},minmax(0,1fr));">${mL.map(cot).join('')}</div><div class="glc-note">Số đậm = <b>còn lại</b> (thùng · kg)</div>`;
         })() : '';
     }
     capNhatDanhBaList();
