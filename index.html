@@ -1063,7 +1063,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-130</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-131</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -5004,9 +5004,18 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       const grp = g[key0] = g[key0] || { key: key0, nb, khpo, dong: {}, kg: 0, thung: 0 };
       const ddm = String(ph.ngay || '').slice(8, 10) + '/' + String(ph.ngay || '').slice(5, 7);
       const phu = nb === 'datkho' ? 'dạt ngày ' + ddm : nb === 'hubtra' ? 'trả ngày ' + ddm : nb ? ph.ngay : (tonBy === 'vuon' ? ph.ngay : dbNorm(ph.vuon));
-      const dk = `${l.loai_dua}|${l.hang}|${phu}|${tonCua === '*' ? cua : ''}`;
-      const d = grp.dong[dk] = grp.dong[dk] || { m: l.loai_dua, h: l.hang, phu, cua: tonCua === '*' ? cua : null, kg: 0, thung: 0 };
+      // v14.12-131: gộp cùng loại + hạng trong 1 nhóm thành 1 dòng; nguồn (xe/vườn/lô) ghi nhỏ bên dưới
+      const dk = `${l.loai_dua}|${l.hang}|${tonCua === '*' ? cua : ''}`;
+      const d = grp.dong[dk] = grp.dong[dk] || { m: l.loai_dua, h: l.hang, phu: '', src: {}, cua: tonCua === '*' ? cua : null, kg: 0, thung: 0 };
+      const sk = phu || '';
+      const sx = d.src[sk] = d.src[sk] || { thung: 0, kg: 0 }; sx.thung += thungCon(l); sx.kg = r1(sx.kg + con);
       d.kg = r1(d.kg + con); d.thung += thungCon(l); grp.kg = r1(grp.kg + con); grp.thung += thungCon(l);
+    }));
+    // ghép chữ nguồn: 1 nguồn → như cũ; nhiều nguồn → "Xe hien 20 · Xe Lâm 9"
+    Object.values(g).forEach(grp => Object.values(grp.dong).forEach(d => {
+      const ks = Object.keys(d.src || {}).filter(Boolean);
+      const nhan = k => /^\d{4}-/.test(k) ? 'lô ' + k.slice(8, 10) + '/' + k.slice(5, 7) : k;
+      d.phu = ks.length === 1 ? ks[0] : ks.map(k => `${nhan(k)}${d.src[k].thung ? ' ' + d.src[k].thung : ' ' + fmtNum(d.src[k].kg) + 'kg'}`).join(' · ');
     }));
     // Dạt trong ngày (đã bốc xe ra chợ — chỉ để biết, không tính vào tồn)
     const hn = todayStr();
@@ -5101,8 +5110,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       c.fillStyle = '#e5e7eb'; c.fillRect(P + 16, y + RH - 1, W - P * 2 - 32, 1);
       const coDong2 = x.phu || x.cua != null;
       txt(ten(x.m), col[0], y + RH / 2 - (coDong2 ? 9 : 0), F(600, 28), '#111827');
-      const phuT = x.phu ? (/^\d{4}-/.test(x.phu) ? 'lô ' + nd(x.phu).slice(0, 5) : x.phu) : '';
-      if (phuT) txt(phuT, col[0], y + RH / 2 + 17, F(500, 20), '#6b7280');
+      let phuT = x.phu ? (/^\d{4}-/.test(x.phu) ? 'lô ' + nd(x.phu).slice(0, 5) : x.phu) : '';
+      if (phuT) { c.font = F(500, 20); let pt = phuT; const maxW = col[1] - col[0] - 24 - (x.cua != null ? 120 : 0); while (pt.length > 4 && c.measureText(pt).width > maxW) pt = pt.slice(0, -2); phuT = pt === phuT ? pt : pt.replace(/[\s·]+$/, '') + '…'; txt(phuT, col[0], y + RH / 2 + 17, F(500, 20), '#6b7280'); }
       if (x.cua != null) { c.font = F(500, 20); const w0 = phuT ? c.measureText(phuT + ' · ').width : 0; if (phuT) txt(' · ', col[0] + c.measureText(phuT).width, y + RH / 2 + 17, F(500, 20), '#6b7280'); txt(tonCuaNhan(x.cua), col[0] + w0, y + RH / 2 + 17, F(700, 20), x.cua ? '#1d4ed8' : '#92400e'); }
       fill('#f3f4f6', col[1] - 4, y + 12, 74, RH - 24, 10); txt('L' + x.h, col[1] + 33, y + RH / 2, F(800, 26), '#14532d', 'center');
       txt(x.thung ? String(x.thung) : '—', col[2] + 90, y + RH / 2, F(600, 28), '#374151', 'right');
