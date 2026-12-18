@@ -1025,7 +1025,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-119</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-120</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -7164,6 +7164,55 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   function ncDotMap() { try { return JSON.parse(localStorage.getItem('kho_ncdot') || '{}') || {}; } catch (_) { return {}; } }
   function ncDotCur() { const v = ncDotMap()[state.khach], ds = dotList().filter(Boolean); return v && ds.includes(v) ? v : (v === '*' || !ds.length ? '*' : ds[0]); }
   function setNcDot(v) { const m = ncDotMap(); m[state.khach] = v; try { localStorage.setItem('kho_ncdot', JSON.stringify(m)); } catch (_) {} renderNhuCauPO(); }
+  // v14.12-120: Ảnh báo cáo danh sách lô (Hàng cần nhập PO) — có tổng thùng + tổng ký, gửi Zalo
+  let ncLotsCur = null;
+  function ncLotsVeAnh() {
+    const d = ncLotsCur; if (!d || !d.lots.length) return null;
+    const W = 1080, P = 40, RH = 76, CH = 48, TR = 80;
+    const H = 170 + CH + d.lots.length * RH + 20 + TR + 40;
+    const cv = rpCanvas(H), c = cv.getContext('2d'), T = rpTools(c);
+    const vua = (t, f, w) => { c.font = f; t = String(t); if (c.measureText(t).width <= w) return t; while (t.length > 1 && c.measureText(t + '…').width > w) t = t.slice(0, -1); return t.trimEnd() + '…'; };
+    const nd = x => String(x || '').slice(8, 10) + '/' + String(x || '').slice(5, 7);
+    c.fillStyle = '#f3f4f6'; c.fillRect(0, 0, W, H);
+    rpHeader(c, T, W, vua('LÔ ' + T.ten(d.m).toUpperCase(), T.F(800, 42), W - P * 2 - 260), `${khTen(state.khach)} · mã ${d.ma} + chưa gán (từ ${nd(d.tu)})`, 'Ngày ' + T.nd(todayStr()), '#14532d', '#16a34a');
+    let y = 170; const X = [P + 18, P + 120, W - P - 210, W - P - 18], TEN_W = X[2] - 90 - X[1];
+    T.fill('#fff', P, y, W - P * 2, CH + d.lots.length * RH, 16);
+    ['NGÀY', 'LÔ · NGUỒN · MÃ PO', 'THÙNG', 'KÝ THỰC'].forEach((h, i) => T.txt(h, X[i], y + CH / 2, T.F(800, 18), '#6b7280', i > 1 ? 'right' : 'left'));
+    y += CH; let tT = 0, tK = 0;
+    d.lots.forEach(l => {
+      const mt = String(l.ghi_chu || '').match(/\[GK:([^\]]+)\]/), ld = lotDot(l);
+      const nguon = mt ? gkLineLabel(mt[1], true) : 'Xe ngoài / nhập cũ', th = Number(l.tong_so_thung || 0), ky = Number(l.tong_ky_thuc || 0);
+      tT += th; tK += ky;
+      c.fillStyle = '#e5e7eb'; c.fillRect(P + 16, y, W - P * 2 - 32, 1);
+      T.txt(nd(l.ngay_nhap), X[0], y + RH / 2, T.F(700, 22), '#111827');
+      T.txt(vua(l.ma_lo_hien_thi || '', T.F(700, 22), TEN_W), X[1], y + 26, T.F(700, 22), '#111827');
+      T.txt(vua(`${nguon} · ${ld ? dotMa(ld) : 'chưa gán'}`, T.F(500, 18), TEN_W), X[1], y + 54, T.F(500, 18), '#6b7280');
+      T.txt(String(th), X[2], y + RH / 2, T.F(700, 24), '#1d4ed8', 'right');
+      T.txt(fmtNum(ky), X[3], y + RH / 2, T.F(800, 26), '#111827', 'right');
+      y += RH;
+    });
+    y += 20;
+    T.fill('#14532d', P, y, W - P * 2, TR, 18);
+    T.txt(`TỔNG · ${d.lots.length} lô`, P + 24, y + TR / 2, T.F(800, 30), '#fff');
+    T.txt(`${tT} thùng · ${fmtNum(r1(tK))} kg`, W - P - 24, y + TR / 2, T.F(800, 34), '#fde68a', 'right');
+    plTen = `Lo ${d.ma} ${todayStr()}.png`; return cv;
+  }
+  function ncLotsAnh() {
+    const cv = ncLotsVeAnh(); if (!cv) return showMsg('Không có lô để xuất ảnh', true);
+    cv.toBlob(b => {
+      plBlob = b; const url = URL.createObjectURL(b);
+      document.getElementById('ncAnhOv')?.remove();
+      document.body.insertAdjacentHTML('beforeend', `<div id="ncAnhOv" class="ov open" onclick="if(event.target===this)this.remove()"><div class="ov-box ls-box">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><h3 style="margin:0;flex:1;color:var(--green-dark);">💬 Ảnh danh sách lô</h3><button type="button" class="gk-close" onclick="document.getElementById('ncAnhOv').remove()" aria-label="Đóng">✕</button></div>
+        <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-green" style="flex:2;min-width:150px;" onclick="plGuiZalo()">💬 Gửi qua Zalo</button>
+          <button type="button" class="btn btn-outline" style="flex:1;min-width:110px;" onclick="plChepAnh()">📋 Chép ảnh</button>
+          <a class="btn btn-outline" style="flex:1;min-width:90px;text-align:center;text-decoration:none;" href="${url}" download="${escHtml(plTen)}">⬇ Tải ảnh</a>
+        </div>
+        <img class="ton-img" src="${url}" alt="Danh sách lô" />
+      </div></div>`);
+    }, 'image/png');
+  }
   function toggleNcLots(m) { state.ncShowLots = state.ncShowLots === m ? '' : m; renderNhuCauPO(); }
   async function setNcTuNgay(v) {
     if (!v) return;
@@ -7302,14 +7351,15 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     html += `</tbody></table></div>`;
     // Danh sách lô được cộng vào "Đã nhập"
     const showC = col.find(c => c.m === state.ncShowLots);
+    ncLotsCur = showC ? { m: showC.m, ma: ncD !== '*' ? dotMa(ncD) : 'đã gán mã', tu: tuNgayV, lots: showC.lots } : null;
     if (showC) {
       html += `<div style="margin-top:10px;border:1px solid #e5e7eb;border-radius:10px;padding:10px;overflow-x:auto;">
-        <div style="display:flex;align-items:center;gap:8px;"><strong style="flex:1;">Các lô ${escHtml(showC.m)} · ${ncD !== '*' ? 'mã ' + escHtml(dotMa(ncD)) : 'đã gán mã'} + chưa gán (từ ${escHtml(tuNgayV.slice(8, 10) + '/' + tuNgayV.slice(5, 7))})</strong><button type="button" class="btn btn-outline" style="padding:4px 10px;font-size:0.8rem;" onclick="toggleNcLots('')">Đóng</button></div>
+        <div style="display:flex;align-items:center;gap:8px;"><strong style="flex:1;">Các lô ${escHtml(showC.m)} · ${ncD !== '*' ? 'mã ' + escHtml(dotMa(ncD)) : 'đã gán mã'} + chưa gán (từ ${escHtml(tuNgayV.slice(8, 10) + '/' + tuNgayV.slice(5, 7))})</strong>${showC.lots.length ? `<button type="button" class="btn btn-green" style="padding:4px 10px;font-size:0.8rem;" onclick="ncLotsAnh()">💬 Ảnh Zalo</button>` : ''}<button type="button" class="btn btn-outline" style="padding:4px 10px;font-size:0.8rem;" onclick="toggleNcLots('')">Đóng</button></div>
         ${showC.lots.length ? `<table class="sc-table" style="margin-top:6px;"><thead><tr><th>Ngày</th><th>Lô</th><th>Nguồn</th><th>Mã PO</th><th class="num">Thùng</th><th class="num">Ký thực</th><th></th></tr></thead><tbody>${showC.lots.map(l => {
           const mt = String(l.ghi_chu || '').match(/\[GK:([^\]]+)\]/);
           return `<tr><td>${escHtml(String(l.ngay_nhap || '').slice(8, 10) + '/' + String(l.ngay_nhap || '').slice(5, 7))}</td><td><small>${escHtml(l.ma_lo_hien_thi || '')}</small></td><td><small>${mt ? escHtml(gkLineLabel(mt[1], true)) : 'Xe ngoài / nhập cũ'}</small></td><td class="lo-dot">${(() => { const ld = lotDot(l), ds = [...dotList().filter(Boolean), ...dotChoList()], xong = [...new Set([...doTatCa(lotKh(l)), ...(ld ? [ld] : [])])].filter(d => d && !ds.includes(d)).sort().reverse(); return `<select title="Gắn lô vào mã PO" onchange="ganDotLo('${l.id}', this.value)"><option value="">Chưa gán</option>${ds.map(d => `<option value="${d}"${d === ld ? ' selected' : ''}>${dotMa(d)}</option>`).join('')}${xong.map(d => `<option value="${d}"${d === ld ? ' selected' : ''}>${dotMa(d)} (đã xong)</option>`).join('')}</select>`; })()}</td><td class="num">${Number(l.tong_so_thung || 0)}</td><td class="num"><strong>${fmtNum(l.tong_ky_thuc)}</strong></td>
             <td class="num lo-act"><button type="button" class="btn btn-outline" title="Huỷ lô, hàng quay lại phiếu" onclick="huyLoNhap('${l.id}')">↩ Trả phiếu</button><label class="lo-kh" title="Chuyển lô sang khách khác">⇄ Khách<select onchange="chuyenKhachLo('${l.id}', this.value)"><option value="">— chọn —</option>${state.khachList.filter(k => k !== state.khach).map(k => `<option value="${escHtml(k)}">${escHtml(khTen(k))}</option>`).join('')}</select></label></td></tr>`;
-        }).join('')}</tbody></table>` : '<div style="font-size:0.88rem;color:var(--muted);margin-top:6px;">Chưa có lô nào.</div>'}
+        }).join('')}</tbody><tfoot><tr style="background:#ecfdf5;font-weight:800;"><td colspan="4">TỔNG · ${showC.lots.length} lô</td><td class="num">${showC.lots.reduce((a, l) => a + Number(l.tong_so_thung || 0), 0)}</td><td class="num">${fmtNum(r1(showC.lots.reduce((a, l) => a + Number(l.tong_ky_thuc || 0), 0)))}</td><td></td></tr></tfoot></table>` : '<div style="font-size:0.88rem;color:var(--muted);margin-top:6px;">Chưa có lô nào.</div>'}
       </div>`;
     }
     // Dòng tóm tắt trên thanh thu gọn
