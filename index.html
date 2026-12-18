@@ -178,7 +178,8 @@
       .po-card .po-c1 { font-size: 0.68rem !important; }
       .po-card .po-c2 span:first-child { font-size: 1.05rem !important; }
       .po-card .po-c2 span:last-child { font-size: 0.7rem !important; color: #6b7280; }
-      .po-card .po-c3 { display: none; }
+      .po-card .po-c3 { display: block; margin-top: 3px !important; font-size: 0.78rem !important; } /* v14.12-134: điện thoại cũng hiện "làm Max … · thiếu/dư … kg" */
+      .po-card .po-c3 .tag { font-size: 0.78rem; }
       .po-tabs { display: none !important; }
       /* Bảng HUB: bỏ cột PO và Rổ, ghi "đã / PO" trong ô Đã làm, thêm vạch tiến độ */
       .po-tbl th:nth-child(2), .po-tbl td:nth-child(2), .po-tbl th:nth-child(4), .po-tbl td:nth-child(4) { display: none; }
@@ -1069,7 +1070,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-133</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-134</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
