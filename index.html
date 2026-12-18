@@ -1080,7 +1080,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-138</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-139</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -7103,7 +7103,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         const lineId = `${eid}_0`;
         list.unshift({ id: eid, ngay: dd, noi_bo: true, tai_xe: muc === 'ton' ? 'Kho (tồn sau sơ chế)' : 'Kho BN trả Anfarm', loai_nb: muc, vuon: '',
           ghi_chu: (muc === 'ton' ? 'Tồn sau sơ chế ' : 'Trả NCC ') + dd.slice(8, 10) + '/' + dd.slice(5, 7),
-          dong: [{ id: lineId, loai_dua: m, hang, thung: ro, ky: net, xong: false }], tao_luc: new Date().toISOString() });
+          dong: [{ id: lineId, loai_dua: m, hang, thung: cans.length, ky: net, xong: false }]   // v14.12-139: số thùng = số lần cân, tao_luc: new Date().toISOString() });
         await writeGuiKho(list);
         entry.gk_line = lineId;
       }
@@ -7217,7 +7217,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         if (v.net < da - 0.05) return showMsg(`Hàng dòng này đã lấy ra ${fmtNum(da)} kg — số ký không được nhỏ hơn`, true);
         if (da > 0 && String(v.hang) !== String(e.hang)) return showMsg('Hàng đã lấy ra một phần — không đổi hạng được', true);
         const list = await fetchGuiKhoLatest();
-        list.forEach(ph => (ph.dong || []).forEach(l => { if (l.id === e.gk_line) { l.ky = v.net; l.hang = e.de_kho ? (v.haLoai || v.hang) : v.hang; } }));
+        list.forEach(ph => (ph.dong || []).forEach(l => { if (l.id === e.gk_line) { l.ky = v.net; l.thung = (v.cans || []).length; l.hang = e.de_kho ? (v.haLoai || v.hang) : v.hang; } }));
         await writeGuiKho(list);
       }
       const truoc = `${HH_MUC[e.muc] || e.muc} ${fmtNum(e.ky)} kg${e.tai_xe ? ' · TX ' + e.tai_xe : ''}`;
