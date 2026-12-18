@@ -7103,7 +7103,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         const lineId = `${eid}_0`;
         list.unshift({ id: eid, ngay: dd, noi_bo: true, tai_xe: muc === 'ton' ? 'Kho (tồn sau sơ chế)' : 'Kho BN trả Anfarm', loai_nb: muc, vuon: '',
           ghi_chu: (muc === 'ton' ? 'Tồn sau sơ chế ' : 'Trả NCC ') + dd.slice(8, 10) + '/' + dd.slice(5, 7),
-          dong: [{ id: lineId, loai_dua: m, hang, thung: cans.length, ky: net, xong: false }]   // v14.12-139: số thùng = số lần cân, tao_luc: new Date().toISOString() });
+          dong: [{ id: lineId, loai_dua: m, hang, thung: cans.length, ky: net, xong: false }], tao_luc: new Date().toISOString() });
         await writeGuiKho(list);
         entry.gk_line = lineId;
       }
