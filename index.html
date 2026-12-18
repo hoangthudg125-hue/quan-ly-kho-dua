@@ -225,7 +225,7 @@
       .gx-tbl tbody tr.gx-can-row td { display: block; padding: 8px; border-radius: 8px; }
       .gx-tbl tbody td[data-label]::before, .gk-tbl tbody td[data-label]::before { content: attr(data-label); display: block; font-size: 0.68rem; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
       #scTpCard .sc-table { min-width: 0 !important; }
-      #scTpCard .sc-table th:nth-child(6), #scTpCard .sc-table td:nth-child(6) { display: none; }
+      #scTpCard .sc-table .sc-acc { display: none; } /* v14.12-132: ẩn cột Cộng dồn theo class, không theo vị trí (rổ tịnh gộp ô làm lệch cột → ẩn mất nút Lưu) */
       #scTpCard .sc-table input { padding: 0 4px; height: 2.6rem; font-size: 1.05rem; }
       #scTpCard .sc-table .btn { padding: 7px 9px; }
       #scTpCard .sc-hint { display: none; }
@@ -1063,7 +1063,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-131</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-132</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1311,9 +1311,9 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       </div>
       <div class="sc-tp-scroll" id="scTpScroll">
         <table class="sc-table sc-tp-tbl">
-          <thead><tr><th style="width:15%;">#</th><th class="num" style="width:15%;">Cân tổng</th><th class="num" style="width:12%;">Xác</th><th class="num" style="width:9%;">Rổ</th><th class="num" style="width:17%;">Thành phẩm</th><th class="num" style="width:17%;">Cộng dồn</th><th style="width:15%;"></th></tr></thead>
+          <thead><tr><th style="width:15%;">#</th><th class="num" style="width:15%;">Cân tổng</th><th class="num" style="width:12%;">Xác</th><th class="num" style="width:9%;">Rổ</th><th class="num" style="width:17%;">Thành phẩm</th><th class="num sc-acc" style="width:17%;">Cộng dồn</th><th style="width:15%;"></th></tr></thead>
           <tbody id="scTpPalletList"></tbody>
-          <tfoot><tr><td>Tổng</td><td></td><td></td><td class="num" id="scTpFootRo">0</td><td class="num" id="scThanhPhamNetTxt">0.0 kg</td><td class="num" id="scTpFootAcc"></td><td></td></tr></tfoot>
+          <tfoot><tr><td>Tổng</td><td></td><td></td><td class="num" id="scTpFootRo">0</td><td class="num" id="scThanhPhamNetTxt">0.0 kg</td><td class="num sc-acc" id="scTpFootAcc"></td><td></td></tr></tfoot>
         </table>
       </div>
       <div class="sc-hint" id="scTpHint" style="font-size:0.8rem;color:var(--muted);margin-top:6px;">Thành phẩm = Cân tổng − Xác pallet − Số rổ × Ký rổ. Cân xong pallet nào bấm <b>Lưu</b> (hoặc Enter ở ô Số rổ) — pallet được lưu ngay, máy khác cũng thấy. </div>
@@ -3903,7 +3903,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         <td class="num">${fmtNum(p.can_pallet)}</td>`}
         <td class="num">${Number(p.so_ro || 0)}</td>
         <td class="num" id="scTpNet_${i}" style="font-weight:900;color:var(--green-dark);">0.0 kg</td>
-        <td class="num" id="scTpAcc_${i}" style="color:var(--muted);font-weight:700;">—</td>
+        <td class="num sc-acc" id="scTpAcc_${i}" style="color:var(--muted);font-weight:700;">—</td>
         <td class="num" style="white-space:nowrap;">${p.tu_cho && !scCho ? `<button class="btn" style="background:#eff6ff;color:#1e3a8a;padding:6px 8px;" title="Chuyển nhầm HUB → trả về Thành phẩm chờ PO" onclick="traVeCho('${p.id}')">↩</button> ` : ''}<button class="btn btn-red" aria-label="Xoá pallet đã lưu ${i + 1}" onclick="xoaPalletDaCan('${p.id}')">✕</button></td>
       </tr>` : `
       <tr>
@@ -3912,7 +3912,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         <td><input type="number" step="0.01" inputmode="decimal" aria-label="Xác pallet ${i + 1}" value="${p.can_pallet}" oninput="scTpPallets[${i}].can_pallet=this.value;recalcSoChe();" /></td>`}
         <td><input type="number" inputmode="numeric" ${tinh > 0 ? `class="num-big" style="background:#fef3c7;"` : ''} id="scTpRo_${i}" aria-label="Số rổ pallet ${i + 1}" value="${p.so_ro}" oninput="scTpPallets[${i}].so_ro=this.value;recalcSoChe();" onkeydown="if(event.key==='Enter'){event.preventDefault();luuPallet(${i});}" /></td>
         <td class="num" id="scTpNet_${i}" style="font-weight:900;color:var(--green-dark);">0.0 kg</td>
-        <td class="num" id="scTpAcc_${i}" style="color:var(--muted);font-weight:700;">—</td>
+        <td class="num sc-acc" id="scTpAcc_${i}" style="color:var(--muted);font-weight:700;">—</td>
         <td class="num" style="white-space:nowrap;"><button class="btn btn-green" style="padding:8px 12px;" onclick="luuPallet(${i})">Lưu</button>${scTpPallets.length > 1 ? ` <button class="btn btn-red" aria-label="Xoá dòng ${i + 1}" onclick="scTpPallets.splice(${i},1);renderScTpPallets();">✕</button>` : ''}</td>
       </tr>`).join('');
     recalcSoChe();
