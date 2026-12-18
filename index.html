@@ -1033,7 +1033,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-121</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-122</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -6846,7 +6846,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const taiXe = document.getElementById('hhTaiXe').value.trim();
     const noi = muc === 'dat' ? document.getElementById('hhNoi').value : '';
     if (muc === 'dat' && noi !== 'kho' && !taiXe) return showMsg('Nhập tên tài xế bốc hàng dạt ra chợ (hoặc chọn "Để kho bán")', true);
-    if (hhEdit) return hhLuuSua({ m, muc, net, cans, hang, haLoai, taiXe });
+    if (hhEdit) return hhLuuSua({ m, muc, net, cans, hang, haLoai, taiXe, noi });
     const eid = Date.now().toString(36);
     const entry = { id: eid, muc, tong, ro, ky: net, can: cans, gio: new Date().toTimeString().slice(0, 5), u: state.user ? state.user.ten : '' };   // v14.12-113: ghi tên người lưu
     { const hd = hhDotCur(); if (hd !== '*') entry.dot = hd; }
@@ -6958,6 +6958,20 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       const arr0 = (o[k] || {})[m0] || [];
       const e = arr0.find(x => x.id === id);
       if (!e) { hhHuySua(); return showMsg('Dòng này vừa bị xoá ở máy khác', true); }
+      // v14.12-122: Dạt đổi "Bốc xe ra chợ" → "Để kho bán" (hoặc ngược lại) khi sửa dòng
+      const doiSangKho = e.muc === 'dat' && v.noi === 'kho' && !e.de_kho;
+      const doiSangXe = e.muc === 'dat' && v.noi === 'xe' && e.de_kho;
+      if (doiSangXe) {
+        if (e.gk_line) {
+          const da = r1(gkCanLai(e.gk_line).ky + gkBan(e.gk_line).ky);
+          if (da > 0) return showMsg(`Hàng dạt này đã lấy ra/bán ${fmtNum(da)} kg ở Phiếu nhập — không chuyển sang bốc xe được`, true);
+          const list = await fetchGuiKhoLatest();
+          const moi = list.map(ph => ({ ...ph, dong: (ph.dong || []).filter(l => l.id !== e.gk_line) })).filter(ph => (ph.dong || []).length || !(ph.noi_bo && ph.loai_nb === 'datkho'));
+          await writeGuiKho(moi);
+          delete e.gk_line;
+        }
+        delete e.de_kho;
+      }
       if (e.gk_line) {
         const da = r1(gkCanLai(e.gk_line).ky + gkBan(e.gk_line).ky);
         if (v.net < da - 0.05) return showMsg(`Hàng dòng này đã lấy ra ${fmtNum(da)} kg — số ký không được nhỏ hơn`, true);
@@ -6979,8 +6993,9 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       if (['tra', 'ton', 'dat'].includes(e.muc)) e.hang = v.hang; else delete e.hang;
       if (e.muc === 'dat') { e.ha_loai = v.haLoai; if (!e.de_kho) e.tai_xe = v.taiXe; e.ly_do = document.getElementById('hhLyDo').value; } else { delete e.ha_loai; delete e.tai_xe; delete e.ly_do; }
       if (!e.gk_line && v.m !== m0) { o[k][m0] = arr0.filter(x => x.id !== id); o[k][v.m] = o[k][v.m] || []; o[k][v.m].push(e); }
+      if (doiSangKho) { e.de_kho = true; delete e.tai_xe; await hhDatVaoKho(e, v.m, e.dot || hhDotCur()); }
       await writeDoiSoat(o);
-      msg = `Đã sửa dòng hao hụt: ${truoc} → ${HH_MUC[e.muc] || e.muc} ${fmtNum(e.ky)} kg${e.tai_xe ? ' · TX ' + e.tai_xe : ''}${e.ly_do ? ' · ' + e.ly_do : ''}`;
+      msg = `Đã sửa dòng hao hụt: ${truoc} → ${HH_MUC[e.muc] || e.muc} ${fmtNum(e.ky)} kg${e.tai_xe ? ' · TX ' + e.tai_xe : ''}${e.ly_do ? ' · ' + e.ly_do : ''}` + (doiSangKho ? ' — đã đưa vào Phiếu nhập (Lưu kho)' : doiSangXe ? ' — đã bỏ khỏi Phiếu nhập, chuyển sang bốc xe' : '');
     } catch (er) { return showMsg('Lỗi lưu: ' + (er.message || ''), true); }
     hhHuySua();
     renderHaoHut(); renderGuiKhoList(); renderNhuCauPO();
