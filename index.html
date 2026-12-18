@@ -1033,7 +1033,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-122</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-123</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -6427,7 +6427,17 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const r = (state.poLs || []).find(x => x.khach === kh && x.dot === d);
     return r && r.ngay_nhan ? r.ngay_nhan : '';
   }
-  function dotLabel(d, kh) { if (!d) return 'không rõ ngày'; const nn = dotNgayNhan(d, kh); return `${dotMa(d, kh)} · ${nn ? 'nhận ' + dotNhan(nn) + ' · ' : ''}giao ${dotNhan(d)}`; }
+  // v14.12-123: loại dưa của 1 đợt (lấy từ các dòng PO / lịch sử đợt) → hiện trên ô chọn đợt cho dễ chọn
+  function dotLoaiDua(d, kh) {
+    kh = kh || state.khach;
+    const ngan = m => { const t = String(m || '').replace(/^dưa (lưới )?/i, '').trim(); return t ? t.charAt(0).toUpperCase() + t.slice(1) : ''; };
+    const set = [];
+    const add = m => { const n = ngan(m); if (n && !set.includes(n)) set.push(n); };
+    (state.poHub || []).forEach(p => { if (khOf(p) === kh && dotOf(p) === d) add(poMelonOf(p.ten_hang) || p.ten_hang); });
+    if (!set.length) { const r = (state.poLs || []).find(x => x.khach === kh && x.dot === d); if (r) (r.nhom || []).forEach(g => add(poMelonOf(g.melon) || g.melon)); }
+    return set.join(' + ');
+  }
+  function dotLabel(d, kh) { if (!d) return 'không rõ ngày'; const nn = dotNgayNhan(d, kh); const ld = dotLoaiDua(d, kh); return `${dotMa(d, kh)}${ld ? ' · 🍈 ' + ld : ''} · ${nn ? 'nhận ' + dotNhan(nn) + ' · ' : ''}giao ${dotNhan(d)}`; }
   // Đợt giao chờ PO: kho chọn ngày giao trước khi PO về (lô gán mã sẵn, PO về tự khớp)
   function dotChoList(kh) { kh = kh || state.khach; const ds = dotList(); return (((state.dotCho || {})[kh]) || []).filter(d => !ds.includes(d)).sort(); }
   async function themDotCho(d) {
