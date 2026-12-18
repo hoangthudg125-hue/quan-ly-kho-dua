@@ -502,6 +502,14 @@ body.tron-full-on { overflow:hidden; }
 .pl-t td:first-child, .pl-t th:first-child { text-align:left; white-space:normal; }
 .pl-t tr.tong td { font-weight:800; background:#f9fafb; }
 .pl-thieu { color:#b91c1c; font-weight:700; } .pl-du { color:#b45309; font-weight:700; } .pl-ok { color:#15803d; font-weight:700; }
+.pl-tx-sel { font-size:0.78rem; padding:3px 4px; border:1px solid #d1d5db; border-radius:8px; max-width:130px; background:#fff; color:#6b7280; }
+.pl-tx-sel.co { border-color:#93c5fd; background:#eff6ff; color:#1e3a8a; font-weight:700; }
+.pl-t td.pl-tx-td { text-align:left; }
+.pl-tx { padding:8px 10px; border-top:1px solid #e5e7eb; background:#f8fafc; }
+.pl-tx-h { font-weight:800; color:#1e3a8a; font-size:0.85rem; margin-bottom:4px; }
+.pl-tx-r { display:flex; align-items:center; gap:8px; justify-content:space-between; padding:5px 0; border-top:1px solid #eef2f7; font-size:0.84rem; color:#1e3a8a; }
+.pl-tx-r.chua { color:#92400e; }
+.pl-tx-zalo { padding:3px 10px !important; font-size:0.76rem !important; white-space:nowrap; }
 .pl-tra { border:1px solid #fecaca; background:#fff; color:#b91c1c; border-radius:8px; padding:2px 6px; font-size:0.72rem; font-weight:700; cursor:pointer; }
 .pl-gia { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:6px; margin:6px 0 10px; }
 .pl-gia label { font-size:0.72rem; color:#6b7280; font-weight:700; display:block; }
@@ -1025,7 +1033,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-120</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-121</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1464,6 +1472,12 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
           <div id="dbTxChips" class="db-chips"></div>
         </div>
       </div>
+      <div style="margin-top:12px;padding-top:10px;border-top:1px dashed #d1d5db;">
+        <b>🚚 Tài xế giao HUB (<span id="txgN">0</span>)</b>
+        <div style="font-size:0.78rem;color:var(--muted);margin:2px 0 6px;">Danh sách để chọn xe cho từng HUB ở tab <b>4. Lịch Sử PO</b>. Bấm ‹ để đưa tên lên trước.</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;"><input type="text" id="txgTen" placeholder="Tên tài xế (VD: TX Tâm)" style="flex:1;min-width:160px;" onkeydown="if(event.key==='Enter')txgThem()" /><button type="button" class="btn btn-green" onclick="txgThem()">＋ Thêm</button></div>
+        <div id="txgChips" class="db-chips"></div>
+      </div>
     </div>
     <div class="card">
       <div class="card-title"><span>👥 Tài Khoản Người Dùng</span></div>
@@ -1624,6 +1638,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     khachTen: {},
     taiKhoan: [],
     danhBa: { khach: [], taixe: [] },
+    hubTx: {}, txGiao: [],
     user: null
   };
   let gxLines = [];
@@ -1783,6 +1798,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         if (row.ma_cai_dat === 'SC_PALLET_DA_XOA' && row.gia_tri) { try { const a = JSON.parse(row.gia_tri); if (Array.isArray(a)) state.scXoa = a; } catch (_) {} }
         if (row.ma_cai_dat === 'DANH_SACH_KHACH' && row.gia_tri) { try { const a = JSON.parse(row.gia_tri); if (Array.isArray(a)) state.khachList = a; } catch (_) {} }
         if (row.ma_cai_dat === 'DANH_BA' && row.gia_tri) { try { const o = JSON.parse(row.gia_tri); state.danhBa = { khach: Array.isArray(o.khach) ? o.khach : [], taixe: Array.isArray(o.taixe) ? o.taixe : [] }; } catch (_) {} }
+        if (row.ma_cai_dat === 'PO_HUB_TAI_XE' && row.gia_tri) { try { const o = JSON.parse(row.gia_tri); if (o && typeof o === 'object' && !Array.isArray(o)) state.hubTx = o; } catch (_) {} }
+        if (row.ma_cai_dat === 'TX_GIAO_HUB' && row.gia_tri) { try { const a = JSON.parse(row.gia_tri); if (Array.isArray(a)) state.txGiao = a; } catch (_) {} }
         if (row.ma_cai_dat === 'TAI_KHOAN' && row.gia_tri) { try { const a = JSON.parse(row.gia_tri); if (Array.isArray(a)) state.taiKhoan = a; } catch (_) {} }
         if (row.ma_cai_dat === 'KHACH_TEN' && row.gia_tri) { try { const o = JSON.parse(row.gia_tri); if (o && typeof o === 'object') state.khachTen = o; } catch (_) {} }
         if (row.ma_cai_dat === 'PO_DOT_CHO' && row.gia_tri) { try { const o = JSON.parse(row.gia_tri); if (o && typeof o === 'object') state.dotCho = o; } catch (_) {} }
@@ -2805,7 +2822,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const a = document.getElementById('dbKhachList'), b = document.getElementById('dbTaiXeList');
     if (a) a.innerHTML = [...kh.values()].sort((x, y) => x.ten.localeCompare(y.ten, 'vi')).map(k => `<option value="${escHtml(k.ten)}">${k.sdt ? escHtml(k.sdt) : ''}</option>`).join('');
     if (b) b.innerHTML = [...tx.values()].sort((x, y) => x.localeCompare(y, 'vi')).map(t => `<option value="${escHtml(t)}"></option>`).join('');
-    renderDanhBa();
+    renderDanhBa(); try { renderTxGiao(); } catch (_) {}
   }
   async function fetchDanhBa() {
     const { data, error } = await db.from('kho_cai_dat').select('*').eq('ma_cai_dat', 'DANH_BA');
@@ -5519,6 +5536,94 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (plView === 'dot') { const id = (document.getElementById('plDot') || {}).value; return poCacDot().filter(d => d.id === id); }
     return poCacDot().filter(d => (!th || thangOf(d.dot) === th) && (!kh || d.khach === kh));
   }
+  // ===== v14.12-121: CHIA HUB CHO TÀI XẾ GIAO (mỗi HUB 1 xe) =====
+  // Lưu ở kho_cai_dat 'PO_HUB_TAI_XE' = { "khách|đợt|HUB|loại dưa": "tên tài xế" }; danh sách tài xế cố định ở 'TX_GIAO_HUB' (tab Cài đặt)
+  const txKey = (d, g) => `${d.khach}|${d.dot}|${g.hub}|${g.melon}`;
+  function txCua(d, g) { return (state.hubTx || {})[txKey(d, g)] || ''; }
+  function plNhomTx(d) {
+    const ds = state.txGiao || [], map = new Map();
+    d.nhom.forEach((g, gi) => { const t = txCua(d, g); if (!map.has(t)) map.set(t, []); map.get(t).push({ g, gi }); });
+    const thuTu = [...ds.filter(t => map.has(t)), ...[...map.keys()].filter(t => t && !ds.includes(t)).sort((a, b) => a.localeCompare(b, 'vi')), ...(map.has('') ? [''] : [])];
+    return thuTu.map(t => { const xs = map.get(t); return { tx: t, xs, ro: xs.reduce((a, x) => a + Number(x.g.ro || 0), 0), ky: r1(xs.reduce((a, x) => a + Number(x.g.ky || 0), 0)) }; });
+  }
+  let txDangLuu = false;
+  async function plChonTx(key, tx) {
+    if (txDangLuu) return showMsg('Đang lưu, đợi 1 giây rồi chọn lại', true);
+    txDangLuu = true;
+    try {
+      const o = await fetchKey('PO_HUB_TAI_XE', {}), m = o && typeof o === 'object' && !Array.isArray(o) ? o : {};
+      if (tx) m[key] = tx; else delete m[key];
+      await writeKey('PO_HUB_TAI_XE', m, 'Tài xế giao từng HUB theo đợt PO');
+      state.hubTx = m;
+      const hub = key.split('|')[2] || '';
+      showMsg(tx ? `Đã chia HUB ${hub} cho ${tx}` : `Đã bỏ tài xế của HUB ${hub}`);
+    } catch (e) { showMsg('Lỗi lưu tài xế: ' + (e.message || e), true); }
+    txDangLuu = false;
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    renderPoLs();
+  }
+  function plTxTong(d) {
+    const nh = plNhomTx(d);
+    if (!(state.txGiao || []).length && !nh.some(x => x.tx)) return `<div class="pl-tx"><small style="color:var(--muted);">🚚 Chưa có danh sách tài xế giao HUB — thêm ở tab <b>5. Lãi Lỗ &amp; Cài Đặt</b> → <b>Tài xế giao HUB</b>.</small></div>`;
+    return `<div class="pl-tx"><div class="pl-tx-h">🚚 Tổng theo tài xế</div>${nh.map(x => `<div class="pl-tx-r${x.tx ? '' : ' chua'}"><span><b>${x.tx ? escHtml(x.tx) : '— Chưa chia —'}</b> · ${x.xs.length} HUB · <b>${x.ro} rổ</b> · <b>${fmtNum(x.ky)} kg</b></span>${x.tx ? `<button type="button" class="btn btn-outline pl-tx-zalo" onclick='plAnhTx(${JSON.stringify([d.id, x.tx]).replace(/'/g, "&#39;")})'>💬 Ảnh Zalo</button>` : ''}</div>`).join('')}</div>`;
+  }
+  function plVeAnhTx(d, tx) {
+    const grp = d && plNhomTx(d).find(x => x.tx === tx); if (!grp) return null;
+    const W = 1080, P = 40, CH = 44, RR = 74, TR = 80;
+    const H = 170 + CH + grp.xs.length * RR + 20 + TR + 40;
+    const cv = rpCanvas(H), c = cv.getContext('2d'), T = rpTools(c);
+    const vua = (t, f, w) => { c.font = f; t = String(t); if (c.measureText(t).width <= w) return t; while (t.length > 1 && c.measureText(t + '…').width > w) t = t.slice(0, -1); return t.trimEnd() + '…'; };
+    c.fillStyle = '#f3f4f6'; c.fillRect(0, 0, W, H);
+    rpHeader(c, T, W, vua('GIAO HUB · ' + tx.toUpperCase(), T.F(800, 42), W - P * 2 - 300), `${khTen(d.khach)} · ${dotMa(d.dot, d.khach)} · giao ${dotNhan(d.dot)}`, 'Ngày ' + T.nd(todayStr()), '#1e3a8a', '#2563eb');
+    let y = 170; const X = [P + 18, W - P - 240, W - P - 18], TEN_W = X[1] - 110 - X[0];
+    T.fill('#fff', P, y, W - P * 2, CH + grp.xs.length * RR, 16);
+    ['HUB · LOẠI DƯA', 'SỐ RỔ', 'SỐ KÝ'].forEach((h, i) => T.txt(h, X[i], y + CH / 2, T.F(800, 18), '#6b7280', i ? 'right' : 'left'));
+    y += CH;
+    grp.xs.forEach(({ g, gi }) => {
+      const [cls, tt] = plTrangThai(g, g.ky);
+      c.fillStyle = '#e5e7eb'; c.fillRect(P + 16, y, W - P * 2 - 32, 1);
+      T.txt(vua(`${gi + 1}. ${g.hub}`, T.F(700, 24), TEN_W), X[0], y + 26, T.F(700, 24), '#111827');
+      c.font = T.F(500, 18); const ml = poMelonTen(g.melon); T.txt(ml, X[0], y + 54, T.F(500, 18), '#6b7280');
+      if (cls === 'pl-thieu') T.txt(' · ' + tt, X[0] + c.measureText(ml).width, y + 54, T.F(800, 18), '#b91c1c');
+      T.txt(g.ro ? String(g.ro) : '—', X[1], y + RR / 2, T.F(800, 28), g.ro ? '#1d4ed8' : '#9ca3af', 'right');
+      T.txt(fmtNum(g.ky), X[2], y + RR / 2, T.F(800, 28), '#111827', 'right');
+      y += RR;
+    });
+    y += 20;
+    T.fill('#1e3a8a', P, y, W - P * 2, TR, 18);
+    T.txt(`TỔNG · ${grp.xs.length} HUB`, P + 24, y + TR / 2, T.F(800, 30), '#fff');
+    T.txt(`${grp.ro} rổ · ${fmtNum(grp.ky)} kg`, W - P - 24, y + TR / 2, T.F(800, 34), '#fde68a', 'right');
+    plTen = `Giao HUB ${tx} ${d.dot}.png`; return cv;
+  }
+  function plAnhTx(a) {
+    const d = poCacDot().find(x => x.id === a[0]);
+    plAnh(plVeAnhTx(d, a[1]));
+  }
+  // Tài xế giao HUB — danh sách cố định (tab Cài đặt)
+  async function txgLuu(a) {
+    try { await writeKey('TX_GIAO_HUB', a, 'Danh sách tài xế giao HUB'); state.txGiao = a; renderTxGiao(); return true; }
+    catch (e) { showMsg('Lỗi lưu: ' + (e.message || e), true); return false; }
+  }
+  async function txgThem() {
+    const el = document.getElementById('txgTen'), t = dbNorm(el.value); if (!t) return showMsg('Nhập tên tài xế', true);
+    const a = await fetchKey('TX_GIAO_HUB', []), ds = Array.isArray(a) ? a : [];
+    if (ds.some(x => x.toLowerCase() === t.toLowerCase())) return showMsg(`${t} đã có trong danh sách`, true);
+    if (await txgLuu([...ds, t])) { el.value = ''; showMsg(`Đã thêm tài xế giao HUB ${t}`); }
+  }
+  async function txgXoa(t) {
+    if (!confirm(`Bỏ ${t} khỏi danh sách tài xế giao HUB?\n(Các HUB đã chia cho ${t} vẫn giữ tên.)`)) return;
+    const a = await fetchKey('TX_GIAO_HUB', []), ds = (Array.isArray(a) ? a : []).filter(x => x !== t);
+    if (await txgLuu(ds)) showMsg(`Đã bỏ tài xế giao HUB ${t}`);
+  }
+  async function txgDoi(i, d) {
+    const a = [...(state.txGiao || [])], j = i + d; if (j < 0 || j >= a.length) return;
+    [a[i], a[j]] = [a[j], a[i]]; await txgLuu(a);
+  }
+  function renderTxGiao() {
+    const box = document.getElementById('txgChips'), n = document.getElementById('txgN'), a = state.txGiao || [];
+    if (n) n.textContent = a.length;
+    if (box) box.innerHTML = a.length ? a.map((x, i) => `<span class="db-chip">${i ? `<button type="button" title="Lên trước" onclick="txgDoi(${i}, -1)">‹</button>` : ''}${escHtml(x)}<button type="button" title="Bỏ" onclick='txgXoa(${JSON.stringify(x).replace(/'/g, "&#39;")})'>×</button></span>`).join('') : '<small style="color:var(--muted);">Chưa có — gõ tên rồi bấm Thêm.</small>';
+  }
   function plTrangThai(g, giao) {
     if (giao < g.mn - 0.05) return ['pl-thieu', 'Thiếu ' + fmtNum(r1(g.mn - giao))];
     if (giao > g.mx + 0.05) return ['pl-du', 'Dư ' + fmtNum(r1(giao - g.mx))];
@@ -5534,11 +5639,13 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         const tra = r1(trs.reduce((a, x) => a + Number(x.ky || 0), 0)), roTra = trs.reduce((a, x) => a + (parseInt(x.ro) || 0), 0);
         const [cls, tt] = plTrangThai(g, g.ky);
         tD += g.slpo; tG += g.ky; tT += tra;
-        return `<tr><td><span class="po-stt">${gi + 1}</span><b>${escHtml(g.hub)}</b><br><small>${escHtml(poMelonTen(g.melon))}</small></td><td>${fmtNum(g.slpo)}</td><td>${fmtNum(g.ky)}<br><small>${g.ro || 0} rổ</small></td><td class="${cls}">${tt}</td><td>${tra ? `<span class="pl-thieu">${fmtNum(tra)}</span>${roTra ? `<br><small class="pl-thieu">${roTra} rổ</small>` : ''}` : '—'}${chiQuanLy() ? `<br><button type="button" class="pl-tra" onclick='plHubTra(${JSON.stringify([d.khach, d.dot, g.hub, g.melon]).replace(/'/g, "&#39;")})'>↩ HUB trả</button>` : ''}</td><td><b>${fmtNum(r1(g.ky - tra))}</b>${g.ro ? `<br><small>${Math.max(0, (g.ro || 0) - roTra)} rổ</small>` : ''}</td></tr>`;
+        const tx = txCua(d, g), dsTx = [...(state.txGiao || [])]; if (tx && !dsTx.includes(tx)) dsTx.push(tx);
+        const selTx = `<select class="pl-tx-sel${tx ? ' co' : ''}" title="Tài xế giao HUB này" onchange='plChonTx(${JSON.stringify(txKey(d, g)).replace(/'/g, "&#39;")}, this.value)'><option value="">— chưa chia —</option>${dsTx.map(t => `<option value="${escHtml(t)}"${t === tx ? ' selected' : ''}>${escHtml(t)}</option>`).join('')}</select>`;
+        return `<tr><td><span class="po-stt">${gi + 1}</span><b>${escHtml(g.hub)}</b><br><small>${escHtml(poMelonTen(g.melon))}</small></td><td class="pl-tx-td">${selTx}</td><td>${fmtNum(g.slpo)}</td><td>${fmtNum(g.ky)}<br><small>${g.ro || 0} rổ</small></td><td class="${cls}">${tt}</td><td>${tra ? `<span class="pl-thieu">${fmtNum(tra)}</span>${roTra ? `<br><small class="pl-thieu">${roTra} rổ</small>` : ''}` : '—'}${chiQuanLy() ? `<br><button type="button" class="pl-tra" onclick='plHubTra(${JSON.stringify([d.khach, d.dot, g.hub, g.melon]).replace(/'/g, "&#39;")})'>↩ HUB trả</button>` : ''}</td><td><b>${fmtNum(r1(g.ky - tra))}</b>${g.ro ? `<br><small>${Math.max(0, (g.ro || 0) - roTra)} rổ</small>` : ''}</td></tr>`;
       }).join('');
       return `<div class="pl-dot"><div class="pl-dot-h"><span>${escHtml(khTen(d.khach))} · đợt ${dotNhan(d.dot)} ${d.dangLam ? '<small>(đang làm)</small>' : '<small>✓ đã xong</small>'}</span><small>${d.nhom.length} HUB</small></div>
-        <div class="pl-wrap"><table class="pl-t"><thead><tr><th>HUB</th><th>Đặt (kg)</th><th>Đã giao</th><th>So với Min–Max</th><th>HUB trả</th><th>Thực giao</th></tr></thead><tbody>${rows}
-        <tr class="tong"><td>TỔNG</td><td>${fmtNum(r1(tD))}</td><td>${fmtNum(r1(tG))}</td><td></td><td>${fmtNum(r1(tT))}</td><td>${fmtNum(r1(tG - tT))}</td></tr></tbody></table></div></div>`;
+        <div class="pl-wrap"><table class="pl-t"><thead><tr><th>HUB</th><th>Tài xế</th><th>Đặt (kg)</th><th>Đã giao</th><th>So với Min–Max</th><th>HUB trả</th><th>Thực giao</th></tr></thead><tbody>${rows}
+        <tr class="tong"><td>TỔNG</td><td></td><td>${fmtNum(r1(tD))}</td><td>${fmtNum(r1(tG))}<br><small>${d.nhom.reduce((a, g) => a + Number(g.ro || 0), 0)} rổ</small></td><td></td><td>${fmtNum(r1(tT))}</td><td>${fmtNum(r1(tG - tT))}</td></tr></tbody></table></div>${plTxTong(d)}</div>`;
     }).join('') + ((state.hubTra || []).some(x => ds.some(d => d.id === `${x.khach}|${x.dot}`)) ? plDsTra(ds) : '');
   }
   function plDsTra(ds) {
@@ -5730,7 +5837,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const th = document.getElementById('plThang').value || todayStr().slice(0, 7), wb = XLSX.utils.book_new();
     const r1s = [];
     plDotLoc().forEach(d => d.nhom.forEach(g => { const tra = r1(hubTraCua(d.khach, d.dot, g.hub, g.melon).reduce((a, x) => a + Number(x.ky || 0), 0));
-      r1s.push({ 'Khách': khTen(d.khach), 'Đợt': d.dot, 'Trạng thái': d.dangLam ? 'Đang làm' : 'Đã xong', 'HUB': g.hub, 'Loại dưa': poMelonTen(g.melon), 'Đặt (kg)': g.slpo, 'Min': g.mn, 'Max': g.mx, 'Đã giao (kg)': g.ky, 'Số rổ': g.ro || 0, 'So với Min–Max': plTrangThai(g, g.ky)[1], 'HUB trả (kg)': tra, 'Thực giao (kg)': r1(g.ky - tra) }); }));
+      r1s.push({ 'Khách': khTen(d.khach), 'Đợt': d.dot, 'Trạng thái': d.dangLam ? 'Đang làm' : 'Đã xong', 'HUB': g.hub, 'Loại dưa': poMelonTen(g.melon), 'Tài xế': txCua(d, g), 'Đặt (kg)': g.slpo, 'Min': g.mn, 'Max': g.mx, 'Đã giao (kg)': g.ky, 'Số rổ': g.ro || 0, 'So với Min–Max': plTrangThai(g, g.ky)[1], 'HUB trả (kg)': tra, 'Thực giao (kg)': r1(g.ky - tra) }); }));
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(r1s.length ? r1s : [{ 'Ghi chú': 'Không có đợt PO' }]), 'Tung_dot_PO');
     if (chiQuanLy()) {
       const { rows, tong } = plTinhTien(plSoLieuThang(th, document.getElementById('plKhach').value), giaThang(th));
@@ -5771,7 +5878,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const ds = plDotLoc(); if (!ds.length) return null;
     // Bố cục gọn: tiêu đề đợt 1 dòng riêng, hàng tiêu đề cột riêng, mỗi HUB 2 dòng (tên HUB / loại dưa), có cột SỐ RỔ
     const TH = 58, CH = 44, RR = 74, TR = 58, TG = 40;
-    const H = 170 + ds.reduce((a, d) => a + TH + CH + d.nhom.length * RR + TR + TG + 14 + 40, 0);
+    const GH = 52, nhOf = d => { const nh = plNhomTx(d); return nh.some(x => x.tx) ? nh : null; };
+    const H = 170 + ds.reduce((a, d) => { const nh = nhOf(d); return a + TH + CH + d.nhom.length * RR + (nh ? nh.length * GH : 0) + TR + TG + 14 + 40; }, 0);
     const cv = rpCanvas(H), c = cv.getContext('2d'), T = rpTools(c);
     // Cắt chữ dài thêm "…" để không đè lên cột bên cạnh
     const vua = (t, f, w) => { c.font = f; t = String(t); if (c.measureText(t).width <= w) return t; while (t.length > 1 && c.measureText(t + '…').width > w) t = t.slice(0, -1); return t.trimEnd() + '…'; };
@@ -5779,7 +5887,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     rpHeader(c, T, W, 'LỊCH SỬ PO', sub, 'Ngày ' + T.nd(todayStr()), '#14532d', '#16a34a');
     let y = 170; const X = [P + 18, P + 500, P + 620, P + 715, P + 835, W - P - 18], TEN_W = X[1] - 110 - X[0];
     ds.forEach(d => {
-      const hBox = TH + CH + d.nhom.length * RR + TR + TG + 14;
+      const nh = nhOf(d), hBox = TH + CH + d.nhom.length * RR + (nh ? nh.length * GH : 0) + TR + TG + 14;
       T.fill('#fff', P, y, W - P * 2, hBox, 16);
       T.fill('#dcfce7', P, y, W - P * 2, TH, 16); c.fillStyle = '#dcfce7'; c.fillRect(P, y + TH - 16, W - P * 2, 16);
       const tieuDe = `${khTen(d.khach)} · đợt ${dotNhan(d.dot)}${d.dangLam ? ' (đang làm)' : ''}`;
@@ -5788,15 +5896,22 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       ['HUB · LOẠI DƯA', 'ĐẶT', 'ĐÃ GIAO', 'SỐ RỔ', 'HUB TRẢ', 'SO MIN–MAX'].forEach((h, i) => T.txt(h, X[i], y + CH / 2, T.F(800, 16), '#6b7280', i ? 'right' : 'left'));
       c.fillStyle = '#d1d5db'; c.fillRect(P + 16, y + CH - 1, W - P * 2 - 32, 1);
       y += CH; let tD = 0, tG = 0, tT = 0, tR = 0;
-      d.nhom.forEach(g => { const tra = r1(hubTraCua(d.khach, d.dot, g.hub, g.melon).reduce((a, x) => a + Number(x.ky || 0), 0)); const [cls, tt] = plTrangThai(g, g.ky); tD += g.slpo; tG += g.ky; tT += tra; tR += Number(g.ro || 0);
-        T.txt(vua(g.hub, T.F(700, 22), TEN_W), X[0], y + 26, T.F(700, 22), '#111827');
+      const veDong = (g, gi) => { const tra = r1(hubTraCua(d.khach, d.dot, g.hub, g.melon).reduce((a, x) => a + Number(x.ky || 0), 0)); const [cls, tt] = plTrangThai(g, g.ky); tD += g.slpo; tG += g.ky; tT += tra; tR += Number(g.ro || 0);
+        T.txt(vua(`${gi + 1}. ${g.hub}`, T.F(700, 22), TEN_W), X[0], y + 26, T.F(700, 22), '#111827');
         T.txt(vua(poMelonTen(g.melon), T.F(500, 17), TEN_W), X[0], y + 52, T.F(500, 17), '#6b7280');
         const m = y + RR / 2;
         T.txt(fmtNum(g.slpo), X[1], m, T.F(600, 22), '#374151', 'right'); T.txt(fmtNum(g.ky), X[2], m, T.F(800, 22), '#111827', 'right');
         T.txt(g.ro ? String(g.ro) : '—', X[3], m, T.F(700, 22), g.ro ? '#1d4ed8' : '#9ca3af', 'right');
         T.txt(tra ? fmtNum(tra) : '—', X[4], m, T.F(600, 22), tra ? '#b91c1c' : '#9ca3af', 'right');
         T.txt(tt, X[5], m, T.F(800, 20), cls === 'pl-thieu' ? '#b91c1c' : cls === 'pl-du' ? '#b45309' : '#15803d', 'right');
-        c.fillStyle = '#e5e7eb'; c.fillRect(P + 16, y + RR - 1, W - P * 2 - 32, 1); y += RR; });
+        c.fillStyle = '#e5e7eb'; c.fillRect(P + 16, y + RR - 1, W - P * 2 - 32, 1); y += RR; };
+      if (nh) nh.forEach(n => {
+        T.fill(n.tx ? '#dbeafe' : '#fef3c7', P + 8, y + 5, W - P * 2 - 16, GH - 10, 10);
+        T.txt(vua(n.tx ? '🚚 ' + n.tx : 'Chưa chia xe', T.F(800, 22), 480), X[0], y + GH / 2, T.F(800, 22), n.tx ? '#1e3a8a' : '#92400e');
+        T.txt(`${n.xs.length} HUB · ${n.ro} rổ · ${fmtNum(n.ky)} kg`, X[5], y + GH / 2, T.F(800, 20), n.tx ? '#1e3a8a' : '#92400e', 'right');
+        y += GH; n.xs.forEach(x => veDong(x.g, x.gi));
+      });
+      else d.nhom.forEach(veDong);
       const m = y + TR / 2;
       T.txt('TỔNG', X[0], m, T.F(800, 23), '#111827'); T.txt(fmtNum(r1(tD)), X[1], m, T.F(800, 22), '#111827', 'right'); T.txt(fmtNum(r1(tG)), X[2], m, T.F(800, 22), '#111827', 'right');
       T.txt(String(tR), X[3], m, T.F(800, 22), '#1d4ed8', 'right'); T.txt(fmtNum(r1(tT)), X[4], m, T.F(800, 22), tT ? '#b91c1c' : '#9ca3af', 'right');
@@ -5809,8 +5924,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   }
   // v14.12-96: Gửi ảnh qua Zalo — điện thoại: mở bảng chia sẻ (chọn Zalo); máy tính: chép ảnh để dán (Ctrl+V) vào Zalo
   const laDienThoai = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
-  function plAnh() {
-    const cv = plVeAnh(); if (!cv) return showMsg('Không có số liệu để xuất ảnh', true);
+  function plAnh(cv0) {
+    const cv = cv0 || plVeAnh(); if (!cv) return showMsg('Không có số liệu để xuất ảnh', true);
     cv.toBlob(b => {
       plBlob = b; const url = URL.createObjectURL(b), box = document.getElementById('plBody');
       box.querySelectorAll('.pl-anh-xem').forEach(e => e.remove());
