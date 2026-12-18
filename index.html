@@ -742,6 +742,14 @@ body.role-ql .hdr-ls { display:inline-block; }
 .gls-h b { color:var(--green-dark); }
 .gls-r { display:flex; justify-content:space-between; gap:8px; font-size:0.82rem; padding:2px 0; }
 .gls-r span:first-child { text-transform:capitalize; }
+.gls-t { width:100%; border-collapse:collapse; font-size:0.8rem; }
+.gls-t th { font-size:0.72rem; color:#6b7280; font-weight:600; text-align:right; padding:2px 4px; border-bottom:1px solid #d1fae5; }
+.gls-t th:first-child, .gls-t td.gls-l { text-align:left; }
+.gls-t td { text-align:right; padding:3px 4px; line-height:1.25; vertical-align:top; border-bottom:1px dashed #e5e7eb; }
+.gls-t td.gls-l { text-transform:capitalize; white-space:nowrap; }
+.gls-t td.gls-ban b { color:#b45309; }
+.gls-t td.gls-con b { color:#15803d; }
+.gls-t tr.gls-sum td { border-bottom:none; border-top:1px solid #bbf7d0; font-weight:700; }
 .ton-pre { white-space:pre-wrap; font-family:inherit; font-size:0.95rem; line-height:1.55; margin:0; padding:12px; background:#fff; color:#111827; }
 .ton-img { display:block; width:100%; height:auto; border-radius:10px; -webkit-touch-callout:default; }
 .gk-cua-bar { display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; margin-bottom:8px; scrollbar-width:none; }
@@ -1033,7 +1041,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-126</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-127</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -2921,13 +2929,18 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       if (gkFilter === 'open' && het) return;
       if (gkFilter === 'het' && !het) return;
       const lk = gkLocKey(ph);
-      const td = txDem[lk] = txDem[lk] || { n: 0, kg: 0, thung: 0, ph: new Set(), loai: {} };
-      td.n++; td.kg = r1(td.kg + con); td.thung += thungCon(l); td.ph.add(ph.id);
-      const lkey = `${l.loai_dua}|${l.hang}`; const lo = td.loai[lkey] = td.loai[lkey] || { m: l.loai_dua, h: l.hang, kg: 0, thung: 0 }; lo.kg = r1(lo.kg + con); lo.thung += thungCon(l);
+      const td = txDem[lk] = txDem[lk] || { n: 0, kg: 0, thung: 0, ph: new Set(), loai: {}, nT: 0, nK: 0, bT: 0, bK: 0, pT: 0, pK: 0 };
+      const tN = parseInt(l.thung) || 0, tC = thungCon(l);
+      td.n++; td.kg = r1(td.kg + con); td.thung += tC; td.ph.add(ph.id);
+      // v14.12-127: Tổng nhập / Bán / Lấy PO / Còn (thùng + kg)
+      td.nT += tN; td.nK = r1(td.nK + ky); td.bT += b.thung; td.bK = r1(td.bK + b.ky); td.pT += c0.thung; td.pK = r1(td.pK + c0.ky);
+      const lkey = `${l.loai_dua}|${l.hang}`; const lo = td.loai[lkey] = td.loai[lkey] || { m: l.loai_dua, h: l.hang, kg: 0, thung: 0, nT: 0, nK: 0, bT: 0, bK: 0, pT: 0, pK: 0 }; lo.kg = r1(lo.kg + con); lo.thung += tC;
+      lo.nT += tN; lo.nK = r1(lo.nK + ky); lo.bT += b.thung; lo.bK = r1(lo.bK + b.ky); lo.pT += c0.thung; lo.pK = r1(lo.pK + c0.ky);
       if (gkTx && lk !== gkTx) return;
-      const g = chuyen.get(ph.id) || { ph, ln: [], con: 0, ban: 0, can: 0, daLay: false, conMo: false };
+      const g = chuyen.get(ph.id) || { ph, ln: [], con: 0, ban: 0, can: 0, daLay: false, conMo: false, nT: 0, bT: 0, pT: 0, cT: 0 };
       g.ln.push({ l, c0, b, ky, ra, het, con });
       g.con = r1(g.con + con); g.ban = r1(g.ban + b.ky); g.can = r1(g.can + c0.ky);
+      g.nT += parseInt(l.thung) || 0; g.bT += b.thung; g.pT += c0.thung; g.cT += thungCon(l);
       if (ra > 0.05) g.daLay = true; if (!het) g.conMo = true;
       chuyen.set(ph.id, g);
     }));
@@ -2945,9 +2958,9 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         const ck = l.can_kiem, ckCh = ck ? r1(ck.ky - ky) : 0;
         return `<div class="gk-ln ${l.xong ? 'xong' : ''}">
           <div class="gk-ln-l">
-            <div class="gk-ln-a">• ${nhieuGiong ? `<span style="text-transform:capitalize;">${escHtml(ngan(l.loai_dua))}</span> ` : ''}L${escHtml(l.hang)}${l.thung ? ' · ' + l.thung + (gkLaRo(ph, l) ? ' rổ' : ' thùng') : ''}</div>
+            <div class="gk-ln-a">• ${nhieuGiong ? `<span style="text-transform:capitalize;">${escHtml(ngan(l.loai_dua))}</span> ` : ''}L${escHtml(l.hang)}${l.thung ? ' · ' + (ra > 0.05 && !l.xong ? `<b style="color:#111827;">${thungCon(l)}</b>/` : '') + l.thung + (gkLaRo(ph, l) ? ' rổ' : ' thùng') : ''}</div>
             <div class="gk-ln-kg"><b>${fmtNum(con)}</b> kg${ra > 0.05 || het ? `<small> / ${fmtNum(ky)}</small>` : ''}</div>
-            ${ra > 0.05 ? `<div class="gk-pbar"><i style="width:${pc(c0.ky)};background:#15803d;"></i><i style="width:${pc(b.ky)};background:#f59e0b;"></i></div><div class="gk-ln-s">Cân lại <b>${fmtNum(c0.ky)}</b> · Bán <b>${fmtNum(b.ky)}</b></div>` : ''}
+            ${ra > 0.05 ? `<div class="gk-pbar"><i style="width:${pc(c0.ky)};background:#15803d;"></i><i style="width:${pc(b.ky)};background:#f59e0b;"></i></div><div class="gk-ln-s">${c0.ky > 0.05 ? `Lấy PO <b>${fmtNum(c0.ky)}</b>${c0.thung ? ` (${c0.thung} th)` : ''} · ` : ''}Bán <b>${fmtNum(b.ky)}</b>${b.thung ? ` (${b.thung} th)` : ''}${l.thung && !l.xong ? ` · Còn <b>${thungCon(l)} th</b>` : ''}</div>` : ''}
             ${l.xong ? `<div class="gk-ln-s" style="color:${ch < -0.05 ? '#991b1b' : '#166534'};font-weight:700;">Đã chốt · chênh ${ch >= 0 ? '+' : ''}${fmtNum(ch)} kg</div>` : het ? `<div class="gk-ln-s" style="color:#166534;font-weight:700;">✓ Đã hết hàng${le > 0.05 ? ` · lẻ ${fmtNum(le)} kg` : ''}</div>` : ''}
             ${l.dong_thung ? `<div class="gk-ln-s" style="color:#6d28d9;">📦 Đã đóng thùng giấy: ${l.dong_thung.ro_goc} rổ ${fmtNum(l.dong_thung.ky_goc)} kg → ${l.thung} thùng ${fmtNum(l.ky)} kg${l.dong_thung.hao > 0.05 ? ` · hao <b>${fmtNum(l.dong_thung.hao)} kg</b>` : l.dong_thung.hao < -0.05 ? ` · dư <b>${fmtNum(-l.dong_thung.hao)} kg</b>` : ''}</div>` : gkLaRo(ph, l) && !het && !l.xong ? `<button type="button" class="gk-ln-ck" style="color:#6d28d9;border-color:#c4b5fd;" onclick="dtMo('${l.id}')">📦 Đóng thùng giấy</button>` : ''}
             ${ck ? `<button type="button" class="gk-ln-ck" onclick="moCanKiem('${l.id}')">⚖ Cân kiểm ${fmtNum(ck.ky)} · <b style="color:${ckCh < -0.05 ? '#b91c1c' : '#166534'};">${ckCh >= 0 ? '+' : ''}${fmtNum(ckCh)} kg</b>${ck.thung && l.thung && ck.thung !== l.thung ? ` <b style="color:#b45309;">⚠ ${ck.thung}/${l.thung} thùng</b>` : ''}</button>` : ''}
@@ -2969,7 +2982,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
           <div class="gk-trip-t"><b>Chuyến: ${ten} · ${d}</b>${sub ? `<small>${sub}</small>` : ''}</div>
           <span class="gk-badge ${badge[0]}">${badge[1]}</span></div>
         <div class="gk-trip-b">${rows}</div>
-        <div class="gk-trip-f"><span>Tổng: <b>${fmtNum(g.con)} kg</b>${g.can > 0.05 ? ` · Cân lại: <b>${fmtNum(g.can)} kg</b>` : ''}${!ph.noi_bo || g.ban > 0.05 ? ` · Đã bán: <b>${fmtNum(g.ban)} kg</b>` : ''}</span>
+        <div class="gk-trip-f"><span>${g.ban > 0.05 || g.can > 0.05 ? `Nhập: <b>${g.nT ? g.nT + ' th · ' : ''}${fmtNum(r1(g.con + g.ban + g.can))} kg</b>${g.can > 0.05 ? ` · Lấy PO: <b>${g.pT ? g.pT + ' th · ' : ''}${fmtNum(g.can)} kg</b>` : ''} · Đã bán: <b>${g.bT ? g.bT + ' th · ' : ''}${fmtNum(g.ban)} kg</b> · Còn: <b style="color:#15803d;">${g.nT ? g.cT + ' th · ' : ''}${fmtNum(g.con)} kg</b>` : `Tổng: <b>${g.nT ? g.nT + ' thùng · ' : ''}${fmtNum(g.con)} kg</b>${!ph.noi_bo ? ` · Đã bán: <b>0,0 kg</b>` : ''}`}</span>
           <label class="gk-trip-kh" title="Phiếu này cho khách nào">${ph.kh ? 'cho ' + escHtml(khTen(ph.kh)) : 'Lưu kho'} ▾<select onchange="gkDoiKhach('${ph.id}', this.value)"><option value="">Lưu kho</option>${kl.map(k => `<option value="${escHtml(k)}" ${k === (ph.kh || '') ? 'selected' : ''}>cho ${escHtml(khTen(k))}</option>`).join('')}</select></label></div>
       </div>`;
     });
@@ -3005,7 +3018,14 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (sumBox) {
       const x = gkTx ? txDem[gkTx] : null;
       sumBox.innerHTML = x ? `<div class="gls-h"><b>${gkLocBy === 'ngay' ? 'Lô ngày ' : gkLocBy === 'vuon' ? 'Vườn ' : 'TX '}${escHtml(gkLocNhan(gkTx))}</b><span>${x.ph.size} phiếu · ${x.thung ? x.thung + ' thùng · ' : ''}<b>${fmtNum(x.kg)} kg</b> ${gkFilter === 'open' ? 'còn' : ''}</span></div>`
-        + Object.values(x.loai).filter(o => o.kg > 0.05 || gkFilter !== 'open').map(o => `<div class="gls-r"><span>${escHtml(ngan(o.m))} · L${escHtml(o.h)}</span><span>${o.thung ? o.thung + ' thùng · ' : ''}<b>${fmtNum(o.kg)} kg</b></span></div>`).join('') : '';
+        + (() => {
+          const ls = Object.values(x.loai).filter(o => o.kg > 0.05 || gkFilter !== 'open');
+          const coPO = x.pK > 0.05;
+          const o2 = (t, k, cls) => `<td class="${cls || ''}">${t ? t + ' th<br>' : ''}<b>${fmtNum(k)}</b></td>`;
+          return `<table class="gls-t"><thead><tr><th>Loại</th><th>Tổng nhập</th><th>Đã bán</th>${coPO ? '<th>Lấy PO</th>' : ''}<th>Còn lại</th></tr></thead><tbody>`
+            + ls.map(o => `<tr><td class="gls-l">${escHtml(ngan(o.m))} · L${escHtml(o.h)}</td>${o2(o.nT, o.nK)}${o2(o.bT, o.bK, 'gls-ban')}${coPO ? o2(o.pT, o.pK) : ''}${o2(o.thung, o.kg, 'gls-con')}</tr>`).join('')
+            + `<tr class="gls-sum"><td class="gls-l">Tổng</td>${o2(x.nT, x.nK)}${o2(x.bT, x.bK, 'gls-ban')}${coPO ? o2(x.pT, x.pK) : ''}${o2(x.thung, x.kg, 'gls-con')}</tr></tbody></table>`;
+        })() : '';
     }
     capNhatDanhBaList();
     box.innerHTML = (gkFilter === 'het' ? `<div class="gk-het-bar">📁 Đang xem <b>phiếu đã hết</b> (chỉ để sửa / cân kiểm / xem chênh) <button type="button" class="btn btn-green" onclick="setGkFilter('open')">‹ Về hàng còn trong kho</button></div>` : '')
