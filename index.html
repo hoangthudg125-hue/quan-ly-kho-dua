@@ -1070,7 +1070,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-134</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-135</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -2441,7 +2441,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       const mode = l.canMode ? (l.auto ? 'auto' : 'thung') : 'go';
       return `<div class="gx-blk">
       <div class="gx-blk-h"><b>Hàng ${i + 1}</b>${gxLines.length > 1 ? `<button type="button" class="ck-x" title="Bỏ hàng này" onclick="gxLines.splice(${i},1);renderGkXuatForm()">✕</button>` : ''}</div>
-      <div class="gx-f"><label>Lấy từ</label><select onchange="gxLines[${i}].gk_line=this.value"><option value="">— chọn hàng trong kho —</option>${open.map(o =>
+      <div class="gx-f"><label>Lấy từ</label><select onchange="gxLines[${i}].gk_line=this.value;gxDuTinh(${i})"><option value="">— chọn hàng trong kho —</option>${open.map(o =>
         `<option value="${o.id}" ${o.id === l.gk_line ? 'selected' : ''}>${escHtml(gxNhanGon(o))}</option>`).join('')}</select></div>
       <div class="gx-f"><label>Cách bán</label><div class="gx-seg">
         <button type="button" class="${mode === 'go' ? 'on' : ''}" onclick="gxSetMode(${i}, 'go')">Gõ số ký</button>
@@ -2449,7 +2449,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         <button type="button" class="${mode === 'auto' ? 'on' : ''}" onclick="gxSetMode(${i}, 'auto')">Cân đủ đơn</button></div></div>
       <div class="gx-row3">
       <div class="gx-f gx-v"><label for="gxThung_${i}">Số thùng</label><input type="number" inputmode="numeric" id="gxThung_${i}" value="${l.thung}" oninput="gxSetThung(${i}, this.value, false)" placeholder="—" /></div>
-      <div class="gx-f gx-v"><label for="gxKy_${i}">Số ký bán</label><input type="number" step="0.1" inputmode="decimal" class="num-big" id="gxKy_${i}" value="${l.ky}" ${l.canMode ? 'readonly style="background:#f0fdf4;"' : ''} oninput="gxLines[${i}].ky=this.value;gxSum()" placeholder="0" /></div>
+      <div class="gx-f gx-v"><label for="gxKy_${i}">Số ký bán</label><input type="number" step="0.1" inputmode="decimal" class="num-big" id="gxKy_${i}" value="${l.ky}" ${l.canMode ? 'readonly style="background:#f0fdf4;"' : ''} oninput="gxLines[${i}].ky=this.value;gxLines[${i}].kyTay=this.value!=='';gxLines[${i}].kyDuTinh=false;const h=document.getElementById('gxKyHint_${i}');if(h)h.textContent='';gxSum()" placeholder="0" /><small id="gxKyHint_${i}" style="display:block;font-size:0.72rem;color:#92400e;font-weight:700;min-height:0.9rem;">${l.kyDuTinh && !l.canMode ? 'dự tính ≈ ' + fmtNum(gxKyMoiThung(l.gk_line)) + ' kg/thùng' : ''}</small></div>
       <div class="gx-f gx-v"><label>Xuống loại</label><input type="text" value="${escHtml(l.ghi_chu)}" oninput="gxLines[${i}].ghi_chu=this.value" placeholder="nếu có, VD: L1 → L2" /></div>
       </div>
       ${l.canMode ? `<div class="gx-can">
@@ -2501,9 +2501,26 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const l = gxLines[i];
     return (l.can || []).map((v, j) => `<div><label for="gxCan_${i}_${j}">T${j + 1}</label><input id="gxCan_${i}_${j}" inputmode="decimal" class="${v !== '' && v != null ? 'ok' : ''}" value="${v === '' || v == null ? '' : String(v).replace('.', ',')}" oninput="gxCanInput(${i}, ${j}, this)" onkeydown="if(event.key==='Enter'){event.preventDefault();gxCanNext(${i}, ${j});}" /></div>`).join('');
   }
+  // v14.12-135: "Gõ số ký" — gõ Số thùng thì Số ký bán tự điền dự tính = số thùng × (ký còn ÷ thùng còn của lô), giống ⚡ Lấy làm PO.
+  // Gõ tay Số ký bán thì thôi tự điền cho dòng đó. Xoá trống ô Số ký bán → tự điền lại.
+  function gxKyMoiThung(id) {
+    const f = id && gkFindLine(id); if (!f) return 0;
+    const o = gkOpenLines().find(x => x.id === id); const th = thungCon(f.l);
+    return o && th > 0 ? o.con / th : 0;
+  }
+  function gxDuTinh(i) {
+    const l = gxLines[i]; if (!l || l.canMode || l.kyTay) return;
+    const n = parseInt(l.thung) || 0, per = gxKyMoiThung(l.gk_line);
+    l.ky = n > 0 && per > 0 ? String(r1(n * per)) : '';
+    l.kyDuTinh = !!l.ky;
+    const el = document.getElementById(`gxKy_${i}`); if (el) el.value = l.ky;
+    const h = document.getElementById(`gxKyHint_${i}`); if (h) h.textContent = l.kyDuTinh ? `dự tính ≈ ${fmtNum(per)} kg/thùng` : '';
+    gxSum();
+  }
   function gxSetThung(i, v, rerender) {
     const l = gxLines[i];
     l.thung = String(v);
+    if (!l.canMode) gxDuTinh(i);
     if (l.canMode) {
       const n = Math.max(0, Math.min(200, parseInt(v) || 0));
       l.can = Array.from({ length: n }, (_, k) => (l.can || [])[k] ?? '');
