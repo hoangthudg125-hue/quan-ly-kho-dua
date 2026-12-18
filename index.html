@@ -1077,7 +1077,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-136</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-137</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -2734,7 +2734,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     state.gkXuat = list;
   }
   async function saveGkXuat(andPrint) {
-    let newId = '';
+    let newId = '', gopVao = false;
     const ngay = document.getElementById('gxNgay').value || todayStr();
     const txBoc = document.getElementById('gxTaiXe').value.trim();
     if (gxBoc && !txBoc) { document.getElementById('gxTaiXe').focus(); return showMsg('Nhập tên tài xế bốc hàng', true); }
@@ -2760,14 +2760,21 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     try {
       const list = await fetchGkXuatLatest();
       newId = Date.now().toString(36);
-      list.unshift({ id: newId, ngay, khach, tai_xe: txBoc, ghi_chu: document.getElementById('gxGhiChu').value.trim(), dong, ...(laBoc ? { boc_xe: true } : {}), tao_luc: new Date().toISOString() });
+      // v14.12-137: bốc lên xe cùng tài xế (cùng khách "Xe …") cùng ngày → thêm vào toa đã có, không tạo toa mới
+      const cu = laBoc ? list.find(x => x.boc_xe && x.ngay === ngay && x.khach === khach) : null;
+      if (cu) {
+        cu.dong = [...(cu.dong || []), ...dong];
+        const gc = document.getElementById('gxGhiChu').value.trim();
+        if (gc && !String(cu.ghi_chu || '').includes(gc)) cu.ghi_chu = cu.ghi_chu ? cu.ghi_chu + ' · ' + gc : gc;
+        newId = cu.id; gopVao = true;
+      } else list.unshift({ id: newId, ngay, khach, tai_xe: txBoc, ghi_chu: document.getElementById('gxGhiChu').value.trim(), dong, ...(laBoc ? { boc_xe: true } : {}), tao_luc: new Date().toISOString() });
       await writeGkXuat(list);
     } catch (e) { return showMsg('Lỗi lưu phiếu xuất: ' + (e.message || ''), true); }
     gxLines = [];
     ['gxKhach', 'gxTaiXe', 'gxGhiChu'].forEach(id => document.getElementById(id).value = '');
     renderGkXuatForm(); renderGuiKhoList(); renderNhuCauPO(); setGkSub('kho');
     gxSetBoc(false);
-    showMsg(laBoc ? `Đã bốc ${dong.reduce((a, d) => a + (d.thung || 0), 0)} thùng · ${fmtNum(dong.reduce((a, d) => a + d.ky, 0))} kg lên xe ${txBoc} — đã trừ vào phiếu nhập` : `Đã xuất bán ${fmtNum(dong.reduce((a, d) => a + d.ky, 0))} kg cho ${khach} — đã trừ vào phiếu nhập`);
+    showMsg(laBoc ? `${gopVao ? 'Đã thêm vào toa có sẵn · ' : ''}Đã bốc ${dong.reduce((a, d) => a + (d.thung || 0), 0)} thùng · ${fmtNum(dong.reduce((a, d) => a + d.ky, 0))} kg lên xe ${txBoc} — đã trừ vào phiếu nhập` : `Đã xuất bán ${fmtNum(dong.reduce((a, d) => a + d.ky, 0))} kg cho ${khach} — đã trừ vào phiếu nhập`);
     if (andPrint && newId) inPhieuXuat(newId);
   }
   // In phiếu cân hàng giao khách (giống mẫu phiếu ANFARM)
@@ -2864,6 +2871,30 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   }
   function pvClose() { document.getElementById('printPreview').classList.remove('open'); }
 
+  // v14.12-137: gộp các toa cùng khách + cùng ngày vào 1 toa (dòng hàng giữ nguyên → tồn kho không đổi)
+  async function gopGkXuat(id) {
+    const px = state.gkXuat.find(x => x.id === id); if (!px) return;
+    const cung = state.gkXuat.filter(x => x.ngay === px.ngay && x.khach === px.khach);
+    if (cung.length < 2) return;
+    const kg = cung.reduce((a, x) => a + (x.dong || []).reduce((b, d) => b + Number(d.ky || 0), 0), 0);
+    if (!confirm(`Gộp ${cung.length} toa của ${px.khach} ngày ${(px.ngay || '').slice(8, 10)}/${(px.ngay || '').slice(5, 7)} thành 1 toa (${fmtNum(kg)} kg)?\nSố ký, số thùng và tồn kho không đổi.`)) return;
+    try {
+      const list = await fetchGkXuatLatest();
+      const nhom = list.filter(x => x.ngay === px.ngay && x.khach === px.khach);
+      if (nhom.length < 2) return showMsg('Không còn toa nào để gộp (máy khác đã gộp?)', true);
+      const goc = nhom.reduce((a, x) => String(a.tao_luc || '') <= String(x.tao_luc || '') ? a : x);
+      const khac = nhom.filter(x => x !== goc);
+      khac.forEach(x => {
+        goc.dong = [...(goc.dong || []), ...(x.dong || [])];
+        if (x.ghi_chu && !String(goc.ghi_chu || '').includes(x.ghi_chu)) goc.ghi_chu = goc.ghi_chu ? goc.ghi_chu + ' · ' + x.ghi_chu : x.ghi_chu;
+        if (!goc.tai_xe && x.tai_xe) goc.tai_xe = x.tai_xe;
+      });
+      const bo = new Set(khac.map(x => x.id));
+      await writeGkXuat(list.filter(x => !bo.has(x.id)));
+    } catch (e) { return showMsg('Lỗi gộp toa: ' + (e.message || ''), true); }
+    renderGkXuatForm(); renderGuiKhoList(); renderNhuCauPO(); try { renderLsXuat(); } catch (_) {}
+    showMsg(`Đã gộp ${cung.length} toa của ${px.khach} thành 1 toa · ${fmtNum(kg)} kg`);
+  }
   async function huyGkXuat(id) {
     if (!chiQuanLy()) return;
     const px = state.gkXuat.find(x => x.id === id);
@@ -2934,7 +2965,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       <thead><tr><th>Ngày</th><th>Khách</th><th>Hàng</th><th class="num">Ký</th><th></th></tr></thead><tbody>${list.map(px => {
         const tong = (px.dong || []).reduce((a, d) => a + Number(d.ky || 0), 0);
         const hang = (px.dong || []).map(d => `${escHtml(gkLineLabel(d.gk_line))} · ${fmtNum(d.ky)} kg${d.thung ? ` · ${d.thung} th` : ''}${d.ghi_chu ? ` · ${escHtml(d.ghi_chu)}` : ''}`).join('<br>');
-        return `<tr><td>${escHtml((px.ngay || '').slice(8, 10) + '/' + (px.ngay || '').slice(5, 7))}</td><td><strong>${escHtml(px.khach)}</strong>${px.tai_xe ? `<br><small style="color:var(--muted);">xe ${escHtml(px.tai_xe)}</small>` : ''}</td><td><small>${hang}</small></td><td class="num"><strong>${fmtNum(tong)}</strong></td><td class="num" style="white-space:nowrap;"><button class="btn btn-outline" style="padding:6px 10px;" onclick="inPhieuXuat('${px.id}')">🖨 In</button> <button class="btn btn-red" onclick="huyGkXuat('${px.id}')">Huỷ</button></td></tr>`;
+        const coGop = list.some(x => x.id !== px.id && x.ngay === px.ngay && x.khach === px.khach);
+        return `<tr><td>${escHtml((px.ngay || '').slice(8, 10) + '/' + (px.ngay || '').slice(5, 7))}</td><td><strong>${escHtml(px.khach)}</strong>${px.tai_xe ? `<br><small style="color:var(--muted);">xe ${escHtml(px.tai_xe)}</small>` : ''}${coGop ? `<br><button type="button" class="btn btn-outline" style="padding:3px 8px;font-size:0.75rem;margin-top:3px;" title="Gộp các toa cùng khách, cùng ngày thành 1 toa" onclick="gopGkXuat('${px.id}')">⧉ Gộp toa</button>` : ''}</td><td><small>${hang}</small></td><td class="num"><strong>${fmtNum(tong)}</strong></td><td class="num" style="white-space:nowrap;"><button class="btn btn-outline" style="padding:6px 10px;" onclick="inPhieuXuat('${px.id}')">🖨 In</button> <button class="btn btn-red" onclick="huyGkXuat('${px.id}')">Huỷ</button></td></tr>`;
       }).join('')}</tbody></table></div>`;
   }
 
