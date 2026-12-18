@@ -1063,7 +1063,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-129</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-130</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -2206,6 +2206,15 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     for (const ph of state.guiKho) { const l = (ph.dong || []).find(x => x.id === id); if (l) return { ph, l }; }
     return null;
   }
+  // v14.12-130: nhãn gọn cho ô "Lấy từ" — số ký còn lên trước để không bị cắt
+  function gxNhanGon(o) {
+    const f = gkFindLine(o.id); if (!f) return `còn ${fmtNum(o.con)} kg`;
+    const d = (f.ph.ngay || '').slice(8, 10) + '/' + (f.ph.ngay || '').slice(5, 7);
+    const m = String(f.l.loai_dua || '').replace(/^dưa (lưới )?/i, '');
+    const th = thungCon(f.l);
+    const ai = f.ph.noi_bo ? f.ph.tai_xe : 'TX ' + f.ph.tai_xe;
+    return `L${f.l.hang} ${m} · còn ${fmtNum(o.con)} kg${th ? ' · ' + th + ' th' : ''} · ${d} · ${ai}`;
+  }
   function gkLineLabel(id, short) {
     const f = gkFindLine(id);
     if (!f) return 'Phiếu đã xoá';
@@ -2425,7 +2434,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       return `<div class="gx-blk">
       <div class="gx-blk-h"><b>Hàng ${i + 1}</b>${gxLines.length > 1 ? `<button type="button" class="ck-x" title="Bỏ hàng này" onclick="gxLines.splice(${i},1);renderGkXuatForm()">✕</button>` : ''}</div>
       <div class="gx-f"><label>Lấy từ</label><select onchange="gxLines[${i}].gk_line=this.value"><option value="">— chọn hàng trong kho —</option>${open.map(o =>
-        `<option value="${o.id}" ${o.id === l.gk_line ? 'selected' : ''}>${escHtml(gkLineLabel(o.id))} — còn ${fmtNum(o.con)} kg</option>`).join('')}</select></div>
+        `<option value="${o.id}" ${o.id === l.gk_line ? 'selected' : ''}>${escHtml(gxNhanGon(o))}</option>`).join('')}</select></div>
       <div class="gx-f"><label>Cách bán</label><div class="gx-seg">
         <button type="button" class="${mode === 'go' ? 'on' : ''}" onclick="gxSetMode(${i}, 'go')">Gõ số ký</button>
         <button type="button" class="${mode === 'thung' ? 'on' : ''}" onclick="gxSetMode(${i}, 'thung')">Cân từng thùng</button>
