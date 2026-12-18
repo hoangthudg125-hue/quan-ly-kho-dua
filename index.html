@@ -626,6 +626,9 @@ body.tron-full-on { overflow:hidden; }
 .ls-box { width:min(760px, 100%); text-align:left; height:88vh; display:flex; flex-direction:column; }
 .ls-filter { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px; margin:10px 0; }
 .ls-filter input, .ls-filter select { width:100%; }
+/* v14.12-138: Lịch sử PO — ô Đợt giao rộng ra (tên đợt dài: khách · mã DO · ngày giao · loại dưa) */
+#plDotWrap { grid-column:span 3; }
+@media (max-width:760px) { #plDotWrap { grid-column:1 / -1; } }
 .ls-list { flex:1; overflow:auto; border-top:1px solid #e5e7eb; }
 .ls-day { position:sticky; top:0; background:#f3f4f6; font-weight:800; font-size:0.78rem; color:#374151; padding:5px 8px; }
 .ls-row { display:flex; gap:10px; padding:8px; border-bottom:1px solid #f1f1f1; }
@@ -1077,7 +1080,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-137</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-138</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
