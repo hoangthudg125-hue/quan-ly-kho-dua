@@ -1110,7 +1110,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-145</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-146</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -7464,9 +7464,103 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         + `</tbody></table></div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;"><button type="button" class="btn btn-outline" onclick="sdLayLai()" title="Tính lại Đã giao / Rổ từ các pallet sơ chế đang có">↻ Lấy lại số đã giao theo sơ chế</button></div>`;
     } else h += `<div style="font-size:0.82rem;color:var(--muted);">Chỉ sửa được tên mã (số HUB sửa ở Sơ Chế PO vì đợt đang làm / không có trong Lịch Sử PO).</div>`;
+    h += sdHhHtml(d, rec);
     h += `<div style="margin-top:10px;"><button type="button" class="btn" onclick="luuSuaNhanh()">💾 Lưu sửa nhanh</button></div>`
       + (rec && rec.sua_luc ? `<div style="font-size:0.75rem;color:var(--muted);margin-top:6px;">Sửa lần cuối: ${escHtml(new Date(rec.sua_luc).toLocaleString('vi-VN'))}${rec.sua_u ? ' · ' + escHtml(rec.sua_u) : ''}</div>` : '') + `</div>`;
     body.innerHTML = h;
+  }
+  // ===== v14.12-146: Sửa nhanh — các dòng Trả NCC / Tồn / Dạt / Test / Hủy của mã DO =====
+  const SD_THU = ['tra', 'ton', 'dat', 'test', 'huy'];
+  function sdDong(d) { return hhTatCaDong(state.khach).filter(x => x.dot === d && SD_THU.includes(x.muc)).sort((a, b) => SD_THU.indexOf(a.muc) - SD_THU.indexOf(b.muc) || String(a.m).localeCompare(String(b.m)) || String(a.id).localeCompare(String(b.id))); }
+  function sdLoai(d, rec) {
+    const s = new Set();
+    ((rec || {}).nhom || []).forEach(g => s.add(poMelonOf(g.melon) || g.melon));
+    (state.poHub || []).filter(p => khOf(p) === state.khach && dotOf(p) === d).forEach(p => s.add(poMelonOf(p.ten_hang) || p.ten_hang));
+    const ds = state.loaiDua.map(x => x.ten_loai).filter(m => s.has(m));
+    return ds.length ? ds : state.loaiDua.map(x => x.ten_loai);
+  }
+  function sdHhHtml(d, rec) {
+    const ds = sdDong(d), ten = m => escHtml(poMelonTen(m));
+    const ct = x => x.muc === 'dat' ? `${x.ly_do ? escHtml(x.ly_do) + ' · ' : ''}L${escHtml(x.hang || '')}→L${escHtml(x.ha_loai || '')}${x.tai_xe ? ' · xe ' + escHtml(x.tai_xe) : x.de_kho ? ' · Kho BN' : ''}` : (x.hang ? 'L' + escHtml(x.hang) : '');
+    let h = `<div style="margin-top:12px;"><b>Trả NCC / Tồn / Dạt / Test / Hủy</b> <small style="color:var(--muted);">của mã ${escHtml(dotMa(d))}</small>`;
+    h += ds.length ? `<div style="overflow-x:auto;"><table class="sc-table" style="font-size:0.82rem;margin-top:6px;"><thead><tr><th>Mục</th><th>Loại</th><th>Chi tiết</th><th class="num">Ký</th><th></th></tr></thead><tbody>`
+      + ds.map((x, i) => { const am = JSON.stringify(x.m).replace(/"/g, '&quot;'), ak = JSON.stringify(x._k || '').replace(/"/g, '&quot;');
+        return `<tr><td><b>${escHtml(HH_MUC[x.muc] || x.muc)}</b></td><td><small>${ten(x.m)}</small></td><td><small>${ct(x)}</small></td><td class="num"><input id="sdHh${i}" data-k="${escHtml(x._k)}" data-m="${escHtml(x.m)}" data-id="${escHtml(x.id)}" data-cu="${Number(x.ky || 0)}" type="number" step="0.1" inputmode="decimal" value="${Number(x.ky || 0)}" style="width:90px;height:30px;text-align:right;padding:0 6px;" /></td><td class="num"><button type="button" class="btn btn-red" style="padding:2px 8px;" title="Xoá dòng (Quản lý)" onclick="sdXoaDong(${am}, '${x.id}', ${ak})">✕</button></td></tr>`; }).join('')
+      + `<tr style="font-weight:800;"><td colspan="3">Cộng ${ds.length} dòng</td><td class="num">${fmtNum(r1(ds.reduce((a, x) => a + Number(x.ky || 0), 0)))}</td><td></td></tr></tbody></table></div><div style="font-size:0.75rem;color:var(--muted);">Sửa số ký trong ô rồi bấm 💾 Lưu sửa nhanh ở dưới.</div>`
+      : `<div style="font-size:0.82rem;color:var(--muted);margin-top:4px;">Chưa có dòng nào.</div>`;
+    const sel = 'style="height:30px;width:auto;padding:0 4px;"';
+    const hang = state.hangDuaList.map(x => `<option value="${x}">L${x}</option>`).join('');
+    h += `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end;margin-top:8px;padding:8px;background:#f9fafb;border-radius:8px;">
+      <div><label for="sdMuc" style="font-size:0.75rem;display:block;">Thêm dòng</label><select id="sdMuc" ${sel} onchange="sdMucDoi()">${SD_THU.map(k => `<option value="${k}">${escHtml(HH_MUC[k])}</option>`).join('')}</select></div>
+      <div><label for="sdM" style="font-size:0.75rem;display:block;">Loại</label><select id="sdM" ${sel}>${sdLoai(d, rec).map(m => `<option value="${escHtml(m)}">${ten(m)}</option>`).join('')}</select></div>
+      <div id="sdHangW"><label for="sdHang" style="font-size:0.75rem;display:block;">Hạng</label><select id="sdHang" ${sel}>${hang}</select></div>
+      <div class="sd-dat" style="display:none;"><label for="sdHa" style="font-size:0.75rem;display:block;">Hạ thành</label><select id="sdHa" ${sel}>${hang}</select></div>
+      <div class="sd-dat" style="display:none;"><label for="sdLy" style="font-size:0.75rem;display:block;">Lý do</label><select id="sdLy" ${sel}><option value="">— Chọn —</option><option>Size không đạt</option><option>Gãy cuống</option><option>Hàng xấu</option><option>Khác</option></select></div>
+      <div class="sd-dat" style="display:none;"><label for="sdNoi" style="font-size:0.75rem;display:block;">Hàng dạt</label><select id="sdNoi" ${sel} onchange="sdMucDoi()"><option value="xe">🚚 Bốc xe</option><option value="kho">📦 Kho BN</option></select></div>
+      <div class="sd-xe" style="display:none;"><label for="sdTx" style="font-size:0.75rem;display:block;">Tài xế</label><input id="sdTx" list="dbTaiXeList" autocomplete="off" placeholder="VD: Tiến" style="width:100px;height:30px;" /></div>
+      <div><label for="sdKy" style="font-size:0.75rem;display:block;">Ký</label><input id="sdKy" type="number" step="0.1" inputmode="decimal" style="width:90px;height:30px;text-align:right;" /></div>
+      <button type="button" class="btn btn-outline" onclick="sdThemDong()">＋ Thêm</button></div></div>`;
+    return h;
+  }
+  function sdMucDoi() {
+    const muc = (document.getElementById('sdMuc') || {}).value, dat = muc === 'dat';
+    document.querySelectorAll('.sd-dat').forEach(e => { e.style.display = dat ? '' : 'none'; });
+    document.querySelectorAll('.sd-xe').forEach(e => { e.style.display = dat && document.getElementById('sdNoi').value === 'xe' ? '' : 'none'; });
+    document.getElementById('sdHangW').style.display = ['tra', 'ton', 'dat'].includes(muc) ? '' : 'none';
+  }
+  async function sdXoaDong(m, id, k) { await hhDel(m, id, k); renderSuaDo(); }
+  // Lưu số ký đã sửa (đồng bộ luôn dòng Phiếu nhập của Trả / Tồn / Dạt để kho)
+  async function sdLuuDong(d) {
+    const ins = [...document.querySelectorAll('#sdBody input[id^="sdHh"]')].filter(e => Math.abs((parseFloat(e.value) || 0) - Number(e.dataset.cu || 0)) > 0.04);
+    if (!ins.length) return;
+    const o = await fetchDoiSoat(); let gk = null;
+    for (const el of ins) {
+      const ky = r1(parseFloat(el.value) || 0);
+      const e = (((o[el.dataset.k] || {})[el.dataset.m]) || []).find(x => x.id === el.dataset.id);
+      if (!e) throw new Error('một dòng hao hụt vừa bị xoá ở máy khác');
+      if (ky <= 0) throw new Error(`${HH_MUC[e.muc] || e.muc}: số ký phải lớn hơn 0 (muốn bỏ thì bấm ✕)`);
+      if (e.gk_line) {
+        const da = r1(gkCanLai(e.gk_line).ky + gkBan(e.gk_line).ky);
+        if (ky < da - 0.05) throw new Error(`${HH_MUC[e.muc] || e.muc} ${fmtNum(e.ky)} kg đã lấy ra / bán ${fmtNum(da)} kg ở Phiếu nhập — số ký không được nhỏ hơn`);
+        if (!gk) gk = await fetchGuiKhoLatest();
+        gk.forEach(ph => (ph.dong || []).forEach(l => { if (l.id === e.gk_line) l.ky = ky; }));
+      }
+      Object.assign(e, { ky, tong: ky, can: [ky], sua_luc: new Date().toISOString(), sua_u: state.user ? state.user.ten : '' });
+    }
+    if (gk) await writeGuiKho(gk);
+    await writeDoiSoat(o);
+    renderGuiKhoList();
+  }
+  // Thêm 1 dòng Trả / Tồn / Dạt / Test / Hủy thẳng vào mã DO (kể cả mã đã xong) — giống nút Lưu ở khung Hao hụt
+  async function sdThemDong() {
+    const d = sdDot, kh = state.khach;
+    const muc = document.getElementById('sdMuc').value, m = document.getElementById('sdM').value;
+    const ky = r1(parseFloat(document.getElementById('sdKy').value) || 0);
+    if (!m) return showMsg('Chọn loại dưa', true);
+    if (ky <= 0) return showMsg('Nhập số ký', true);
+    const hang = document.getElementById('sdHang').value, noi = document.getElementById('sdNoi').value, tx = document.getElementById('sdTx').value.trim(), ly = document.getElementById('sdLy').value;
+    if (muc === 'dat' && !ly) return showMsg('Chọn lý do dạt', true);
+    if (muc === 'dat' && noi !== 'kho' && !tx) return showMsg('Nhập tài xế bốc hàng dạt (hoặc chọn Kho BN)', true);
+    const eid = Date.now().toString(36);
+    const entry = { id: eid, muc, tong: ky, ro: 0, ky, can: [ky], gio: new Date().toTimeString().slice(0, 5), u: state.user ? state.user.ten : '', dot: d };
+    if (['tra', 'ton', 'dat'].includes(muc)) entry.hang = hang;
+    if (muc === 'dat') { entry.ha_loai = document.getElementById('sdHa').value; entry.ly_do = ly; if (noi === 'kho') entry.de_kho = true; else entry.tai_xe = tx; }
+    try {
+      if (entry.de_kho) await hhDatVaoKho(entry, m, d);
+      if (muc === 'ton' || muc === 'tra') {
+        const list = await fetchGuiKhoLatest(), dd = todayStr(), lineId = `${eid}_0`;
+        list.unshift({ id: eid, ngay: dd, noi_bo: true, tai_xe: muc === 'ton' ? 'Kho (tồn sau sơ chế)' : 'Kho BN trả Anfarm', loai_nb: muc, vuon: '',
+          ghi_chu: (muc === 'ton' ? 'Tồn sau sơ chế ' : 'Trả NCC ') + dd.slice(8, 10) + '/' + dd.slice(5, 7) + ' · ' + dotMa(d),
+          dong: [{ id: lineId, loai_dua: m, hang, thung: 1, ky, xong: false }], tao_luc: new Date().toISOString() });
+        await writeGuiKho(list);
+        entry.gk_line = lineId;
+      }
+      const o = await fetchDoiSoat(), k = kh === 'BHX' ? dotNgay(d) : `${kh}|${dotNgay(d)}`;
+      o[k] = o[k] || {}; o[k][m] = o[k][m] || []; o[k][m].push(entry);
+      await writeDoiSoat(o);
+    } catch (e) { return showMsg('Lỗi thêm dòng: ' + (e.message || ''), true); }
+    renderSuaDo(); renderHaoHut(); renderGuiKhoList(); renderNhuCauPO();
+    showMsg(`Đã thêm ${HH_MUC[muc]} ${fmtNum(ky)} kg (${poMelonTen(m)}) vào ${dotMa(d)}` + (muc === 'ton' || muc === 'tra' || entry.de_kho ? ' — đã đưa vào Phiếu nhập' : ''));
   }
   // Cách 2: tính lại Đã giao / Rổ từ pallet sơ chế hiện có (giống lúc bấm Xong đợt)
   function sdLayLai() {
@@ -7487,6 +7581,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         if (error) throw error;
         state.dotTen = m;
       }
+      await sdLuuDong(d);
       const dangLam = (state.poHub || []).some(p => khOf(p) === kh && dotOf(p) === d);
       if (sdRec(d) && !dangLam) {
         const list = await fetchKey('PO_LICH_SU', []);
