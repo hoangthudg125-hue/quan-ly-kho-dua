@@ -1123,11 +1123,41 @@ body.gk-chon-on .gk-hd { margin-bottom:170px; }
   .gk-trip-t small { display:block; }
   .gk-trip-t { flex-direction:column; align-items:flex-start; gap:0; }
 }
+
+/* ===== v14.12-144 — Lịch sử PO đợt trên điện thoại: Mẫu B nhóm theo tài xế ===== */
+.pl-mob { display:none; }
+@media (max-width:760px) {
+  .pl-dot .pl-wrap, .pl-dot .pl-tx { display:none; }
+  .pl-mob { display:block; }
+  .pm-g > summary { list-style:none; cursor:pointer; }
+  .pm-g > summary::-webkit-details-marker { display:none; }
+  .pm-gh { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:7px 10px; background:#eff6ff; color:#1e3a8a; border-top:1px solid #dbeafe; font-size:0.85rem; }
+  .pm-gh b { flex:1; min-width:0; font-weight:800; }
+  .pm-gh span { font-weight:700; white-space:nowrap; }
+  .pm-gh.chua { background:#fffbeb; color:#92400e; border-top-color:#fde68a; }
+  .pm-gh::after { content:'▾'; font-size:0.8rem; }
+  .pm-g:not([open]) > .pm-gh::after { content:'▸'; }
+  .pm-zalo { border:1px solid #93c5fd; background:#fff; color:#1e3a8a; border-radius:8px; padding:3px 8px; font:inherit; font-size:0.78rem; font-weight:700; cursor:pointer; }
+  .pm-r { padding:7px 10px; border-top:1px solid #f1f5f9; }
+  .pm-l1, .pm-l2 { display:flex; align-items:center; gap:6px; }
+  .pm-l1 .po-stt { margin-right:0; flex:none; }
+  .pm-hub { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:0.92rem; }
+  .pm-kg { font-size:1rem; font-weight:800; white-space:nowrap; }
+  .pm-tt { font-size:0.8rem; font-weight:800; white-space:nowrap; min-width:46px; text-align:right; }
+  .pm-l2 { margin-top:3px; padding-left:28px; }
+  .pm-sub { flex:1; min-width:0; font-size:0.76rem; color:#6b7280; }
+  .pm-sel { max-width:96px; flex:none; }
+  .pm-more { flex:none; }
+  .pm-more summary { padding:2px 8px; border-radius:8px; }
+  .pm-more > div { min-width:170px; }
+  .pm-tong { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 8px; padding:8px 10px; background:#f3f4f6; border-top:1px solid #e5e7eb; font-size:0.84rem; }
+  .pm-note { padding:8px 10px; font-size:0.8rem; color:#6b7280; }
+}
 </style>
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-143</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-144</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -5997,6 +6027,7 @@ body.gk-chon-on .gk-hd { margin-bottom:170px; }
     if (!ds.length) { box.innerHTML = '<div class="pallet-row">Chưa có đợt PO nào.</div>'; return; }
     box.innerHTML = ds.map(d => {
       let tD = 0, tG = 0, tT = 0;
+      const info = [];   // v14.12-144: dùng lại cho bản điện thoại (Mẫu B — nhóm theo tài xế)
       const rows = d.nhom.map((g, gi) => {
         const trs = hubTraCua(d.khach, d.dot, g.hub, g.melon);
         const tra = r1(trs.reduce((a, x) => a + Number(x.ky || 0), 0)), roTra = trs.reduce((a, x) => a + (parseInt(x.ro) || 0), 0);
@@ -6004,12 +6035,33 @@ body.gk-chon-on .gk-hd { margin-bottom:170px; }
         tD += g.slpo; tG += g.ky; tT += tra;
         const tx = txCua(d, g), dsTx = [...(state.txGiao || [])]; if (tx && !dsTx.includes(tx)) dsTx.push(tx);
         const selTx = `<select class="pl-tx-sel${tx ? ' co' : ''}" title="Tài xế giao HUB này" onchange='plChonTx(${JSON.stringify(txKey(d, g)).replace(/'/g, "&#39;")}, this.value)'><option value="">— chưa chia —</option>${dsTx.map(t => `<option value="${escHtml(t)}"${t === tx ? ' selected' : ''}>${escHtml(t)}</option>`).join('')}</select>`;
+        info[gi] = { tra, roTra, cls, tt, tx, dsTx };
         return `<tr><td><span class="po-stt">${gi + 1}</span><b>${escHtml(g.hub)}</b><br><small>${escHtml(poMelonTen(g.melon))}</small></td><td class="pl-tx-td">${selTx}</td><td>${fmtNum(g.slpo)}</td><td>${fmtNum(g.ky)}<br><small>${g.ro || 0} rổ</small></td><td class="${cls}">${tt}</td><td>${tra ? `<span class="pl-thieu">${fmtNum(tra)}</span>${roTra ? `<br><small class="pl-thieu">${roTra} rổ</small>` : ''}` : '—'}${chiQuanLy() ? `<br><button type="button" class="pl-tra" onclick='plHubTra(${JSON.stringify([d.khach, d.dot, g.hub, g.melon]).replace(/'/g, "&#39;")})'>↩ HUB trả</button>` : ''}</td><td><b>${fmtNum(r1(g.ky - tra))}</b>${g.ro ? `<br><small>${Math.max(0, (g.ro || 0) - roTra)} rổ</small>` : ''}</td></tr>`;
       }).join('');
       return `<div class="pl-dot"><div class="pl-dot-h"><span>${escHtml(khTen(d.khach))} · đợt ${dotNhan(d.dot)} ${d.dangLam ? '<small>(đang làm)</small>' : '<small>✓ đã xong</small>'}</span><small>${d.nhom.length} HUB</small></div>
         <div class="pl-wrap"><table class="pl-t"><thead><tr><th>HUB</th><th>Tài xế</th><th>Đặt (kg)</th><th>Đã giao</th><th>So với Min–Max</th><th>HUB trả</th><th>Thực giao</th></tr></thead><tbody>${rows}
-        <tr class="tong"><td>TỔNG</td><td></td><td>${fmtNum(r1(tD))}</td><td>${fmtNum(r1(tG))}<br><small>${d.nhom.reduce((a, g) => a + Number(g.ro || 0), 0)} rổ</small></td><td></td><td>${fmtNum(r1(tT))}</td><td>${fmtNum(r1(tG - tT))}</td></tr></tbody></table></div>${plTxTong(d)}</div>`;
+        <tr class="tong"><td>TỔNG</td><td></td><td>${fmtNum(r1(tD))}</td><td>${fmtNum(r1(tG))}<br><small>${d.nhom.reduce((a, g) => a + Number(g.ro || 0), 0)} rổ</small></td><td></td><td>${fmtNum(r1(tT))}</td><td>${fmtNum(r1(tG - tT))}</td></tr></tbody></table></div>${plTxTong(d)}${plDotMobile(d, info, tD, tG, tT)}</div>`;
     }).join('') + ((state.hubTra || []).some(x => ds.some(d => d.id === `${x.khach}|${x.dot}`)) ? plDsTra(ds) : '');
+  }
+  // v14.12-144: Lịch sử PO đợt trên ĐIỆN THOẠI — Mẫu B: nhóm HUB theo tài xế (chỉ đổi giao diện; chọn xe / HUB trả / ảnh Zalo gọi đúng hàm cũ)
+  function plDotMobile(d, info, tD, tG, tT) {
+    const nh = plNhomTx(d), coDs = (state.txGiao || []).length > 0 || nh.some(x => x.tx);
+    const nhom = [...nh.filter(x => !x.tx), ...nh.filter(x => x.tx)];   // HUB chưa gán xe lên đầu
+    const q = v => JSON.stringify(v).replace(/'/g, "&#39;");
+    const dong = ({ g, gi }) => {
+      const o = info[gi] || {};
+      const sel = `<select class="pl-tx-sel pm-sel${o.tx ? ' co' : ''}" aria-label="Tài xế giao ${escHtml(g.hub)}" onchange='plChonTx(${q(txKey(d, g))}, this.value)'><option value="">Gán xe</option>${(o.dsTx || []).map(t => `<option value="${escHtml(t)}"${t === o.tx ? ' selected' : ''}>${escHtml(t)}</option>`).join('')}</select>`;
+      const menu = chiQuanLy() ? `<details class="gk-more pm-more"><summary aria-label="Thêm">⋯</summary><div><button type="button" onclick='this.closest("details").open=false;plHubTra(${q([d.khach, d.dot, g.hub, g.melon])})'>↩ HUB trả hàng</button></div></details>` : '';
+      return `<div class="pm-r">
+        <div class="pm-l1"><span class="po-stt">${gi + 1}</span><b class="pm-hub">${escHtml(g.hub)}</b><b class="pm-kg">${fmtNum(g.ky)}</b><span class="pm-tt ${o.cls || ''}">${o.tt || ''}</span></div>
+        <div class="pm-l2"><span class="pm-sub">${escHtml(poMelonTen(g.melon))} · Đặt ${fmtNum(g.slpo)} · ${g.ro || 0} rổ${o.tra ? ` · <span class="pl-thieu">trả ${fmtNum(o.tra)}${o.roTra ? ' (' + o.roTra + ' rổ)' : ''} → thực ${fmtNum(r1(g.ky - o.tra))}</span>` : ''}</span>${coDs ? sel : ''}${menu}</div>
+      </div>`;
+    };
+    const body = coDs
+      ? nhom.map(x => `<details class="pm-g" open><summary class="pm-gh${x.tx ? '' : ' chua'}"><b>${x.tx ? '🚚 ' + escHtml(x.tx) : 'Chưa gán xe'} · ${x.xs.length} HUB</b><span>${x.ro} rổ · ${fmtNum(x.ky)} kg</span>${x.tx ? `<button type="button" class="pm-zalo" onclick='event.preventDefault();plAnhTx(${q([d.id, x.tx])})'>💬 Zalo</button>` : ''}</summary>${x.xs.map(dong).join('')}</details>`).join('')
+      : `<div class="pm-note">🚚 Chưa có danh sách tài xế giao HUB — thêm ở tab Cài đặt → Tài xế giao HUB.</div>` + d.nhom.map((g, gi) => dong({ g, gi })).join('');
+    const ro = d.nhom.reduce((a, g) => a + Number(g.ro || 0), 0);
+    return `<div class="pl-mob">${body}<div class="pm-tong"><b>Tổng ${d.nhom.length} HUB</b><span>Đặt ${fmtNum(r1(tD))} → <b>${fmtNum(r1(tG))} kg</b> · ${ro} rổ${tT ? ` · trả ${fmtNum(r1(tT))} → thực ${fmtNum(r1(tG - tT))}` : ''}</span></div></div>`;
   }
   function plDsTra(ds) {
     const xs = (state.hubTra || []).filter(x => ds.some(d => d.id === `${x.khach}|${x.dot}`)).sort((a, b) => String(b.ngay).localeCompare(String(a.ngay)));
