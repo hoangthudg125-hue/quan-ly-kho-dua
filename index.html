@@ -1080,7 +1080,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-139</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-140</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -2220,6 +2220,18 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   }
 
   // ===== HÀNG TÀI XẾ GỬI KHO =====
+  // v14.12-140: hàng dạt để kho bán (Dạt PO …) — dòng phiếu mang hạng MỚI (tồn tính theo hạng mới);
+  // hiện kèm hạng gốc "F→L3" ở mọi chỗ. Dòng cũ chưa có hang_goc thì tra từ dòng dạt bên Hao hụt (gk_line).
+  let _hgMap = null, _hgSrc = null, _hgT = 0;
+  function hangGocMap() {
+    const now = Date.now();
+    if (_hgMap && _hgSrc === state.doiSoat && now - _hgT < 3000) return _hgMap;
+    const o = {};
+    Object.values(state.doiSoat || {}).forEach(byM => Object.values(byM || {}).forEach(arr => (arr || []).forEach(x => { if (x && x.muc === 'dat' && x.gk_line && x.hang != null && x.hang !== '') o[x.gk_line] = String(x.hang); })));
+    _hgMap = o; _hgSrc = state.doiSoat; _hgT = now; return o;
+  }
+  function hangGoc(l) { if (!l) return ''; if (l.hang_goc != null && l.hang_goc !== '') return String(l.hang_goc); return hangGocMap()[l.id] || ''; }
+  function hangL(l) { if (!l) return ''; const h = String(l.hang == null ? '' : l.hang), g = hangGoc(l); return g && g !== h ? `${g}→L${h}` : h; }
   function gkFindLine(id) {
     for (const ph of state.guiKho) { const l = (ph.dong || []).find(x => x.id === id); if (l) return { ph, l }; }
     return null;
@@ -2231,14 +2243,14 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const m = String(f.l.loai_dua || '').replace(/^dưa (lưới )?/i, '');
     const th = thungCon(f.l);
     const ai = f.ph.noi_bo ? f.ph.tai_xe : 'TX ' + f.ph.tai_xe;
-    return `L${f.l.hang} ${m} · còn ${fmtNum(o.con)} kg${th ? ' · ' + th + ' th' : ''} · ${d} · ${ai}`;
+    return `L${hangL(f.l)} ${m} · còn ${fmtNum(o.con)} kg${th ? ' · ' + th + ' th' : ''} · ${d} · ${ai}`;
   }
   function gkLineLabel(id, short) {
     const f = gkFindLine(id);
     if (!f) return 'Phiếu đã xoá';
     const d = (f.ph.ngay || '').slice(8, 10) + '/' + (f.ph.ngay || '').slice(5, 7);
     const ai = f.ph.noi_bo ? f.ph.tai_xe : `TX ${f.ph.tai_xe}`;
-    return short ? `${ai} · ${d}` : `${ai} · ${d}${f.ph.vuon ? ' · ' + f.ph.vuon : ''} · ${f.l.loai_dua} L${f.l.hang}`;
+    return short ? `${ai} · ${d}` : `${ai} · ${d}${f.ph.vuon ? ' · ' + f.ph.vuon : ''} · ${f.l.loai_dua} L${hangL(f.l)}`;
   }
   // Ký kho đã cân lại từ 1 dòng phiếu = tổng ký thực các lô nhập có gắn [GK:id]
   function gkCanLai(id) {
@@ -2674,7 +2686,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       const d = (f.ph.ngay || '').slice(8, 10) + '/' + (f.ph.ngay || '').slice(5, 7);
       const ai = f.ph.noi_bo ? f.ph.tai_xe : 'TX ' + f.ph.tai_xe;
       const m = String(f.l.loai_dua || '').replace(/^dưa (lưới )?/i, '');
-      return `<b>L${escHtml(f.l.hang)}</b> <small style="text-transform:capitalize;">${escHtml(m)}</small><br><small style="color:var(--muted);">${escHtml(ai)} · ${d}</small>`;
+      return `<b>L${escHtml(hangL(f.l))}</b> <small style="text-transform:capitalize;">${escHtml(m)}</small><br><small style="color:var(--muted);">${escHtml(ai)} · ${d}</small>`;
     };
     const rows = gxLines.map((l, i) => {
       const o = open.find(x => x.id === l.gk_line), f = gkFindLine(l.gk_line), th = f ? thungCon(f.l) : 0;
@@ -2791,7 +2803,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const daCan = dong.reduce((a, x) => a + (x.can || []).length, 0);
     const rows = dong.map((x, i) => {
       const f = gkFindLine(x.gk_line);
-      const mat = f ? `${f.l.loai_dua} — Loại ${f.l.hang}` : 'Hàng theo phiếu nhập';
+      const mat = f ? `${f.l.loai_dua} — Loại ${hangL(f.l)}` : 'Hàng theo phiếu nhập';
       return `<tr><td style="text-align:center;">${i + 1}</td><td><b>${escHtml(mat)}</b>${x.ghi_chu ? `<br><span style="color:#b91c1c;">${escHtml(x.ghi_chu)}</span>` : ''}</td>
         <td style="text-align:center;font-weight:700;">${x.thung || ''}</td>
         <td style="font-size:12px;color:#374151;">${(x.can || []).map(v => String(v).replace('.', ',')).join(' · ')}</td>
@@ -3126,7 +3138,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         const ck = l.can_kiem, ckCh = ck ? r1(ck.ky - ky) : 0;
         return `<div class="gk-ln ${l.xong ? 'xong' : ''}">
           <div class="gk-ln-l">
-            <div class="gk-ln-a">• ${nhieuGiong ? `<span style="text-transform:capitalize;">${escHtml(ngan(l.loai_dua))}</span> ` : ''}L${escHtml(l.hang)}${l.thung ? ' · ' + (ra > 0.05 && !l.xong ? `<b style="color:#111827;">${thungCon(l)}</b>/` : '') + l.thung + (gkLaRo(ph, l) ? ' rổ' : ' thùng') : ''}</div>
+            <div class="gk-ln-a">• ${nhieuGiong ? `<span style="text-transform:capitalize;">${escHtml(ngan(l.loai_dua))}</span> ` : ''}L${escHtml(hangL(l))}${l.thung ? ' · ' + (ra > 0.05 && !l.xong ? `<b style="color:#111827;">${thungCon(l)}</b>/` : '') + l.thung + (gkLaRo(ph, l) ? ' rổ' : ' thùng') : ''}</div>
             <div class="gk-ln-kg"><b>${fmtNum(con)}</b> kg${ra > 0.05 || het ? `<small> / ${fmtNum(ky)}</small>` : ''}</div>
             ${ra > 0.05 ? `<div class="gk-pbar"><i style="width:${pc(c0.ky)};background:#15803d;"></i><i style="width:${pc(b.ky)};background:#f59e0b;"></i></div><div class="gk-ln-s">${c0.ky > 0.05 ? `Lấy PO <b>${fmtNum(c0.ky)}</b>${c0.thung ? ` (${c0.thung} th)` : ''} · ` : ''}Bán <b>${fmtNum(b.ky)}</b>${b.thung ? ` (${b.thung} th)` : ''}${l.thung && !l.xong ? ` · Còn <b>${thungCon(l)} th</b>` : ''}</div>` : ''}
             ${l.xong ? `<div class="gk-ln-s" style="color:${ch < -0.05 ? '#991b1b' : '#166534'};font-weight:700;">Đã chốt · chênh ${ch >= 0 ? '+' : ''}${fmtNum(ch)} kg</div>` : het ? `<div class="gk-ln-s" style="color:#166534;font-weight:700;">✓ Đã hết hàng${le > 0.05 ? ` · lẻ ${fmtNum(le)} kg` : ''}</div>` : ''}
@@ -3225,7 +3237,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     lnId = id; lnLo = null; lnKySua = false;
     const { ph, l } = f, cl = lnConLai(l);
     const d = (ph.ngay || '').slice(8, 10) + '/' + (ph.ngay || '').slice(5, 7);
-    document.getElementById('lnSrc').innerHTML = `<b>${ph.noi_bo ? escHtml(ph.tai_xe) : 'TX ' + escHtml(ph.tai_xe)} · ${d}</b>${ph.vuon ? ' · ' + escHtml(ph.vuon) : ''}<br>${escHtml(l.loai_dua)} <b>L${escHtml(l.hang)}</b> · còn <b>${cl.coThung ? cl.thung + (gkLaRo(ph, l) ? ' rổ · ' : ' thùng · ') : ''}${fmtNum(cl.ky)} kg</b>${cl.coThung && cl.thung ? ` · TB ${fmtNum(r1(cl.ky / cl.thung))} kg/${gkLaRo(ph, l) ? 'rổ' : 'thùng'}` : ''}`;
+    document.getElementById('lnSrc').innerHTML = `<b>${ph.noi_bo ? escHtml(ph.tai_xe) : 'TX ' + escHtml(ph.tai_xe)} · ${d}</b>${ph.vuon ? ' · ' + escHtml(ph.vuon) : ''}<br>${escHtml(l.loai_dua)} <b>L${escHtml(hangL(l))}</b> · còn <b>${cl.coThung ? cl.thung + (gkLaRo(ph, l) ? ' rổ · ' : ' thùng · ') : ''}${fmtNum(cl.ky)} kg</b>${cl.coThung && cl.thung ? ` · TB ${fmtNum(r1(cl.ky / cl.thung))} kg/${gkLaRo(ph, l) ? 'rổ' : 'thùng'}` : ''}`;
     const kh = document.getElementById('lnKh'), kl = state.khachList.length ? state.khachList : ['BHX'];
     const mac = ph.kh && kl.includes(ph.kh) ? ph.kh : state.khach;
     kh.innerHTML = kl.map(k => `<option value="${escHtml(k)}" ${k === mac ? 'selected' : ''}>${escHtml(khTen(k))}</option>`).join('');
@@ -3315,7 +3327,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     } catch (e) { lnDangLuu = false; nut.disabled = false; return lnGoi('Lỗi lưu: ' + (e.message || 'mạng')); }
     lnDangLuu = false; nut.disabled = false; lnDong();
     await loadAllData();
-    showMsg(`Đã lấy làm PO ${t ? t + ' thùng · ' : ''}${fmtNum(ky)} kg ${escHtml(l.loai_dua)} L${escHtml(l.hang)} cho ${escHtml(khTen(kh))}${dot ? ' · mã ' + escHtml(dotMa(dot, kh)) : ' · chưa gán mã'}`);
+    showMsg(`Đã lấy làm PO ${t ? t + ' thùng · ' : ''}${fmtNum(ky)} kg ${escHtml(l.loai_dua)} L${escHtml(hangL(l))} cho ${escHtml(khTen(kh))}${dot ? ' · mã ' + escHtml(dotMa(dot, kh)) : ' · chưa gán mã'}`);
   }
 
   // ===== v14.12-102: Hàng kho đã cân (lô Cân Pallet chưa thuộc khách) → ⚡ Lấy làm PO =====
@@ -3801,7 +3813,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const daLay = r1(tong - con0);
     const con = r1(con0 - dang);
     const w = v => tong > 0 ? Math.min(100, Math.max(0, v / tong * 100)).toFixed(1) + '%' : '0%';
-    body.innerHTML = `<div class="nh-src-t">${f ? escHtml(gkLineLabel(ap.nguon, true)) + ' · ' + escHtml(f.l.loai_dua) + ' L' + escHtml(f.l.hang) : 'Phiếu đã xoá'}${f && f.ph.vuon ? ` <small>${escHtml(f.ph.vuon)}</small>` : ''}</div>
+    body.innerHTML = `<div class="nh-src-t">${f ? escHtml(gkLineLabel(ap.nguon, true)) + ' · ' + escHtml(f.l.loai_dua) + ' L' + escHtml(hangL(f.l)) : 'Phiếu đã xoá'}${f && f.ph.vuon ? ` <small>${escHtml(f.ph.vuon)}</small>` : ''}</div>
       <div class="nh-src-n"><span>Phiếu ${fmtNum(tong)} kg</span>${daLay > 0.05 ? `<span>Đã nhập ${fmtNum(daLay)}</span>` : ''}<span>Đang cân <b style="color:#15803d;">${fmtNum(dang)}</b></span><span>Còn <b style="color:${con < -0.05 ? '#b91c1c' : '#111827'};">${fmtNum(con)}</b></span></div>
       <div class="gk-pbar"><i style="width:${w(daLay)};background:#86efac;"></i><i style="width:${w(dang)};background:#15803d;"></i></div>
       ${con < -0.05 ? `<div class="nh-src-s" style="color:#b91c1c;font-weight:700;">Đang cân vượt phiếu ${fmtNum(-con)} kg — kiểm tra lại hoặc chọn thêm phiếu khác</div>` : ''}`;
@@ -5119,8 +5131,9 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       const ddm = String(ph.ngay || '').slice(8, 10) + '/' + String(ph.ngay || '').slice(5, 7);
       const phu = nb === 'datkho' ? 'dạt ngày ' + ddm : nb === 'hubtra' ? 'trả ngày ' + ddm : nb ? ph.ngay : (tonBy === 'vuon' ? ph.ngay : dbNorm(ph.vuon));
       // v14.12-131: gộp cùng loại + hạng trong 1 nhóm thành 1 dòng; nguồn (xe/vườn/lô) ghi nhỏ bên dưới
-      const dk = `${l.loai_dua}|${l.hang}|${tonCua === '*' ? cua : ''}`;
-      const d = grp.dong[dk] = grp.dong[dk] || { m: l.loai_dua, h: l.hang, phu: '', src: {}, cua: tonCua === '*' ? cua : null, kg: 0, thung: 0 };
+      const hl = hangL(l);
+      const dk = `${l.loai_dua}|${hl}|${tonCua === '*' ? cua : ''}`;
+      const d = grp.dong[dk] = grp.dong[dk] || { m: l.loai_dua, h: hl, phu: '', src: {}, cua: tonCua === '*' ? cua : null, kg: 0, thung: 0 };
       const sk = phu || '';
       const sx = d.src[sk] = d.src[sk] || { thung: 0, kg: 0 }; sx.thung += thungCon(l); sx.kg = r1(sx.kg + con);
       d.kg = r1(d.kg + con); d.thung += thungCon(l); grp.kg = r1(grp.kg + con); grp.thung += thungCon(l);
@@ -5227,7 +5240,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       let phuT = x.phu ? (/^\d{4}-/.test(x.phu) ? 'lô ' + nd(x.phu).slice(0, 5) : x.phu) : '';
       if (phuT) { c.font = F(500, 20); let pt = phuT; const maxW = col[1] - col[0] - 24 - (x.cua != null ? 120 : 0); while (pt.length > 4 && c.measureText(pt).width > maxW) pt = pt.slice(0, -2); phuT = pt === phuT ? pt : pt.replace(/[\s·]+$/, '') + '…'; txt(phuT, col[0], y + RH / 2 + 17, F(500, 20), '#6b7280'); }
       if (x.cua != null) { c.font = F(500, 20); const w0 = phuT ? c.measureText(phuT + ' · ').width : 0; if (phuT) txt(' · ', col[0] + c.measureText(phuT).width, y + RH / 2 + 17, F(500, 20), '#6b7280'); txt(tonCuaNhan(x.cua), col[0] + w0, y + RH / 2 + 17, F(700, 20), x.cua ? '#1d4ed8' : '#92400e'); }
-      fill('#f3f4f6', col[1] - 4, y + 12, 74, RH - 24, 10); txt('L' + x.h, col[1] + 33, y + RH / 2, F(800, 26), '#14532d', 'center');
+      { const ht = 'L' + x.h, xl = ht.includes('→'); c.font = F(800, xl ? 22 : 26); const pw = Math.max(74, c.measureText(ht).width + 20);
+        fill(xl ? '#ffedd5' : '#f3f4f6', col[1] - 4, y + 12, pw, RH - 24, 10); txt(ht, col[1] - 4 + pw / 2, y + RH / 2, F(800, xl ? 22 : 26), xl ? '#9a3412' : '#14532d', 'center'); }
       txt(x.thung ? String(x.thung) : '—', col[2] + 90, y + RH / 2, F(600, 28), '#374151', 'right');
       txt(fmtNum(x.kg), col[3], y + RH / 2, F(800, 30), '#111827', 'right');
       y += RH;
@@ -5656,7 +5670,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   function lxExcel() {
     if (!window.XLSX || !XLSX.utils) return showMsg('Chưa tải được công cụ Excel, thử lại sau', true);
     const rows = [];
-    lsXuatDuLieu().forEach(px => (px.dong || []).forEach(d => { const f = gkFindLine(d.gk_line); rows.push({ 'Ngày': px.ngay, 'Khách hàng': px.khach, 'Tài xế giao': px.tai_xe || '', 'Mặt hàng': f ? f.l.loai_dua : '', 'Hạng': f ? 'L' + f.l.hang : '', 'Lấy từ phiếu': gkLineLabel(d.gk_line, true), 'Số thùng': Number(d.thung || 0), 'Số ký': Number(d.ky || 0), 'Xuống loại': d.ghi_chu || '', 'Ghi chú': px.ghi_chu || '' }); }));
+    lsXuatDuLieu().forEach(px => (px.dong || []).forEach(d => { const f = gkFindLine(d.gk_line); rows.push({ 'Ngày': px.ngay, 'Khách hàng': px.khach, 'Tài xế giao': px.tai_xe || '', 'Mặt hàng': f ? f.l.loai_dua : '', 'Hạng': f ? 'L' + hangL(f.l) : '', 'Lấy từ phiếu': gkLineLabel(d.gk_line, true), 'Số thùng': Number(d.thung || 0), 'Số ký': Number(d.ky || 0), 'Xuống loại': d.ghi_chu || '', 'Ghi chú': px.ghi_chu || '' }); }));
     const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Xuat_Kho');
     XLSX.writeFile(wb, `Lich_Su_Xuat_Kho_${todayStr()}.xlsx`);
   }
@@ -5915,7 +5929,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (r1(gkCanLai(id).ky + gkBan(id).ky) > 0.05) return showMsg('Dòng này đã lấy làm PO / bán một phần — chỉ đóng thùng khi chưa lấy ra gì', true);
     dtId = id; dtCan = [];
     const { ph, l } = f;
-    document.getElementById('dtSrc').innerHTML = `<b>${escHtml(ph.tai_xe)}</b> · ${escHtml((ph.ngay || '').slice(8, 10) + '/' + (ph.ngay || '').slice(5, 7))}<br>${escHtml(l.loai_dua)} <b>L${escHtml(l.hang)}</b> · đang có <b>${l.thung || 0} rổ · ${fmtNum(l.ky)} kg</b>`;
+    document.getElementById('dtSrc').innerHTML = `<b>${escHtml(ph.tai_xe)}</b> · ${escHtml((ph.ngay || '').slice(8, 10) + '/' + (ph.ngay || '').slice(5, 7))}<br>${escHtml(l.loai_dua)} <b>L${escHtml(hangL(l))}</b> · đang có <b>${l.thung || 0} rổ · ${fmtNum(l.ky)} kg</b>`;
     document.getElementById('dtIn').value = ''; dtVe();
     document.getElementById('dtOv').classList.add('open');
     setTimeout(() => document.getElementById('dtIn').focus(), 60);
@@ -7217,7 +7231,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         if (v.net < da - 0.05) return showMsg(`Hàng dòng này đã lấy ra ${fmtNum(da)} kg — số ký không được nhỏ hơn`, true);
         if (da > 0 && String(v.hang) !== String(e.hang)) return showMsg('Hàng đã lấy ra một phần — không đổi hạng được', true);
         const list = await fetchGuiKhoLatest();
-        list.forEach(ph => (ph.dong || []).forEach(l => { if (l.id === e.gk_line) { l.ky = v.net; l.thung = (v.cans || []).length; l.hang = e.de_kho ? (v.haLoai || v.hang) : v.hang; } }));
+        list.forEach(ph => (ph.dong || []).forEach(l => { if (l.id === e.gk_line) { l.ky = v.net; l.thung = (v.cans || []).length; l.hang = e.de_kho ? (v.haLoai || v.hang) : v.hang; if (e.de_kho) l.hang_goc = v.hang; else delete l.hang_goc; } }));
         await writeGuiKho(list);
       }
       const truoc = `${HH_MUC[e.muc] || e.muc} ${fmtNum(e.ky)} kg${e.tai_xe ? ' · TX ' + e.tai_xe : ''}`;
@@ -7312,7 +7326,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const dd = todayStr();
     list.unshift({ id: entry.id, ngay: dd, noi_bo: true, tai_xe: 'Dạt PO ' + khTen(state.khach), kh_po: state.khach, loai_nb: 'datkho', vuon: '',
       ghi_chu: `Dạt ${entry.ly_do || ''}${dot && dot !== '*' ? ' · ' + dotMa(dot) : ''} · L${entry.hang || ''}→${entry.ha_loai || ''}`,
-      dong: [{ id: lineId, loai_dua: m, hang: entry.ha_loai || entry.hang || '1', thung: parseInt(entry.ro) || (entry.can || []).length || 0, ky: r1(entry.ky), xong: false }], tao_luc: new Date().toISOString() });
+      dong: [{ id: lineId, loai_dua: m, hang: entry.ha_loai || entry.hang || '1', hang_goc: entry.hang || '', thung: parseInt(entry.ro) || (entry.can || []).length || 0, ky: r1(entry.ky), xong: false }], tao_luc: new Date().toISOString() });
     await writeGuiKho(list);
     entry.gk_line = lineId;
   }
