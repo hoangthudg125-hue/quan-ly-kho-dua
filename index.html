@@ -7933,8 +7933,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     let html = sel;
     if (chon === '-') {
       html += `<div style="overflow-x:auto;"><table class="sc-table" style="font-size:0.82rem;"><tbody>${thChiTiet(kgAll, 1)}</tbody></table></div><div style="font-size:0.75rem;color:#b45309;margin-top:6px;">Các dòng hao hụt này chưa gắn mã DO nên không tính vào mã nào — chọn mã ở cột "Mã DO" để gắn, hoặc xoá.</div>`;
-      html += ncLichSuHtml();
-     box.innerHTML = html; return;
+      box.innerHTML = html; return;
     }
     const ds = chon === '*' ? rows : [chon];
     const v = m => {
@@ -8324,6 +8323,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       else { t = `Đã nhập đủ · hàng theo phiếu ${fmtNum(c.ton)} kg có thể bán`; bg = '#dcfce7'; fg = '#166534'; }
       return `<div style="background:${bg};color:${fg};border-radius:8px;padding:8px 10px;font-weight:800;font-size:0.9rem;">${escHtml(c.m)}: ${t}</div>`;
     }).join('')}</div>`;
+    html += ncLichSuHtml();
     box.innerHTML = html;
     renderTronCard(TT);
   }
