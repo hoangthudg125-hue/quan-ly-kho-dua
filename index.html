@@ -7842,8 +7842,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (!hop.includes(chon)) chon = rows[rows.length - 1];
     thChon = chon;
     const loaiCua = d => melons.filter(m => bang[m][d].co).map(m => tenDua(m)).join(' + ');
-    const nhan = d => dotNgayNhan(d, kh) ? ' · giao ' + dotNhan(dotNgayNhan(d, kh)) : '';
-    const opt = d => d === '*' ? `Tất cả mã DO (${rows.length} mã) — tổng cộng` : d === '-' ? `⚠ Chưa gán mã DO (${kgAll.length} dòng)` : `${dotMa(d)}${nhan(d)} · ${loaiCua(d)}${(cacDot.find(x => x.dot === d) || {}).dangLam ? ' · đang làm' : ' ✓'}`;
+    const nhan = d => /^\d{4}-\d{2}-\d{2}/.test(String(d)) ? ' · giao ' + dotNhan(d) : '';
+    const opt = d => d === '*' ? `Tất cả mã DO (${rows.length} mã) — tổng cộng` : d === '-' ? `⚠ Chưa gán mã DO (${kgAll.length} dòng)` : `${khTen(kh)} · ${dotMa(d)}${nhan(d)} · ${loaiCua(d)}${(cacDot.find(x => x.dot === d) || {}).dangLam ? ' · đang làm' : ' ✓'}`;
     const sel = `<div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-bottom:8px;"><div style="flex:1;min-width:220px;"><label style="font-weight:700;font-size:0.8rem;">Mã DO</label><select onchange="thChonDo(this.value)" style="width:100%;">${hop.slice().reverse().map(d => `<option value="${escHtml(d)}"${d === chon ? ' selected' : ''}>${escHtml(opt(d))}</option>`).join('')}</select></div>${chon !== '*' && chon !== '-' ? `<button type="button" onclick="suaDoMo('${chon}')" style="height:38px;border:1px solid #bfdbfe;background:#fff;color:#1d4ed8;border-radius:8px;padding:0 10px;cursor:pointer;">✏️ Sửa</button><button type="button" onclick="xoaMaDo('${chon}')" style="height:38px;border:1px solid #fecaca;background:#fff;color:#b91c1c;border-radius:8px;padding:0 10px;cursor:pointer;">✕ Xoá</button>` : ''}</div>`;
     const mau = v => v.chua ? 'color:var(--muted);' : (v.hao < -0.05 || (v.tl || 0) > poHaoOf(v.m)) ? 'color:var(--red);' : 'color:var(--green-dark);';
     const ten = m => escHtml(tenDua(m));
