@@ -1110,7 +1110,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-144</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-145</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -5734,11 +5734,13 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   async function poLuuLichSu(kh, dot, ds) {
     const list = await fetchKey('PO_LICH_SU', []);
     const id = `${kh}|${dot}`;
-    const rec = { id, khach: kh, dot, ngay_nhan: dotNgayNhan(dot, kh), xong_luc: new Date().toISOString(), u: state.user ? state.user.ten : '', nhom: poNhom(ds) };
+    const rows = ds.map(p => { const r = { ...p }; delete r.mo_lai; return r; }); // v14.12-145: giữ dòng PO gốc để Mở lại đợt
+    const rec = { id, khach: kh, dot, ngay_nhan: dotNgayNhan(dot, kh), xong_luc: new Date().toISOString(), u: state.user ? state.user.ten : '', nhom: poNhom(ds), rows };
     const i = list.findIndex(x => x.id === id);
     if (i >= 0) { // đợt đã từng xong 1 phần: gộp thêm HUB mới
       const cu = list[i]; const trung = g => cu.nhom.find(x => x.hub === g.hub && x.melon === g.melon && (x.codes || []).some(c => (g.codes || []).includes(c)));
       rec.nhom.forEach(g => { const x = trung(g); if (x) Object.assign(x, g); else cu.nhom.push(g); }); cu.xong_luc = rec.xong_luc;
+      if (cu.rows) { const co = new Set(cu.rows.map(r => r.po)); rows.forEach(r => { if (!co.has(r.po)) cu.rows.push(r); }); }
     } else list.unshift(rec);
     await writeKey('PO_LICH_SU', list, 'Lịch sử các đợt PO đã xong');
     state.poLs = list;
@@ -6786,9 +6788,9 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       + (sel && sel !== '*' ? `<button type="button" class="pill-btn po-dot-xong" onclick="xongDot('${sel}')">✓ Xong đợt ${dotNhan(sel)}</button>` : '');
   }
   async function xongDot(d) {
-    if (!chiQuanLy()) return;
     const ds = state.poHub.filter(p => khOf(p) === state.khach && dotOf(p) === d);
     if (!ds.length) return;
+    if (!ds.every(p => p.mo_lai) && !chiQuanLy()) return; // v14.12-145: đợt mở lại thì nhân viên kho cũng Xong lại được
     if (!confirm(`Xong đợt giao ${dotNhan(d)} của ${khTen(state.khach)}?\n${ds.length} PO sẽ rời khỏi danh sách đang làm và được lưu vào Lịch sử PO.`)) return;
     try { await poLuuLichSu(state.khach, d, ds); } catch (e) { return showMsg('Lỗi lưu lịch sử PO: ' + (e.message || ''), true); }
     if (!(await savePoList(state.poHub.filter(p => !(khOf(p) === state.khach && dotOf(p) === d))))) return;
@@ -7437,6 +7439,94 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     renderNhuCauPO(); renderHaoHut();
     showMsg(`Đã xoá mã ${ma} — ${lots.length} lô và ${dong.length} dòng hao hụt về "chưa gán mã"`);
   }
+  // ===== v14.12-145: SỬA MÃ DO ĐÃ XONG — Cách 1: Mở lại đợt · Cách 2: Sửa nhanh (đợt vẫn ✓ Xong) =====
+  let sdDot = '';
+  function sdRec(d) { return (state.poLs || []).find(x => x.khach === state.khach && x.dot === d); }
+  function suaDoMo(d) { sdDot = d; renderSuaDo(); document.getElementById('sdOv').classList.add('open'); }
+  function renderSuaDo() {
+    const d = sdDot, kh = state.khach, rec = sdRec(d), body = document.getElementById('sdBody'); if (!body) return;
+    const dangLam = (state.poHub || []).some(p => khOf(p) === kh && dotOf(p) === d);
+    document.getElementById('sdTit').textContent = `✏️ Sửa ${dotMa(d)} · ${khTen(kh)} · giao ${dotNhan(d)}`;
+    const inp = 'style="width:90px;height:30px;text-align:right;padding:0 6px;"';
+    let h = '';
+    // Cách 1
+    h += `<div style="border:1px solid #e5e7eb;border-radius:8px;padding:10px;margin-bottom:10px;"><b>1. Mở lại đợt</b>`;
+    if (dangLam) h += `<div style="font-size:0.85rem;color:#b45309;margin-top:4px;">Đợt này đang làm${(state.poHub || []).some(p => khOf(p) === kh && dotOf(p) === d && p.mo_lai) ? ' (đã mở lại)' : ''} — sửa ở tab Sơ Chế PO / Hàng Cần Nhập như bình thường, xong bấm <b>✓ Xong đợt</b> lại.</div>`;
+    else if (!rec) h += `<div style="font-size:0.85rem;color:var(--muted);margin-top:4px;">Mã này không có trong Lịch Sử PO nên không có đợt để mở lại.</div>`;
+    else h += `<div style="font-size:0.85rem;color:var(--muted);margin:4px 0 8px;">Đưa đợt về <b>đang làm</b> để thêm / sửa hàng nhập, sơ chế, dạt, trả, hủy bằng các màn hình sẵn có. Sửa xong bấm <b>✓ Xong đợt</b> lại (nhân viên kho cũng bấm được). Trong lúc mở lại, đơn bổ sung cùng ngày giao sẽ vào luôn đợt này (không tách -2).</div><button type="button" class="btn" onclick="moLaiDot('${d}')">🔓 Mở lại đợt ${escHtml(dotMa(d))}</button>`;
+    h += `</div>`;
+    // Cách 2
+    h += `<div style="border:1px solid #e5e7eb;border-radius:8px;padding:10px;"><b>2. Sửa nhanh</b> <small style="color:var(--muted);">(đợt vẫn giữ ✓ Xong)</small>
+      <div style="display:flex;gap:6px;align-items:center;margin:8px 0;flex-wrap:wrap;"><label for="sdTen" style="font-size:0.85rem;">Tên mã DO</label><input id="sdTen" value="${escHtml(dotMa(d))}" style="width:150px;height:30px;" /></div>`;
+    if (rec && !dangLam) {
+      h += `<div style="overflow-x:auto;"><table class="sc-table" style="font-size:0.82rem;"><thead><tr><th>HUB</th><th>Loại</th><th class="num">Đặt (kg)</th><th class="num">Đã giao (kg)</th><th class="num">Rổ</th></tr></thead><tbody>`
+        + (rec.nhom || []).map((g, i) => `<tr><td>${escHtml(g.hub)}</td><td><small>${escHtml(poMelonTen(g.melon))}</small></td><td class="num"><input id="sdSl${i}" type="number" step="0.1" inputmode="decimal" value="${Number(g.slpo || 0)}" ${inp} /></td><td class="num"><input id="sdKy${i}" type="number" step="0.1" inputmode="decimal" value="${Number(g.ky || 0)}" ${inp} /></td><td class="num"><input id="sdRo${i}" type="number" step="1" inputmode="numeric" value="${Number(g.ro || 0)}" style="width:64px;height:30px;text-align:right;padding:0 6px;" /></td></tr>`).join('')
+        + `</tbody></table></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;"><button type="button" class="btn btn-outline" onclick="sdLayLai()" title="Tính lại Đã giao / Rổ từ các pallet sơ chế đang có">↻ Lấy lại số đã giao theo sơ chế</button></div>`;
+    } else h += `<div style="font-size:0.82rem;color:var(--muted);">Chỉ sửa được tên mã (số HUB sửa ở Sơ Chế PO vì đợt đang làm / không có trong Lịch Sử PO).</div>`;
+    h += `<div style="margin-top:10px;"><button type="button" class="btn" onclick="luuSuaNhanh()">💾 Lưu sửa nhanh</button></div>`
+      + (rec && rec.sua_luc ? `<div style="font-size:0.75rem;color:var(--muted);margin-top:6px;">Sửa lần cuối: ${escHtml(new Date(rec.sua_luc).toLocaleString('vi-VN'))}${rec.sua_u ? ' · ' + escHtml(rec.sua_u) : ''}</div>` : '') + `</div>`;
+    body.innerHTML = h;
+  }
+  // Cách 2: tính lại Đã giao / Rổ từ pallet sơ chế hiện có (giống lúc bấm Xong đợt)
+  function sdLayLai() {
+    const rec = sdRec(sdDot); if (!rec) return;
+    (rec.nhom || []).forEach((g, i) => { const c = g.codes || [], a = poDone(c), b = poDraftSum(c.join(' + '));
+      const k = document.getElementById('sdKy' + i), r = document.getElementById('sdRo' + i);
+      if (k) k.value = r1(a.ky + b.ky); if (r) r.value = (a.ro || 0) + (b.ro || 0); });
+    showMsg('Đã điền lại số đã giao theo sơ chế — bấm 💾 Lưu để ghi');
+  }
+  async function luuSuaNhanh() {
+    const d = sdDot, kh = state.khach;
+    const ten = (document.getElementById('sdTen').value || '').trim().replace(/[\[\]]/g, '');
+    try {
+      if (ten !== dotMa(d)) {
+        const m = { ...(state.dotTen || {}) }; m[kh] = { ...(m[kh] || {}) };
+        if (!ten || ten === dotMaMacDinh(d)) delete m[kh][d]; else m[kh][d] = ten;
+        const { error } = await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'PO_DOT_MA', gia_tri: JSON.stringify(m), ghi_chu: 'Tên mã PO theo đợt giao, theo khách' });
+        if (error) throw error;
+        state.dotTen = m;
+      }
+      const dangLam = (state.poHub || []).some(p => khOf(p) === kh && dotOf(p) === d);
+      if (sdRec(d) && !dangLam) {
+        const list = await fetchKey('PO_LICH_SU', []);
+        const rec = (Array.isArray(list) ? list : []).find(x => x.khach === kh && x.dot === d);
+        if (!rec) throw new Error('đợt không còn trong Lịch Sử PO (máy khác vừa đổi?)');
+        (rec.nhom || []).forEach((g, i) => {
+          const sl = document.getElementById('sdSl' + i), ky = document.getElementById('sdKy' + i), ro = document.getElementById('sdRo' + i);
+          if (!sl) return;
+          g.slpo = r1(parseFloat(sl.value) || 0); const mm = poMinMax(g.slpo); g.mn = mm.mn; g.mx = mm.mx;
+          g.ky = r1(parseFloat(ky.value) || 0); g.ro = parseInt(ro.value) || 0;
+        });
+        rec.sua_luc = new Date().toISOString(); rec.sua_u = state.user ? state.user.ten : '';
+        await writeKey('PO_LICH_SU', list, 'Lịch sử các đợt PO đã xong');
+        state.poLs = list;
+      }
+    } catch (e) { return showMsg('Lỗi lưu sửa: ' + (e.message || ''), true); }
+    renderSuaDo(); renderNhuCauPO(); renderHaoHut(); try { renderPoLs(); } catch (_) {}
+    showMsg(`Đã lưu sửa ${dotMa(d)}`);
+  }
+  // Cách 1: Mở lại đợt — đưa dòng PO về danh sách đang làm, bỏ đợt khỏi Lịch Sử PO (Xong lại sẽ lưu mới)
+  async function moLaiDot(d) {
+    const kh = state.khach, ma = dotMa(d);
+    if (!confirm(`Mở lại đợt ${ma} (giao ${dotNhan(d)}) của ${khTen(kh)}?\n\nĐợt quay về "đang làm" ở tab Sơ Chế PO. Sửa xong bấm ✓ Xong đợt lại.`)) return;
+    try {
+      const list = await fetchKey('PO_LICH_SU', []);
+      const rec = (Array.isArray(list) ? list : []).find(x => x.khach === kh && x.dot === d);
+      if (!rec) throw new Error('đợt không còn trong Lịch Sử PO');
+      let rows = Array.isArray(rec.rows) && rec.rows.length ? rec.rows.map(r => ({ ...r })) : [];
+      if (!rows.length) (rec.nhom || []).forEach(g => (g.codes || []).forEach((c, i) => rows.push({ po: c, hub: g.hub, area: '', time: '', ten_hang: g.melon, ngay_giao: dotNgay(d), ngay_nhan: rec.ngay_nhan || '', slpo: i === 0 ? Number(g.slpo || 0) : 0, ...(/^PO-TAY/i.test(c) ? { tay: true } : {}), kh, dot: d })));
+      const co = new Set((state.poHub || []).filter(p => khOf(p) === kh).map(p => p.po));
+      rows = rows.filter(r => r.po && !co.has(r.po)).map(r => ({ ...r, kh, dot: d, mo_lai: true }));
+      if (!rows.length) throw new Error('không dựng lại được dòng PO của đợt');
+      if (!(await savePoList([...state.poHub, ...rows], 'Danh sách PO theo HUB (Excel + nhập tay)'))) return;
+      const nl = list.filter(x => !(x.khach === kh && x.dot === d));
+      await writeKey('PO_LICH_SU', nl, 'Lịch sử các đợt PO đã xong');
+      state.poLs = nl;
+    } catch (e) { return showMsg('Lỗi mở lại đợt: ' + (e.message || ''), true); }
+    renderSuaDo(); renderPoTay(); renderPoHub(); syncDraftRows(); renderNhuCauPO(); renderHaoHut();
+    showMsg(`Đã mở lại ${ma} — chọn đợt ${dotNhan(d)} ở tab Sơ Chế PO để sửa`);
+  }
   let thMo = '';
   function thToggle(key) { thMo = thMo === key ? '' : key; renderTongHopDo(); }
   function thChiTiet(ds) {
@@ -7486,7 +7576,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       const mau = v => v.chua ? 'color:var(--muted);' : (v.hao < -0.05 || (v.tl || 0) > poHaoOf(m)) ? 'color:var(--red);font-weight:800;' : 'color:var(--green-dark);font-weight:800;';
       html += `<div style="font-weight:800;margin:8px 0 4px;${melonHeaderStyle(m)}padding:4px 8px;border-radius:6px;">${escHtml(m)}</div>
       <div style="overflow-x:auto;"><table class="sc-table" style="min-width:820px;font-size:0.82rem;"><thead><tr><th>Mã DO</th><th>Nhận PO</th><th>Ngày nhập</th><th class="num">Nhập</th><th class="num">Sơ chế</th><th class="num">Trả NCC</th><th class="num">Tồn</th><th class="num">Dạt</th><th class="num">Test</th><th class="num">Hủy</th><th class="num">Hao hụt</th><th class="num">%</th></tr></thead><tbody>
-      ${rows.map(v => { const key = melons.indexOf(m) + '|' + v.d; const mo = thMo === key; return `<tr onclick="thToggle('${key}')" style="cursor:pointer;${mo ? 'background:#eff6ff;' : ''}" title="Bấm để xem lịch sử hao hụt của mã này"><td><span style="color:var(--muted);">${mo ? '▾' : '▸'}</span> <b>${escHtml(dotMa(v.d))}</b> <button type="button" class="th-xoa" title="Xoá mã ${escHtml(dotMa(v.d))}" onclick="event.stopPropagation();xoaMaDo('${v.d}')" style="border:1px solid #fecaca;background:#fff;color:#b91c1c;border-radius:6px;padding:0 6px;font-size:0.72rem;cursor:pointer;">✕ xoá</button>${v.dangLam ? ' <small style="color:#b45309;">đang làm</small>' : ''}</td><td><small>${dotNgayNhan(v.d, kh) ? dotNhan(dotNgayNhan(v.d, kh)) : '—'}</small></td><td><small>${v.ngay || '<span style="color:var(--muted);">chưa gán lô</span>'}</small></td><td class="num"><b>${fmtNum(v.nhap)}</b></td><td class="num">${fmtNum(v.soChe)}</td><td class="num">${fmtNum(v.tra)}</td><td class="num">${fmtNum(v.ton)}</td><td class="num">${fmtNum(v.dat)}</td><td class="num">${fmtNum(v.test)}</td><td class="num">${fmtNum(v.huy)}</td><td class="num" style="${mau(v)}">${v.chua ? 'chưa làm' : fmtNum(v.hao)}</td><td class="num" style="${mau(v)}">${v.chua ? '' : v.tl == null ? '<small>chưa gán lô</small>' : fmtNum(v.tl, 2) + '%'}</td></tr>` + (mo ? thChiTiet(dong.filter(x => x.m === m && x.dot === v.d && thu5.includes(x.muc))) : ''); }).join('')}
+      ${rows.map(v => { const key = melons.indexOf(m) + '|' + v.d; const mo = thMo === key; return `<tr onclick="thToggle('${key}')" style="cursor:pointer;${mo ? 'background:#eff6ff;' : ''}" title="Bấm để xem lịch sử hao hụt của mã này"><td><span style="color:var(--muted);">${mo ? '▾' : '▸'}</span> <b>${escHtml(dotMa(v.d))}</b> <button type="button" class="th-xoa" title="Xoá mã ${escHtml(dotMa(v.d))}" onclick="event.stopPropagation();xoaMaDo('${v.d}')" style="border:1px solid #fecaca;background:#fff;color:#b91c1c;border-radius:6px;padding:0 6px;font-size:0.72rem;cursor:pointer;">✕ xoá</button> <button type="button" title="Sửa mã ${escHtml(dotMa(v.d))}" onclick="event.stopPropagation();suaDoMo('${v.d}')" style="border:1px solid #bfdbfe;background:#fff;color:#1d4ed8;border-radius:6px;padding:0 6px;font-size:0.72rem;cursor:pointer;">✏️ sửa</button>${v.dangLam ? ' <small style="color:#b45309;">đang làm</small>' : ''}</td><td><small>${dotNgayNhan(v.d, kh) ? dotNhan(dotNgayNhan(v.d, kh)) : '—'}</small></td><td><small>${v.ngay || '<span style="color:var(--muted);">chưa gán lô</span>'}</small></td><td class="num"><b>${fmtNum(v.nhap)}</b></td><td class="num">${fmtNum(v.soChe)}</td><td class="num">${fmtNum(v.tra)}</td><td class="num">${fmtNum(v.ton)}</td><td class="num">${fmtNum(v.dat)}</td><td class="num">${fmtNum(v.test)}</td><td class="num">${fmtNum(v.huy)}</td><td class="num" style="${mau(v)}">${v.chua ? 'chưa làm' : fmtNum(v.hao)}</td><td class="num" style="${mau(v)}">${v.chua ? '' : v.tl == null ? '<small>chưa gán lô</small>' : fmtNum(v.tl, 2) + '%'}</td></tr>` + (mo ? thChiTiet(dong.filter(x => x.m === m && x.dot === v.d && thu5.includes(x.muc))) : ''); }).join('')}
       ${(() => { const kg = dong.filter(x => x.m === m && !x.dot && thu5.includes(x.muc)); if (!kg.length) return ''; const key = melons.indexOf(m) + '|'; const mo = thMo === key; return `<tr onclick="thToggle('${key}')" style="cursor:pointer;color:#b45309;${mo ? 'background:#fffbeb;' : ''}"><td colspan="10"><span>${mo ? '▾' : '▸'}</span> <b>Chưa gán mã DO</b> · ${kg.length} dòng (không tính vào tổng)</td><td class="num">${fmtNum(r1(kg.reduce((a, x) => a + Number(x.ky || 0), 0)))}</td><td></td></tr>` + (mo ? thChiTiet(kg) : ''); })()}
       <tr style="font-weight:800;background:#f9fafb;"><td colspan="3">TỔNG CỘNG</td><td class="num">${fmtNum(tNhap)}</td><td class="num">${fmtNum(T('soChe'))}</td><td class="num">${fmtNum(T('tra'))}</td><td class="num">${fmtNum(T('ton'))}</td><td class="num">${fmtNum(T('dat'))}</td><td class="num">${fmtNum(T('test'))}</td><td class="num">${fmtNum(T('huy'))}</td><td class="num">${fmtNum(tHao)}</td><td class="num">${tNhapLam > 0 ? fmtNum(tHao / tNhapLam * 100, 2) + '%' : ''}</td></tr>
       </tbody></table></div>`;
@@ -9131,6 +9221,13 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     <div style="display:flex;gap:6px;margin-bottom:6px;"><button type="button" class="btn btn-green" style="flex:1;" onclick="rpChiaSe()">📤 Gửi ảnh</button><button type="button" class="btn btn-outline" style="flex:1;" onclick="rpTaiVe()">⬇ Tải / In ảnh</button></div>
     <div style="font-size:0.72rem;color:var(--muted);margin-bottom:6px;">Giữ ngón tay lên ảnh → Lưu vào Ảnh / Chia sẻ / In.</div>
     <div id="rpBc" class="ls-list" style="background:#fff;"></div>
+  </div>
+</div>
+<!-- v14.12-145: Sửa mã DO đã xong (mở lại đợt / sửa nhanh) -->
+<div id="sdOv" class="ov" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="ov-box ls-box">
+    <div style="display:flex;align-items:center;gap:8px;"><h3 id="sdTit" style="margin:0;flex:1;color:var(--green-dark);">✏️ Sửa mã DO</h3><button type="button" class="gk-close" onclick="document.getElementById('sdOv').classList.remove('open')" aria-label="Đóng">✕</button></div>
+    <div id="sdBody" style="margin-top:8px;"></div>
   </div>
 </div>
 <div id="lxOv" class="ov" onclick="if(event.target===this)this.classList.remove('open')">
