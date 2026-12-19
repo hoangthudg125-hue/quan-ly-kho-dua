@@ -672,6 +672,11 @@ body.role-ql .hdr-ls { display:inline-block; }
 .po-dot-bar .pill-btn { padding:5px 10px; font-size:0.82rem; }
 .po-dot-bar small { font-weight:600; opacity:.8; }
 .po-dot-xong { margin-left:auto; border-color:#86efac !important; color:#166534 !important; background:#f0fdf4 !important; }
+@media (max-width:760px) { /* v14.12-151: ô Đợt giao / Mã DO không bị cắt chữ trên điện thoại — nút Xong đợt xuống dòng riêng */
+  .po-dot-big { flex-wrap:wrap; }
+  .po-dot-big .po-dot-sel, .po-dot-bar .po-dot-sel { flex:1 1 calc(100% - 120px); font-size:0.84rem; text-overflow:ellipsis; }
+  .po-dot-big .po-dot-xong { margin-left:auto; }
+}
 .role-kho .po-dot-xong { display:none !important; }
 .hh-row { cursor:pointer; }
 .hh-row:hover td { background:#f0fdf4; }
