@@ -1080,7 +1080,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-140</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-141</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1359,7 +1359,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         <div id="hhHangWrap"><label for="hhHang">Hạng</label><select id="hhHang"></select></div>
         <div id="hhLyDoWrap" style="display:none;"><label for="hhLyDo">Lý do dạt</label><select id="hhLyDo"><option>Size không đạt</option><option>Gãy cuống</option><option>Hàng xấu</option><option>Khác</option></select></div>
         <div id="hhHaWrap" style="display:none;"><label for="hhHaLoai">Hạ loại thành</label><select id="hhHaLoai"></select></div>
-        <div id="hhNoiWrap" style="display:none;"><label for="hhNoi">Hàng dạt</label><select id="hhNoi" onchange="hhToggleFields()"><option value="xe">🚚 Bốc xe ra chợ</option><option value="kho">📦 Để kho bán (vào Phiếu nhập)</option></select></div>
+        <div id="hhNoiWrap" style="display:none;"><label for="hhNoi">Hàng dạt</label><select id="hhNoi" onchange="hhToggleFields()"><option value="xe">🚚 Bốc xe ra chợ</option><option value="kho">📦 Kho BN (vào Phiếu nhập)</option></select></div>
         <div id="hhXeWrap" style="display:none;"><label for="hhTaiXe">Bốc lên xe tài xế</label><input type="text" id="hhTaiXe" placeholder="VD: Tiến" /></div>
         <div id="hhAnhWrap" class="hh-anh" style="display:none;"><label>Hình <small>(tuỳ chọn)</small></label><div class="hh-anh-in"><label class="hh-anh-btn">📷 Chụp hình<input type="file" accept="image/*" capture="environment" hidden onchange="hhChonAnh(this)" /></label><label class="hh-anh-btn">🖼 Chọn ảnh có sẵn<input type="file" accept="image/*" multiple hidden onchange="hhChonAnh(this)" /></label><div id="hhAnhList" class="hh-anh-list"></div></div></div>
         <div class="hh-can"><label for="hhTong">Cân (kg) <small>gõ 365 = 36,5 · có phẩy: 8,5 · tự thêm thùng</small></label><div class="hh-can-in"><input type="text" inputmode="decimal" autocomplete="off" id="hhTong" oninput="hhTuNhay(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();hhThemLan();}" placeholder="0" /><span id="hhNet" class="hh-net">0,0 kg</span><button type="button" title="Thêm thùng cân" onclick="hhThemLan()">＋</button></div></div>
@@ -5294,7 +5294,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         if (doSel === '-' ? !!x.dot : x.dot !== doSel) return;
         const t = parseInt(String(x.id).slice(0, 8), 36), d = new Date(isNaN(t) ? Date.now() : t);
         const ngay = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        out.push({ ngay, gio: x.gio || '', kh, m, hang: x.hang || '', ha: x.ha_loai || '', ly: x.ly_do || 'Size không đạt', ky: Number(x.ky || 0), tx: x.tai_xe || (x.de_kho ? 'Để kho bán' : ''),
+        out.push({ ngay, gio: x.gio || '', kh, m, hang: x.hang || '', ha: x.ha_loai || '', ly: x.ly_do || 'Size không đạt', ky: Number(x.ky || 0), tx: x.tai_xe || (x.de_kho ? 'Kho BN' : ''),
           can: Array.isArray(x.can) && x.can.length ? x.can.map(Number) : [Number(x.ky || 0)], anh: x.anh || [] });
       }));
     });
@@ -7099,7 +7099,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const hang = document.getElementById('hhHang').value, haLoai = document.getElementById('hhHaLoai').value;
     const taiXe = document.getElementById('hhTaiXe').value.trim();
     const noi = muc === 'dat' ? document.getElementById('hhNoi').value : '';
-    if (muc === 'dat' && noi !== 'kho' && !taiXe) return showMsg('Nhập tên tài xế bốc hàng dạt ra chợ (hoặc chọn "Để kho bán")', true);
+    if (muc === 'dat' && noi !== 'kho' && !taiXe) return showMsg('Nhập tên tài xế bốc hàng dạt ra chợ (hoặc chọn "Kho BN")', true);
     if (hhEdit) return hhLuuSua({ m, muc, net, cans, hang, haLoai, taiXe, noi });
     const eid = Date.now().toString(36);
     const entry = { id: eid, muc, tong, ro, ky: net, can: cans, gio: new Date().toTimeString().slice(0, 5), u: state.user ? state.user.ten : '' };   // v14.12-113: ghi tên người lưu
@@ -7391,7 +7391,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const thu = ['tra', 'ton', 'dat', 'test', 'huy'];
     const xs = ds.slice().sort((a, b) => thu.indexOf(a.muc) - thu.indexOf(b.muc) || String(a._ngay || '').localeCompare(String(b._ngay || '')) || String(a.gio || '').localeCompare(String(b.gio || '')));
     const ngay = x => { const d = String(x.ngay || ngayTuId(x.id) || x._ngay || ''); return /^\d{4}-\d{2}-\d{2}/.test(d) ? d.slice(8, 10) + '/' + d.slice(5, 7) : ''; };
-    const ct = x => x.muc === 'dat' ? `${x.ly_do ? escHtml(x.ly_do) + ' · ' : ''}L${escHtml(x.hang || '')} → L${escHtml(x.ha_loai || '')}${x.tai_xe ? ' · xe ' + escHtml(x.tai_xe) : x.de_kho ? ' · để kho bán' : ''}` : (x.hang ? 'L' + escHtml(x.hang) : '');
+    const ct = x => x.muc === 'dat' ? `${x.ly_do ? escHtml(x.ly_do) + ' · ' : ''}L${escHtml(x.hang || '')} → L${escHtml(x.ha_loai || '')}${x.tai_xe ? ' · xe ' + escHtml(x.tai_xe) : x.de_kho ? ' · Kho BN' : ''}` : (x.hang ? 'L' + escHtml(x.hang) : '');
     return `<tr class="th-ct"><td colspan="12" style="background:#f9fafb;padding:6px 8px;"><table class="sc-table" style="font-size:0.8rem;background:#fff;"><thead><tr><th>Ngày</th><th>Giờ</th><th>Mục</th><th>Chi tiết</th><th>Mã DO</th><th class="num">Ký</th><th></th></tr></thead><tbody>`
       + xs.map(x => { const am = JSON.stringify(x.m).replace(/"/g, '&quot;'), ak = JSON.stringify(x._k || '').replace(/"/g, '&quot;'), dsDo = [...new Set([...doTatCa(state.khach), ...(x.dot ? [x.dot] : [])])].sort().reverse();
         return `<tr><td>${ngay(x)}</td><td>${escHtml(x.gio || '')}${hhNguoi(x)}</td><td><b>${escHtml(HH_MUC[x.muc] || x.muc)}</b></td><td><small>${ct(x)}</small></td><td><select title="Gắn mã DO" onclick="event.stopPropagation()" onchange="hhGanDot(${am}, '${x.id}', this.value, ${ak})" style="height:26px;font-size:0.75rem;width:auto;padding:0 4px;"><option value="">Chưa gán mã</option>${dsDo.map(d => `<option value="${d}"${x.dot === d ? ' selected' : ''}>${escHtml(dotMa(d))}</option>`).join('')}</select></td><td class="num"><b>${fmtNum(x.ky)}</b></td><td class="num"><button type="button" class="btn btn-red" style="padding:2px 8px;" title="Xoá dòng này" onclick="event.stopPropagation();hhDel(${am}, '${x.id}', ${ak})">✕</button></td></tr>`; }).join('')
@@ -7526,7 +7526,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     // Danh sách các lần cân trả / tồn / dạt / test / hủy
     const list = [];
     Object.keys(entries).forEach(m => (entries[m] || []).forEach(x => list.push({ m, ...x })));
-    const chiTiet = x => x.muc === 'dat' ? `${x.ly_do ? '<b>' + escHtml(x.ly_do) + '</b> · ' : ''}L${escHtml(x.hang || '')} → <b>L${escHtml(x.ha_loai || '')}</b> · ${x.de_kho ? '📦 để kho bán' : 'xe ' + escHtml(x.tai_xe || '')}`
+    const chiTiet = x => x.muc === 'dat' ? `${x.ly_do ? '<b>' + escHtml(x.ly_do) + '</b> · ' : ''}L${escHtml(x.hang || '')} → <b>L${escHtml(x.ha_loai || '')}</b> · ${x.de_kho ? '📦 Kho BN' : 'xe ' + escHtml(x.tai_xe || '')}`
       : (x.muc === 'ton' || x.muc === 'tra') ? `L${escHtml(x.hang || '')} · <span style="color:var(--green-dark);">về Phiếu Nhập</span>` : '';
     const thuTuMuc = ['tra', 'ton', 'dat', 'test', 'huy'];
     list.sort((a, b) => thuTuMuc.indexOf(a.muc) - thuTuMuc.indexOf(b.muc) || String(a.gio).localeCompare(String(b.gio)));
