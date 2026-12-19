@@ -1113,7 +1113,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-150</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-151</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -7778,7 +7778,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     renderSuaDo(); renderPoTay(); renderPoHub(); syncDraftRows(); renderNhuCauPO(); renderHaoHut();
     showMsg(`Đã mở lại ${ma} — chọn đợt ${dotNhan(d)} ở tab Sơ Chế PO để sửa`);
   }
-  let thMo = '';
+  let thMo = '', thChon = '';
+  function thChonDo(d) { thChon = d; thMo = ''; try { localStorage.setItem('kho_thdo_chon', d); } catch (_) {} renderTongHopDo(); }
   function thToggle(key) { thMo = thMo === key ? '' : key; renderTongHopDo(); }
   // v14.12-149: Lịch sử nhập hàng của 1 mã DO (cả mã đã xong) — các lô cân nhập đã gán mã, hiện khi bấm dòng mã
   function thLoNhap(kh, m, d, cs = 12) {
@@ -7834,50 +7835,49 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const melons = tatCa.filter(m => dots.some(d => bang[m][d].co) || kgChua(m).length);
     const rows = dots.filter(d => melons.some(m => bang[m][d].co));
     if (!melons.length || !rows.length) { box.innerHTML = '<div class="pallet-row">Chưa có số liệu theo mã DO.</div>'; return; }
-    const cs = 3 + melons.length;
-    const mau = v => v.chua ? 'color:var(--muted);' : (v.hao < -0.05 || (v.tl || 0) > poHaoOf(v.m)) ? 'color:var(--red);' : 'color:var(--green-dark);';
-    const o = v => {
-      if (!v || !v.co) return '<td class="th-o" style="color:var(--muted);text-align:center;">—</td>';
-      const hh = v.chua ? '<span style="color:var(--muted);">chưa làm</span>' : v.tl == null ? `<b style="${mau(v)}">${fmtNum(v.hao)}</b> <small>chưa gán lô</small>` : `<b style="${mau(v)}">${fmtNum(v.hao)} · ${fmtNum(v.tl, 2)}%</b>`;
-      return `<td class="th-o"><div><span>Nhập</span><b>${fmtNum(v.nhap)}</b></div><div><span>Sơ chế</span>${fmtNum(v.soChe)}</div><div><span>Hao hụt</span>${hh}</div></td>`;
-    };
-    const ten = m => escHtml(tenDua(m));
-    let html = `<style>#thDo .th-o{vertical-align:top;min-width:150px;font-size:0.78rem;}#thDo .th-o>div{display:flex;justify-content:space-between;gap:8px;line-height:1.35;}#thDo .th-o>div>span{color:var(--muted);}#thDo .th-mo td{background:#eff6ff;}</style>
-    <div style="overflow-x:auto;"><table class="sc-table" style="font-size:0.82rem;"><thead><tr><th>Mã DO</th><th>Nhận PO</th><th>Ngày nhập</th>${melons.map(m => `<th style="${melonHeaderStyle(m)}text-align:center;">${ten(m)}</th>`).join('')}</tr></thead><tbody>`;
-    html += rows.map(d => {
-      const key = 'do|' + d, mo = thMo === key;
-      const ngs = melons.flatMap(m => bang[m][d].ngs).sort();
-      const ngay = ngs.length ? (ngs[0] === ngs[ngs.length - 1] ? nd(ngs[0]) : nd(ngs[0]) + ' – ' + nd(ngs[ngs.length - 1])) : '';
-      const rec = cacDot.find(x => x.dot === d);
-      let r = `<tr class="${mo ? 'th-mo' : ''}" onclick="thToggle('${key}')" style="cursor:pointer;" title="Bấm để xem chi tiết Trả/Tồn/Dạt/Test/Hủy + lịch sử nhập hàng của mã này"><td style="vertical-align:top;"><span style="color:var(--muted);">${mo ? '▾' : '▸'}</span> <b>${escHtml(dotMa(d))}</b>${rec && rec.dangLam ? ' <small style="color:#b45309;">đang làm</small>' : ''}<div style="margin-top:3px;white-space:nowrap;"><button type="button" class="th-xoa" title="Xoá mã ${escHtml(dotMa(d))}" onclick="event.stopPropagation();xoaMaDo('${d}')" style="border:1px solid #fecaca;background:#fff;color:#b91c1c;border-radius:6px;padding:0 6px;font-size:0.72rem;cursor:pointer;">✕ xoá</button> <button type="button" title="Sửa mã ${escHtml(dotMa(d))}" onclick="event.stopPropagation();suaDoMo('${d}')" style="border:1px solid #bfdbfe;background:#fff;color:#1d4ed8;border-radius:6px;padding:0 6px;font-size:0.72rem;cursor:pointer;">✏️ sửa</button></div></td><td style="vertical-align:top;"><small>${dotNgayNhan(d, kh) ? dotNhan(dotNgayNhan(d, kh)) : '—'}</small></td><td style="vertical-align:top;"><small>${ngay || '<span style="color:var(--muted);">chưa gán lô</span>'}</small></td>${melons.map(m => o(bang[m][d])).join('')}</tr>`;
-      if (mo) {
-        const ms = melons.filter(m => bang[m][d].co);
-        const dl = (lb, f, st) => `<tr${st ? ` style="${st}"` : ''}><td>${lb}</td>${ms.map(m => `<td class="num">${f(bang[m][d])}</td>`).join('')}</tr>`;
-        r += `<tr class="th-ct"><td colspan="${cs}" style="background:#f8fafc;padding:6px 8px;"><table class="sc-table" style="font-size:0.8rem;background:#fff;width:auto;min-width:320px;"><thead><tr><th>${escHtml(dotMa(d))}</th>${ms.map(m => `<th class="num" style="${melonHeaderStyle(m)}">${ten(m)}</th>`).join('')}</tr></thead><tbody>`
-          + dl('Nhập', v => '<b>' + fmtNum(v.nhap) + '</b>') + dl('Sơ chế', v => fmtNum(v.soChe)) + dl('Trả NCC', v => fmtNum(v.tra)) + dl('Tồn', v => fmtNum(v.ton)) + dl('Dạt', v => fmtNum(v.dat)) + dl('Test', v => fmtNum(v.test)) + dl('Hủy', v => fmtNum(v.huy))
-          + dl('Hao hụt', v => v.chua ? '<small>chưa làm</small>' : `<b style="${mau(v)}">${fmtNum(v.hao)}</b>`, 'font-weight:800;') + dl('%', v => v.chua || v.tl == null ? '' : `<b style="${mau(v)}">${fmtNum(v.tl, 2)}%</b>`)
-          + `</tbody></table></td></tr>`;
-        ms.forEach(m => { r += thLoNhap(kh, m, d, cs) + thChiTiet(dong.filter(x => x.m === m && x.dot === d && thu5.includes(x.muc)), cs); });
-      }
-      return r;
-    }).join('');
-    // Dòng hao hụt chưa gắn mã DO (không tính vào tổng)
+    // v14.12-151: chọn 1 mã DO ở ô xổ xuống (như ô Đợt giao) → chỉ hiện số của mã đó, mỗi loại dưa 1 cột
+    let chon = thChon; try { if (!chon) chon = localStorage.getItem('kho_thdo_chon') || ''; } catch (_) {}
     const kgAll = melons.flatMap(m => kgChua(m));
-    if (kgAll.length) {
-      const key = 'kg|', mo = thMo === key;
-      html += `<tr onclick="thToggle('${key}')" style="cursor:pointer;color:#b45309;${mo ? 'background:#fffbeb;' : ''}"><td colspan="3"><span>${mo ? '▾' : '▸'}</span> <b>Chưa gán mã DO</b> · ${kgAll.length} dòng (không tính vào tổng)</td>${melons.map(m => { const xs = kgChua(m); return `<td class="num">${xs.length ? fmtNum(r1(xs.reduce((a, x) => a + Number(x.ky || 0), 0))) : '—'}</td>`; }).join('')}</tr>` + (mo ? thChiTiet(kgAll, cs) : '');
+    const hop = ['*', ...rows, ...(kgAll.length ? ['-'] : [])];
+    if (!hop.includes(chon)) chon = rows[rows.length - 1];
+    thChon = chon;
+    const loaiCua = d => melons.filter(m => bang[m][d].co).map(m => tenDua(m)).join(' + ');
+    const nhan = d => dotNgayNhan(d, kh) ? ' · giao ' + dotNhan(dotNgayNhan(d, kh)) : '';
+    const opt = d => d === '*' ? `Tất cả mã DO (${rows.length} mã) — tổng cộng` : d === '-' ? `⚠ Chưa gán mã DO (${kgAll.length} dòng)` : `${dotMa(d)}${nhan(d)} · ${loaiCua(d)}${(cacDot.find(x => x.dot === d) || {}).dangLam ? ' · đang làm' : ' ✓'}`;
+    const sel = `<div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-bottom:8px;"><div style="flex:1;min-width:220px;"><label style="font-weight:700;font-size:0.8rem;">Mã DO</label><select onchange="thChonDo(this.value)" style="width:100%;">${hop.slice().reverse().map(d => `<option value="${escHtml(d)}"${d === chon ? ' selected' : ''}>${escHtml(opt(d))}</option>`).join('')}</select></div>${chon !== '*' && chon !== '-' ? `<button type="button" onclick="suaDoMo('${chon}')" style="height:38px;border:1px solid #bfdbfe;background:#fff;color:#1d4ed8;border-radius:8px;padding:0 10px;cursor:pointer;">✏️ Sửa</button><button type="button" onclick="xoaMaDo('${chon}')" style="height:38px;border:1px solid #fecaca;background:#fff;color:#b91c1c;border-radius:8px;padding:0 10px;cursor:pointer;">✕ Xoá</button>` : ''}</div>`;
+    const mau = v => v.chua ? 'color:var(--muted);' : (v.hao < -0.05 || (v.tl || 0) > poHaoOf(v.m)) ? 'color:var(--red);' : 'color:var(--green-dark);';
+    const ten = m => escHtml(tenDua(m));
+    let html = sel;
+    if (chon === '-') {
+      html += `<div style="overflow-x:auto;"><table class="sc-table" style="font-size:0.82rem;"><tbody>${thChiTiet(kgAll, 1)}</tbody></table></div><div style="font-size:0.75rem;color:#b45309;margin-top:6px;">Các dòng hao hụt này chưa gắn mã DO nên không tính vào mã nào — chọn mã ở cột "Mã DO" để gắn, hoặc xoá.</div>`;
+      box.innerHTML = html; return;
     }
-    // Tổng cộng từng loại
-    const tong = m => {
-      const vs = rows.map(d => bang[m][d]).filter(v => v.co);
-      const T = k => r1(vs.reduce((a, v) => a + v[k], 0));
-      const lam = vs.filter(v => !v.chua), hao = r1(lam.reduce((a, v) => a + v.hao, 0)), nl = r1(lam.reduce((a, v) => a + v.nhap, 0));
-      return { m, co: vs.length > 0, nhap: T('nhap'), soChe: T('soChe'), chua: !lam.length, hao, tl: nl > 0 ? hao / nl * 100 : null };
+    const ds = chon === '*' ? rows : [chon];
+    const v = m => {
+      const vs = ds.map(d => bang[m][d]).filter(x => x.co);
+      const T = k => r1(vs.reduce((a, x) => a + x[k], 0));
+      const lam = vs.filter(x => !x.chua), hao = r1(lam.reduce((a, x) => a + x.hao, 0)), nl = r1(lam.reduce((a, x) => a + x.nhap, 0));
+      return { m, co: vs.length > 0, nhap: T('nhap'), soChe: T('soChe'), tra: T('tra'), ton: T('ton'), dat: T('dat'), test: T('test'), huy: T('huy'), chua: !lam.length, hao, tl: nl > 0 ? hao / nl * 100 : null };
     };
-    html += `<tr style="font-weight:800;background:#f9fafb;"><td colspan="3" style="vertical-align:top;">TỔNG CỘNG</td>${melons.map(m => o(tong(m))).join('')}</tr></tbody></table></div>`;
-    const khongMa = kgAll.length;
+    const ms = melons.filter(m => v(m).co), V = {}; ms.forEach(m => { V[m] = v(m); });
+    if (chon !== '*') {
+      const ngs = ms.flatMap(m => bang[m][chon].ngs).sort();
+      const ngay = ngs.length ? (ngs[0] === ngs[ngs.length - 1] ? nd(ngs[0]) : nd(ngs[0]) + ' – ' + nd(ngs[ngs.length - 1])) : 'chưa gán lô';
+      html += `<div style="font-size:0.8rem;color:var(--muted);margin-bottom:4px;">Nhận PO: <b>${dotNgayNhan(chon, kh) ? dotNhan(dotNgayNhan(chon, kh)) : '—'}</b> · Ngày nhập: <b>${ngay}</b></div>`;
+    }
+    const dl = (lb, f, st) => `<tr${st ? ` style="${st}"` : ''}><td>${lb}</td>${ms.map(m => `<td class="num">${f(V[m])}</td>`).join('')}</tr>`;
+    html += `<div style="overflow-x:auto;"><table class="sc-table" style="font-size:0.85rem;"><thead><tr><th style="width:34%;">${chon === '*' ? 'Tổng ' + rows.length + ' mã' : escHtml(dotMa(chon))}</th>${ms.map(m => `<th class="num" style="${melonHeaderStyle(m)}">${ten(m)}</th>`).join('')}</tr></thead><tbody>`
+      + dl('Nhập', x => '<b>' + fmtNum(x.nhap) + '</b>', 'font-weight:800;') + dl('Sơ chế', x => fmtNum(x.soChe)) + dl('Trả NCC', x => fmtNum(x.tra)) + dl('Tồn', x => fmtNum(x.ton)) + dl('Dạt', x => fmtNum(x.dat)) + dl('Test', x => fmtNum(x.test)) + dl('Hủy', x => fmtNum(x.huy))
+      + dl('Hao hụt', x => x.chua ? '<small>chưa làm</small>' : `<b style="${mau(x)}">${fmtNum(x.hao)}</b>`, 'font-weight:800;')
+      + dl('Tỷ lệ', x => x.chua || x.tl == null ? '' : `<b style="${mau(x)}font-size:1.1rem;">${fmtNum(x.tl, 2)}%</b>`)
+      + `</tbody></table></div>`;
+    if (chon !== '*') {
+      const key = 'do|' + chon, mo = thMo === key;
+      html += `<button type="button" class="pill-btn" style="margin-top:6px;" onclick="thToggle('${key}')">${mo ? '▾ Ẩn' : '▸ Xem'} lịch sử nhập hàng (các lô) + dòng Trả/Tồn/Dạt/Test/Hủy</button>`;
+      if (mo) html += `<div style="overflow-x:auto;margin-top:6px;"><table class="sc-table" style="font-size:0.82rem;"><tbody>${ms.map(m => thLoNhap(kh, m, chon, 1) + thChiTiet(dong.filter(x => x.m === m && x.dot === chon && thu5.includes(x.muc)), 1)).join('')}</tbody></table></div>`;
+    }
     box.innerHTML = html
-      + `<div style="font-size:0.75rem;color:var(--muted);margin-top:6px;">Mỗi cột 1 loại dưa (tên ngắn sửa ở tab 5 · Cài đặt; loại mới thêm sẽ tự thành cột mới). Nhập = các lô đã gán mã DO. Sơ chế = thành phẩm đã cân cho các HUB của đợt. Hao hụt = Nhập − (Sơ chế + Trả NCC + Tồn + Dạt + Test + Hủy). <b>Bấm vào 1 dòng mã DO để xem Trả/Tồn/Dạt/Test/Hủy và lịch sử nhập hàng (các lô).</b>${khongMa ? ` <b style="color:#b45309;">Còn ${khongMa} dòng hao hụt chưa gắn mã DO — bấm dòng "Chưa gán mã DO" để gắn mã hoặc xoá.</b>` : ''}</div>`;
+      + `<div style="font-size:0.75rem;color:var(--muted);margin-top:6px;">Mỗi cột 1 loại dưa (tên ngắn sửa ở tab 5 · Cài đặt; loại mới thêm tự thành cột mới). Hao hụt = Nhập − (Sơ chế + Trả NCC + Tồn + Dạt + Test + Hủy).${kgAll.length ? ` <b style="color:#b45309;">Còn ${kgAll.length} dòng hao hụt chưa gắn mã DO — chọn "Chưa gán mã DO" ở ô trên để gắn mã hoặc xoá.</b>` : ''}</div>`;
   }
   function renderHaoHut() {
     const box = document.getElementById('hhTable');
