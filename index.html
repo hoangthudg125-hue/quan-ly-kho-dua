@@ -8068,7 +8068,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 
   function ncDotMap() { try { return JSON.parse(localStorage.getItem('kho_ncdot') || '{}') || {}; } catch (_) { return {}; } }
   function ncDotCur() { const v = ncDotMap()[state.khach], ds = dotList().filter(Boolean); if (v && v !== '*' && !ds.includes(v) && doTatCa(state.khach).includes(v)) return v; return v && ds.includes(v) ? v : (v === '*' || !ds.length ? '*' : ds[0]); }
-  function setNcDot(v) { const m = ncDotMap(); m[state.khach] = v; ncNgayNhan = v && v !== '*' ? (dotNgayNhan(v) || '') : ''; state.ncShowLots = ''; try { localStorage.setItem('kho_ncdot', JSON.stringify(m)); } catch (_) {} renderNhuCauPO(); }
+  function setNcDot(v) { if (v === '') return; const m = ncDotMap(); m[state.khach] = v; ncNgayNhan = v && v !== '*' ? (dotNgayNhan(v) || '') : ''; state.ncShowLots = ''; try { localStorage.setItem('kho_ncdot', JSON.stringify(m)); } catch (_) {} renderNhuCauPO(); }
   // v14.12-120: Ảnh báo cáo danh sách lô (Hàng cần nhập PO) — có tổng thùng + tổng ký, gửi Zalo
   let ncLotsCur = null;
   function ncLotsVeAnh() {
@@ -8171,6 +8171,12 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     return `<div class="nc-lich"><label for="ncNgayNhan">📅 Ngày nhận PO</label><input type="date" id="ncNgayNhan" value="${ngay}" onchange="setNcNgayNhan(this.value)" />`
       + (ds.length ? `<div class="nc-lich-do">${ds.map(d => `<button type="button" class="pill-btn${d === ncD ? ' active-grade' : ''}" onclick="setNcDot('${d}')">${escHtml(dotMa(d))}${mo.has(d) ? '' : ' ✓'}</button>`).join('')}</div>` : `<span class="nc-lich-0">Ngày ${dotNhan(ngay)} không nhận PO nào</span>`) + `</div>`;
   }
+  function ncGoiYNgay(ngay) {
+    const kh = state.khach, ngs = [...new Set([...doTatCa(kh), ...dotList().filter(Boolean)].map(d => dotNgayNhan(d, kh)).filter(Boolean))].sort();
+    const truoc = ngs.filter(x => x < ngay).pop(), sau = ngs.find(x => x > ngay);
+    const nut = (x, t) => x ? `<button type="button" class="pill-btn" onclick="setNcNgayNhan('${x}')">${t} ${dotNhan(x)}</button>` : '';
+    return `<div style="background:#f9fafb;border:1px dashed #d1d5db;border-radius:10px;padding:14px;text-align:center;color:var(--muted);">Ngày ${dotNhan(ngay)} không nhận PO nào — không có số liệu để xem.${truoc || sau ? `<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px;">${nut(truoc, '◀ Ngày có PO trước:')}${nut(sau, 'Ngày có PO sau: ▶')}</div>` : ''}</div>`;
+  }
   // Bảng Hàng cần nhập của 1 mã DO đã xong (PO lấy từ Lịch sử PO đợt)
   function ncBangDoXong(d) {
     const kh = state.khach, rec = poCacDot().find(x => x.khach === kh && x.dot === d) || { nhom: [] };
@@ -8215,6 +8221,11 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const tb = document.getElementById('ncTargetBtns');
     if (tb) tb.innerHTML = [['PO', 'PO'], ['MIN', 'Min'], ['MAX', 'Max']].map(([v, l]) =>
       `<button type="button" class="pill-btn ${khTarget(state.khach, ncDotCur() === '*' ? '' : ncDotCur()) === v ? 'active-grade' : ''}" style="padding:4px 9px;font-size:0.8rem;" onclick="setPoTarget('${v}', ncDotCur() === '*' ? '' : ncDotCur())">${l}</button>`).join('');
+    if (ncNgayNhan && !ncDoTheoNgay(ncNgayNhan).length) { // v14.12-153: ngày không nhận PO nào → ẩn bảng, gợi ý ngày gần nhất có PO
+      const dsNc1 = dotList().filter(Boolean);
+      box.innerHTML = (dsNc1.length ? `<div class="po-dot-bar po-dot-big"><label class="po-dot-l" for="ncDotSel">📅 Mã DO</label><select id="ncDotSel" class="po-dot-sel" onchange="setNcDot(this.value)"><option value="" selected>— chọn mã DO —</option>${dsNc1.map(d => `<option value="${d}">${escHtml(dotLabel(d))}</option>`).join('')}<option value="*">Tất cả mã đang làm</option></select></div>` : '') + ncLichBar('') + ncGoiYNgay(ncNgayNhan);
+      renderNhapDot(); return;
+    }
     { const d0 = ncDotCur(); if (d0 && d0 !== '*' && !dotList().includes(d0)) { // v14.12-153: mã DO đã xong (chọn từ lịch)
       const dsNc0 = dotList().filter(Boolean);
       box.innerHTML = `<div class="po-dot-bar po-dot-big"><label class="po-dot-l" for="ncDotSel">📅 Mã DO</label><select id="ncDotSel" class="po-dot-sel" onchange="setNcDot(this.value)"><option value="${d0}" selected>${escHtml(dotLabel(d0))} ✓ đã xong</option>${dsNc0.map(d => `<option value="${d}">${escHtml(dotLabel(d))}</option>`).join('')}<option value="*">Tất cả mã đang làm</option></select></div>` + ncLichBar(d0) + ncBangDoXong(d0);
