@@ -1142,7 +1142,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-158</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-159</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -5298,6 +5298,17 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   let tonBy = 'ngay', tonCua = '*', tonNgay = '', tonNgayTatCa = false; // v14.12-157: tonNgayTatCa=false → chỉ hàng nhập xe; v14.12-156: tonNgay = đang xem lại lô nhập của 1 ngày ('' = tồn hiện tại)
   function tonCuaNhan(k) { return k === '' ? 'Lưu kho' : khTen(k); }
   function setTonCua(k) { tonCua = k; renderBaoCaoTon(); }
+  // v14.12-159: lọc / chia khối theo LOẠI DƯA (TL3, Vàng…) — chỉ đổi cách trình bày, không đổi số liệu
+  let tonLoai = '*';
+  function setTonLoai(m) { tonLoai = m; renderBaoCaoTon(); }
+  function tonLaVang(m) { return /hoàng kim|vàng/i.test(String(m) + ' ' + tenDua(String(m))); }
+  function tonLoaiCua(ds) { return [...new Set(ds.flatMap(g => Object.values(g.dong).map(x => x.m)))].sort((a, b) => String(tenDua(a)).localeCompare(String(tenDua(b)), 'vi')); }
+  // tách 1 nhóm chỉ giữ dòng của loại m, tính lại tổng nhóm
+  function tonNhomLoai(g, m) {
+    const dong = {}; let kg = 0, thung = 0, con = 0;
+    Object.entries(g.dong).forEach(([k, x]) => { if (x.m !== m) return; dong[k] = x; kg = r1(kg + x.kg); thung += x.thung || 0; con = r1(con + (x.con || 0)); });
+    return Object.assign({}, g, { dong, kg, thung, con });
+  }
   function moBaoCaoTon() {
     try { const k = localStorage.getItem('kho_tenkho'); if (k && !document.getElementById('tonKho').value) document.getElementById('tonKho').value = k; } catch (_) {}
     renderBaoCaoTon();
@@ -5346,8 +5357,13 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const thuTu = x => x.nb === '' ? '0' + x.key : x.nb === 'ton' ? '1' : x.nb === 'hubtra' ? '15' : x.nb === 'datkho' ? '16' : x.nb === 'tra' ? '2' : '3';
     return Object.values(g).filter(grp => Object.keys(grp.dong).length).sort((a, b) => thuTu(a).localeCompare(thuTu(b), 'vi'));
   }
+  function tonDuLieuGoc() { return tonNgay ? tonDuLieuNgay() : tonDuLieu0(); }
   function tonDuLieu() {
-    if (tonNgay) return tonDuLieuNgay();
+    const ds = tonDuLieuGoc();
+    if (tonLoai === '*') return ds;
+    return ds.map(g => tonNhomLoai(g, tonLoai)).filter(g => Object.keys(g.dong).length);
+  }
+  function tonDuLieu0() {
     const g = {};
     state.guiKho.forEach(ph => (ph.dong || []).forEach(l => {
       const c0 = gkCanLai(l.id), b = gkBan(l.id);
@@ -5416,14 +5432,24 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   // Vẽ báo cáo tồn thành ẢNH (canvas) — bảng có màu, gửi Zalo đẹp
   function veBaoCaoTon() {
     const ds = tonDuLieu(), kho = document.getElementById('tonKho').value.trim();
-    const W = 1080, P = 40, RH = 58, GH = 54;
-    const rows = []; ds.forEach(g => { rows.push({ g }); Object.values(g.dong).sort((a, b) => String(a.m).localeCompare(String(b.m)) || String(a.h).localeCompare(String(b.h))).forEach(x => rows.push({ x })); });
+    const W = 1080, P = 40, RH = 58, GH = 54, BH = 64, SH = 56;
+    const rows = [];
+    const themNhom = g => { rows.push({ g }); Object.values(g.dong).sort((a, b) => String(a.m).localeCompare(String(b.m)) || String(a.h).localeCompare(String(b.h))).forEach(x => rows.push({ x })); };
+    // v14.12-159: Tất cả loại + có từ 2 loại trở lên → chia khối TL3 / Vàng, mỗi khối có dòng tổng riêng
+    const loaiDs = tonLoaiCua(ds), chiaKhoi = tonLoai === '*' && loaiDs.length > 1;
+    if (chiaKhoi) loaiDs.forEach(m => {
+      const gs = ds.map(g => tonNhomLoai(g, m)).filter(g => Object.keys(g.dong).length), gt = gs.filter(g => g.nb !== 'dat');
+      const t = { kg: r1(gt.reduce((a, g) => a + g.kg, 0)), thung: gt.reduce((a, g) => a + g.thung, 0), con: r1(gt.reduce((a, g) => a + (g.con || 0), 0)) };
+      rows.push({ blk: m, t }); gs.forEach(themNhom); rows.push({ sub: m, t });
+    });
+    else ds.forEach(themNhom);
+    const hRow = r => r.g ? GH : r.blk ? BH : r.sub ? SH : RH;
     const tongMelon = {}; ds.filter(g => g.nb !== 'dat').forEach(g => Object.values(g.dong).forEach(x => { const t = tongMelon[x.m] = tongMelon[x.m] || { kg: 0, thung: 0 }; t.kg = r1(t.kg + x.kg); t.thung += x.thung; }));
     const nM = Object.keys(tongMelon).length ? 1 : 0;
     // Tổng theo khách (khi xem Tất cả)
     const tongCua = {}; if (tonCua === '*') ds.filter(g => g.nb !== 'dat').forEach(g => Object.values(g.dong).forEach(x => { tongCua[x.cua || ''] = r1((tongCua[x.cua || ''] || 0) + x.kg); }));
-    const coCua = Object.keys(tongCua).length > 0, tileH = coCua ? 166 : 130;
-    const H = 170 + (nM ? tileH + 20 : 0) + 64 + rows.reduce((a, r) => a + (r.g ? GH : RH), 0) + 120;
+    const coCua = Object.keys(tongCua).length > 0, tileH = coCua ? 200 : 164;
+    const H = 170 + (nM ? tileH + 20 : 0) + 64 + rows.reduce((a, r) => a + hRow(r), 0) + 120;
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const c = cv.getContext('2d');
     const F = (w, sz) => `${w} ${sz}px "Be Vietnam Pro", "Segoe UI", Roboto, Arial, sans-serif`;
@@ -5437,7 +5463,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     c.fillStyle = gr; c.fillRect(0, 0, W, 150);
     const xn = !!tonNgay; // v14.12-156: chế độ xem lại lô nhập 1 ngày
     txt(xn ? 'LÔ NHẬP NGÀY ' + nd(tonNgay) : 'BÁO CÁO TỒN HÀNG ANFARM', P, 52, F(800, 42), '#fff');
-    txt(`${kho ? 'Kho ' + kho + ' · ' : ''}${tonCua === '*' ? 'toàn kho' : 'hàng của ' + tonCuaNhan(tonCua)} · ${xn ? (tonNgayTatCa ? 'tất cả phiếu nhập' : 'hàng nhập xe') + ' · nhập & còn lại' : tonBy === 'vuon' ? 'theo vườn' : 'theo lô ngày'}`, P, 104, F(500, 26), '#d1fae5');
+    txt(`${kho ? 'Kho ' + kho + ' · ' : ''}${tonCua === '*' ? 'toàn kho' : 'hàng của ' + tonCuaNhan(tonCua)}${tonLoai === '*' ? '' : ' · chỉ ' + ten(tonLoai)} · ${xn ? (tonNgayTatCa ? 'tất cả phiếu nhập' : 'hàng nhập xe') + ' · nhập & còn lại' : tonBy === 'vuon' ? 'theo vườn' : 'theo lô ngày'}`, P, 104, F(500, 26), '#d1fae5');
     txt((xn ? 'Xem ' : 'Ngày ') + nd(todayStr()), W - P, 52, F(700, 30), '#fde68a', 'right');
     let y = 170;
     // Ô TỔNG lớn (toàn bộ hàng đang ở kho), kèm dòng nhỏ từng loại dưa
@@ -5447,14 +5473,19 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       txt(xn ? 'TỔNG NHẬP TRONG NGÀY' : 'TỔNG TỒN KHO', P + 30, y + 34, F(800, 24), '#6b7280');
       txt(fmtNum(tk0) + ' kg', P + 30, y + 80, F(800, 52), '#111827');
       if (tt0) txt(tt0 + ' thùng', W - P - 24, y + 80, F(700, 32), '#374151', 'right');
-      if (xn) { const cn = r1(ds.reduce((a, g) => a + (g.con || 0), 0)); txt(cn > 0.05 ? 'còn trong kho ' + fmtNum(cn) + ' kg' : 'đã dùng / bán hết', W - P - 24, y + 114, F(700, 22), cn > 0.05 ? '#15803d' : '#9ca3af', 'right'); }
-      txt(Object.entries(tongMelon).map(([m, t]) => `${ten(m)} ${fmtNum(t.kg)}`).join('  ·  '), P + 30, y + 114, F(500, 20), '#6b7280');
-      if (coCua) txt('Của: ' + Object.entries(tongCua).sort((a, b) => (a[0] === '' ? -1 : b[0] === '' ? 1 : a[0].localeCompare(b[0]))).map(([k, v]) => `${tonCuaNhan(k)} ${fmtNum(v)} kg`).join('  ·  '), P + 30, y + 146, F(700, 21), '#1d4ed8');
+      if (xn) { const cn = r1(ds.reduce((a, g) => a + (g.con || 0), 0)); txt(cn > 0.05 ? 'còn trong kho ' + fmtNum(cn) + ' kg' : 'đã dùng / bán hết', W - P - 24, y + 34, F(700, 22), cn > 0.05 ? '#15803d' : '#9ca3af', 'right'); }
+      // v14.12-159: ô tổng hợp từng loại dưa (to, có màu)
+      { let cx = P + 30; Object.keys(tongMelon).sort((a, b) => String(tenDua(a)).localeCompare(String(tenDua(b)), 'vi')).forEach(m => {
+          const t = tongMelon[m], vg = tonLaVang(m), s0 = `${tenDua(ten(m))}: ${t.thung ? t.thung + ' th · ' : ''}${fmtNum(t.kg)} kg`;
+          c.font = F(800, 24); const w = c.measureText(s0).width + 28;
+          fill(vg ? '#fef9c3' : '#dcfce7', cx, y + 112, w, 40, 12); txt(s0, cx + 14, y + 132, F(800, 24), vg ? '#854d0e' : '#14532d');
+          cx += w + 12; }); }
+      if (coCua) txt('Của: ' + Object.entries(tongCua).sort((a, b) => (a[0] === '' ? -1 : b[0] === '' ? 1 : a[0].localeCompare(b[0]))).map(([k, v]) => `${tonCuaNhan(k)} ${fmtNum(v)} kg`).join('  ·  '), P + 30, y + 180, F(700, 21), '#1d4ed8');
       y += tileH + 20;
     }
     // bảng
     const col = [P + 20, P + 470, P + 610, W - P - 20];
-    fill('#fff', P, y, W - P * 2, 64 + rows.reduce((a, r) => a + (r.g ? GH : RH), 0), 18);
+    fill('#fff', P, y, W - P * 2, 64 + rows.reduce((a, r) => a + hRow(r), 0), 18);
     txt('LOẠI DƯA', col[0], y + 32, F(800, 22), '#6b7280'); txt('HẠNG', col[1], y + 32, F(800, 22), '#6b7280');
     const colNhap = col[3] - 200, colThung = xn ? col[2] + 50 : col[2] + 90;
     txt('THÙNG', colThung, y + 32, F(800, 22), '#6b7280', 'right');
@@ -5462,6 +5493,19 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     else txt('SỐ KÝ', col[3], y + 32, F(800, 22), '#6b7280', 'right');
     y += 64;
     rows.forEach((r, i) => {
+      if (r.blk || r.sub) { // v14.12-159: đầu khối / dòng tổng của 1 loại dưa
+        const vg = tonLaVang(r.blk || r.sub), tt = `${r.t.thung ? r.t.thung + ' thùng · ' : ''}${fmtNum(r.t.kg)} kg${xn && r.sub && r.t.con > 0.05 ? ' · còn ' + fmtNum(r.t.con) + ' kg' : ''}`;
+        if (r.blk) {
+          fill(vg ? '#ca8a04' : '#166534', P, y + 6, W - P * 2, BH - 6, 12);
+          txt(String(tenDua(ten(r.blk))).toUpperCase(), col[0], y + 6 + (BH - 6) / 2, F(800, 30), '#fff');
+          txt(tt, col[3], y + 6 + (BH - 6) / 2, F(800, 28), vg ? '#fef9c3' : '#bbf7d0', 'right');
+          y += BH; return;
+        }
+        fill(vg ? '#fef9c3' : '#dcfce7', P, y, W - P * 2, SH);
+        txt('Tổng ' + tenDua(ten(r.sub)), col[0], y + SH / 2, F(800, 26), vg ? '#854d0e' : '#14532d');
+        txt(tt, col[3], y + SH / 2, F(800, 28), vg ? '#854d0e' : '#14532d', 'right');
+        y += SH; return;
+      }
       if (r.g) {
         const nhan = r.g.nb === 'ton' ? 'Tồn sau sơ chế (dư)' : r.g.nb === 'tra' ? 'Kho BN trả Anfarm' : r.g.nb === 'hubtra' ? 'HUB trả về kho' : r.g.nb === 'datkho' ? 'Dạt PO ' + khTen(r.g.khpo || 'BHX') : r.g.nb === 'dat' ? 'Dạt hôm nay — đã bốc xe (không tính tồn)' : ((xn || tonBy === 'vuon') ? 'Vườn ' + r.g.key : 'Lô ngày ' + nd(r.g.key));
         const nen = r.g.nb === 'tra' ? '#fef3c7' : r.g.nb === 'hubtra' ? '#ede9fe' : r.g.nb === 'datkho' ? '#ffe4e6' : r.g.nb === 'dat' ? '#fee2e2' : r.g.nb === 'ton' ? '#e0f2fe' : '#ecfdf5';
@@ -5497,6 +5541,9 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   function renderBaoCaoTon() {
     const cuas = ['', ...(state.khachList.length ? state.khachList : ['BHX', 'Jeny'])].filter((k, i, a) => a.indexOf(k) === i);
     document.getElementById('tonCua').innerHTML = [['*', 'Tất cả']].concat(cuas.map(k => [k, tonCuaNhan(k)])).map(([k, t]) => `<button type="button" class="pill-btn ${tonCua === k ? 'active-grade' : ''}" onclick="setTonCua(${JSON.stringify(k).replace(/"/g, '&quot;')})">${escHtml(t)}</button>`).join('');
+    { const lds = tonLoaiCua(tonDuLieuGoc()); if (tonLoai !== '*' && !lds.includes(tonLoai)) tonLoai = '*';
+      const hang = document.getElementById('tonLoaiRow'); if (hang) hang.style.display = lds.length > 1 || tonLoai !== '*' ? '' : 'none';
+      document.getElementById('tonLoai').innerHTML = [['*', 'Tất cả']].concat(lds.map(m => [m, (tonLaVang(m) ? '🟡 ' : '🍈 ') + tenDua(m)])).map(([k, t]) => `<button type="button" class="pill-btn ${tonLoai === k ? 'active-grade' : ''}" onclick="setTonLoai(${JSON.stringify(k).replace(/"/g, '&quot;')})">${escHtml(t)}</button>`).join(''); }
     document.getElementById('tonSeg').innerHTML = [['ngay', 'Lô ngày'], ['vuon', 'Vườn']].map(([v, t]) => `<button type="button" class="${tonBy === v ? 'on' : ''}" onclick="setTonBy('${v}')">${t}</button>`).join('');
     try { localStorage.setItem('kho_tenkho', document.getElementById('tonKho').value.trim()); } catch (_) {}
     // v14.12-156: lịch xem lại lô nhập
@@ -5514,7 +5561,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   // Bấm thẳng (không chờ) để điện thoại cho mở bảng chia sẻ
   function tonChiaSe() {
     if (!tonBlob) return showMsg('Ảnh đang tạo, bấm lại sau 1 giây', true);
-    const ten = `${tonNgay ? 'Lo nhap ngay' : 'Bao cao ton'} ${tonCua === '*' ? '' : tonCuaNhan(tonCua) + ' '}${tonNgay || todayStr()}.png`, file = new File([tonBlob], ten, { type: 'image/png' });
+    const ten = `${tonNgay ? 'Lo nhap ngay' : 'Bao cao ton'} ${tonCua === '*' ? '' : tonCuaNhan(tonCua) + ' '}${tonLoai === '*' ? '' : tenDua(tonLoai) + ' '}${tonNgay || todayStr()}.png`, file = new File([tonBlob], ten, { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       navigator.share({ files: [file], title: 'Báo cáo tồn' }).catch(e => { if (!e || e.name !== 'AbortError') tonTaiVe(); });
       return;
@@ -9662,6 +9709,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     <div class="ton-row" style="margin-top:10px;"><span class="ton-lbl">📅</span><button type="button" class="btn btn-outline ton-nut" onclick="tonDoiNgay(-1)" aria-label="Ngày nhập trước">◀</button><input type="date" id="tonNgay" style="flex:1;min-width:0;padding:7px 6px;" onchange="setTonNgay(this.value)" aria-label="Lô nhập ngày" /><button type="button" class="btn btn-outline ton-nut" onclick="tonDoiNgay(1)" aria-label="Ngày nhập sau">▶</button><button type="button" id="tonNgayXoa" class="btn btn-outline ton-nut" style="display:none;font-size:0.74rem;" onclick="setTonNgay('')">↩ Tồn nay</button></div>
     <div class="ton-row"><div class="gx-seg" id="tonSeg" style="flex:1 1 55%;min-width:0;"></div><div class="gx-seg" id="tonNgayLoai" style="display:none;flex:1 1 55%;min-width:0;"></div><input type="text" id="tonKho" placeholder="Tên kho" style="flex:1 1 40%;min-width:0;padding:7px 8px;" oninput="renderBaoCaoTon()" /></div>
     <div class="ton-row"><span class="ton-lbl">Của:</span><span id="tonCua" class="pill-group ton-cua"></span></div>
+    <div class="ton-row" id="tonLoaiRow"><span class="ton-lbl">Loại:</span><span id="tonLoai" class="pill-group ton-cua"></span></div>
     <div style="display:flex;gap:6px;margin-bottom:6px;"><button type="button" class="btn btn-green" style="flex:1;" onclick="tonChiaSe()">📤 Gửi ảnh (Zalo…)</button><button type="button" class="btn btn-outline" style="flex:1;" onclick="tonTaiVe()">⬇ Tải ảnh về</button></div>
     <div style="font-size:0.72rem;color:var(--muted);margin-bottom:6px;">Nếu nút không mở: giữ ngón tay lên ảnh bên dưới → <b>Lưu vào Ảnh</b> hoặc <b>Chia sẻ</b>.</div>
     <div id="tonBc" class="ls-list" style="background:#fff;"></div>
