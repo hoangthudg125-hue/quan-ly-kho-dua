@@ -1150,7 +1150,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-160</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-161</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1669,14 +1669,14 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       </div>
 
       <div class="card">
-        <div class="card-title">1. Điền Đơn Giá Mua Nhà Vườn & Đối Chiếu Từng Lô (Theo Giống & Hạng)</div>
+        <div class="card-title">1. Điền Đơn Giá Mua Theo Mã DO (Giống & Hạng)</div>
+        <div style="font-size:0.8rem;color:var(--muted);margin:-4px 0 8px;">Chỉ tính hàng đã nhập làm DO cho khách — hàng lưu kho (chưa gán DO) không đưa vào. Gõ 1 giá cho mỗi hạng trong DO, mọi lô cùng DO · giống · hạng tự lấy giá đó. Tháng lọc theo ngày giao của DO.</div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Mã Lô / Ngày</th>
-                <th>Nhà Vườn</th>
                 <th>Giống Dưa & Hạng</th>
+                <th>Nhà Vườn (các lô)</th>
                 <th class="right">Ký Nhập</th>
                 <th class="right">Trả NCC</th>
                 <th class="right">Ký Thực Mua</th>
@@ -9450,7 +9450,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   }
 
   function computeLotQualityAndDebt(monthPrefix) {
-    const lots = state.loNhap.filter(l => !monthPrefix || (l.ngay_nhap || '').startsWith(monthPrefix));
+    // v14.12-161: chỉ lô đã nhập làm DO cho khách (có mã DO), lọc tháng theo ngày giao DO
+    const lots = state.loNhap.filter(l => lotDot(l) && lotKh(l) !== KHO_CHUNG && (!monthPrefix || lotDot(l).startsWith(monthPrefix)));
     return lots.map(l => {
       let traDungLoai = 0, traXuongLoai = 0, huHuyPhanBo = 0, haoHutPhanBo = 0;
       state.soChePhuPham.forEach(pp => {
@@ -9474,7 +9475,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       const kyThucMua = Math.max(0, Number(l.tong_ky_thuc) - traDungLoai - traXuongLoai);
       const donGia = Number(l.don_gia_mua || 0);
       return {
-        ...l, traDungLoai, traXuongLoai, kyThucMua,
+        ...l, kh: lotKh(l), dot: lotDot(l), traDungLoai, traXuongLoai, kyThucMua,
         huHuyPhanBo, haoHutPhanBo, donGia,
         thanhTienMua: kyThucMua * donGia
       };
@@ -9535,21 +9536,44 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       <div class="stat-box"><div class="stat-label">LÃI / LỖ RÒNG</div><div class="stat-val" style="color:${sumLaiRong >= 0 ? 'var(--green-dark)' : 'var(--red)'};">${fmtMoney(sumLaiRong)}</div></div>
     `;
 
-    document.getElementById('tblAdminLoNhap').innerHTML = lotRows.map(l => `
-      <tr>
-        <td><strong>${l.ma_lo_hien_thi}</strong><br><small>${l.ngay_nhap}</small></td>
-        <td><strong>${l.ten_vuon}</strong></td>
-        <td>${l.loai_dua} <span class="tag ${gradeTagClass(l.hang_dua)}">Hạng ${l.hang_dua}</span></td>
-        <td class="right">${fmtNum(l.tong_ky_thuc)} kg</td>
-        <td class="right">${fmtNum(l.traDungLoai + l.traXuongLoai)} kg</td>
-        <td class="right"><strong>${fmtNum(l.kyThucMua)} kg</strong></td>
-        <td class="right">${fmtNum(l.huHuyPhanBo + l.haoHutPhanBo)} kg</td>
+    // v14.12-161: gom lô theo Khách · mã DO · giống · hạng → 1 ô giá cho mỗi nhóm
+    const nhomMap = {};
+    lotRows.forEach(l => {
+      const k = [l.kh, l.dot, l.loai_dua, String(l.hang_dua)].join('|');
+      (nhomMap[k] = nhomMap[k] || { kh: l.kh, dot: l.dot, loai: l.loai_dua, hang: String(l.hang_dua), lots: [] }).lots.push(l);
+    });
+    const nhoms = Object.values(nhomMap).sort((a, b) => b.dot.localeCompare(a.dot) || a.kh.localeCompare(b.kh) || String(a.loai).localeCompare(String(b.loai)) || a.hang.localeCompare(b.hang, 'vi', { numeric: true }));
+    window._giaDoNhom = nhoms;
+    let h = '', doTruoc = '';
+    nhoms.forEach((g, i) => {
+      const keyDo = g.kh + '|' + g.dot;
+      if (keyDo !== doTruoc) {
+        doTruoc = keyDo;
+        const cung = nhoms.filter(x => x.kh + '|' + x.dot === keyDo).flatMap(x => x.lots);
+        const kyDo = cung.reduce((a, l) => a + l.kyThucMua, 0), tienDo = cung.reduce((a, l) => a + l.thanhTienMua, 0);
+        h += `<tr style="background:#ecfdf5;"><td colspan="6"><strong>${escHtml(dotMa(g.dot, g.kh))}</strong> · ${escHtml(khTen(g.kh))} <small>· giao ${escHtml(dotNhan(g.dot))}</small></td><td class="right" colspan="2"><small>${fmtNum(kyDo)} kg ·</small> <strong>${fmtMoney(tienDo)}</strong></td></tr>`;
+      }
+      const sum = k => g.lots.reduce((a, l) => a + Number(l[k] || 0), 0);
+      const gias = g.lots.map(l => l.donGia), coGia = gias.filter(v => v > 0);
+      const dem = {}; coGia.forEach(v => dem[v] = (dem[v] || 0) + 1);
+      const giaHt = coGia.length ? Number(Object.keys(dem).sort((a, b) => dem[b] - dem[a])[0]) : 0;
+      const lech = coGia.length && (coGia.length < gias.length || Object.keys(dem).length > 1);
+      const vuon = [...new Set(g.lots.map(l => l.ten_vuon || '?'))].join(', ');
+      h += `<tr>
+        <td>${escHtml(tenDua(g.loai))} <span class="tag ${gradeTagClass(g.hang)}">Hạng ${escHtml(g.hang)}</span></td>
+        <td>${escHtml(vuon)} <small style="color:var(--muted);">· ${g.lots.length} lô</small></td>
+        <td class="right">${fmtNum(sum('tong_ky_thuc'))} kg</td>
+        <td class="right">${fmtNum(sum('traDungLoai') + sum('traXuongLoai'))} kg</td>
+        <td class="right"><strong>${fmtNum(sum('kyThucMua'))} kg</strong></td>
+        <td class="right">${fmtNum(sum('huHuyPhanBo') + sum('haoHutPhanBo'))} kg</td>
         <td class="right">
-          <input type="number" style="width:120px;text-align:right;padding:6px;" value="${l.donGia}" onchange="updateLotPrice('${l.id}', this.value)" />
+          <input type="number" inputmode="decimal" min="0" step="100" style="width:120px;text-align:right;padding:6px;" value="${giaHt || ''}" placeholder="đ/kg" onchange="luuGiaDo(${i}, this.value)" />
+          ${lech ? '<div style="font-size:0.72rem;color:#b45309;">⚠ có lô khác giá / chưa giá — gõ lại để áp cả nhóm</div>' : ''}
         </td>
-        <td class="right"><strong>${fmtMoney(l.thanhTienMua)}</strong></td>
-      </tr>
-    `).join('') || '<tr><td colspan="9">Không có lô nhập trong tháng này.</td></tr>';
+        <td class="right"><strong>${fmtMoney(sum('thanhTienMua'))}</strong></td>
+      </tr>`;
+    });
+    document.getElementById('tblAdminLoNhap').innerHTML = h || '<tr><td colspan="8">Tháng này chưa có lô nào nhập làm DO.</td></tr>';
 
     document.getElementById('tblAdminPO').innerHTML = poRows.map(p => `
       <tr>
@@ -9570,6 +9594,17 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   async function updateLotPrice(id, price) {
     await db.from('kho_lo_nhap').update({ don_gia_mua: parseFloat(price) || 0 }).eq('id', id);
     await loadAllData();
+  }
+
+  // v14.12-161: 1 giá cho cả nhóm Khách · DO · giống · hạng → ghi vào mọi lô trong nhóm
+  async function luuGiaDo(i, price) {
+    const g = (window._giaDoNhom || [])[i];
+    if (!g) return;
+    const gia = Math.max(0, parseFloat(price) || 0), ids = g.lots.map(l => l.id);
+    const { error } = await db.from('kho_lo_nhap').update({ don_gia_mua: gia }).in('id', ids);
+    if (error) return showMsg('Lỗi lưu giá: ' + error.message, true);
+    await loadAllData();
+    showMsg(`Đã lưu giá ${fmtMoney(gia)}/kg cho ${dotMa(g.dot, g.kh)} · ${tenDua(g.loai)} hạng ${g.hang} (${ids.length} lô)`);
   }
 
   async function updatePoPrice(id, price) {
@@ -9605,6 +9640,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const wb = XLSX.utils.book_new();
 
     const sheet1 = lotRows.map(l => ({
+      'Mã DO': dotMa(l.dot, l.kh), 'Khách': khTen(l.kh),
       'Mã Lô': l.ma_lo_hien_thi, 'Ngày Nhập': l.ngay_nhap, 'Nhà Vườn': l.ten_vuon,
       'Giống Dưa': l.loai_dua, 'Hạng Dưa': l.hang_dua, 'Ký Nhập': Number(l.tong_ky_thuc),
       'Trả NCC Đúng Hạng (kg)': Number(l.traDungLoai.toFixed(2)),
