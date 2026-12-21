@@ -1136,7 +1136,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-156</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-157</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -5289,7 +5289,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 
 
   // ===================== BÁO CÁO TỒN (gửi sếp / chào khách): gom theo lô ngày hoặc vườn =====================
-  let tonBy = 'ngay', tonCua = '*', tonNgay = ''; // v14.12-156: tonNgay = đang xem lại lô nhập của 1 ngày ('' = tồn hiện tại)
+  let tonBy = 'ngay', tonCua = '*', tonNgay = '', tonNgayTatCa = false; // v14.12-157: tonNgayTatCa=false → chỉ hàng nhập xe; v14.12-156: tonNgay = đang xem lại lô nhập của 1 ngày ('' = tồn hiện tại)
   function tonCuaNhan(k) { return k === '' ? 'Lưu kho' : khTen(k); }
   function setTonCua(k) { tonCua = k; renderBaoCaoTon(); }
   function moBaoCaoTon() {
@@ -5300,9 +5300,10 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   function setTonBy(m) { tonBy = m; renderBaoCaoTon(); }
   // v14.12-156: LỊCH xem lại lô nhập từng ngày (kể cả lô đã dùng / bán hết)
   function setTonNgay(v) { tonNgay = v || ''; renderBaoCaoTon(); }
+  function setTonNgayTatCa(v) { tonNgayTatCa = !!v; renderBaoCaoTon(); }
   function tonDoiNgay(dir) {
     const cur = tonNgay || todayStr();
-    const ds = [...new Set(state.guiKho.filter(ph => tonCua === '*' || (ph.kh || '') === tonCua).map(ph => ph.ngay || '').filter(Boolean))].sort();
+    const ds = [...new Set(state.guiKho.filter(ph => (tonCua === '*' || (ph.kh || '') === tonCua) && (tonNgayTatCa || !ph.noi_bo)).map(ph => ph.ngay || '').filter(Boolean))].sort();
     const t = dir < 0 ? ds.filter(d => tonNgay ? d < cur : d <= cur).pop() : ds.find(d => d > cur);
     if (!t) return showMsg(dir < 0 ? 'Không còn ngày nhập nào trước đó' : 'Không có ngày nhập nào sau đó', true);
     setTonNgay(t);
@@ -5311,6 +5312,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const g = {};
     state.guiKho.forEach(ph => {
       if ((ph.ngay || '') !== tonNgay) return;
+      if (!tonNgayTatCa && ph.noi_bo) return; // v14.12-157: mặc định bỏ Dạt PO / HUB trả / Tồn dư / Trả NCC
       const cua = ph.kh || '';
       if (tonCua !== '*' && cua !== tonCua) return;
       const nb = ph.noi_bo ? (ph.loai_nb || 'ton') : '';
@@ -5429,7 +5431,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     c.fillStyle = gr; c.fillRect(0, 0, W, 150);
     const xn = !!tonNgay; // v14.12-156: chế độ xem lại lô nhập 1 ngày
     txt(xn ? 'LÔ NHẬP NGÀY ' + nd(tonNgay) : 'BÁO CÁO TỒN HÀNG ANFARM', P, 52, F(800, 42), '#fff');
-    txt(`${kho ? 'Kho ' + kho + ' · ' : ''}${tonCua === '*' ? 'toàn kho' : 'hàng của ' + tonCuaNhan(tonCua)} · ${xn ? 'nhập & còn lại' : tonBy === 'vuon' ? 'theo vườn' : 'theo lô ngày'}`, P, 104, F(500, 26), '#d1fae5');
+    txt(`${kho ? 'Kho ' + kho + ' · ' : ''}${tonCua === '*' ? 'toàn kho' : 'hàng của ' + tonCuaNhan(tonCua)} · ${xn ? (tonNgayTatCa ? 'tất cả phiếu nhập' : 'hàng nhập xe') + ' · nhập & còn lại' : tonBy === 'vuon' ? 'theo vườn' : 'theo lô ngày'}`, P, 104, F(500, 26), '#d1fae5');
     txt((xn ? 'Xem ' : 'Ngày ') + nd(todayStr()), W - P, 52, F(700, 30), '#fde68a', 'right');
     let y = 170;
     // Ô TỔNG lớn (toàn bộ hàng đang ở kho), kèm dòng nhỏ từng loại dưa
@@ -5494,6 +5496,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     // v14.12-156: lịch xem lại lô nhập
     const ni = document.getElementById('tonNgay'); if (ni && ni.value !== tonNgay) ni.value = tonNgay;
     const nx = document.getElementById('tonNgayXoa'); if (nx) nx.style.display = tonNgay ? '' : 'none';
+    const nl = document.getElementById('tonNgayLoai');
+    if (nl) { nl.style.display = tonNgay ? '' : 'none'; nl.innerHTML = [[false, '🚚 Chỉ hàng nhập xe'], [true, 'Tất cả (cả Dạt, hàng trả)']].map(([v, t]) => `<button type="button" class="${tonNgayTatCa === v ? 'on' : ''}" onclick="setTonNgayTatCa(${v})">${t}</button>`).join(''); }
     document.getElementById('tonSeg').style.display = tonNgay ? 'none' : '';
     document.getElementById('tonGomLbl').style.display = tonNgay ? 'none' : '';
     const box = document.getElementById('tonBc');
@@ -9656,6 +9660,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     </div>
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px;"><span style="font-size:0.8rem;font-weight:700;color:var(--muted);">Hàng của:</span><span id="tonCua" class="pill-group"></span></div>
     <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px;"><span style="font-size:0.8rem;font-weight:700;color:var(--muted);white-space:nowrap;">📅 Lô nhập ngày:</span><button type="button" class="btn btn-outline" style="padding:6px 10px;flex:none;" onclick="tonDoiNgay(-1)" aria-label="Ngày nhập trước">◀</button><input type="date" id="tonNgay" style="flex:1;min-width:0;" onchange="setTonNgay(this.value)" /><button type="button" class="btn btn-outline" style="padding:6px 10px;flex:none;" onclick="tonDoiNgay(1)" aria-label="Ngày nhập sau">▶</button><button type="button" id="tonNgayXoa" class="btn btn-outline" style="padding:6px 8px;flex:none;display:none;font-size:0.75rem;" onclick="setTonNgay('')">↩ Tồn hiện tại</button></div>
+    <div class="gx-seg" id="tonNgayLoai" style="display:none;margin-bottom:8px;"></div>
     <div style="display:flex;gap:6px;margin-bottom:6px;"><button type="button" class="btn btn-green" style="flex:1;" onclick="tonChiaSe()">📤 Gửi ảnh (Zalo…)</button><button type="button" class="btn btn-outline" style="flex:1;" onclick="tonTaiVe()">⬇ Tải ảnh về</button></div>
     <div style="font-size:0.72rem;color:var(--muted);margin-bottom:6px;">Nếu nút không mở: giữ ngón tay lên ảnh bên dưới → <b>Lưu vào Ảnh</b> hoặc <b>Chia sẻ</b>.</div>
     <div id="tonBc" class="ls-list" style="background:#fff;"></div>
