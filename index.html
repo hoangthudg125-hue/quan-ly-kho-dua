@@ -117,6 +117,7 @@
     }
     .sc-tp-no { white-space: nowrap; }
     .sc-tp-no small { font-size: 0.72rem; margin-left: 3px; }
+    .sc-tp-luu { padding: 8px 12px; }
     .sc-tp-x { border: 1px solid #fecaca; background: #fef2f2; color: #b91c1c; border-radius: 6px; padding: 2px 6px; margin-right: 6px; font-size: 0.75rem; line-height: 1.2; cursor: pointer; vertical-align: middle; }
     .sc-left-title { flex-direction: column; align-items: stretch !important; gap: 8px; }
     .sc-tools { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
@@ -243,6 +244,10 @@
       #scTpCard .sc-table .sc-acc { display: none; } /* v14.12-132: ẩn cột Cộng dồn theo class, không theo vị trí (rổ tịnh gộp ô làm lệch cột → ẩn mất nút Lưu) */
       #scTpCard .sc-table input { padding: 0 4px; height: 2.6rem; font-size: 1.05rem; }
       #scTpCard .sc-table .btn { padding: 7px 9px; }
+      #scTpCard .sc-table .sc-tp-luu { padding: 6px 7px; font-size: 0.8rem; min-width: 0; } /* v14.12-155: nút Lưu gọn cho điện thoại, ✕ dời sang cạnh # */
+      #scTpCard .sc-tp-tbl td.sc-tp-no { overflow: visible; text-overflow: clip; line-height: 1.15; }
+      #scTpCard .sc-tp-no small { display: block; margin-left: 0; font-size: 0.66rem; }
+      #scTpCard .sc-tp-x { margin-right: 3px; padding: 1px 5px; }
       #scTpCard .sc-hint { display: none; }
       #scPoWarn { font-size: 0.95rem !important; padding: 8px 10px !important; }
       .hdr-sub { display: none; }
@@ -1131,7 +1136,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-154</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-155</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -4198,13 +4203,13 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         <td class="num" style="white-space:nowrap;">${p.tu_cho && !scCho ? `<button class="btn" style="background:#eff6ff;color:#1e3a8a;padding:6px 8px;" title="Chuyển nhầm HUB → trả về Thành phẩm chờ PO" onclick="traVeCho('${p.id}')">↩</button>` : ''}</td>
       </tr>` : `
       <tr>
-        <td style="font-weight:800;">#${i + 1}</td>
+        <td class="sc-tp-no" style="font-weight:800;">${scTpPallets.length > 1 ? `<button type="button" class="sc-tp-x" aria-label="Xoá dòng ${i + 1}" title="Xoá dòng đang cân" onclick="scTpPallets.splice(${i},1);renderScTpPallets();">✕</button>` : ''}#${i + 1}</td>
         ${tinh > 0 ? `<td class="num" colspan="2" style="font-weight:800;color:#92400e;">Rổ tịnh ${fmtNum(tinh)} kg →</td>` : `<td><input type="number" step="0.01" inputmode="decimal" class="num-big" id="scTpTong_${i}" aria-label="Cân tổng pallet ${i + 1}" value="${p.can_tong}" oninput="scTpPallets[${i}].can_tong=this.value;recalcSoChe();" /></td>
         <td><input type="number" step="0.01" inputmode="decimal" aria-label="Xác pallet ${i + 1}" value="${p.can_pallet}" oninput="scTpPallets[${i}].can_pallet=this.value;recalcSoChe();" /></td>`}
         <td><input type="number" inputmode="numeric" ${tinh > 0 ? `class="num-big" style="background:#fef3c7;"` : ''} id="scTpRo_${i}" aria-label="Số rổ pallet ${i + 1}" value="${p.so_ro}" oninput="scTpPallets[${i}].so_ro=this.value;recalcSoChe();" onkeydown="if(event.key==='Enter'){event.preventDefault();luuPallet(${i});}" /></td>
         <td class="num" id="scTpNet_${i}" style="font-weight:900;color:var(--green-dark);">0.0 kg</td>
         <td class="num sc-acc" id="scTpAcc_${i}" style="color:var(--muted);font-weight:700;">—</td>
-        <td class="num" style="white-space:nowrap;"><button class="btn btn-green" id="scTpLuu_${i}" style="padding:8px 12px;" onclick="luuPallet(${i})">Lưu</button>${scTpPallets.length > 1 ? ` <button class="btn btn-red" aria-label="Xoá dòng ${i + 1}" onclick="scTpPallets.splice(${i},1);renderScTpPallets();">✕</button>` : ''}</td>
+        <td class="num" style="white-space:nowrap;"><button class="btn btn-green sc-tp-luu" id="scTpLuu_${i}" onclick="luuPallet(${i})">Lưu</button></td>
       </tr>`).join('');
     recalcSoChe();
     const sc = document.getElementById('scTpScroll'); if (sc && sc.scrollHeight > sc.clientHeight) sc.scrollTop = sc.scrollHeight;
@@ -4444,7 +4449,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (scLuuDang) return;
     scLuuDang = true;
     const nut = document.getElementById(`scTpLuu_${i}`);
-    if (nut) { nut.disabled = true; nut.textContent = '⏳ Đang lưu…'; }
+    if (nut) { nut.disabled = true; nut.textContent = '⏳'; }
     try { await luuPalletCore(i); } finally {
       scLuuDang = false;
       const n2 = document.getElementById(`scTpLuu_${i}`);
