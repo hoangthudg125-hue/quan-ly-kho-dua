@@ -5448,14 +5448,14 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const col = [P + 20, P + 470, P + 610, W - P - 20];
     fill('#fff', P, y, W - P * 2, 64 + rows.reduce((a, r) => a + (r.g ? GH : RH), 0), 18);
     txt('LOẠI DƯA', col[0], y + 32, F(800, 22), '#6b7280'); txt('HẠNG', col[1], y + 32, F(800, 22), '#6b7280');
-    const colNhap = col[3] - 170;
-    txt('THÙNG', col[2] + 90, y + 32, F(800, 22), '#6b7280', 'right');
+    const colNhap = col[3] - 200, colThung = xn ? col[2] + 50 : col[2] + 90;
+    txt('THÙNG', colThung, y + 32, F(800, 22), '#6b7280', 'right');
     if (xn) { txt('NHẬP KÝ', colNhap, y + 32, F(800, 22), '#6b7280', 'right'); txt('CÒN', col[3], y + 32, F(800, 22), '#6b7280', 'right'); }
     else txt('SỐ KÝ', col[3], y + 32, F(800, 22), '#6b7280', 'right');
     y += 64;
     rows.forEach((r, i) => {
       if (r.g) {
-        const nhan = r.g.nb === 'ton' ? 'Tồn sau sơ chế (dư)' : r.g.nb === 'tra' ? 'Kho BN trả Anfarm' : r.g.nb === 'hubtra' ? 'HUB trả về kho' : r.g.nb === 'datkho' ? 'Dạt PO ' + khTen(r.g.khpo || 'BHX') : r.g.nb === 'dat' ? 'Dạt hôm nay — đã bốc xe (không tính tồn)' : (tonBy === 'vuon' ? 'Vườn ' + r.g.key : 'Lô ngày ' + nd(r.g.key));
+        const nhan = r.g.nb === 'ton' ? 'Tồn sau sơ chế (dư)' : r.g.nb === 'tra' ? 'Kho BN trả Anfarm' : r.g.nb === 'hubtra' ? 'HUB trả về kho' : r.g.nb === 'datkho' ? 'Dạt PO ' + khTen(r.g.khpo || 'BHX') : r.g.nb === 'dat' ? 'Dạt hôm nay — đã bốc xe (không tính tồn)' : ((xn || tonBy === 'vuon') ? 'Vườn ' + r.g.key : 'Lô ngày ' + nd(r.g.key));
         const nen = r.g.nb === 'tra' ? '#fef3c7' : r.g.nb === 'hubtra' ? '#ede9fe' : r.g.nb === 'datkho' ? '#ffe4e6' : r.g.nb === 'dat' ? '#fee2e2' : r.g.nb === 'ton' ? '#e0f2fe' : '#ecfdf5';
         fill(nen, P, y, W - P * 2, GH);
         txt(nhan, col[0], y + GH / 2, F(800, 26), '#14532d');
@@ -5471,7 +5471,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       if (x.cua != null) { c.font = F(500, 20); const w0 = phuT ? c.measureText(phuT + ' · ').width : 0; if (phuT) txt(' · ', col[0] + c.measureText(phuT).width, y + RH / 2 + 17, F(500, 20), '#6b7280'); txt(tonCuaNhan(x.cua), col[0] + w0, y + RH / 2 + 17, F(700, 20), x.cua ? '#1d4ed8' : '#92400e'); }
       { const ht = 'L' + x.h, xl = ht.includes('→'); c.font = F(800, xl ? 22 : 26); const pw = Math.max(74, c.measureText(ht).width + 20);
         fill(xl ? '#ffedd5' : '#f3f4f6', col[1] - 4, y + 12, pw, RH - 24, 10); txt(ht, col[1] - 4 + pw / 2, y + RH / 2, F(800, xl ? 22 : 26), xl ? '#9a3412' : '#14532d', 'center'); }
-      txt(x.thung ? String(x.thung) : '—', col[2] + 90, y + RH / 2, F(600, 28), '#374151', 'right');
+      txt(x.thung ? String(x.thung) : '—', colThung, y + RH / 2, F(600, 28), '#374151', 'right');
       if (xn) {
         txt(fmtNum(x.kg), colNhap, y + RH / 2, F(800, 30), '#111827', 'right');
         txt(x.con > 0.05 ? fmtNum(x.con) : 'hết', col[3], y + RH / 2, F(800, x.con > 0.05 ? 30 : 24), x.con > 0.05 ? '#15803d' : '#9ca3af', 'right');
