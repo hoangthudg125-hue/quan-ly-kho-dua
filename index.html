@@ -117,6 +117,7 @@
     }
     .sc-tp-no { white-space: nowrap; }
     .sc-tp-no small { font-size: 0.72rem; margin-left: 3px; }
+    .sc-tp-x { border: 1px solid #fecaca; background: #fef2f2; color: #b91c1c; border-radius: 6px; padding: 2px 6px; margin-right: 6px; font-size: 0.75rem; line-height: 1.2; cursor: pointer; vertical-align: middle; }
     .sc-left-title { flex-direction: column; align-items: stretch !important; gap: 8px; }
     .sc-tools { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .sc-tools .btn { padding: 6px 10px; font-size: 0.82rem; white-space: nowrap; }
@@ -1130,7 +1131,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-153</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-154</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -4188,13 +4189,13 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       : `Thành phẩm = Cân tổng − Xác pallet − Số rổ × Ký rổ. Cân xong pallet nào bấm <b>Lưu</b> (hoặc Enter ở ô Số rổ) — pallet được lưu ngay, máy khác cũng thấy.`;
     document.getElementById('scTpPalletList').innerHTML = scTpPallets.map((p, i) => p.saved ? `
       <tr style="background:#f0fdf4;">
-        <td class="sc-tp-no" style="font-weight:800;">#${i + 1}<small style="color:var(--green-dark);font-weight:700;">✓${escHtml(p.gio || '')}</small></td>
+        <td class="sc-tp-no" style="font-weight:800;"><button type="button" class="sc-tp-x" aria-label="Xoá pallet đã lưu ${i + 1}" title="Xoá pallet (phải ghi lý do)" onclick="xoaPalletDaCan('${p.id}')">✕</button>#${i + 1}<small style="color:var(--green-dark);font-weight:700;">✓${escHtml(p.gio || '')}</small></td>
         ${Number(p.ky_tinh) > 0 ? `<td class="num" style="font-weight:700;color:#92400e;" colspan="2">tịnh ${fmtNum(p.ky_tinh)}/rổ</td>` : `<td class="num" style="font-weight:800;">${fmtNum(p.can_tong)}</td>
         <td class="num">${fmtNum(p.can_pallet)}</td>`}
         <td class="num">${Number(p.so_ro || 0)}</td>
         <td class="num" id="scTpNet_${i}" style="font-weight:900;color:var(--green-dark);">0.0 kg</td>
         <td class="num sc-acc" id="scTpAcc_${i}" style="color:var(--muted);font-weight:700;">—</td>
-        <td class="num" style="white-space:nowrap;">${p.tu_cho && !scCho ? `<button class="btn" style="background:#eff6ff;color:#1e3a8a;padding:6px 8px;" title="Chuyển nhầm HUB → trả về Thành phẩm chờ PO" onclick="traVeCho('${p.id}')">↩</button> ` : ''}<button class="btn btn-red" aria-label="Xoá pallet đã lưu ${i + 1}" onclick="xoaPalletDaCan('${p.id}')">✕</button></td>
+        <td class="num" style="white-space:nowrap;">${p.tu_cho && !scCho ? `<button class="btn" style="background:#eff6ff;color:#1e3a8a;padding:6px 8px;" title="Chuyển nhầm HUB → trả về Thành phẩm chờ PO" onclick="traVeCho('${p.id}')">↩</button>` : ''}</td>
       </tr>` : `
       <tr>
         <td style="font-weight:800;">#${i + 1}</td>
@@ -4203,7 +4204,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         <td><input type="number" inputmode="numeric" ${tinh > 0 ? `class="num-big" style="background:#fef3c7;"` : ''} id="scTpRo_${i}" aria-label="Số rổ pallet ${i + 1}" value="${p.so_ro}" oninput="scTpPallets[${i}].so_ro=this.value;recalcSoChe();" onkeydown="if(event.key==='Enter'){event.preventDefault();luuPallet(${i});}" /></td>
         <td class="num" id="scTpNet_${i}" style="font-weight:900;color:var(--green-dark);">0.0 kg</td>
         <td class="num sc-acc" id="scTpAcc_${i}" style="color:var(--muted);font-weight:700;">—</td>
-        <td class="num" style="white-space:nowrap;"><button class="btn btn-green" style="padding:8px 12px;" onclick="luuPallet(${i})">Lưu</button>${scTpPallets.length > 1 ? ` <button class="btn btn-red" aria-label="Xoá dòng ${i + 1}" onclick="scTpPallets.splice(${i},1);renderScTpPallets();">✕</button>` : ''}</td>
+        <td class="num" style="white-space:nowrap;"><button class="btn btn-green" id="scTpLuu_${i}" style="padding:8px 12px;" onclick="luuPallet(${i})">Lưu</button>${scTpPallets.length > 1 ? ` <button class="btn btn-red" aria-label="Xoá dòng ${i + 1}" onclick="scTpPallets.splice(${i},1);renderScTpPallets();">✕</button>` : ''}</td>
       </tr>`).join('');
     recalcSoChe();
     const sc = document.getElementById('scTpScroll'); if (sc && sc.scrollHeight > sc.clientHeight) sc.scrollTop = sc.scrollHeight;
@@ -4437,7 +4438,20 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (!editing.length) scTpPallets.push({ can_tong: '', can_pallet: lastXac, so_ro: '' });
     renderScTpPallets();
   }
+  // v14.12-154: chặn bấm Lưu 2 lần (tránh lưu trùng pallet) + nút hiện "⏳ Đang lưu…" trong lúc chờ
+  var scLuuDang = false;
   async function luuPallet(i) {
+    if (scLuuDang) return;
+    scLuuDang = true;
+    const nut = document.getElementById(`scTpLuu_${i}`);
+    if (nut) { nut.disabled = true; nut.textContent = '⏳ Đang lưu…'; }
+    try { await luuPalletCore(i); } finally {
+      scLuuDang = false;
+      const n2 = document.getElementById(`scTpLuu_${i}`);
+      if (n2 && n2.disabled) { n2.disabled = false; n2.textContent = 'Lưu'; }
+    }
+  }
+  async function luuPalletCore(i) {
     const p = scTpPallets[i];
     const g = scNhom();
     if (!g) return showMsg('Chạm chọn 1 HUB (hoặc 📦 Thành phẩm chờ PO) trước khi lưu pallet', true);
