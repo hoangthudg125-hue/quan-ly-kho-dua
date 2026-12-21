@@ -1120,21 +1120,29 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   .pm-gh b { flex:1; min-width:0; font-weight:800; }
   .pm-gh span { font-weight:700; white-space:nowrap; }
   .pm-gh.chua { background:#fffbeb; color:#92400e; border-top-color:#fde68a; }
-  .pm-gh::after { content:'▾'; font-size:0.8rem; }
+  .pm-gh::after { content:'▾'; flex:none; width:18px; text-align:center; font-size:1rem; line-height:1; }
   .pm-g:not([open]) > .pm-gh::after { content:'▸'; }
   .pm-zalo { border:1px solid #93c5fd; background:#fff; color:#1e3a8a; border-radius:8px; padding:3px 8px; font:inherit; font-size:0.78rem; font-weight:700; cursor:pointer; }
-  .pm-r { padding:7px 10px; border-top:1px solid #f1f5f9; }
-  .pm-l1, .pm-l2 { display:flex; align-items:center; gap:6px; }
+  .pm-r { padding:9px 10px; border-top:1px solid #f1f5f9; }
+  .pm-l1 { display:flex; align-items:center; gap:6px; }
   .pm-l1 .po-stt { margin-right:0; flex:none; }
   .pm-hub { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:0.92rem; }
-  .pm-kg { font-size:1rem; font-weight:800; white-space:nowrap; }
-  .pm-tt { font-size:0.8rem; font-weight:800; white-space:nowrap; min-width:46px; text-align:right; }
-  .pm-l2 { margin-top:3px; padding-left:28px; }
-  .pm-sub { flex:1; min-width:0; font-size:0.76rem; color:#6b7280; }
-  .pm-sel { max-width:96px; flex:none; }
+  .pm-hub small { color:#6b7280; font-weight:600; font-size:0.74rem; }
+  .pm-tt { flex:none; font-size:0.76rem; font-weight:800; white-space:nowrap; padding:2px 8px; border-radius:999px; background:#f3f4f6; }
+  .pm-tt.pl-thieu { background:#fef2f2; } .pm-tt.pl-du { background:#fffbeb; } .pm-tt.pl-ok { background:#f0fdf4; }
+  .pm-cs { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; margin-top:7px; }
+  .pm-c { display:flex; flex-direction:column; justify-content:space-between; gap:2px; min-width:0; background:#f3f4f6; border-radius:8px; padding:5px 7px; }
+  .pm-c b { font-size:0.98rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pm-ck { font-size:0.7rem; color:#6b7280; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pm-c-nhan { background:#eff6ff; cursor:text; }
+  .pm-c .pm-nhan { width:100%; height:26px; font-size:0.95rem; padding:0 4px; background:#fff; }
+  .pm-c .pm-ch { font-size:0.7rem; min-width:0; text-align:left; white-space:nowrap; }
+  .pm-tra { margin-top:5px; font-size:0.76rem; }
+  .pm-act { display:flex; gap:6px; margin-top:7px; }
+  .pm-act .pm-sel { flex:1; max-width:none; height:30px; font-size:0.82rem; }
   .pm-more { flex:none; }
-  .pm-more summary { padding:2px 8px; border-radius:8px; }
-  .pm-more > div { min-width:170px; }
+  .pm-more summary { padding:4px 10px; border-radius:8px; }
+  .pm-more > div { min-width:170px; right:0; left:auto; }
   .pm-tong { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 8px; padding:8px 10px; background:#f3f4f6; border-top:1px solid #e5e7eb; font-size:0.84rem; }
   .pm-note { padding:8px 10px; font-size:0.8rem; color:#6b7280; }
 }
@@ -1142,7 +1150,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-159</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-160</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -6209,10 +6217,13 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       const o = info[gi] || {};
       const sel = `<select class="pl-tx-sel pm-sel${o.tx ? ' co' : ''}" aria-label="Tài xế giao ${escHtml(g.hub)}" onchange='plChonTx(${q(txKey(d, g))}, this.value)'><option value="">Gán xe</option>${(o.dsTx || []).map(t => `<option value="${escHtml(t)}"${t === o.tx ? ' selected' : ''}>${escHtml(t)}</option>`).join('')}</select>`;
       const menu = chiQuanLy() ? `<details class="gk-more pm-more"><summary aria-label="Thêm">⋯</summary><div><button type="button" onclick='this.closest("details").open=false;plHubTra(${q([d.khach, d.dot, g.hub, g.melon])})'>↩ HUB trả hàng</button></div></details>` : '';
+      // v14.12-160: Mẫu 2 — thẻ có 3 ô số liệu bằng nhau (Đặt · BN giao · Khách nhận), Gán xe + ⋯ ở dưới
+      const nhanCell = `<label class="pm-c pm-c-nhan"><span class="pm-ck">${escHtml(khTen(d.khach))} nhận</span>${plNhanO(d, g, 'pl-nhan pm-nhan')}${o.nhan == null ? '' : `<span class="pm-ch">chênh ${plChenh(o.nhan, o.thuc)}</span>`}</label>`;
       return `<div class="pm-r">
-        <div class="pm-l1"><span class="po-stt">${gi + 1}</span><b class="pm-hub">${escHtml(g.hub)}</b><b class="pm-kg" title="BN giao">${fmtNum(g.ky)}</b><span class="pm-tt ${o.cls || ''}">${o.tt || ''}</span></div>
-        <div class="pm-l2"><span class="pm-sub">${escHtml(poMelonTen(g.melon))} · Đặt ${fmtNum(g.slpo)} · ${g.ro || 0} rổ${o.tra ? ` · <span class="pl-thieu">trả ${fmtNum(o.tra)}${o.roTra ? ' (' + o.roTra + ' rổ)' : ''} → thực ${fmtNum(r1(g.ky - o.tra))}</span>` : ''}</span>${coDs ? sel : ''}${menu}</div>
-        <div class="pm-l2 pm-l3"><span class="pm-sub">${escHtml(khTen(d.khach))} nhận</span>${plNhanO(d, g, 'pl-nhan pm-nhan')}<span class="pm-ch">${o.nhan == null ? '' : 'chênh ' + plChenh(o.nhan, o.thuc)}</span></div>
+        <div class="pm-l1"><span class="po-stt">${gi + 1}</span><span class="pm-hub"><b>${escHtml(g.hub)}</b> <small>· ${escHtml(poMelonTen(g.melon))} · ${g.ro || 0} rổ</small></span><span class="pm-tt ${o.cls || ''}">${o.tt || ''}</span></div>
+        <div class="pm-cs"><div class="pm-c"><span class="pm-ck">Đặt</span><b>${fmtNum(g.slpo)}</b></div><div class="pm-c"><span class="pm-ck">BN giao</span><b>${fmtNum(g.ky)}</b></div>${nhanCell}</div>
+        ${o.tra ? `<div class="pm-tra pl-thieu">HUB trả ${fmtNum(o.tra)}${o.roTra ? ' (' + o.roTra + ' rổ)' : ''} → thực giao ${fmtNum(r1(g.ky - o.tra))}</div>` : ''}
+        ${(coDs || menu) ? `<div class="pm-act">${coDs ? sel : ''}${menu}</div>` : ''}
       </div>`;
     };
     const body = coDs
