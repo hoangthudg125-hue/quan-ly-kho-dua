@@ -1239,7 +1239,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-171</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-172</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -8332,16 +8332,16 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const hd = hhDotCur();
     const groups = poGroups(true).filter(g => hd === '*' || g.dot === hd);
     const entries0 = (state.doiSoat[k] || {});
-    const entries = {}; Object.keys(entries0).forEach(m => { entries[m] = (entries0[m] || []).filter(x => hd === '*' || x.dot === hd); });
+    const dangLam = hhDongDangLam();   // v14.12-172: đợt đã Xong ẩn luôn khỏi Lịch sử của khung này (xem/sửa ở Tổng hợp)
+    const entries = {}; Object.keys(entries0).forEach(m => { entries[m] = (entries0[m] || []).filter(x => hd === '*' ? dangLam(x) : x.dot === hd); });
     const dongDo = hd === '*' ? null : hhTatCaDong(state.khach).filter(x => x.dot === hd);
-    const dangLam = hhDongDangLam();
     const TT = tronTinh();
     const melons = state.loaiDua.map(d => d.ten_loai).filter(m =>
       groups.some(g => g.melonApp === m) || choList(m).length || khOwnLots(state.khach, m).length || khTronKg(TT, state.khach, m) > 0 || (entries[m] || []).length);
     hhApMelon();
     ['hhHang', 'hhHaLoai'].forEach(id => { const e = document.getElementById(id); if (e) { const cur = e.value; e.innerHTML = state.hangDuaList.map(h => `<option value="${h}" ${h === cur ? 'selected' : ''}>L${h}</option>`).join(''); } });
     hhToggleFields();
-    if (!melons.length) { const hs0 = document.getElementById('hhSumLine'); if (hs0) hs0.innerHTML = '<span class="nc-chip" style="background:#f3f4f6;color:#374151;">Chưa có số liệu</span>'; box.innerHTML = '<div class="pallet-row">Chưa có nguyên liệu nhập hoặc PO.</div>'; document.getElementById('hhEntries').innerHTML = ''; ['hhTiles', 'hhWarn'].forEach(id => { const e = document.getElementById(id); if (e) e.innerHTML = ''; }); const lt0 = document.getElementById('hhLsTit'); if (lt0) lt0.textContent = 'Lịch sử (0)'; renderTongHopDo(); return; }
+    if (!melons.length) { const hs0 = document.getElementById('hhSumLine'); if (hs0) hs0.innerHTML = '<span class="nc-chip" style="background:#f3f4f6;color:#374151;">Chưa có số liệu</span>'; box.innerHTML = '<div class="pallet-row">Chưa có nguyên liệu nhập hoặc PO.</div>'; document.getElementById('hhEntries').innerHTML = '<div class="pallet-row">Chưa ghi dòng nào cho đợt đang làm. Đợt đã Xong xem ở tab Tổng hợp.</div>'; ['hhTiles', 'hhWarn'].forEach(id => { const e = document.getElementById(id); if (e) e.innerHTML = ''; }); const lt0 = document.getElementById('hhLsTit'); if (lt0) lt0.textContent = 'Lịch sử (0)'; renderTongHopDo(); return; }
     const col = melons.map(m => {
       // Nhập: chọn 1 mã DO → chỉ lô gán mã đó (mọi ngày); Tất cả → lô gán mã các đợt đang làm + lô chưa gán (từ ngày) + lô trộn
       const odang = new Set(dotList());
@@ -8359,7 +8359,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       if (hd === '*') soChe += poDraftSum(choKey(m)).ky;
       else { const rec = poCacDot().find(x => x.khach === state.khach && x.dot === hd); if (rec) soChe = (rec.nhom || []).filter(g => (poMelonOf(g.melon) || g.melon) === m).reduce((a, g) => a + Number(g.ky || 0), 0)
         + state.poMoves.filter(mv => mv.den === 'KHO' && (rec.nhom || []).some(g => (poMelonOf(g.melon) || g.melon) === m && (g.codes || []).some(c => coMa(mv.tu, c)))).reduce((a, mv) => a + Number(mv.ky || 0), 0); }
-      const sum = key => (dongDo ? dongDo.filter(x => x.m === m) : (entries[m] || []).filter(dangLam)).filter(x => x.muc === key).reduce((a, x) => a + Number(x.ky || 0), 0);
+      const sum = key => (dongDo ? dongDo.filter(x => x.m === m) : (entries[m] || [])).filter(x => x.muc === key).reduce((a, x) => a + Number(x.ky || 0), 0);
       const v = { nhap, soChe, tra: sum('tra'), ton: sum('ton'), dat: sum('dat'), test: sum('test'), huy: sum('huy') };
       const daXuLy = v.soChe + v.tra + v.ton + v.dat + v.test + v.huy;
       v.hao = daXuLy > 0 ? v.nhap - daXuLy : 0;
@@ -8421,7 +8421,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     list.filter(x => x.muc === 'dat' && !x.de_kho).forEach(x => { const kk = `${x.tai_xe}||${x.m}||${x.ha_loai}`; dat[kk] = (dat[kk] || 0) + Number(x.ky || 0); });
     const dk = Object.keys(dat);
     if (dk.length) eh += `<div style="margin-top:10px;font-weight:800;color:var(--green-dark);">Dạt đã bốc xe ra chợ</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">${dk.map(kk => { const [tx, mm, hl] = kk.split('||'); return `<span class="tag" style="background:#fef3c7;color:#92400e;">Xe ${escHtml(tx)} · ${escHtml(mm)} L${escHtml(hl)} · ${fmtNum(dat[kk])} kg</span>`; }).join('')}</div>`;
-    document.getElementById('hhEntries').innerHTML = eh || '<div class="pallet-row">Chưa ghi dòng nào.</div>';
+    document.getElementById('hhEntries').innerHTML = eh || '<div class="pallet-row">Chưa ghi dòng nào cho đợt đang làm. Đợt đã Xong xem ở tab Tổng hợp.</div>';
     const lt = document.getElementById('hhLsTit'); if (lt) lt.textContent = `Lịch sử (${list.length})`;
     renderTongHopDo();
   }
