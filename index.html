@@ -1151,6 +1151,10 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>
 /* ===== v14.12-161 — Máy tính toàn màn hình: Mẫu A (menu tab bên trái + Phiếu nhập dạng bảng rộng). Chỉ đổi giao diện, chỉ khi màn hình ≥1100px ===== */
 .gk-dt-title, .gk-thead { display:none; }
+/* v14.12-165: tab 5 — chỉ hiện mục đang chọn (cha đang mở thì mới xét con) */
+#tab-quanly [data-m]:not(.ql-mo) { display:none !important; }
+.ql-chon label { font-size:0.95rem; }
+.ql-chon select { max-width:520px; font-weight:800; }
 /* v14.12-162: tab 5 — lọc lô nhập theo ngày để điền giá */
 .fl-bar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
 .fl-bar label { margin:0; white-space:nowrap; }
@@ -1211,7 +1215,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-164</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-165</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1627,10 +1631,28 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       </div>
   </div>
   <div id="tab-quanly" class="tab-panel">
-    <div class="card db-form">
-      <div class="card-title"><span>📇 Danh Bạ Khách Hàng & Tài Xế</span></div>
-      <div style="font-size:0.78rem;color:var(--muted);margin-bottom:8px;">Tên trong danh bạ sẽ hiện gợi ý khi gõ ô <b>Khách hàng</b> (Xuất bán) và ô <b>Tài xế</b> (Phiếu nhập, Xuất bán). Tên đã gõ ở phiếu cũ cũng tự được nhớ.</div>
-      <div class="grid-2">
+    <!-- v14.12-165: 1 ô chọn mục — chọn mục nào mới xổ mục đó -->
+    <div class="card ql-chon">
+      <label for="qlMuc">Chọn mục cần xem</label>
+      <select id="qlMuc" autocomplete="off" onchange="qlChonMuc(this.value)">
+        <option value="">— Bấm để chọn mục —</option>
+        <optgroup label="Giá &amp; lãi lỗ">
+          <option value="mua">Điền giá mua nhà vườn (theo ngày nhập)</option>
+          <option value="ban">Điền giá bán PO</option>
+          <option value="lai">Báo cáo lãi / lỗ tháng · Xuất Excel</option>
+        </optgroup>
+        <optgroup label="Danh sách &amp; cài đặt">
+          <option value="danhba">Danh bạ khách hàng &amp; tài xế</option>
+          <option value="xehub">Tài xế giao HUB</option>
+          <option value="tk">Tài khoản người dùng</option>
+          <option value="dua">Giống dưa · Hạng dưa · Ký rổ</option>
+        </optgroup>
+      </select>
+    </div>
+    <div class="card db-form" data-m="danhba xehub">
+      <div class="card-title" data-m="danhba"><span>📇 Danh Bạ Khách Hàng & Tài Xế</span></div>
+      <div data-m="danhba" style="font-size:0.78rem;color:var(--muted);margin-bottom:8px;">Tên trong danh bạ sẽ hiện gợi ý khi gõ ô <b>Khách hàng</b> (Xuất bán) và ô <b>Tài xế</b> (Phiếu nhập, Xuất bán). Tên đã gõ ở phiếu cũ cũng tự được nhớ.</div>
+      <div class="grid-2" data-m="danhba">
         <div>
           <b>Khách hàng bán (<span id="dbKhachN">0</span>)</b>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0;">
@@ -1651,14 +1673,14 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
           <div id="dbTxChips" class="db-chips"></div>
         </div>
       </div>
-      <div style="margin-top:12px;padding-top:10px;border-top:1px dashed #d1d5db;">
+      <div data-m="xehub">
         <b>🚚 Tài xế giao HUB (<span id="txgN">0</span>)</b>
         <div style="font-size:0.78rem;color:var(--muted);margin:2px 0 6px;">Danh sách để chọn xe cho từng HUB ở tab <b>4. Lịch Sử PO</b>. Bấm ‹ để đưa tên lên trước.</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;"><input type="text" id="txgTen" placeholder="Tên tài xế (VD: TX Tâm)" style="flex:1;min-width:160px;" onkeydown="if(event.key==='Enter')txgThem()" /><button type="button" class="btn btn-green" onclick="txgThem()">＋ Thêm</button></div>
         <div id="txgChips" class="db-chips"></div>
       </div>
     </div>
-    <div class="card">
+    <div class="card" data-m="tk">
       <div class="card-title"><span>👥 Tài Khoản Người Dùng</span></div>
       <div id="tkList" style="overflow-x:auto;"></div>
       <div class="tk-form">
@@ -1670,7 +1692,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       </div>
       <div style="font-size:0.75rem;color:var(--muted);margin-top:6px;"><b>Nhân viên kho</b>: dùng Phiếu nhập, Cân nhập, Sơ chế; không xoá/huỷ phiếu, không vào Lãi Lỗ & Cài Đặt. <b>Quản lý</b>: dùng tất cả, tạo / khoá tài khoản. Mọi thao tác được ghi vào 🕘 Lịch sử kèm tên người làm.</div>
     </div>
-    <div class="card">
+    <div class="card" data-m="dua">
       <div class="card-title">
         <span>Cài Đặt Giống Dưa • Hạng Dưa • Ký Rổ Mặc Định</span>
         <button class="btn btn-outline" style="padding:6px 12px;font-size:0.82rem;" onclick="resetStandardGrades()">Đặt lại 10 hạng chuẩn (1..3L)</button>
@@ -1707,7 +1729,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       </div>
     </div>
 
-    <div id="pinLockCard" class="card">
+    <div id="pinLockCard" class="card" data-m="mua ban lai">
       <div class="card-title">🔒 Khu Vực Quản Lý Giá & Báo Cáo Lãi / Lỗ Cuối Tháng</div>
       <p style="margin-top:0;color:var(--muted);font-size:0.9rem;">Nhập mã PIN quản lý để điền đơn giá mua nhà vườn, giá bán PO, xem chi phí Dưa Test Hub và tải file Excel Lãi Lỗ 3 bảng. (Mã PIN mặc định: <strong>1234</strong>)</p>
       <div style="display:flex;gap:10px;max-width:360px;">
@@ -1716,21 +1738,21 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       </div>
     </div>
 
-    <div id="adminFinancePanel" style="display:none;">
+    <div id="adminFinancePanel" data-m="mua ban lai" style="display:none;">
       <div class="card">
-        <div class="card-title">
-          <span>📊 Báo Cáo Lãi / Lỗ & Chi Phí Dưa Test Theo Tháng</span>
+        <div class="card-title ql-thang">
+          <span data-m="lai">📊 Báo Cáo Lãi / Lỗ & Chi Phí Dưa Test Theo Tháng</span><span data-m="mua ban">Tháng</span>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <input type="month" id="filterMonth" style="width:auto;" onchange="renderFinanceReport()" />
-            <button class="btn btn-amber" onclick="exportFullFinanceExcel()">📥 Xuất Excel Lãi Lỗ (3 Sheet)</button>
-            <button class="btn btn-outline" onclick="changeAdminPin()">🔑 Đổi PIN</button>
+            <button class="btn btn-amber" data-m="lai" onclick="exportFullFinanceExcel()">📥 Xuất Excel Lãi Lỗ (3 Sheet)</button>
+            <button class="btn btn-outline" data-m="lai" onclick="changeAdminPin()">🔑 Đổi PIN</button>
           </div>
         </div>
-        <div id="financeKpiGrid" class="grid-4"></div>
+        <div id="financeKpiGrid" class="grid-4" data-m="lai"></div>
       </div>
 
-      <div class="card">
-        <div class="card-title">1. Điền Đơn Giá Mua Nhà Vườn & Đối Chiếu Từng Lô (Theo Giống & Hạng)</div>
+      <div class="card" data-m="mua">
+        <div class="card-title">Điền Đơn Giá Mua Nhà Vườn & Đối Chiếu Từng Lô (Theo Giống & Hạng)</div>
         <div class="fl-bar">
           <label for="finNgay">Ngày nhập</label>
           <button type="button" class="btn btn-outline" id="finTruoc" aria-label="Ngày nhập trước" onclick="finDoiNgay(1)">‹</button>
@@ -1758,8 +1780,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-title">2. Điền Giá Bán PO & Hạch Toán Chi Phí Dưa Test • Hư Huỷ • Hao Hụt</div>
+      <div class="card" data-m="ban">
+        <div class="card-title">Điền Giá Bán PO & Hạch Toán Chi Phí Dưa Test • Hư Huỷ • Hao Hụt</div>
         <div class="table-wrap">
           <table>
             <thead>
@@ -9644,6 +9666,10 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     });
   }
 
+  // v14.12-165: tab 5 — ô chọn mục, chọn mục nào mới xổ mục đó
+  function qlChonMuc(v) {
+    document.querySelectorAll('#tab-quanly [data-m]').forEach(e => e.classList.toggle('ql-mo', e.dataset.m.split(' ').includes(v)));
+  }
   // v14.12-162: bảng điền giá lọc theo NGÀY NHẬP. finNgay: null = tự chọn ngày mới nhất, '*' = cả tháng
   let finNgay = null, finThang = null, finDsNgay = [];
   function finChonNgay(v) { finNgay = v; renderFinanceReport(); }
