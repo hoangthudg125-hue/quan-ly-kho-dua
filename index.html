@@ -1154,6 +1154,15 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>
 /* ===== v14.12-161 — Máy tính toàn màn hình: Mẫu A (menu tab bên trái + Phiếu nhập dạng bảng rộng). Chỉ đổi giao diện, chỉ khi màn hình ≥1100px ===== */
 .gk-dt-title, .gk-thead { display:none; }
+/* v14.12-167: tab trong khung Hao Hụt */
+.hh-tabs { display:flex; gap:4px; background:#f3f4f6; border-radius:12px; padding:4px; margin:10px 0 8px; }
+.hh-tabs button { flex:1 1 0; min-width:0; border:0; background:none; border-radius:9px; padding:10px 6px; font:inherit; font-size:0.92rem; font-weight:800; color:#4b5563; cursor:pointer; }
+.hh-tabs button.on { background:#fff; color:#14532d; box-shadow:0 1px 3px rgba(0,0,0,.14); }
+.hh-an { display:none !important; }
+.hh-pane { margin-top:10px; }
+.hh-add[data-p] { padding-top:10px; }
+#hhDet[data-tab="th"] #hhDotBar, #hhDet[data-tab="th"] #hhTuNgay { display:none !important; } /* tab này có ô chọn mã DO riêng */
+@media (max-width:760px) { .hh-tabs button { font-size:0.8rem; padding:10px 2px; white-space:nowrap; } }
 /* v14.12-165: tab 5 — chỉ hiện mục đang chọn (cha đang mở thì mới xét con) */
 #tab-quanly [data-m]:not(.ql-mo) { display:none !important; }
 .ql-chon label { font-size:0.95rem; }
@@ -1218,7 +1227,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-166</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-167</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1484,11 +1493,18 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     <div class="card">
       <details id="hhDet" class="nc-det" ontoggle="try{localStorage.setItem('kho_hh_open', this.open ? '1' : '0')}catch(_){}">
       <summary class="nc-sum"><div class="nc-sum-t"><span>Hao Hụt</span><span class="nc-chev">▾</span></div><div id="hhSumLine" class="nc-sum-line"></div></summary>
+      <!-- v14.12-167: tab trong khung Hao Hụt (thay các mục xổ xuống) -->
+      <div class="hh-tabs" role="tablist" aria-label="Hao hụt">
+        <button type="button" role="tab" data-t="nhap" onclick="hhTab('nhap')">Nhập dữ liệu</button>
+        <button type="button" role="tab" data-t="ls" onclick="hhTab('ls')"><span id="hhLsTit">Lịch sử</span></button>
+        <button type="button" role="tab" data-t="th" onclick="hhTab('th')">Tổng hợp</button>
+        <button type="button" role="tab" data-t="bc" onclick="hhTab('bc')">Báo cáo ảnh</button>
+      </div>
       <small id="hhTuNgay" style="display:block;color:var(--muted);font-weight:600;margin:8px 0 4px;font-size:0.75rem;"></small>
       <div id="hhDotBar" class="po-dot-bar"></div>
       <div id="hhWarn"></div>
       <div id="hhTable" hidden></div>
-      <div class="hh-add"><div class="hh-add-h"><span class="hh-tab">Nhập dữ liệu</span></div><div id="hhMucBar" class="hh-muc5"></div>
+      <div class="hh-add" data-p="nhap"><div id="hhMucBar" class="hh-muc5"></div>
       <div id="hhSuaNote" class="hh-sua-note"></div>
       <div class="hh-form">
         <div><label for="hhMelon">Loại dưa</label><select id="hhMelon" onchange="hhDoiChon()"></select></div>
@@ -1506,10 +1522,10 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         <button type="button" id="hhHuySua" class="btn btn-outline" style="display:none;" onclick="hhHuySua()">Huỷ sửa</button>
         <div id="hhLan" class="hh-lan"></div>
       </div></div>
-<details id="hhLsDet" class="hh-sub"><summary><span id="hhLsTit">Lịch sử chi tiết</span><span class="hh-chev">▾</span></summary><div id="hhEntries" style="margin-top:8px;"></div></details>
-<details id="thDoDet" class="hh-sub" ontoggle="try{localStorage.setItem('kho_thdo_open', this.open ? '1' : '0')}catch(_){}"><summary><span>📊 Tổng hợp theo mã DO</span><span class="hh-chev">▾</span></summary><div id="thDo" style="margin-top:8px;"></div></details>
-      <div class="rp-btns"><button type="button" class="btn btn-outline" onclick="moRp('hao')">📷 Báo cáo hao hụt</button><button type="button" class="btn btn-outline" onclick="moRp('can')">📷 Báo cáo các lần cân</button><button type="button" class="btn btn-outline" onclick="moBaoCaoDat()">📷 Báo cáo hàng dạt</button></div>
-      <div style="font-size:0.72rem;color:var(--muted);margin-top:6px;">Tồn và Trả NCC tự quay về tab <b>Phiếu Nhập Anfarm</b> để làm PO sau hoặc bán tiếp. Dạt ghi hạ loại và xe tài xế bốc ra chợ.</div>
+      <div class="hh-pane" data-p="ls"><div id="hhEntries"></div></div>
+      <div class="hh-pane" data-p="th"><div id="thDo"></div></div>
+      <div class="rp-btns" data-p="bc"><button type="button" class="btn btn-outline" onclick="moRp('hao')">📷 Báo cáo hao hụt</button><button type="button" class="btn btn-outline" onclick="moRp('can')">📷 Báo cáo các lần cân</button><button type="button" class="btn btn-outline" onclick="moBaoCaoDat()">📷 Báo cáo hàng dạt</button></div>
+      <div data-p="nhap" style="font-size:0.72rem;color:var(--muted);margin-top:6px;">Tồn và Trả NCC tự quay về tab <b>Phiếu Nhập Anfarm</b> để làm PO sau hoặc bán tiếp. Dạt ghi hạ loại và xe tài xế bốc ra chợ.</div>
       
       </details>
     </div>
@@ -2137,9 +2153,10 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       kiemTraDangNhap();
       setGkSub('kho');
       nhOptsSum();
-      ['hhBangDet', 'hhLsDet'].forEach(id => { const d = document.getElementById(id); if (!d) return; try { if (localStorage.getItem('kho_' + id) === '1') d.open = true; } catch (_) {} d.addEventListener('toggle', () => { try { localStorage.setItem('kho_' + id, d.open ? '1' : '0'); } catch (_) {} }); });
+      ['hhBangDet'].forEach(id => { const d = document.getElementById(id); if (!d) return; try { if (localStorage.getItem('kho_' + id) === '1') d.open = true; } catch (_) {} d.addEventListener('toggle', () => { try { localStorage.setItem('kho_' + id, d.open ? '1' : '0'); } catch (_) {} }); });
       { const d = document.querySelector('.hh-add'); let v = null; try { v = localStorage.getItem('kho_hhadd'); } catch (_) {} if (d && v === '0') d.open = false; }
       { const d = document.getElementById('ncDet'); let v = null; try { v = localStorage.getItem('kho_nc_open'); } catch (_) {} if (d) d.open = v ? v === '1' : window.innerWidth > 760; }
+      { let v = 'nhap'; try { v = localStorage.getItem('kho_hh_tab') || v; } catch (_) {} hhTab(v); }
       { const d = document.getElementById('hhDet'); let v = null; try { v = localStorage.getItem('kho_hh_open'); } catch (_) {} if (d) d.open = v ? v === '1' : window.innerWidth > 760; }
       if (window.innerWidth > 760) { const o = document.getElementById('nhapOpts'); if (o) o.open = true; }
       renderPoHub();
@@ -7662,6 +7679,14 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   // Cân thêm vào 1 dòng đã ghi (VD Test HUB 20 kg, cân thêm 5 kg → 25 kg). Gõ được nhiều lần: 5+3,5
   // Bấm vào 1 dòng đã ghi → nạp lên khung để sửa (tài xế, lý do, hạ loại, hạng, các lần cân...)
   let hhEdit = null;
+  // v14.12-167: các tab trong khung Hao Hụt
+  function hhTab(t) {
+    if (!['nhap', 'ls', 'th', 'bc'].includes(t)) t = 'nhap';
+    document.getElementById('hhDet').dataset.tab = t;
+    document.querySelectorAll('.hh-tabs button').forEach(b => { b.classList.toggle('on', b.dataset.t === t); b.setAttribute('aria-selected', b.dataset.t === t); });
+    document.querySelectorAll('#hhDet [data-p]').forEach(e => e.classList.toggle('hh-an', e.dataset.p !== t));
+    try { localStorage.setItem('kho_hh_tab', t); } catch (_) {}
+  }
   function hhSua(m, id) {
     if (hhEdit && hhEdit.id === id) return hhHuySua(); // bấm lại dòng đang sửa = thôi sửa
     const k = hhKey();
@@ -7669,7 +7694,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (!e) return;
     hhEdit = { m, id, k };
     hhApMelon();
-    const det = document.querySelector('.hh-add'); if (det) det.open = true;
+    hhTab('nhap'); // sửa dòng ở tab Lịch sử → nhảy qua ô nhập
     document.getElementById('hhMelon').value = m;
     document.getElementById('hhMuc').value = e.muc;
     hhToggleFields();
@@ -8185,7 +8210,6 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     // v14.12-150: 1 bảng — mỗi dòng 1 mã DO, mỗi LOẠI DƯA 1 cột (TL3 | Vàng | loại mới thêm ở tab 5 tự thành cột mới).
     // Chi tiết Trả/Tồn/Dạt/Test/Hủy + lịch sử nhập lô: bấm vào dòng mã DO.
     const box = document.getElementById('thDo'); if (!box) return;
-    const det = document.getElementById('thDoDet'); if (det && !det.dataset.init) { det.dataset.init = '1'; try { det.open = localStorage.getItem('kho_thdo_open') === '1'; } catch (_) {} }
     const kh = state.khach;
     const cacDot = poCacDot().filter(x => x.khach === kh && x.dot);
     const dong = hhTatCaDong(kh);
@@ -8357,7 +8381,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const dk = Object.keys(dat);
     if (dk.length) eh += `<div style="margin-top:10px;font-weight:800;color:var(--green-dark);">Dạt đã bốc xe ra chợ</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">${dk.map(kk => { const [tx, mm, hl] = kk.split('||'); return `<span class="tag" style="background:#fef3c7;color:#92400e;">Xe ${escHtml(tx)} · ${escHtml(mm)} L${escHtml(hl)} · ${fmtNum(dat[kk])} kg</span>`; }).join('')}</div>`;
     document.getElementById('hhEntries').innerHTML = eh || '<div class="pallet-row">Chưa ghi dòng nào.</div>';
-    const lt = document.getElementById('hhLsTit'); if (lt) lt.textContent = `Lịch sử chi tiết (${list.length})`;
+    const lt = document.getElementById('hhLsTit'); if (lt) lt.textContent = `Lịch sử (${list.length})`;
     renderTongHopDo();
   }
 
