@@ -1148,9 +1148,55 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 }
 </style>
 <style>.po-stt{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;margin-right:6px;border-radius:11px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:800;text-align:center;vertical-align:middle;}</style>
+<style>
+/* ===== v14.12-161 — Máy tính toàn màn hình: Mẫu A (menu tab bên trái + Phiếu nhập dạng bảng rộng). Chỉ đổi giao diện, chỉ khi màn hình ≥1100px ===== */
+.gk-dt-title, .gk-thead { display:none; }
+@media (min-width:1100px) {
+  .header-top { max-width:none; }
+  nav { position:fixed; left:0; top:0; bottom:0; width:224px; padding-top:64px; background:#14532d; border:0; overflow-y:auto; z-index:40; box-sizing:border-box; }
+  .nav-inner { flex-direction:column; max-width:none; padding:14px 10px; gap:4px; }
+  .tab-btn { flex:none; min-width:0; text-align:left; color:#d1fae5; border-bottom:0; border-radius:10px; padding:12px 14px; font-size:0.92rem; }
+  .tab-btn:hover { background:rgba(255,255,255,.08); }
+  .tab-btn.active { color:#fff; background:rgba(255,255,255,.16); border-bottom:0; }
+  .container { max-width:none; margin:18px 0 18px 224px; padding:0 26px; }
+  .gk-main { max-width:none; display:flex; flex-direction:column; }
+  .gk-fabs { position:static; transform:none; order:-1; flex-direction:row; align-items:center; justify-content:flex-end; gap:10px; margin-bottom:14px; }
+  .gk-fabs .gk-fab { min-width:0; padding:10px 18px; font-size:0.92rem; border-radius:10px; box-shadow:none; }
+  .gk-fabs .gk-fab.gk-fab-tay { padding:8px 16px; box-shadow:none; }
+  .gk-dt-title { display:block; flex:1; margin:0; font-size:1.45rem; font-weight:900; color:#111827; }
+  .gk-sum-kg { display:flex; align-items:stretch; gap:14px; flex-wrap:wrap; }
+  .gk-sum-kg > b { display:flex; align-items:center; font-size:2rem; padding-right:10px; }
+  .gk-sum-cols { margin-top:0; max-width:none; min-width:min(100%, 420px); }
+  .gk-sum-col { padding:8px 14px; }
+  .gk-split { max-width:520px; }
+  .gk-trips { grid-template-columns:minmax(0,1fr); gap:0; background:#fff; border:1px solid #e5e7eb; border-radius:12px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+  .gk-trips > .pallet-row, .gk-trips > .gk-het-bar { margin:10px 16px; }
+  .gk-thead { display:flex; align-items:center; padding:10px 16px; background:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:0.76rem; font-weight:800; color:#6b7280; text-transform:uppercase; letter-spacing:.02em; }
+  .gk-thead span:nth-child(1) { width:288px; flex:none; }
+  .gk-thead span:nth-child(2) { width:170px; flex:none; padding-left:16px; }
+  .gk-thead span:nth-child(3) { flex:1; }
+  .gk-trip { display:grid; grid-template-columns:304px minmax(0,1fr); border:0; border-top:1px solid #e5e7eb; border-radius:0; box-shadow:none; }
+  .gk-thead + .gk-trip { border-top:0; }
+  .gk-trip-h { grid-row:1 / span 2; flex-wrap:wrap; align-items:flex-start; align-content:flex-start; background:#fff; border-bottom:0; border-right:1px solid #eef0f2; border-radius:0; padding:12px 16px; }
+  .gk-trip-t { flex:1 1 180px; min-width:0; display:block; }
+  .gk-trip-t > b { display:block; }
+  .gk-trip-t small b { font-size:inherit; }
+  .gk-trip-t small { display:block; white-space:normal; margin-top:2px; }
+  .gk-trip-h .gk-badge { order:2; }
+  .gk-trip-h .gk-boc-all { order:3; flex:none; }
+  .gk-trip-b { grid-column:2; }
+  .gk-ln { padding:9px 0; }
+  .gk-ln-l { display:grid; grid-template-columns:170px minmax(0,1fr); align-items:center; column-gap:0; }
+  .gk-ln-l > * { grid-column:1 / -1; }
+  .gk-ln-l > .gk-ln-a { grid-column:1; }
+  .gk-ln-l > .gk-ln-kg { grid-column:2; }
+  .gk-trip-f { grid-column:2; background:#fafafa; padding:8px 16px; }
+  .gk-ban, .gk-boc, .gk-lay { white-space:nowrap; }
+}
+</style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-160</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-161</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1274,7 +1320,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       <div id="gkHetLink" style="text-align:center;margin-top:8px;"></div>
       <datalist id="dbKhachList"></datalist><datalist id="dbTaiXeList"></datalist>
       <div style="font-size:0.78rem;color:var(--muted);margin:8px 2px 90px;">Kho cân pallet: bấm <b>⚖ Cân Pallet</b> ở dưới — lưu xong thành <b>phiếu nhập</b> (dấu ⚖ kho cân), số ký là ký thực kho cân. Muốn làm PO thì bấm <b>⚡ Lấy làm PO</b> trên dòng: gõ số thùng, chọn khách + mã DO. Hàng không kịp cân thì bấm <b>＋ Phiếu tay</b> (gõ số ký trên phiếu tài xế). Mỗi chuyến chỉ nhập 1 cách để tồn không bị gấp đôi. Lấy hết hàng thì bấm <b>⋯ → Đã lấy hết</b> để chốt chênh lệch = ký cân lại + bán − ký phiếu.</div>
-      <div class="gk-fabs"><button type="button" class="gk-fab gk-fab-tay" onclick="gkMoiPhieu()" title="Nhập tay theo số ký trên phiếu tài xế (không cân pallet)">＋ Phiếu tay</button><button type="button" class="gk-fab gk-fab-c" onclick="moCanPallet()" title="Kho cân pallet — số cân thật làm số nhập kho">⚖ Cân Pallet</button><button type="button" class="gk-fab gk-fab-x" onclick="gxMoiPhieu()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg> Phiếu Xuất</button></div>
+      <div class="gk-fabs"><h2 class="gk-dt-title">Phiếu Nhập Anfarm</h2><button type="button" class="gk-fab gk-fab-tay" onclick="gkMoiPhieu()" title="Nhập tay theo số ký trên phiếu tài xế (không cân pallet)">＋ Phiếu tay</button><button type="button" class="gk-fab gk-fab-c" onclick="moCanPallet()" title="Kho cân pallet — số cân thật làm số nhập kho">⚖ Cân Pallet</button><button type="button" class="gk-fab gk-fab-x" onclick="gxMoiPhieu()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg> Phiếu Xuất</button></div>
     </div>
   </div>
 
@@ -3404,7 +3450,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     }
     capNhatDanhBaList();
     box.innerHTML = (gkFilter === 'het' ? `<div class="gk-het-bar">📁 Đang xem <b>phiếu đã hết</b> (chỉ để sửa / cân kiểm / xem chênh) <button type="button" class="btn btn-green" onclick="setGkFilter('open')">‹ Về hàng còn trong kho</button></div>` : '')
-      + (cards.length ? cards.join('') : `<div class="pallet-row">${gkFilter === 'open' ? 'Không có phiếu nào còn hàng. Bấm <b>⚖ Cân Pallet</b> khi nhận hàng (hoặc <b>＋ Phiếu tay</b> nếu không cân).' : 'Chưa có phiếu đã hết.'}</div>`);
+      + (cards.length ? '<div class="gk-thead" aria-hidden="true"><span>Chuyến</span><span>Hạng · Thùng</span><span>Kg còn</span><span>Thao tác</span></div>' + cards.join('') : `<div class="pallet-row">${gkFilter === 'open' ? 'Không có phiếu nào còn hàng. Bấm <b>⚖ Cân Pallet</b> khi nhận hàng (hoặc <b>＋ Phiếu tay</b> nếu không cân).' : 'Chưa có phiếu đã hết.'}</div>`);
     const lk = document.getElementById('gkHetLink');
     if (lk) lk.innerHTML = gkFilter === 'open' ? (soHet ? `<button type="button" class="gk-het-link" onclick="setGkFilter('het')">📁 Xem phiếu đã hết (${soHet})</button>` : `<span class="gk-het-link" style="cursor:default;text-decoration:none;">📁 Phiếu đã hết (0) — bán hết phiếu nào sẽ vào đây</span>`) : '';
   }
