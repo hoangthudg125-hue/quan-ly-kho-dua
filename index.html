@@ -8301,7 +8301,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     hhApMelon();
     ['hhHang', 'hhHaLoai'].forEach(id => { const e = document.getElementById(id); if (e) { const cur = e.value; e.innerHTML = state.hangDuaList.map(h => `<option value="${h}" ${h === cur ? 'selected' : ''}>L${h}</option>`).join(''); } });
     hhToggleFields();
-    if (!melons.length) { const hs0 = document.getElementById('hhSumLine'); if (hs0) hs0.innerHTML = '<span class="nc-chip" style="background:#f3f4f6;color:#374151;">Chưa có số liệu</span>'; box.innerHTML = '<div class="pallet-row">Chưa có nguyên liệu nhập hoặc PO.</div>'; document.getElementById('hhEntries').innerHTML = ''; ['hhTiles', 'hhWarn'].forEach(id => { const e = document.getElementById(id); if (e) e.innerHTML = ''; }); const lt0 = document.getElementById('hhLsTit'); if (lt0) lt0.textContent = 'Lịch sử chi tiết (0)'; renderTongHopDo(); return; }
+    if (!melons.length) { const hs0 = document.getElementById('hhSumLine'); if (hs0) hs0.innerHTML = '<span class="nc-chip" style="background:#f3f4f6;color:#374151;">Chưa có số liệu</span>'; box.innerHTML = '<div class="pallet-row">Chưa có nguyên liệu nhập hoặc PO.</div>'; document.getElementById('hhEntries').innerHTML = ''; ['hhTiles', 'hhWarn'].forEach(id => { const e = document.getElementById(id); if (e) e.innerHTML = ''; }); const lt0 = document.getElementById('hhLsTit'); if (lt0) lt0.textContent = 'Lịch sử (0)'; renderTongHopDo(); return; }
     const col = melons.map(m => {
       // Nhập: chọn 1 mã DO → chỉ lô gán mã đó (mọi ngày); Tất cả → lô gán mã các đợt đang làm + lô chưa gán (từ ngày) + lô trộn
       const odang = new Set(dotList());
