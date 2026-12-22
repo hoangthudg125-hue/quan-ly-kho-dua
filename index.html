@@ -1239,7 +1239,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-170</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-171</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -7607,12 +7607,15 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   }
   // 5 ô mục: bấm ô nào là ghi vào mục đó (thay cho danh sách chọn)
   function hhChonMuc(k) { const sel = document.getElementById('hhMuc'); if (sel.disabled) return; sel.value = k; hhDoiChon(); }
+  // v14.12-171: xem "Tất cả" chỉ cộng dòng của đợt đang làm + dòng chưa gán mã. Đợt đã Xong thì phần nhập và sơ chế
+  // không còn trong khung này, nên dạt/test/trả/tồn/hủy của đợt đó cũng không cộng (số đầy đủ ở tab Tổng hợp).
+  function hhDongDangLam() { const o = new Set(dotList()); return x => !!x && (!x.dot || o.has(x.dot)); }
   function renderHhMucBar() {
     const bar = document.getElementById('hhMucBar'); if (!bar) return;
     const sel = document.getElementById('hhMuc'), cur = sel.value, khoa = sel.disabled;
     // v14.12-97: chọn 1 mã DO → ô chỉ cộng các dòng của đúng mã đó (mọi ngày), không dồn mã khác; "Tất cả" → như cũ
     const hd = hhDotCur();
-    const ds = hd !== '*' ? hhTatCaDong(state.khach).filter(x => x.dot === hd) : Object.values(state.doiSoat[hhKey()] || {}).flat();
+    const ds = hd !== '*' ? hhTatCaDong(state.khach).filter(x => x.dot === hd) : Object.values(state.doiSoat[hhKey()] || {}).flat().filter(hhDongDangLam());
     const tong = k => r1(ds.filter(x => x && x.muc === k).reduce((a, x) => a + Number(x.ky || 0), 0));
     const TEN = { tra: 'Trả NCC', ton: 'Tồn', dat: 'Dạt', test: 'Test', huy: 'Hủy' };
     bar.innerHTML = ['tra', 'ton', 'dat', 'test', 'huy'].map(k => `<button type="button" class="${k === cur ? 'on' : ''}" ${khoa && k !== cur ? 'disabled' : ''} onclick="hhChonMuc('${k}')"><b>${TEN[k]}</b><span>${fmtNum(tong(k))} kg</span></button>`).join('');
@@ -8324,13 +8327,14 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const k = hhKey(), kd = poNgayCur();
     // Đổi khách / ngày / dòng bị xoá ở máy khác → thôi sửa, tránh lưu nhầm vào dòng cũ
     if (hhEdit && (hhEdit.k !== k || !(((state.doiSoat[hhEdit.k] || {})[hhEdit.m]) || []).some(x => x.id === hhEdit.id))) { hhEdit = null; hhHuySua(); }
-    { const hd0 = hhDotCur(); document.getElementById('hhTuNgay').textContent = hd0 !== '*' ? `Khách ${khTen(state.khach)} · mã ${dotMa(hd0)} (giao ${dotNhan(hd0)}): nhập = các lô đã gán mã này · dòng ghi mới tự gắn mã ${dotMa(hd0)}` : `Khách ${khTen(state.khach)} · Tất cả: lô gán mã các đợt đang làm + lô chưa gán từ ngày ${kd.slice(8, 10)}/${kd.slice(5, 7)}/${kd.slice(0, 4)}`; }
+    { const hd0 = hhDotCur(); document.getElementById('hhTuNgay').textContent = hd0 !== '*' ? `Khách ${khTen(state.khach)} · mã ${dotMa(hd0)} (giao ${dotNhan(hd0)}): nhập = các lô đã gán mã này · dòng ghi mới tự gắn mã ${dotMa(hd0)}` : `Khách ${khTen(state.khach)} · Tất cả: lô gán mã các đợt đang làm + lô chưa gán từ ngày ${kd.slice(8, 10)}/${kd.slice(5, 7)}/${kd.slice(0, 4)} · mã đã Xong xem ở tab Tổng hợp`; }
     renderHhDotBar();
     const hd = hhDotCur();
     const groups = poGroups(true).filter(g => hd === '*' || g.dot === hd);
     const entries0 = (state.doiSoat[k] || {});
     const entries = {}; Object.keys(entries0).forEach(m => { entries[m] = (entries0[m] || []).filter(x => hd === '*' || x.dot === hd); });
     const dongDo = hd === '*' ? null : hhTatCaDong(state.khach).filter(x => x.dot === hd);
+    const dangLam = hhDongDangLam();
     const TT = tronTinh();
     const melons = state.loaiDua.map(d => d.ten_loai).filter(m =>
       groups.some(g => g.melonApp === m) || choList(m).length || khOwnLots(state.khach, m).length || khTronKg(TT, state.khach, m) > 0 || (entries[m] || []).length);
@@ -8355,7 +8359,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       if (hd === '*') soChe += poDraftSum(choKey(m)).ky;
       else { const rec = poCacDot().find(x => x.khach === state.khach && x.dot === hd); if (rec) soChe = (rec.nhom || []).filter(g => (poMelonOf(g.melon) || g.melon) === m).reduce((a, g) => a + Number(g.ky || 0), 0)
         + state.poMoves.filter(mv => mv.den === 'KHO' && (rec.nhom || []).some(g => (poMelonOf(g.melon) || g.melon) === m && (g.codes || []).some(c => coMa(mv.tu, c)))).reduce((a, mv) => a + Number(mv.ky || 0), 0); }
-      const sum = key => (dongDo ? dongDo.filter(x => x.m === m) : (entries[m] || [])).filter(x => x.muc === key).reduce((a, x) => a + Number(x.ky || 0), 0);
+      const sum = key => (dongDo ? dongDo.filter(x => x.m === m) : (entries[m] || []).filter(dangLam)).filter(x => x.muc === key).reduce((a, x) => a + Number(x.ky || 0), 0);
       const v = { nhap, soChe, tra: sum('tra'), ton: sum('ton'), dat: sum('dat'), test: sum('test'), huy: sum('huy') };
       const daXuLy = v.soChe + v.tra + v.ton + v.dat + v.test + v.huy;
       v.hao = daXuLy > 0 ? v.nhap - daXuLy : 0;
