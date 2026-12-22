@@ -1239,7 +1239,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-173</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-174</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -4481,7 +4481,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   // Nháp trùng y nguyên dãy số cân (từ 3 lần cân) với 1 dòng đã lưu → là bản chép của dòng cũ, bỏ
   function hhNhapTrung(h) {
     const c = (h.cans || []).map(Number); if (c.length < 3 || hhSo(h.cur) > 0) return false;
-    return hhTatCaDong(state.khach).some(x => x.muc === h.muc && x.m === h.melon && Array.isArray(x.can) && x.can.length === c.length && x.can.every((v, i) => Number(v) === c[i]));
+    // dò mọi khách: đổi khách khi đang mở dòng cũ thì nháp nằm dưới khách mới
+    return Object.values(state.doiSoat || {}).flatMap(o => Object.entries(o || {}).flatMap(([m, ds]) => (ds || []).map(x => ({ m, ...x })))).some(x => x.muc === h.muc && x.m === h.melon && Array.isArray(x.can) && x.can.length === c.length && x.can.every((v, i) => Number(v) === c[i]));
   }
   function khoiPhucNhapTam() {
     let o = null;
