@@ -1151,9 +1151,18 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <style>
 /* ===== v14.12-161 — Máy tính toàn màn hình: Mẫu A (menu tab bên trái + Phiếu nhập dạng bảng rộng). Chỉ đổi giao diện, chỉ khi màn hình ≥1100px ===== */
 .gk-dt-title, .gk-thead { display:none; }
+/* v14.12-162: tab 5 — lọc lô nhập theo ngày để điền giá */
+.fl-bar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+.fl-bar label { margin:0; white-space:nowrap; }
+.fl-bar select { flex:0 1 340px; width:auto; min-width:0; }
+.fl-bar .btn { flex:none; padding:9px 14px; }
+.fl-bar .btn:disabled { opacity:.35; cursor:default; }
+.fl-tong { font-size:0.88rem; color:#4b5563; }
+.fl-tong b { color:#111827; }
+@media (max-width:760px) { .fl-bar label, .fl-tong { flex:1 0 100%; } .fl-bar select { flex:1 1 0; } }
 @media (min-width:1100px) {
   .header-top { max-width:none; }
-  nav { position:fixed; left:0; top:0; bottom:0; width:224px; padding-top:64px; background:#14532d; border:0; overflow-y:auto; z-index:40; box-sizing:border-box; }
+  nav { position:fixed; left:0; top:60px; bottom:0; width:224px; padding-top:0; background:#14532d; border:0; overflow-y:auto; z-index:40; box-sizing:border-box; }
   .nav-inner { flex-direction:column; max-width:none; padding:14px 10px; gap:4px; }
   .tab-btn { flex:none; min-width:0; text-align:left; color:#d1fae5; border-bottom:0; border-radius:10px; padding:12px 14px; font-size:0.92rem; }
   .tab-btn:hover { background:rgba(255,255,255,.08); }
@@ -1196,7 +1205,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-161</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-162</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1716,6 +1725,13 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 
       <div class="card">
         <div class="card-title">1. Điền Đơn Giá Mua Nhà Vườn & Đối Chiếu Từng Lô (Theo Giống & Hạng)</div>
+        <div class="fl-bar">
+          <label for="finNgay">Ngày nhập</label>
+          <button type="button" class="btn btn-outline" id="finTruoc" aria-label="Ngày nhập trước" onclick="finDoiNgay(1)">‹</button>
+          <select id="finNgay" onchange="finChonNgay(this.value)"></select>
+          <button type="button" class="btn btn-outline" id="finSau" aria-label="Ngày nhập sau" onclick="finDoiNgay(-1)">›</button>
+          <span id="finTong" class="fl-tong"></span>
+        </div>
         <div class="table-wrap">
           <table>
             <thead>
@@ -9560,6 +9576,32 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     });
   }
 
+  // v14.12-162: bảng điền giá lọc theo NGÀY NHẬP. finNgay: null = tự chọn ngày mới nhất, '*' = cả tháng
+  let finNgay = null, finThang = null, finDsNgay = [];
+  function finChonNgay(v) { finNgay = v; renderFinanceReport(); }
+  function finDoiNgay(d) {
+    const x = finDsNgay[finDsNgay.indexOf(finNgay) + d];
+    if (x) finChonNgay(x);
+  }
+  function finLocNgay(lotRows, thang) {
+    if (thang !== finThang) { finThang = thang; finNgay = null; }
+    const nhom = {};
+    lotRows.forEach(l => { const k = String(l.ngay_nhap || '').slice(0, 10); (nhom[k] = nhom[k] || []).push(l); });
+    finDsNgay = Object.keys(nhom).sort().reverse();
+    if (finNgay !== '*' && !nhom[finNgay]) finNgay = finDsNgay[0] || '*';
+    const chua = a => a.filter(l => !(l.donGia > 0)).length;
+    const nhan = (ten, a) => `${ten} · ${a.length} lô · ${chua(a) ? 'còn ' + chua(a) + ' chưa giá' : '✓ đủ giá'}`;
+    const ngay = k => thang ? `${k.slice(8, 10)}/${k.slice(5, 7)}` : `${k.slice(8, 10)}/${k.slice(5, 7)}/${k.slice(0, 4)}`;
+    document.getElementById('finNgay').innerHTML = finDsNgay.map(k => `<option value="${escHtml(k)}"${k === finNgay ? ' selected' : ''}>${escHtml(nhan(ngay(k), nhom[k]))}</option>`).join('')
+      + `<option value="*"${finNgay === '*' ? ' selected' : ''}>${lotRows.length ? escHtml(nhan(thang ? 'Cả tháng' : 'Tất cả', lotRows)) : 'Chưa có lô nhập'}</option>`;
+    const i = finDsNgay.indexOf(finNgay);
+    document.getElementById('finTruoc').disabled = i < 0 || i >= finDsNgay.length - 1;
+    document.getElementById('finSau').disabled = i <= 0;
+    const xs = finNgay === '*' ? lotRows : nhom[finNgay];
+    document.getElementById('finTong').innerHTML = xs.length ? `Thực mua <b>${fmtNum(xs.reduce((a, l) => a + l.kyThucMua, 0))} kg</b> · Thành tiền <b>${fmtMoney(xs.reduce((a, l) => a + l.thanhTienMua, 0))}</b>` : '';
+    return xs;
+  }
+
   function renderFinanceReport() {
     const m = document.getElementById('filterMonth').value;
     const lotRows = computeLotQualityAndDebt(m);
@@ -9581,7 +9623,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       <div class="stat-box"><div class="stat-label">LÃI / LỖ RÒNG</div><div class="stat-val" style="color:${sumLaiRong >= 0 ? 'var(--green-dark)' : 'var(--red)'};">${fmtMoney(sumLaiRong)}</div></div>
     `;
 
-    document.getElementById('tblAdminLoNhap').innerHTML = lotRows.map(l => `
+    document.getElementById('tblAdminLoNhap').innerHTML = finLocNgay(lotRows, m).map(l => `
       <tr>
         <td><strong>${l.ma_lo_hien_thi}</strong><br><small>${l.ngay_nhap}</small></td>
         <td><strong>${l.ten_vuon}</strong></td>
