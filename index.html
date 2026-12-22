@@ -1239,7 +1239,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-172</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-173</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -4467,7 +4467,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       if (sub === 'kiem' && ckLineId && tamCo(ckPallets, p => parseFloat(p.can_tong) > 0 || parseInt(p.so_thung) > 0)) o.ck = { id: ckLineId, pallets: ckPallets, vo: gt('ckVo') };
       const scRows = scTpPallets.filter(p => !p.saved && (String(p.can_tong) !== '' || String(p.so_ro) !== ''));
       if (scRows.length || scCho || gt('scMaPO') || Object.keys(scGoDo).length) o.sc = { cho: scCho, maPo: gt('scMaPO'), hub: gt('scKhachPO'), rows: scRows, goDo: scGoDo, sheet: document.body.classList.contains('sheet-open') };
-      if (hhCans.length || hhSo(gt('hhTong')) > 0) o.hh = { cans: hhCans, cur: gt('hhTong'), melon: gt('hhMelon'), muc: gt('hhMuc') };
+      // v14.12-173: đang mở 1 dòng CŨ để sửa thì không lưu nháp — nếu không, tải lại trang nó hiện lên như dòng mới, bấm Lưu là ghi trùng
+      if (!hhEdit && (hhCans.length || hhSo(gt('hhTong')) > 0)) o.hh = { cans: hhCans, cur: gt('hhTong'), melon: gt('hhMelon'), muc: gt('hhMuc') };
       localStorage.setItem(TAM_KEY, JSON.stringify(o));
     } catch (_) {}
   }
@@ -4477,6 +4478,11 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   // Sắp rời app (có cuộc gọi, chuyển app, khoá máy) → lưu ngay
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') luuNhapTam(); });
   window.addEventListener('pagehide', luuNhapTam);
+  // Nháp trùng y nguyên dãy số cân (từ 3 lần cân) với 1 dòng đã lưu → là bản chép của dòng cũ, bỏ
+  function hhNhapTrung(h) {
+    const c = (h.cans || []).map(Number); if (c.length < 3 || hhSo(h.cur) > 0) return false;
+    return hhTatCaDong(state.khach).some(x => x.muc === h.muc && x.m === h.melon && Array.isArray(x.can) && x.can.length === c.length && x.can.every((v, i) => Number(v) === c[i]));
+  }
   function khoiPhucNhapTam() {
     let o = null;
     try { o = JSON.parse(localStorage.getItem(TAM_KEY) || 'null'); } catch (_) {}
@@ -4505,7 +4511,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         renderPoHub(); syncDraftRows(); renderPoSaved();
         if (rows.length) cs.push('pallet sơ chế');
       }
-      if (o.khach === state.khach && o.hh && (o.hh.cans.length || parseFloat(o.hh.cur) > 0)) {
+      if (o.khach === state.khach && o.hh && (o.hh.cans.length || parseFloat(o.hh.cur) > 0) && !hhNhapTrung(o.hh)) {
         hhCans = o.hh.cans || []; dat('hhMelon', o.hh.melon); dat('hhMuc', o.hh.muc); dat('hhTong', o.hh.cur);
         try { hhToggleFields(); } catch (_) {}
         hhCalc(); const d = document.getElementById('hhDet'); if (d) d.open = true;
