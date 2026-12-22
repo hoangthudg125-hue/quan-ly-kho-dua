@@ -1201,11 +1201,17 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   .gk-ln-l > .gk-ln-kg { grid-column:2; }
   .gk-trip-f { grid-column:2; background:#fafafa; padding:8px 16px; }
   .gk-ban, .gk-boc, .gk-lay { white-space:nowrap; }
+  /* v14.12-163: Cân thành phẩm — hiện hết pallet, không cuộn trong khung nhỏ; tiêu đề cột + dòng Tổng dính theo màn hình */
+  .sc-tp-scroll { max-height:none; overflow:visible; }
+  .sc-tp-tbl thead th { top:var(--hdr-h, 60px); }
+  .sc-tp-tbl tbody td { padding-top:2px; padding-bottom:2px; }
+  .sc-tp-tbl .sc-tp-x { padding:0 5px; }
+  .sc-tp-tbl tbody tr, .sc-tp-tbl tbody input { scroll-margin:120px 0 60px; }
 }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-162</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-163</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1836,7 +1842,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 
   // Ngày theo giờ máy (giờ Việt Nam), không dùng giờ quốc tế UTC
   // Thanh tab luôn nằm ngay dưới tiêu đề (tiêu đề cao thấp theo cỡ chữ màn hình)
-  function fixNavTop() { const h = document.querySelector('header'), n = document.querySelector('nav'); if (h && n) n.style.top = h.offsetHeight + 'px'; }
+  function fixNavTop() { const h = document.querySelector('header'), n = document.querySelector('nav'); if (h && n) n.style.top = h.offsetHeight + 'px'; if (h) document.documentElement.style.setProperty('--hdr-h', h.offsetHeight + 'px'); }
   window.addEventListener('resize', fixNavTop);
   window.addEventListener('load', fixNavTop);
   function todayStr() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -4259,6 +4265,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const last = scTpPallets[scTpPallets.length - 1];
     scTpPallets.push({ can_tong: '', can_pallet: last ? last.can_pallet : '', so_ro: '' });
     renderScTpPallets();
+    const r = document.getElementById('scTpPalletList').lastElementChild; if (r) r.scrollIntoView({ block: 'nearest' });
   }
 
   function renderScTpPallets() {
