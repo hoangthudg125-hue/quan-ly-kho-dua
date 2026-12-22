@@ -1211,7 +1211,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-163</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-164</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -8280,7 +8280,67 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   function setNcDot(v) { if (v === '') return; const m = ncDotMap(); m[state.khach] = v; ncNgayNhan = v && v !== '*' ? (dotNgayNhan(v) || '') : ''; state.ncShowLots = ''; try { localStorage.setItem('kho_ncdot', JSON.stringify(m)); } catch (_) {} renderNhuCauPO(); }
   // v14.12-120: Ảnh báo cáo danh sách lô (Hàng cần nhập PO) — có tổng thùng + tổng ký, gửi Zalo
   let ncLotsCur = null;
+  // v14.12-164: ảnh danh sách lô — chia theo VƯỜN giống Báo cáo tồn (mặc định), hoặc từng lô như cũ
+  let ncAnhBy = 'vuon';
+  function setNcAnhBy(v) { ncAnhBy = v; ncLotsAnh(); }
+  function ncLotsVeVuon() {
+    const d = ncLotsCur; if (!d || !d.lots.length) return null;
+    const W = 1080, P = 40, GH = 58, CH = 52, TR = 80, LH = 26;
+    const cv0 = rpCanvas(10), c0 = cv0.getContext('2d');
+    const T0 = rpTools(c0), nd = x => String(x || '').slice(8, 10) + '/' + String(x || '').slice(5, 7);
+    const X = [P + 20, P + 130, W - P - 230, W - P - 20], NGUON_W = X[2] - 90 - X[1], fN = T0.F(500, 20);
+    // gom: vườn → hạng → nguồn (chuyến xe)
+    const nhom = {}; let tT = 0, tK = 0;
+    d.lots.forEach(l => {
+      const v = String(l.ten_vuon || '').trim() || '(chưa ghi vườn)', kv = v.toLowerCase(), h = String(l.hang_dua || '');
+      const mt = String(l.ghi_chu || '').match(/\[GK:([^\]]+)\]/);
+      const nguon = (mt ? gkLineLabel(mt[1], true) : 'Xe ngoài / nhập ' + nd(l.ngay_nhap)) + (lotDot(l) ? '' : ' (chưa gán mã)');
+      const th = Number(l.tong_so_thung || 0), ky = Number(l.tong_ky_thuc || 0);
+      const g = nhom[kv] = nhom[kv] || { ten: v, th: 0, ky: 0, hang: {} };
+      const r = g.hang[h] = g.hang[h] || { h, th: 0, ky: 0, src: {} };
+      [g, r].forEach(o => { o.th += th; o.ky = r1(o.ky + ky); });
+      r.src[nguon] = (r.src[nguon] || 0) + th; tT += th; tK = r1(tK + ky);
+    });
+    const ds = Object.values(nhom).sort((a, b) => a.ten.localeCompare(b.ten, 'vi'));
+    ds.forEach(g => { g.rows = Object.values(g.hang).sort((a, b) => a.h.localeCompare(b.h)); g.rows.forEach(r => {
+      const ks = Object.keys(r.src), phan = ks.map(k => ks.length > 1 && r.src[k] ? `${k}: ${r.src[k]} thùng` : k);
+      c0.font = fN; r.dong = [];   // nguồn dài thì xuống dòng, không cắt chữ
+      phan.forEach(t => { const cu = r.dong[r.dong.length - 1], noi = cu + '  ·  ' + t; if (cu && c0.measureText(noi).width <= NGUON_W) r.dong[r.dong.length - 1] = noi; else r.dong.push(t); });
+      r.cao = Math.max(56, r.dong.length * LH + 24);
+    }); });
+    const than = CH + ds.reduce((a, g) => a + GH + g.rows.reduce((b, r) => b + r.cao, 0), 0);
+    const cv = rpCanvas(170 + than + 20 + TR + 40), c = cv.getContext('2d'), T = rpTools(c);
+    c.fillStyle = '#f3f4f6'; c.fillRect(0, 0, W, cv.height);
+    rpHeader(c, T, W, 'LÔ NHẬP ' + String(tenDua(T.ten(d.m))).toUpperCase() + ' THEO VƯỜN', `${khTen(state.khach)} · mã ${d.ma}${d.tu ? ` + chưa gán (từ ${nd(d.tu)})` : ''}`, 'Ngày ' + T.nd(todayStr()), '#14532d', '#16a34a');
+    let y = 170; T.fill('#fff', P, y, W - P * 2, than, 16);
+    ['HẠNG', 'NGUỒN', 'THÙNG', 'SỐ KÝ'].forEach((h, i) => T.txt(h, X[i], y + CH / 2, T.F(800, 20), '#6b7280', i > 1 ? 'right' : 'left'));
+    y += CH;
+    const vua = (t, f, w) => { c.font = f; if (c.measureText(t).width <= w) return t; while (t.length > 1 && c.measureText(t + '…').width > w) t = t.slice(0, -1); return t.trimEnd() + '…'; };
+    ds.forEach(g => {
+      const fG = T.F(800, 26), tg = `${g.th ? g.th + ' thùng · ' : ''}${fmtNum(g.ky)} kg`;
+      T.fill('#dcfce7', P, y, W - P * 2, GH);
+      c.font = fG; const w = c.measureText(tg).width;
+      T.txt(vua(/^(tx|xe)\s|^\(/i.test(g.ten) ? g.ten : 'Vườn ' + g.ten, fG, X[3] - X[0] - w - 24), X[0], y + GH / 2, fG, '#14532d');
+      T.txt(tg, X[3], y + GH / 2, fG, '#14532d', 'right');
+      y += GH;
+      g.rows.forEach((r, i) => {
+        if (i) { c.fillStyle = '#e5e7eb'; c.fillRect(P + 16, y, W - P * 2 - 32, 1); }
+        const m = y + r.cao / 2;
+        T.fill('#f3f4f6', X[0] - 4, m - 18, 78, 36, 10); T.txt('L' + r.h, X[0] + 35, m, T.F(800, 25), '#14532d', 'center');
+        r.dong.forEach((t, j) => T.txt(t, X[1], m + (j - (r.dong.length - 1) / 2) * LH, fN, '#4b5563'));
+        T.txt(r.th ? String(r.th) : '—', X[2], m, T.F(700, 27), '#1d4ed8', 'right');
+        T.txt(fmtNum(r.ky), X[3], m, T.F(800, 29), '#111827', 'right');
+        y += r.cao;
+      });
+    });
+    y += 20;
+    T.fill('#14532d', P, y, W - P * 2, TR, 18);
+    T.txt(`TỔNG · ${ds.length} vườn`, P + 24, y + TR / 2, T.F(800, 30), '#fff');
+    T.txt(`${tT} thùng · ${fmtNum(tK)} kg`, W - P - 24, y + TR / 2, T.F(800, 34), '#fde68a', 'right');
+    plTen = `Lo ${d.ma} theo vuon ${todayStr()}.png`; return cv;
+  }
   function ncLotsVeAnh() {
+    if (ncAnhBy === 'vuon') return ncLotsVeVuon();
     const d = ncLotsCur; if (!d || !d.lots.length) return null;
     const W = 1080, P = 40, RH = 76, CH = 48, TR = 80;
     const H = 170 + CH + d.lots.length * RH + 20 + TR + 40;
@@ -8288,7 +8348,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const vua = (t, f, w) => { c.font = f; t = String(t); if (c.measureText(t).width <= w) return t; while (t.length > 1 && c.measureText(t + '…').width > w) t = t.slice(0, -1); return t.trimEnd() + '…'; };
     const nd = x => String(x || '').slice(8, 10) + '/' + String(x || '').slice(5, 7);
     c.fillStyle = '#f3f4f6'; c.fillRect(0, 0, W, H);
-    rpHeader(c, T, W, vua('LÔ ' + T.ten(d.m).toUpperCase(), T.F(800, 42), W - P * 2 - 260), `${khTen(state.khach)} · mã ${d.ma} + chưa gán (từ ${nd(d.tu)})`, 'Ngày ' + T.nd(todayStr()), '#14532d', '#16a34a');
+    rpHeader(c, T, W, vua('LÔ ' + T.ten(d.m).toUpperCase(), T.F(800, 42), W - P * 2 - 260), `${khTen(state.khach)} · mã ${d.ma}${d.tu ? ` + chưa gán (từ ${nd(d.tu)})` : ''}`, 'Ngày ' + T.nd(todayStr()), '#14532d', '#16a34a');
     let y = 170; const X = [P + 18, P + 120, W - P - 210, W - P - 18], TEN_W = X[2] - 90 - X[1];
     T.fill('#fff', P, y, W - P * 2, CH + d.lots.length * RH, 16);
     ['NGÀY', 'LÔ · NGUỒN · MÃ PO', 'THÙNG', 'KÝ THỰC'].forEach((h, i) => T.txt(h, X[i], y + CH / 2, T.F(800, 18), '#6b7280', i > 1 ? 'right' : 'left'));
@@ -8323,6 +8383,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
           <button type="button" class="btn btn-outline" style="flex:1;min-width:110px;" onclick="plChepAnh()">📋 Chép ảnh</button>
           <a class="btn btn-outline" style="flex:1;min-width:90px;text-align:center;text-decoration:none;" href="${url}" download="${escHtml(plTen)}">⬇ Tải ảnh</a>
         </div>
+        <div class="gx-seg" style="margin-bottom:8px;">${[['vuon', 'Theo vườn'], ['lo', 'Từng lô']].map(([v, t]) => `<button type="button" class="${ncAnhBy === v ? 'on' : ''}" onclick="setNcAnhBy('${v}')">${t}</button>`).join('')}</div>
         <img class="ton-img" src="${url}" alt="Danh sách lô" />
       </div></div>`);
     }, 'image/png');
