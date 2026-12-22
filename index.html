@@ -1227,7 +1227,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-168</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-169</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -5960,6 +5960,10 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       const info = poKhMelon(maPo); if (!info || info.kh !== kh) return;
       (arr || []).forEach(p => { if (inR(ngayMs(p.id))) add(info.m, 'soChe', tpNet(p, kyRo)); });
     });
+    // v14.12-169: thành phẩm chuyển qua PO của khách khác → trừ bên chuyển, cộng bên nhận
+    (state.poMoves || []).forEach(mv => { if (!mv.id || !(mv.ky > 0) || mv.tu_kh === mv.den_kh || !inR(mv.ngay)) return;
+      const dau = mv.tu_kh === kh ? -1 : mv.den_kh === kh ? 1 : 0; if (!dau) return;
+      add(mv.m, 'soChe', 1e-9); acc[mv.m].soChe += dau * Number(mv.ky); });
     (state.phieuSoChe || []).forEach(p => {
       if (!inR(String(p.ngay_so_che || '').slice(0, 10))) return;
       const info = poKhMelon(p.ma_po); if (info ? info.kh !== kh : kh !== 'BHX') return;
@@ -9331,7 +9335,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const per = d.ro > 0 ? d.ky / d.ro : 0;
     const du = r1(d.ky - tg);
 
-    let html = `<div style="font-weight:800;color:var(--green-dark);margin-bottom:6px;">Phiếu đã lưu của ${escHtml(g.hub)}</div>`;
+    let html = `<button type="button" class="btn btn-outline" style="margin-bottom:12px;" onclick="cqMo()">⇄ Chuyển hàng qua PO khác</button><div style="font-weight:800;color:var(--green-dark);margin-bottom:6px;">Phiếu đã lưu của ${escHtml(g.hub)}</div>`;
     if (!phieu.length && !moves.length) html += `<div style="font-size:0.88rem;color:var(--muted);">Chưa có phiếu nào.</div>`;
     else {
       html += `<div style="overflow-x:auto;"><table class="sc-table"><thead><tr><th>Ngày</th><th>Phiếu</th><th class="num">Thành phẩm</th><th class="num">Rổ</th><th></th></tr></thead><tbody>`;
@@ -9342,7 +9346,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       moves.forEach(mv => {
         const out = g.codes.some(c => coMa(mv.tu, c));
         const other = out ? (mv.den === 'KHO' ? 'Về kho thành phẩm' : mv.den_hub) : mv.tu_hub;
-        html += `<tr><td>${escHtml(mv.ngay || '')}</td><td><small>${out ? 'Chuyển đi → ' : 'Nhận từ ← '}${escHtml(other || '')}</small></td><td class="num" style="color:${out ? 'var(--red)' : 'var(--green-dark)'};"><strong>${out ? '−' : '+'}${fmtNum(mv.ky)}</strong></td><td class="num">${out ? '−' : '+'}${Number(mv.ro || 0)}</td>
+        html += `<tr><td>${escHtml(mv.ngay || '')}</td><td><small>${out ? 'Chuyển đi → ' : 'Nhận từ ← '}${escHtml(other || '')}${mv.nhap ? `<br>${mv.ky > 0 ? 'kèm' : 'chỉ'} hàng nhập ${fmtNum(mv.nhap.k)} kg · ${escHtml(mv.nhap.ten || '')}` : ''}</small></td><td class="num" style="color:${out ? 'var(--red)' : 'var(--green-dark)'};"><strong>${out ? '−' : '+'}${fmtNum(mv.ky)}</strong></td><td class="num">${out ? '−' : '+'}${Number(mv.ro || 0)}</td>
           <td class="num"><button class="btn btn-red" onclick="huyChuyenDu(${mv.i})">Bỏ</button></td></tr>`;
       });
       html += `</tbody></table></div>`;
@@ -9390,9 +9394,137 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     renderPoHub(); recalcSoChe();
   }
 
+  // ===== CHUYỂN HÀNG QUA PO KHÁC (v14.12-169) =====
+  // Thành phẩm: ghi 1 dòng chuyển (PO_HUB_CHUYEN) — bên đi trừ, bên nhận cộng; số cân từng pallet giữ nguyên.
+  // Hàng nhập: tách đúng số ký từ 1 lô của PO đi thành lô mới gán PO nhận → hao hụt 2 bên đều đúng. Bỏ được (Quản lý).
+  let cqG = null, cqDs = [], cqLoTay = false, cqBusy = false;
+  const cqSo = id => r1(parseFloat(String(document.getElementById(id).value || '').trim().replace(',', '.')) || 0);
+  function cqMo() {
+    const g = poGroupFor(document.getElementById('scMaPO').value); if (!g) return;
+    const cu = state.khach, kl = state.khachList.length ? state.khachList : ['BHX'], ds = [];
+    try { kl.forEach(k => { state.khach = k; poGroups(true).forEach(x => { if (x.maPo !== g.maPo && normVi(x.melon) === normVi(g.melon)) ds.push({ ...x, kh: k }); }); }); } finally { state.khach = cu; }
+    if (!ds.length) return showMsg('Không có PO nào khác đang làm cùng loại dưa này', true);
+    cqG = { ...g, kh: cu }; cqDs = ds; cqLoTay = false;
+    const da = r1(poDone(g.codes).ky + poDraftSum(g.maPo).ky);
+    document.getElementById('cqSrc').innerHTML = `Từ <b>${escHtml(khTen(cu))} · ${escHtml(dotMa(g.dot))} · ${escHtml(g.hub)}</b><br>${escHtml(poMelonTen(g.melon))} · đang có <b>${fmtNum(da)} kg</b> thành phẩm`;
+    document.getElementById('cqDen').innerHTML = ds.map((x, i) => `<option value="${i}">${escHtml(`${khTen(x.kh)} · ${dotMa(x.dot, x.kh)} · ${x.hub}`)}</option>`).join('');
+    document.getElementById('cqRoLb').textContent = `Số ${dvNhom(cu, [g])} thành phẩm`;
+    const lots = lotsCuaDo(cu, g.melonApp || g.melon, g.dot).filter(l => Number(l.ton_ky_thuc || 0) > 0.05).sort((a, b) => Number(b.ton_ky_thuc) - Number(a.ton_ky_thuc));
+    document.getElementById('cqLo').innerHTML = lots.length ? lots.map(l => `<option value="${escHtml(String(l.id))}">${escHtml(l.ma_lo_hien_thi || '')} · còn ${parseInt(l.ton_so_thung) || 0} thùng · ${fmtNum(l.ton_ky_thuc)} kg</option>`).join('') : '<option value="">— Mã DO này không có lô nhập —</option>';
+    ['cqKy', 'cqRo', 'cqTh'].forEach(id => { document.getElementById(id).value = ''; }); document.getElementById('cqKieu').value = 'ca';
+    cqVe(); document.getElementById('cqOv').classList.add('open'); setTimeout(() => document.getElementById('cqKy').focus(), 60);
+  }
+  function cqDong() { if (cqBusy) return; cqG = null; document.getElementById('cqOv').classList.remove('open'); }
+  function cqGoKy() { cqLoTay = false; const g = cqG, k = cqSo('cqKy'), d = g && poDraftSum(g.maPo), tb = d && d.ro > 0 ? d.ky / d.ro : 0; document.getElementById('cqRo').value = tb && k > 0 ? Math.max(1, Math.round(k / tb)) : ''; cqVe(); }
+  // Đọc + kiểm mọi ô; trả {loi} hoặc số liệu để lưu
+  function cqDoc() {
+    const g = cqG, x = cqDs[Number(document.getElementById('cqDen').value)]; if (!g || !x) return { loi: 'Chọn PO nhận' };
+    const cungDo = x.kh === g.kh && x.dot === g.dot;           // cùng khách + cùng mã DO → hàng nhập chung, không cần tách lô
+    const chiNhap = !cungDo && document.getElementById('cqKieu').value === 'nhap';
+    const k = cqSo('cqKy'), ro = chiNhap ? 0 : parseInt(document.getElementById('cqRo').value) || 0;
+    const o = { g, x, cungDo, chiNhap, k, ro, lo: null, t: 0 };
+    if (!cungDo) {
+      const lo = o.lo = state.loNhap.find(l => String(l.id) === document.getElementById('cqLo').value);
+      const thC = lo ? parseInt(lo.ton_so_thung) || 0 : 0, kyC = lo ? Number(lo.ton_ky_thuc || 0) : 0;
+      if (lo && !cqLoTay) document.getElementById('cqTh').value = k > 0 && thC > 0 ? Math.min(thC, Math.max(1, Math.round(k / (kyC / thC)))) : '';
+      o.t = parseInt(document.getElementById('cqTh').value) || 0;
+      if (!lo) o.loi = 'Mã DO này không có lô nhập để trừ';
+      else if (k > kyC + 0.05) o.loi = `Lô này chỉ còn ${fmtNum(kyC)} kg — chọn lô khác, hoặc chuyển làm 2 lần`;
+      else if (o.t > thC) o.loi = `Lô này chỉ còn ${thC} thùng`;
+      else if (thC > 0 && k > 0 && o.t <= 0) o.loi = 'Gõ số thùng trừ ở lô nhập';
+    }
+    if (!chiNhap) { const d1 = poDone(g.codes), d2 = poDraftSum(g.maPo), da = r1(d1.ky + d2.ky); if (k > da + 0.05) o.loi = `${g.hub} chỉ có ${fmtNum(da)} kg thành phẩm`; else if (ro > d1.ro + d2.ro) o.loi = `${g.hub} chỉ có ${d1.ro + d2.ro} ${dvNhom(g.kh, [g])}`; }
+    if (k <= 0) o.loi = 'Gõ số ký cần chuyển';
+    return o;
+  }
+  function cqVe() {
+    const o = cqDoc(); if (!o.g) return;
+    document.getElementById('cqKieuWrap').style.display = o.cungDo ? 'none' : '';
+    document.getElementById('cqLoWrap').style.display = o.cungDo ? 'none' : '';
+    document.getElementById('cqRoWrap').style.display = o.chiNhap ? 'none' : '';
+    const a = khTen(o.g.kh), b = khTen(o.x.kh), e = document.getElementById('cqGoi');
+    document.getElementById('cqLuuBtn').disabled = !!o.loi || cqBusy;
+    e.innerHTML = o.loi ? (o.k > 0 ? `<span style="color:#b91c1c;font-weight:700;">${escHtml(o.loi)}</span>` : '')
+      : `Sau khi chuyển ${fmtNum(o.k)} kg:${o.chiNhap ? '' : `<br>• Thành phẩm: ${escHtml(a)} <b>−${fmtNum(o.k)}</b> · ${escHtml(b)} <b>+${fmtNum(o.k)}</b>`}${o.cungDo ? '<br>• Cùng mã DO nên hàng nhập không đổi' : `<br>• Hàng nhập: ${escHtml(a)} <b>−${fmtNum(o.k)}</b> · ${escHtml(b)} <b>+${fmtNum(o.k)}</b>`}`;
+  }
+  async function cqGhiMoves(f) { // luôn đọc bản mới nhất để không đè lần chuyển của máy khác
+    const ds = await fetchKey('PO_HUB_CHUYEN', []), moi = f(Array.isArray(ds) ? ds : []);
+    await writeKey('PO_HUB_CHUYEN', moi, 'Chuyển phần dư giữa các HUB'); state.poMoves = moi;
+  }
+  const cqLoGiam = (l, t, k) => ({ tong_so_thung: (parseInt(l.tong_so_thung) || 0) - t, tong_ky_thuc: r1(Number(l.tong_ky_thuc || 0) - k), ton_so_thung: (parseInt(l.ton_so_thung) || 0) - t, ton_ky_thuc: r1(Number(l.ton_ky_thuc || 0) - k), tong_can_tong: r1(Number(l.tong_can_tong || 0) - k) });
+  async function cqUp(bang, id, v) { const { error } = await db.from(bang).update(v).eq('id', id); if (error) throw error; }
+  async function cqLuu() {
+    if (cqBusy) return; const o = cqDoc(); if (o.loi) return cqVe();
+    cqBusy = true; const nut = document.getElementById('cqLuuBtn'); nut.disabled = true; nut.textContent = '⏳ Đang chuyển…';
+    const { g, x, k, ro, t, chiNhap } = o; let nhap = null, goc = null; const lui = [];
+    try {
+      if (!o.cungDo) {
+        const r = await db.from('kho_lo_nhap').select('*').eq('id', o.lo.id).single(); if (r.error) throw r.error; goc = r.data;
+        if (Number(goc.ton_ky_thuc || 0) < k - 0.05 || (parseInt(goc.ton_so_thung) || 0) < t) throw new Error('lô vừa thay đổi ở máy khác — tải lại rồi làm lại');
+        const cu = {}; Object.keys(cqLoGiam(goc, 0, 0)).forEach(f => { cu[f] = goc[f]; });
+        await cqUp('kho_lo_nhap', goc.id, cqLoGiam(goc, t, k)); lui.push(() => cqUp('kho_lo_nhap', goc.id, cu));
+        const rp = await db.from('kho_pallet_nhap').select('*').eq('lo_nhap_id', goc.id); if (rp.error) throw rp.error;
+        const pl = []; let dt = t, dk = k;
+        for (const p of (rp.data || []).slice().sort((a, b) => (b.stt_pallet || 0) - (a.stt_pallet || 0))) {
+          if (dt <= 0 && dk <= 0.05) break;
+          const bt = Math.min(dt, parseInt(p.so_thung) || 0), bk = r1(Math.min(dk, Number(p.ky_thuc || 0)));
+          await cqUp('kho_pallet_nhap', p.id, { so_thung: (parseInt(p.so_thung) || 0) - bt, ky_thuc: r1(Number(p.ky_thuc || 0) - bk), can_tong: r1(Number(p.can_tong || 0) - bk) });
+          lui.push(() => cqUp('kho_pallet_nhap', p.id, { so_thung: p.so_thung, ky_thuc: p.ky_thuc, can_tong: p.can_tong }));
+          pl.push([p.id, bt, bk]); dt -= bt; dk = r1(dk - bk);
+        }
+        const the = (String(goc.ghi_chu || '').match(/\[(GK|TU|NP):[^\]]+\]/g) || []).join(' ');   // giữ dấu nguồn (phiếu tài xế / lô kho)
+        const ins = await db.from('kho_lo_nhap').insert({ ma_lo_hien_thi: goc.ma_lo_hien_thi, ngay_nhap: goc.ngay_nhap, ten_vuon: goc.ten_vuon, loai_dua: goc.loai_dua, hang_dua: goc.hang_dua, ky_vo_thung: 0, don_gia_mua: goc.don_gia_mua || 0,
+          tong_so_pallet: 1, tong_so_thung: t, tong_can_tong: k, tong_can_pallet: 0, tong_bi_thung: 0, tong_ky_thuc: k, ton_so_thung: t, ton_ky_thuc: k,
+          ghi_chu: `Chuyển từ ${khTen(g.kh)} ${dotMa(g.dot, g.kh)} ${the} [KH:${x.kh}] [DOT:${x.dot}]`.replace(/\s+/g, ' ') }).select().single();
+        if (ins.error) throw ins.error; const moi = ins.data;
+        lui.push(async () => { await db.from('kho_pallet_nhap').delete().eq('lo_nhap_id', moi.id); const e = (await db.from('kho_lo_nhap').delete().eq('id', moi.id)).error; if (e) throw e; });
+        const ip = await db.from('kho_pallet_nhap').insert([{ lo_nhap_id: moi.id, stt_pallet: 1, can_tong: k, can_pallet: 0, so_thung: t, bi_thung: 0, ky_thuc: k }]); if (ip.error) throw ip.error;
+        nhap = { lo_tu: goc.id, lo_den: moi.id, ten: goc.ma_lo_hien_thi || '', k, t, pl };
+      }
+      const mv = { id: 'cq' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), ngay: todayStr(), m: g.melonApp || g.melon, tu: g.maPo, tu_kh: g.kh, tu_hub: `${g.hub} (${khTen(g.kh)} · ${dotMa(g.dot, g.kh)})`, den: x.maPo, den_kh: x.kh, den_hub: `${x.hub} (${khTen(x.kh)} · ${dotMa(x.dot, x.kh)})`, ky: chiNhap ? 0 : k, ro, ...(nhap ? { nhap } : {}), u: state.user ? state.user.ten || state.user.tk : '' };
+      await cqGhiMoves(ds => [...ds, mv]);
+    } catch (e) {
+      let hong = false; for (const f of lui.reverse()) { try { await f(); } catch (_) { hong = true; } }
+      cqBusy = false; nut.disabled = false; nut.textContent = '⇄ Chuyển'; await loadAllData();
+      return showMsg('Chưa chuyển được: ' + (e.message || 'lỗi mạng') + (hong ? ` — ⚠ số lô "${goc ? goc.ma_lo_hien_thi : ''}" có thể chưa trả lại đủ, kiểm lại lô này!` : ' — số cũ vẫn giữ nguyên'), true);
+    }
+    cqBusy = false; nut.textContent = '⇄ Chuyển'; cqDong(); await loadAllData();
+    renderPoHub(); syncDraftRows(); renderPoSaved(); renderHaoHut();
+    showMsg(`Đã chuyển ${fmtNum(k)} kg ${chiNhap ? 'hàng nhập ' : ''}từ ${khTen(g.kh)} sang ${khTen(x.kh)}${nhap && !chiNhap ? ' (cả thành phẩm + hàng nhập)' : ''}`);
+  }
+  async function cqHuy(id) {
+    if (cqBusy) return; const mv = state.poMoves.find(x => x.id === id); if (!mv) return;
+    const n = mv.nhap;
+    if (!confirm(`Bỏ lần chuyển ${fmtNum(mv.ky || (n && n.k))} kg từ ${mv.tu_hub} sang ${mv.den_hub}?` + (n ? `\nHàng nhập ${fmtNum(n.k)} kg cũng quay lại lô ${n.ten}.` : ''))) return;
+    cqBusy = true; const lui = [];
+    try {
+      const ds = await fetchKey('PO_HUB_CHUYEN', []); if (!ds.some(x => x.id === id)) throw new Error('lần chuyển này đã được bỏ ở máy khác');
+      if (n) {
+        const a = (await db.from('kho_lo_nhap').select('*').eq('id', n.lo_tu)).data || [], b = (await db.from('kho_lo_nhap').select('*').eq('id', n.lo_den)).data || [];
+        if (!a.length) throw new Error(`lô gốc ${n.ten} không còn`);
+        if (!b.length || Math.abs(Number(b[0].tong_ky_thuc) - n.k) > 0.05 || Math.abs(Number(b[0].ton_ky_thuc) - n.k) > 0.05) throw new Error('lô nhập bên PO nhận đã bị sửa / trả bớt sau khi chuyển — trả lại đủ số rồi mới bỏ được');
+        const l = a[0], cu = {}; Object.keys(cqLoGiam(l, 0, 0)).forEach(f => { cu[f] = l[f]; });
+        await cqUp('kho_lo_nhap', l.id, cqLoGiam(l, -n.t, -n.k)); lui.push(() => cqUp('kho_lo_nhap', l.id, cu));
+        const ps = (await db.from('kho_pallet_nhap').select('*').eq('lo_nhap_id', l.id)).data || [];
+        for (const [pid, bt, bk] of (n.pl || [])) { const p = ps.find(z => z.id === pid); if (!p) continue;
+          await cqUp('kho_pallet_nhap', pid, { so_thung: (parseInt(p.so_thung) || 0) + bt, ky_thuc: r1(Number(p.ky_thuc || 0) + bk), can_tong: r1(Number(p.can_tong || 0) + bk) });
+          lui.push(() => cqUp('kho_pallet_nhap', pid, { so_thung: p.so_thung, ky_thuc: p.ky_thuc, can_tong: p.can_tong })); }
+        await cqGhiMoves(d => d.filter(x => x.id !== id)); lui.push(() => cqGhiMoves(d => [...d, mv]));
+        const e1 = (await db.from('kho_pallet_nhap').delete().eq('lo_nhap_id', n.lo_den)).error; if (e1) throw e1;
+        const e2 = (await db.from('kho_lo_nhap').delete().eq('id', n.lo_den)).error; if (e2) throw e2;
+      } else await cqGhiMoves(d => d.filter(x => x.id !== id));
+    } catch (e) {
+      let hong = false; for (const f of lui.reverse()) { try { await f(); } catch (_) { hong = true; } }
+      cqBusy = false; await loadAllData(); return showMsg('Chưa bỏ được: ' + (e.message || 'lỗi mạng') + (hong ? ' — ⚠ kiểm lại số lô nhập!' : ''), true);
+    }
+    cqBusy = false; await loadAllData(); renderPoHub(); syncDraftRows(); renderPoSaved(); renderHaoHut();
+    showMsg(`Đã bỏ lần chuyển, số ký 2 bên trở lại như cũ`);
+  }
+
   async function huyChuyenDu(i) {
     if (!chiQuanLy()) return;
     const mv = state.poMoves[i];
+    if (mv && mv.id) return cqHuy(mv.id);
     if (!mv || !confirm(`Bỏ lần chuyển ${fmtNum(mv.ky)} kg từ ${mv.tu_hub} sang ${mv.den_hub}?`)) return;
     state.poMoves.splice(i, 1);
     if (!(await savePoMoves())) { state.poMoves.splice(i, 0, mv); return; }
@@ -10053,6 +10185,24 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     </div>
     <div id="htGoi" class="ln-goi"></div>
     <div style="display:flex;gap:8px;margin-top:12px;"><button type="button" class="btn btn-outline" style="flex:1;" onclick="htDong()">Thôi</button><button type="button" class="btn btn-green" id="htLuuBtn" style="flex:2;" onclick="htLuu()">💾 Lưu</button></div>
+  </div>
+</div>
+<div id="cqOv" class="ov" onclick="if(event.target===this)cqDong()">
+  <div class="ov-box" style="width:min(460px,100%);">
+    <div style="display:flex;align-items:center;gap:8px;"><h3 style="margin:0;flex:1;color:var(--green-dark);text-align:left;">⇄ Chuyển hàng qua PO khác</h3><button type="button" class="gk-close" onclick="cqDong()" aria-label="Đóng">✕</button></div>
+    <div id="cqSrc" class="ln-src"></div>
+    <label for="cqDen">Chuyển tới PO</label><select id="cqDen" onchange="cqVe()"></select>
+    <div id="cqKieuWrap" style="margin-top:10px;"><label for="cqKieu">Chuyển gì</label><select id="cqKieu" onchange="cqVe()">
+      <option value="ca">Cả thành phẩm + hàng nhập</option>
+      <option value="nhap">Chỉ hàng nhập (thành phẩm tôi đã tự sửa bên cân rồi)</option></select></div>
+    <div class="ln-g" style="margin-top:10px;">
+      <div><label for="cqKy">Số ký (đã trừ vỏ)</label><input type="text" inputmode="decimal" id="cqKy" autocomplete="off" placeholder="VD: 358,5" oninput="cqGoKy()" /></div>
+      <div id="cqRoWrap"><label for="cqRo" id="cqRoLb">Số thùng thành phẩm</label><input type="number" min="0" step="1" inputmode="numeric" id="cqRo" autocomplete="off" oninput="cqVe()" /></div>
+    </div>
+    <div id="cqLoWrap" style="margin-top:10px;"><label for="cqLo">Trừ hàng nhập ở lô</label><select id="cqLo" onchange="cqLoTay=false;cqVe()"></select>
+      <div style="margin-top:8px;"><label for="cqTh">Số thùng trừ ở lô nhập</label><input type="number" min="0" step="1" inputmode="numeric" id="cqTh" autocomplete="off" oninput="cqLoTay=true;cqVe()" /></div></div>
+    <div id="cqGoi" class="ln-goi" aria-live="polite"></div>
+    <div style="display:flex;gap:8px;margin-top:12px;"><button type="button" class="btn btn-outline" style="flex:1;" onclick="cqDong()">Thôi</button><button type="button" class="btn btn-green" id="cqLuuBtn" style="flex:2;" onclick="cqLuu()">⇄ Chuyển</button></div>
   </div>
 </div>
  <div id="lnOv" class="ov" onclick="if(event.target===this)lnDong()">
