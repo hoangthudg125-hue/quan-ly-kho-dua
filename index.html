@@ -1239,7 +1239,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-175</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-176</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1430,7 +1430,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         <summary class="nc-sum"><div class="nc-sum-t"><span>Hàng Cần Nhập Cho PO</span><span class="nc-chev">▾</span></div><div id="ncSumLine" class="nc-sum-line"></div></summary>
         <div class="nc-tools"><span style="font-size:0.8rem;color:var(--muted);">Làm theo</span><span id="ncTargetBtns" class="pill-group"></span><button type="button" class="btn btn-green" style="margin-left:auto;padding:6px 12px;font-size:0.82rem;white-space:nowrap;" onclick="ncPoAnh()">💬 Ảnh Zalo</button></div>
         <div id="ncTable"></div>
-        <div style="font-size:0.78rem;color:var(--muted);margin-top:8px;">Phiếu nhập còn = hàng trên phiếu nhập chưa cân lại, gồm phiếu của khách này + phiếu Lưu kho (tab Phiếu Nhập Anfarm). Đã nhập = ký kho cân lại trên pallet từ ngày dán PO. Lô gắn mã PO (VD DO1712) chỉ tính cho đợt giao đó; lô chưa gán mã không tính cho PO nào. Cần nhập thêm = (PO − Đã nhập × (1 − %)) ÷ (1 − %).</div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:8px;">Kho có sẵn = hàng ở tab Phiếu Nhập Anfarm chưa lấy làm PO, gồm phiếu của khách này + phiếu Lưu kho. Đã nhập = ký kho cân lại trên pallet từ ngày dán PO. Lô gắn mã PO (VD DO1712) chỉ tính cho đợt giao đó; lô chưa gán mã không tính cho PO nào. Cần nhập thêm = (PO − Đã nhập × (1 − %)) ÷ (1 − %).</div>
       </details>
     </div>
     </div>
@@ -8531,6 +8531,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   }
   // v14.12-175: ẢNH ZALO bảng "Hàng Cần Nhập Cho PO" — chỉ vẽ lại đúng số đang hiện trên bảng, không tính lại, không ghi dữ liệu
   let ncPoCur = null;
+  // Câu cảnh báo thiếu hàng, dùng chung cho bảng và ảnh Zalo
+  function ncThieuTxt(c) { return c.ton > 0.05 ? `Kho có sẵn ${fmtNum(c.ton)} kg → cần Anfarm gửi thêm ${fmtNum(r1(c.nTg - c.ton))} kg` : `Kho đã hết hàng → cần Anfarm gửi thêm ${fmtNum(c.nTg)} kg`; }
   function ncPoVeAnh() {
     const d = ncPoCur, col = d ? d.col.filter(c => c.po > 0 || (d.xong && c.da > 0)) : [];
     if (!col.length) return null;
@@ -8582,17 +8584,17 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         T.txt(t, x + oW / 2, y + 30, T.F(600, 19), '#6b7280', 'center'); T.txt(canTxt(v), x + oW / 2, y + 64, T.F(800, 27), canMau(v), 'center');
       });
       y += MH;
-      vua(`Đã tính ${String(poHaoOf(c.m)).replace('.', ',')}% dạt + trả + hủy${c.ton === null ? '' : ` · Phiếu nhập còn ${fmtNum(c.ton)} kg`}`, X[0], y + IH / 2, 600, 22, W - P * 2 - 48, '#4b5563');
+      vua(`Đã tính ${String(poHaoOf(c.m)).replace('.', ',')}% dạt + trả + hủy`, X[0], y + IH / 2, 600, 22, W - P * 2 - 48, '#4b5563');
       y += IH;
       let a, b, bg, fg;
       if (c.nTg > 0.05) {
         const thieu = c.ton !== null && c.nTg > c.ton + 1e-9;
         a = `CẦN NHẬP THÊM ${fmtNum(c.nTg)} kg`;
-        b = c.ton === null ? 'Mã này đã xong' : thieu ? `Phiếu nhập chỉ còn ${fmtNum(c.ton)} kg, thiếu ${fmtNum(c.nTg - c.ton)} kg → cần Anfarm gửi thêm` : `Lấy từ phiếu nhập → còn ${fmtNum(c.ton - c.nTg)} kg có thể bán`;
+        b = c.ton === null ? 'Mã này đã xong' : thieu ? ncThieuTxt(c) : `Kho có sẵn ${fmtNum(c.ton)} kg, đủ để làm`;
         [bg, fg] = thieu || c.ton === null ? ['#fee2e2', '#991b1b'] : ['#dcfce7', '#166534'];
       } else {
         a = c.nTg < -0.05 ? `ĐÃ NHẬP DƯ ${fmtNum(-c.nTg)} kg` : 'ĐÃ NHẬP ĐỦ';
-        b = c.ton === null ? 'Mã này đã xong' : `Hàng theo phiếu ${fmtNum(c.ton)} kg có thể bán`;
+        b = c.ton === null ? 'Mã này đã xong' : `Kho còn ${fmtNum(c.ton)} kg có thể bán`;
         [bg, fg] = c.nTg < -0.05 ? ['#fef3c7', '#92400e'] : ['#dcfce7', '#166534'];
       }
       T.fill(bg, P + 16, y, W - P * 2 - 32, KH, 14);
@@ -8658,7 +8660,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       const can = coPo.filter(c => c.nTg > 0.05);
       if (can.some(c => c.nTg > c.ton + 1e-9)) cls = 'do';
       t.innerHTML = can.length
-        ? 'PO cần nhập: ' + can.map(c => `<b>${escHtml(ngan(c.m))} ${fmtNum(c.nTg)} kg</b>${c.nTg > c.ton + 1e-9 ? ' <small>(thiếu phiếu)</small>' : ''}`).join(' · ')
+        ? 'PO cần nhập: ' + can.map(c => `<b>${escHtml(ngan(c.m))} ${fmtNum(c.nTg)} kg</b>${c.nTg > c.ton + 1e-9 ? ' <small>(kho thiếu hàng)</small>' : ''}`).join(' · ')
         : 'PO: ' + coPo.map(c => `<b>${escHtml(ngan(c.m))}</b> ${c.nTg < -0.05 ? 'dư ' + fmtNum(-c.nTg) + ' kg' : 'đủ'}`).join(' · ');
       if (!can.length && coPo.some(c => c.nTg < -0.05)) cls = 'vang';
     }
@@ -8810,7 +8812,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     html += ncLichBar(ncD); // v14.12-153: bỏ ô "Lô chưa gán mã: tính từ ngày" — thay bằng lịch ngày nhận PO
     html += `<div style="overflow-x:auto;"><table class="sc-table"><thead><tr><th style="width:40%;"></th>${col.map(c => `<th class="num" style="${hdr(c.m)}border-left:0;border-right:0;border-top:0;">${escHtml(c.m)}</th>`).join('')}</tr></thead><tbody>`;
     html += sec('NGUYÊN LIỆU');
-    html += row('Phiếu nhập còn', c => c.ton);
+    // v14.12-176: bỏ dòng "Phiếu nhập còn" (khó hiểu) — hàng có sẵn trong kho chỉ báo 1 chỗ ở khung kết luận cuối bảng
     html += `<tr><td>Đã nhập (kho cân lại)${ncD !== '*' ? ` <small>· ${escHtml(dotMa(ncD))}</small>` : ''}<br><small style="color:var(--muted);">bấm số để xem lô · gán mã PO</small></td>${col.map(c => `<td class="num"><button type="button" onclick="toggleNcLots(${JSON.stringify(c.m).replace(/"/g, '&quot;')})" style="background:none;border:0;padding:0;font:inherit;font-weight:800;color:var(--green-dark);text-decoration:underline;cursor:pointer;">${fmtNum(c.daLay)}</button><br><small style="color:var(--muted);">${c.lots.filter(l => lotDot(l)).length} lô${c.lots.some(l => !lotDot(l)) ? ` · <span style="color:#b45309;">${c.lots.filter(l => !lotDot(l)).length} chưa gán</span>` : ''}</small></td>`).join('')}</tr>`;
     // v14.12-153: bỏ dòng "↳ Chưa gán mã" (không tính cho PO nào, chỉ để xem)
     { const cho = dotChoList(); if (cho.length) { const t = new Set(cho); const kgCho = c => r1(state.loNhap.filter(l => l.loai_dua === c.m && lotKh(l) === state.khach && t.has(lotDot(l))).reduce((a, l) => a + Number(l.tong_ky_thuc || 0), 0));
@@ -8862,7 +8864,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       const ten = escHtml(String(c.m).replace(/^dưa (lưới )?/i, ''));
       let t, bg, fg;
       if (c.po <= 0) { t = 'chưa có PO'; bg = '#f3f4f6'; fg = '#374151'; }
-      else if (c.nTg > 0.05) { t = `cần nhập ${fmtNum(c.nTg)} kg${c.nTg > c.ton + 1e-9 ? ' · thiếu phiếu' : ''}`; bg = c.nTg > c.ton + 1e-9 ? '#fee2e2' : '#dcfce7'; fg = c.nTg > c.ton + 1e-9 ? '#991b1b' : '#166534'; }
+      else if (c.nTg > 0.05) { t = `cần nhập ${fmtNum(c.nTg)} kg${c.nTg > c.ton + 1e-9 ? ' · kho thiếu hàng' : ''}`; bg = c.nTg > c.ton + 1e-9 ? '#fee2e2' : '#dcfce7'; fg = c.nTg > c.ton + 1e-9 ? '#991b1b' : '#166534'; }
       else if (c.nTg < -0.05) { t = `dư ${fmtNum(-c.nTg)} kg`; bg = '#fef3c7'; fg = '#92400e'; }
       else { t = 'đủ'; bg = '#dcfce7'; fg = '#166534'; }
       return `<span class="nc-chip" style="background:${bg};color:${fg};"><b style="text-transform:capitalize;">${ten}</b> ${t}</span>`;
@@ -8872,11 +8874,11 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     // Kết luận từng loại dưa
     html += `<div style="display:flex;flex-direction:column;gap:6px;margin-top:10px;">${col.map(c => {
       let t, bg, fg;
-      if (c.po <= 0) { t = `Chưa có PO — hàng theo phiếu ${fmtNum(c.ton)} kg có thể bán`; bg = '#f3f4f6'; fg = '#374151'; }
-      else if (c.nTg > 0.05 && c.nTg <= c.ton + 1e-9) { t = `Nhập thêm ${fmtNum(c.nTg)} kg từ phiếu nhập → còn ${fmtNum(c.ton - c.nTg)} kg có thể bán`; bg = '#dcfce7'; fg = '#166534'; }
-      else if (c.nTg > 0.05) { t = `Cần nhập thêm ${fmtNum(c.nTg)} kg — phiếu nhập chỉ còn ${fmtNum(c.ton)} kg, thiếu ${fmtNum(c.nTg - c.ton)} kg → cần Anfarm gửi thêm`; bg = '#fee2e2'; fg = '#991b1b'; }
-      else if (c.nTg < -0.05) { t = `Đã nhập dư ${fmtNum(-c.nTg)} kg · hàng theo phiếu ${fmtNum(c.ton)} kg có thể bán`; bg = '#fef3c7'; fg = '#92400e'; }
-      else { t = `Đã nhập đủ · hàng theo phiếu ${fmtNum(c.ton)} kg có thể bán`; bg = '#dcfce7'; fg = '#166534'; }
+      if (c.po <= 0) { t = `Chưa có PO — kho còn ${fmtNum(c.ton)} kg có thể bán`; bg = '#f3f4f6'; fg = '#374151'; }
+      else if (c.nTg > 0.05 && c.nTg <= c.ton + 1e-9) { t = `Cần nhập thêm ${fmtNum(c.nTg)} kg — kho có sẵn ${fmtNum(c.ton)} kg, đủ để làm (dư ${fmtNum(c.ton - c.nTg)} kg có thể bán)`; bg = '#dcfce7'; fg = '#166534'; }
+      else if (c.nTg > 0.05) { t = `Cần nhập thêm ${fmtNum(c.nTg)} kg — ${ncThieuTxt(c).replace(/^K/, 'k')}`; bg = '#fee2e2'; fg = '#991b1b'; }
+      else if (c.nTg < -0.05) { t = `Đã nhập dư ${fmtNum(-c.nTg)} kg · kho còn ${fmtNum(c.ton)} kg có thể bán`; bg = '#fef3c7'; fg = '#92400e'; }
+      else { t = `Đã nhập đủ · kho còn ${fmtNum(c.ton)} kg có thể bán`; bg = '#dcfce7'; fg = '#166534'; }
       return `<div style="background:${bg};color:${fg};border-radius:8px;padding:8px 10px;font-weight:800;font-size:0.9rem;">${escHtml(c.m)}: ${t}</div>`;
     }).join('')}</div>`;
     box.innerHTML = html;
