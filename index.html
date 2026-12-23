@@ -1239,7 +1239,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-174</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-175</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1428,7 +1428,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     <div class="card nc-card" id="ncCard" style="flex:1 1 380px;">
       <details id="ncDet" class="nc-det" ontoggle="try{localStorage.setItem('kho_nc_open', this.open ? '1' : '0')}catch(_){}">
         <summary class="nc-sum"><div class="nc-sum-t"><span>Hàng Cần Nhập Cho PO</span><span class="nc-chev">▾</span></div><div id="ncSumLine" class="nc-sum-line"></div></summary>
-        <div class="nc-tools"><span style="font-size:0.8rem;color:var(--muted);">Làm theo</span><span id="ncTargetBtns" class="pill-group"></span></div>
+        <div class="nc-tools"><span style="font-size:0.8rem;color:var(--muted);">Làm theo</span><span id="ncTargetBtns" class="pill-group"></span><button type="button" class="btn btn-green" style="margin-left:auto;padding:6px 12px;font-size:0.82rem;white-space:nowrap;" onclick="ncPoAnh()">💬 Ảnh Zalo</button></div>
         <div id="ncTable"></div>
         <div style="font-size:0.78rem;color:var(--muted);margin-top:8px;">Phiếu nhập còn = hàng trên phiếu nhập chưa cân lại, gồm phiếu của khách này + phiếu Lưu kho (tab Phiếu Nhập Anfarm). Đã nhập = ký kho cân lại trên pallet từ ngày dán PO. Lô gắn mã PO (VD DO1712) chỉ tính cho đợt giao đó; lô chưa gán mã không tính cho PO nào. Cần nhập thêm = (PO − Đã nhập × (1 − %)) ÷ (1 − %).</div>
       </details>
@@ -8529,20 +8529,100 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     T.txt(`${tT} thùng · ${fmtNum(r1(tK))} kg`, W - P - 24, y + TR / 2, T.F(800, 34), '#fde68a', 'right');
     plTen = `Lo ${d.ma} ${todayStr()}.png`; return cv;
   }
+  // v14.12-175: ẢNH ZALO bảng "Hàng Cần Nhập Cho PO" — chỉ vẽ lại đúng số đang hiện trên bảng, không tính lại, không ghi dữ liệu
+  let ncPoCur = null;
+  function ncPoVeAnh() {
+    const d = ncPoCur, col = d ? d.col.filter(c => c.po > 0 || (d.xong && c.da > 0)) : [];
+    if (!col.length) return null;
+    const W = 1080, P = 40, SH = 66, CH = 46, RH = 78, MH = 96, IH = 50, KH = 104, GAP = 26;
+    const dsDot = c => Object.keys(c.dot).sort((a, b) => (a || '9999').localeCompare(b || '9999'));
+    const cao = c => { const n = dsDot(c).length; return SH + CH + n * RH + (n > 1 ? RH : 0) + MH + IH + KH + 16; };
+    const cv = rpCanvas(150 + GAP + col.reduce((a, c) => a + cao(c) + GAP, 0) + 14), c0 = cv.getContext('2d'), T = rpTools(c0);
+    // chữ dài thì thu nhỏ cho vừa khung, không cắt chữ
+    const vua = (t, x, y, w, sz, max, mau, al) => { t = tenDua(String(t)); let z = sz; while (z > 14) { c0.font = T.F(w, z); if (c0.measureText(t).width <= max) break; z--; } T.txt(t, x, y, T.F(w, z), mau, al); };
+    const canTxt = v => v > 0.05 ? fmtNum(v) : v < -0.05 ? 'dư ' + fmtNum(-v) : 'đủ ✓';
+    const canMau = v => v > 0.05 ? '#b91c1c' : v < -0.05 ? '#92400e' : '#166534';
+    c0.fillStyle = '#f3f4f6'; c0.fillRect(0, 0, W, cv.height);
+    const mot = d.d && d.d !== '*' ? d.d : '', nn = mot ? dotNgayNhan(mot) : '';
+    rpHeader(c0, T, W, 'HÀNG CẦN NHẬP CHO PO', '', 'Ngày ' + T.nd(todayStr()), '#14532d', '#16a34a');
+    vua(`${khTen(state.khach)} · ${mot ? `mã ${dotMa(mot)}${nn ? ' · nhận ' + dotNhan(nn) : ''} · giao ${dotNhan(mot)}${d.xong ? ' · đã xong' : ''}` : 'tất cả mã đang làm'}`, P, 104, 700, 28, W - P * 2, '#fff');
+    const X = [P + 24, 610, 810, W - P - 24];
+    let y = 150 + GAP;
+    col.forEach(c => {
+      const H = cao(c), ds = dsDot(c), st = melonHeaderStyle(c.m), nen = (st.match(/background:(#\w+)/) || [])[1] || '#ffedd5', chu = (st.match(/;color:(#\w+)/) || [])[1] || '#9a3412';
+      T.fill('#fff', P, y, W - P * 2, H, 18);
+      T.fill(nen, P, y, W - P * 2, SH, 18); T.fill(nen, P, y + SH / 2, W - P * 2, SH / 2);
+      vua(T.ten(c.m), X[0], y + SH / 2, 800, 34, 640, chu); T.txt('Đơn vị: kg', X[3], y + SH / 2, T.F(700, 22), chu, 'right');
+      y += SH;
+      ['MÃ DO', 'PO', 'ĐÃ NHẬP', 'CẦN NHẬP'].forEach((h, i) => T.txt(h, X[i], y + CH / 2, T.F(800, 19), '#6b7280', i ? 'right' : 'left'));
+      y += CH;
+      let tTg = 0, tDa = 0;
+      ds.forEach(k => {
+        const x = c.dot[k], tg = khTarget(state.khach, k, c.m), n1 = k ? dotNgayNhan(k) : '', m = y + RH / 2;
+        tTg = r1(tTg + x.tg); tDa = r1(tDa + x.da);
+        c0.fillStyle = '#e5e7eb'; c0.fillRect(P + 16, y, W - P * 2 - 32, 1);
+        vua(k ? dotMa(k) : 'Không rõ ngày', X[0], m - 14, 800, 28, 360, '#111827');
+        vua(`${n1 ? 'nhận ' + dotNhan(n1) + ' · ' : ''}giao ${dotNhan(k)}`, X[0], m + 18, 500, 20, 360, '#6b7280');
+        if (tg === 'PO') T.txt(fmtNum(x.tg), X[1], m, T.F(700, 28), '#111827', 'right');
+        else { T.txt(fmtNum(x.tg), X[1], m - 12, T.F(700, 28), '#111827', 'right'); T.txt('làm theo ' + tgTen(tg), X[1], m + 18, T.F(600, 18), '#6b7280', 'right'); }
+        T.txt(fmtNum(x.da), X[2], m, T.F(700, 28), '#1d4ed8', 'right');
+        T.txt(canTxt(x.can), X[3], m, T.F(800, 32), canMau(x.can), 'right');
+        y += RH;
+      });
+      if (ds.length > 1) {
+        T.fill('#f0fdf4', P, y, W - P * 2, RH); const m = y + RH / 2;
+        T.txt(`TỔNG · ${ds.length} mã`, X[0], m, T.F(800, 26), '#14532d');
+        T.txt(fmtNum(tTg), X[1], m, T.F(800, 28), '#14532d', 'right'); T.txt(fmtNum(tDa), X[2], m, T.F(800, 28), '#14532d', 'right');
+        T.txt(canTxt(c.nTg), X[3], m, T.F(800, 32), canMau(c.nTg), 'right'); y += RH;
+      }
+      const oW = (W - P * 2 - 32 - 24) / 3;
+      [['Cần nhập theo Min', c.nMin], ['Cần nhập theo PO', c.nPO], ['Cần nhập theo Max', c.nMax]].forEach(([t, v], i) => {
+        const x = P + 16 + i * (oW + 12);
+        T.fill('#f9fafb', x, y + 8, oW, MH - 12, 12);
+        T.txt(t, x + oW / 2, y + 30, T.F(600, 19), '#6b7280', 'center'); T.txt(canTxt(v), x + oW / 2, y + 64, T.F(800, 27), canMau(v), 'center');
+      });
+      y += MH;
+      vua(`Đã tính ${String(poHaoOf(c.m)).replace('.', ',')}% dạt + trả + hủy${c.ton === null ? '' : ` · Phiếu nhập còn ${fmtNum(c.ton)} kg`}`, X[0], y + IH / 2, 600, 22, W - P * 2 - 48, '#4b5563');
+      y += IH;
+      let a, b, bg, fg;
+      if (c.nTg > 0.05) {
+        const thieu = c.ton !== null && c.nTg > c.ton + 1e-9;
+        a = `CẦN NHẬP THÊM ${fmtNum(c.nTg)} kg`;
+        b = c.ton === null ? 'Mã này đã xong' : thieu ? `Phiếu nhập chỉ còn ${fmtNum(c.ton)} kg, thiếu ${fmtNum(c.nTg - c.ton)} kg → cần Anfarm gửi thêm` : `Lấy từ phiếu nhập → còn ${fmtNum(c.ton - c.nTg)} kg có thể bán`;
+        [bg, fg] = thieu || c.ton === null ? ['#fee2e2', '#991b1b'] : ['#dcfce7', '#166534'];
+      } else {
+        a = c.nTg < -0.05 ? `ĐÃ NHẬP DƯ ${fmtNum(-c.nTg)} kg` : 'ĐÃ NHẬP ĐỦ';
+        b = c.ton === null ? 'Mã này đã xong' : `Hàng theo phiếu ${fmtNum(c.ton)} kg có thể bán`;
+        [bg, fg] = c.nTg < -0.05 ? ['#fef3c7', '#92400e'] : ['#dcfce7', '#166534'];
+      }
+      T.fill(bg, P + 16, y, W - P * 2 - 32, KH, 14);
+      vua(a, W / 2, y + 36, 800, 36, W - P * 2 - 70, fg, 'center'); vua(b, W / 2, y + 76, 700, 23, W - P * 2 - 70, fg, 'center');
+      y += KH + 16 + GAP;
+    });
+    plTen = `Can nhap PO ${mot ? dotMa(mot) : 'tat ca ma'} ${todayStr()}.png`; return cv;
+  }
+  function ncPoAnh() {
+    const cv = ncPoVeAnh(); if (!cv) return showMsg('Chưa có PO để tạo ảnh', true);
+    ncMoAnh(cv, 'Ảnh hàng cần nhập cho PO', '');
+  }
   function ncLotsAnh() {
     const cv = ncLotsVeAnh(); if (!cv) return showMsg('Không có lô để xuất ảnh', true);
+    ncMoAnh(cv, 'Ảnh danh sách lô', `<div class="gx-seg" style="margin-bottom:8px;">${[['vuon', 'Theo vườn'], ['lo', 'Từng lô']].map(([v, t]) => `<button type="button" class="${ncAnhBy === v ? 'on' : ''}" onclick="setNcAnhBy('${v}')">${t}</button>`).join('')}</div>`);
+  }
+  function ncMoAnh(cv, tieuDe, them) {
+    plBlob = null;
     cv.toBlob(b => {
       plBlob = b; const url = URL.createObjectURL(b);
       document.getElementById('ncAnhOv')?.remove();
       document.body.insertAdjacentHTML('beforeend', `<div id="ncAnhOv" class="ov open" onclick="if(event.target===this)this.remove()"><div class="ov-box ls-box">
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><h3 style="margin:0;flex:1;color:var(--green-dark);">💬 Ảnh danh sách lô</h3><button type="button" class="gk-close" onclick="document.getElementById('ncAnhOv').remove()" aria-label="Đóng">✕</button></div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><h3 style="margin:0;flex:1;color:var(--green-dark);">💬 ${tieuDe}</h3><button type="button" class="gk-close" onclick="document.getElementById('ncAnhOv').remove()" aria-label="Đóng">✕</button></div>
         <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-green" style="flex:2;min-width:150px;" onclick="plGuiZalo()">💬 Gửi qua Zalo</button>
           <button type="button" class="btn btn-outline" style="flex:1;min-width:110px;" onclick="plChepAnh()">📋 Chép ảnh</button>
           <a class="btn btn-outline" style="flex:1;min-width:90px;text-align:center;text-decoration:none;" href="${url}" download="${escHtml(plTen)}">⬇ Tải ảnh</a>
         </div>
-        <div class="gx-seg" style="margin-bottom:8px;">${[['vuon', 'Theo vườn'], ['lo', 'Từng lô']].map(([v, t]) => `<button type="button" class="${ncAnhBy === v ? 'on' : ''}" onclick="setNcAnhBy('${v}')">${t}</button>`).join('')}</div>
-        <img class="ton-img" src="${url}" alt="Danh sách lô" />
+        ${them}
+        <img class="ton-img" src="${url}" alt="${tieuDe}" />
       </div></div>`);
     }, 'image/png');
   }
@@ -8619,6 +8699,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       const p = poHaoOf(m) / 100, can = t => r1(p < 1 ? (t - da * (1 - p)) / (1 - p) : 0);
       return { m, po, mn: mm.mn, mx: mm.mx, da, lots, giao: r1(gs.reduce((a, g) => a + Number(g.ky || 0), 0)), nPO: can(po), nMin: can(mm.mn), nMax: can(mm.mx), tg: khTarget(kh, d, m) };
     });
+    ncPoCur = { d, xong: true, col: col.map(c => { const k = { PO: [c.po, c.nPO], MIN: [c.mn, c.nMin], MAX: [c.mx, c.nMax] }[c.tg] || [c.po, c.nPO]; return { ...c, ton: null, nTg: k[1], dot: { [d]: { po: c.po, tg: k[0], da: c.da, can: k[1] } } }; }) };
     const sec = t => `<tr><td colspan="${col.length + 1}" style="background:var(--green-soft);font-weight:800;color:var(--green-dark);font-size:0.8rem;">${t}</td></tr>`;
     const row = (label, fn, opt = {}) => `<tr${opt.bold ? ' style="font-weight:800;"' : ''}><td>${label}</td>${col.map(c => { const v = fn(c), hl = opt.key && c.tg === opt.key;
       return `<td class="num" style="${opt.sign ? (v > 0.05 ? 'color:var(--red);' : 'color:var(--green-dark);') : ''}${hl ? (v > 0.05 ? 'background:#fee2e2;font-weight:800;' : 'background:#dcfce7;font-weight:800;') : ''}">${opt.sign ? (v > 0.05 ? fmtNum(v) : v < -0.05 ? 'dư ' + fmtNum(-v) : 'đủ ✓') : fmtNum(v)}</td>`; }).join('')}</tr>`;
@@ -8645,6 +8726,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   }
   function renderNhuCauPO() {
     const box = document.getElementById('ncTable');
+    ncPoCur = null;
     if (!box) return;
     const tb = document.getElementById('ncTargetBtns');
     if (tb) tb.innerHTML = [['PO', 'PO'], ['MIN', 'Min'], ['MAX', 'Max']].map(([v, l]) =>
@@ -8712,6 +8794,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       }
       return { m, lots, ton, daLay, daGan, chuaGan, tron, kd, po, mn: mm.mn, mx: mm.mx, nMin: kMin.tong, nPO: kPO.tong, nMax: kMax.tong, nTg: kTg.tong, dot: kTg.out };
     });
+    ncPoCur = { d: ncDotCur(), xong: false, col };
     const hdr = k => state.loaiDua.some(d => d.ten_loai === k) ? melonHeaderStyle(k) : '';
     const sec = t => `<tr><td colspan="${melons.length + 1}" style="background:var(--green-soft);font-weight:800;color:var(--green-dark);font-size:0.8rem;">${t}</td></tr>`;
     const row = (label, fn, opt = {}) => `<tr${opt.bold ? ' style="font-weight:800;"' : ''}><td>${label}</td>${col.map(c => {
