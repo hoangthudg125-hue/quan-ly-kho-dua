@@ -1248,7 +1248,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-177</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-178</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -10235,6 +10235,25 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     renderScTpPallets();
     loadAllData().then(() => { try { khoiPhucNhapTam(); } catch (_) {} }).then(rtKetNoi);
   });
+
+  // v14.12-178: menu ⋯ luôn hiện đủ nút — ghim theo màn hình nên khung bảng không cắt mất nữa; hết chỗ phía trên thì xổ xuống dưới.
+  function gkMenuDat(d) {
+    const m = d.querySelector(':scope > div'), s = d.querySelector('summary'); if (!m || !s) return;
+    const r = s.getBoundingClientRect(), W = document.documentElement.clientWidth, H = window.innerHeight;
+    m.style.cssText += ';position:fixed;top:0;left:0;right:auto;bottom:auto;z-index:60;max-height:' + (H - 16) + 'px;overflow-y:auto;';
+    const w = m.offsetWidth, h = m.offsetHeight;
+    const duoi = r.bottom + 4 + h <= H - 8;
+    m.style.left = Math.max(8, Math.min(r.right - w, W - w - 8)) + 'px';
+    m.style.top = Math.max(8, duoi ? r.bottom + 4 : r.top - 4 - h) + 'px';
+  }
+  const gkMenuDong = tru => document.querySelectorAll('details.gk-more[open]').forEach(d => { if (d !== tru) d.open = false; });
+  document.addEventListener('toggle', e => {
+    const d = e.target;
+    if (d.matches && d.matches('details.gk-more') && d.open) { gkMenuDong(d); gkMenuDat(d); }
+  }, true);
+  document.addEventListener('click', e => { gkMenuDong(e.target.closest ? e.target.closest('details.gk-more') : null); });
+  window.addEventListener('scroll', e => { if (!(e.target.closest && e.target.closest('details.gk-more'))) gkMenuDong(null); }, true);
+  window.addEventListener('resize', () => gkMenuDong(null));
 </script>
 <div id="loginOv" class="ov">
   <div class="ov-box">
