@@ -1248,7 +1248,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-178</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-179</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -4364,7 +4364,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   // v14.12-168: đơn vị đóng hàng của 1 nhóm HUB + loại dưa: theo pallet đã cân; pallet cũ chưa ghi → theo lựa chọn của khách
   function dvTuPallet(kh, codes, melon) {
     if (laHoangKim(melon) && Number(state.kyTinhHK) > 0) return 'ro';
-    const co = [...new Set((state.scDraft[(codes || []).join(' + ')] || []).map(p => p.dv).filter(Boolean))];
+    const co = [...new Set(scDs((codes || []).join(' + ')).map(p => p.dv).filter(Boolean))];
     if (co.length > 1) return 'lan';
     if (co.length) return co[0];
     return ((state.voKhach || {})[kh] || {}).dv === 'thung' ? 'thung' : 'ro';
@@ -4414,7 +4414,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const g = scNhom(); if (!g) return;
     const x = scVo(), ids = new Set(scVoLech().map(p => p.id)); if (!ids.size) return;
     try {
-      const latest = await fetchDraftLatest(), ds = latest[g.maPo] || [];
+      const latest = await fetchDraftLatest(); scGop(latest, g.maPo); const ds = latest[g.maPo] || [];
       const sum = a => r1(a.reduce((t, p) => t + choNet(p), 0));
       const moi = ds.map(p => ids.has(p.id) && !(Number(p.ky_tinh) > 0) ? { ...p, dv: x.dv, ky_vo: x.ky } : p);
       const a = sum(ds), b = sum(moi);
@@ -4468,10 +4468,30 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   }
 
   // ===== Lưu từng pallet ngay khi cân xong (dùng chung mọi máy, chờ chốt phiếu) =====
+  // v14.12-179: tìm pallet theo TỪNG mã PO. Thêm / bớt PO của HUB đang làm dở thì mã gộp đổi ("A" → "A + B") — pallet đã cân vẫn phải thấy.
+  function scKeys(obj, maPo) {
+    if (!maPo) return [];
+    if (laChoKey(maPo)) return obj[maPo] ? [maPo] : [];
+    const cs = String(maPo).split(' + '), song = new Set((state.poHub || []).map(p => p.po));
+    return Object.keys(obj || {}).filter(k => {
+      if (k === maPo) return true;
+      if (laChoKey(k)) return false;
+      const ks = k.split(' + '), chu = ks.find(c => song.has(c)); // mỗi nhóm pallet chỉ thuộc 1 HUB → không cộng 2 lần
+      return chu ? cs.includes(chu) : ks.some(c => cs.includes(c));
+    });
+  }
+  function scDs(maPo) { const o = state.scDraft || {}; return scKeys(o, maPo).flatMap(k => o[k] || []); }
+  // Trước khi ghi: dồn pallet của các mã cũ về đúng mã gộp hiện tại (không bỏ pallet nào)
+  function scGop(obj, maPo) {
+    const ks = scKeys(obj, maPo); if (!ks.some(k => k !== maPo)) return;
+    const ds = ks.flatMap(k => obj[k] || []);
+    ks.forEach(k => { delete obj[k]; });
+    if (ds.length) obj[maPo] = ds;
+  }
   function poDraftSum(maPo) {
     let ky = 0, ro = 0;
     const kyRo = parseFloat(document.getElementById('scKyRo').value) || state.kyRoMacDinh || 1.6;
-    (state.scDraft[maPo] || []).forEach(p => {
+    scDs(maPo).forEach(p => {
       ky += tpNet(p, kyRo);
       ro += parseInt(p.so_ro) || 0;
     });
@@ -4649,7 +4669,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     choBusy = true;
     let n = 0, ky = 0;
     try {
-      const latest = await fetchDraftLatest();
+      const latest = await fetchDraftLatest(); scGop(latest, g.maPo);
       const pool = latest[key] || [];
       const di = pool.filter(p => ids.has(p.id));
       if (!di.length) { await loadAllData(); return showMsg('Các pallet này đã được chuyển ở máy khác.', true); }
@@ -4669,7 +4689,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const g = poGroupFor(document.getElementById('scMaPO').value);
     if (!g) return;
     try {
-      const latest = await fetchDraftLatest();
+      const latest = await fetchDraftLatest(); scGop(latest, g.maPo);
       const p = (latest[g.maPo] || []).find(x => x.id === id);
       if (!p || !p.tu_cho) return showMsg('Không tìm thấy pallet này.', true);
       if (!confirm(`Trả pallet ${fmtNum(choNet(p))} kg của ${g.hub} về Thành phẩm chờ PO?`)) return;
@@ -4697,7 +4717,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       }
       scGoDoKey = key; scGoDoHub = g ? (g.cho ? 'Chờ PO' : g.hub) : '';
     }
-    const saved = g ? (state.scDraft[g.maPo] || []).map(p => ({ ...p, saved: true })) : [];
+    const saved = g ? scDs(g.maPo).map(p => ({ ...p, saved: true })) : [];
     const lastXac = (editing[editing.length - 1] || saved[saved.length - 1] || {}).can_pallet ?? '';
     scTpPallets = [...saved, ...editing];
     if (!editing.length) scTpPallets.push({ can_tong: '', can_pallet: lastXac, so_ro: '' });
@@ -4728,7 +4748,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const netLuu = tinh > 0 ? ro * tinh : tong - xac - ro * vo.ky;
     if (netLuu <= 0) return showMsg('Số cân chưa hợp lý: ký thành phẩm ≤ 0', true);
     try {
-      const latest = await fetchDraftLatest();
+      const latest = await fetchDraftLatest(); scGop(latest, g.maPo);
       const list = latest[g.maPo] || [];
       const now = new Date();
       list.push({ id: String(Date.now()) + Math.random().toString(36).slice(2, 6), can_tong: tong, can_pallet: xac, so_ro: ro, ...(tinh > 0 ? { ky_tinh: tinh } : { dv: vo.dv, ky_vo: vo.ky }), gio: now.toTimeString().slice(0, 5), ...(g.cho ? { ngay: todayStr() } : {}) });
@@ -4750,7 +4770,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   let xoaPl = null;
   function xoaPalletDaCan(id) {
     const g = scNhom(); if (!g) return;
-    const ds = state.scDraft[g.maPo] || [], i = ds.findIndex(p => p.id === id), p = ds[i];
+    const ds = scDs(g.maPo), i = ds.findIndex(p => p.id === id), p = ds[i];
     if (!p) return showMsg('Không tìm thấy pallet này (có thể máy khác đã xoá).', true);
     xoaPl = { id, g, p, so: i + 1 };
     const kyRo = parseFloat(document.getElementById('scKyRo').value) || state.kyRoMacDinh || 1.6;
@@ -4779,7 +4799,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     xoaPlBusy = true; const nut = document.getElementById('xoaPlNut'); nut.disabled = true;
     let p = null;
     try {
-      const latest = await fetchDraftLatest();
+      const latest = await fetchDraftLatest(); scGop(latest, g.maPo);
       p = (latest[g.maPo] || []).find(x => x.id === id);
       if (!p) { xoaPlDong(); await loadAllData(); return showMsg('Pallet này đã bị xoá ở máy khác.', true); }
       latest[g.maPo] = latest[g.maPo].filter(x => x.id !== id);
@@ -4804,7 +4824,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   // Danh sách pallet đã xoá của HUB / kho chờ đang mở
   function scXoaLogHtml() {
     const g = scNhom(); if (!g) return '';
-    const ds = (state.scXoa || []).filter(x => x.key === g.maPo && x.khach === state.khach);
+    const ds = (state.scXoa || []).filter(x => (x.key === g.maPo || (!g.cho && (g.codes || []).some(c => coMa(x.key, c)))) && x.khach === state.khach);
     if (!ds.length) return '';
     const kyRo = parseFloat(document.getElementById('scKyRo').value) || state.kyRoMacDinh || 1.6;
     return `<details class="xoa-log"><summary>🗑 Pallet đã xoá (${ds.length})</summary>${ds.slice().reverse().map(x => {
@@ -4816,7 +4836,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const g = poGroupFor(maPoText);
     if (!g) return;
     try {
-      const latest = await fetchDraftLatest();
+      const latest = await fetchDraftLatest(); scGop(latest, g.maPo);
       if (latest[g.maPo]) { delete latest[g.maPo]; await writeDraft(latest); }
     } catch (_) {}
   }
