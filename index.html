@@ -1039,7 +1039,16 @@ body.role-ql .hdr-ls { display:inline-block; }
 .kp-tiep small { font-size:0.72rem; font-weight:600; opacity:.9; }
 .kp-tiep:active { background:#166534 !important; }
 body.kp-on { padding-bottom:330px !important; }
-body.kp-on .gk-sheet.open, body.kp-on #scTpCard, body.kp-on .ov.open .ov-box { padding-bottom:330px !important; }
+body.kp-on .gk-sheet.open, body.kp-on #scTpCard { padding-bottom:330px !important; }
+/* v14.12-177: hộp nổi trên điện thoại GHIM ở đầu màn hình — mở/đóng bàn phím không làm hộp chạy lên chạy xuống nữa.
+   Bàn phím mở → hộp chỉ ngắn lại ở mép dưới (cuộn bên trong), các ô đứng yên tại chỗ. */
+@media (pointer:coarse) {
+  .ov { align-items:flex-start; padding:calc(10px + env(safe-area-inset-top)) 10px 10px; }
+  .ov-box { max-height:calc(100vh - 20px - env(safe-area-inset-top)); max-height:calc(100dvh - 20px - env(safe-area-inset-top)); overscroll-behavior:contain; }
+  body.kp-on .ov.open .ov-box { max-height:calc(100vh - 20px - env(safe-area-inset-top) - var(--kp-cao, 330px)); max-height:calc(100dvh - 20px - env(safe-area-inset-top) - var(--kp-cao, 330px)); }
+  .ov-box input { scroll-margin:28px 0 14px; }
+  #lnGoi { min-height:2.8em; }
+}
 input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; background:#f0fdf4 !important; }
 #kpBox, #kpBox * { -webkit-touch-callout:none; }
 #nhapPalletList input[readonly] { caret-color:transparent; cursor:pointer; }
@@ -1239,7 +1248,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-176</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-177</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -3552,7 +3561,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     document.getElementById('lnThung').value = ''; document.getElementById('lnKy').value = '';
     lnVeDo(); lnGoi(); lnTtReset();
     document.getElementById('lnOv').classList.add('open');
-    setTimeout(() => document.getElementById('lnThung').focus(), 60);
+    tuDatO('lnThung');
   }
   // v14.12-108: nhập ký từng thùng → tự cộng số thùng + ký tịnh
   let lnTt = [];
@@ -3652,7 +3661,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     document.getElementById('lnThung').value = th || ''; document.getElementById('lnKy').value = th ? '' : String(r1(ky));
     lnVeDo(); if (th) lnGoThungLo(); else lnGoi();
     document.getElementById('lnOv').classList.add('open');
-    setTimeout(() => document.getElementById('lnThung').select(), 60);
+    tuDatO('lnThung', true);
   }
   function lnGoThungLo() {
     const lo = (state.loNhap || []).find(x => x.id === lnLo); if (!lo) return;
@@ -3818,6 +3827,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   // Chỉ cuộn khi ô bị bàn phím che / khuất trên đầu — cuộn ngay, ít nhất có thể (không trượt lung tung)
   function kpLo(el) {
     if (!el || !el.isConnected) return;
+    if (el.closest('.ov.open')) { el.scrollIntoView({ block: 'nearest' }); return; } // hộp nổi: chỉ cuộn bên trong hộp
     const kb = document.getElementById('kpBox').getBoundingClientRect().top || innerHeight;
     const r = el.getBoundingClientRect();
     let d = 0;
@@ -3828,12 +3838,16 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (sc) sc.scrollTop += d; else window.scrollBy(0, d);
   }
   function kpCuon() { requestAnimationFrame(() => kpLo(kpO())); }
+  function kpHien() {
+    const b = document.getElementById('kpBox'); b.classList.add('open');
+    document.body.style.setProperty('--kp-cao', b.offsetHeight + 'px');
+    document.body.classList.add('kp-on');
+  }
   function kpMo(r, f) {
     kpGRoi();
     kpR = r; kpF = f; kpMoi = true;
     if (nhapActive !== r) focusNhapRow(r);
-    document.body.classList.add('kp-on');
-    document.getElementById('kpBox').classList.add('open');
+    kpHien();
     kpVe(); kpCuon();
   }
   function kpDong() {
@@ -3884,8 +3898,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   // Ô số đang nhập: { el, cont (khung chứa), buf (chuỗi đang gõ) }
   let kpG = null;
   const KP_KHUNG = '.gk-sheet, .ov, #scTpCard, .tab-panel';
-  function kpGLa(el) { return el && el.tagName === 'INPUT' && el.type === 'number' && !el.disabled && !el.dataset.kpR && !(el.readOnly && !el.dataset.kpRo); }
-  function kpGDs(cont) { return [...cont.querySelectorAll('input[type="number"]')].filter(x => kpGLa(x) && x.offsetParent !== null); }
+  function kpGLa(el) { return el && el.tagName === 'INPUT' && (el.type === 'number' || el.dataset.kp) && !el.disabled && !el.dataset.kpR && !(el.readOnly && !el.dataset.kpRo); }
+  function kpGDs(cont) { return [...cont.querySelectorAll('input[type="number"], input[data-kp]')].filter(x => kpGLa(x) && x.offsetParent !== null); }
   function kpGTen(el) {
     const sach = t => String(t || '').trim().replace(/\s+/g, ' ');
     const coChu = t => /[A-Za-zÀ-ỹ]/.test(t);
@@ -3931,8 +3945,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (!el.readOnly) { el.readOnly = true; el.dataset.kpRo = '1'; }
     kpG = { el, cont: el.closest(KP_KHUNG) || document.body, buf: String(el.value || ''), moi: true, doi: false };
     el.classList.add('kp-dang');
-    document.body.classList.add('kp-on');
-    document.getElementById('kpBox').classList.add('open');
+    kpHien();
     kpGVe();
     requestAnimationFrame(() => { if (kpG && kpG.el === el) kpLo(el); });
   }
@@ -3940,7 +3953,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const el = kpG.el, ds = kpGDs(kpG.cont), i = ds.indexOf(el), en = kpGEnter(el);
     document.getElementById('kpTen').innerHTML = `<b>${escHtml(kpGTen(el))}</b>`;
     document.getElementById('kpGt').textContent = kpG.buf || '0';
-    document.getElementById('kpTiep').innerHTML = en ? `Tiếp →<small>${/luuPallet/.test(en) ? 'Lưu pallet' : '+ Dòng mới'}</small>` : (i >= 0 && i < ds.length - 1 ? `Tiếp →<small>${escHtml(kpGTen(ds[i + 1]))}</small>` : `Xong ✓`);
+    document.getElementById('kpTiep').innerHTML = en ? `Tiếp →<small>${/luuPallet/.test(en) ? 'Lưu pallet' : el.dataset.kp === 'lap' ? '+ Thêm thùng' : '+ Dòng mới'}</small>` : (i >= 0 && i < ds.length - 1 ? `Tiếp →<small>${escHtml(kpGTen(ds[i + 1]))}</small>` : `Xong ✓`);
   }
   function kpGBam(k) {
     const el = kpG.el;
@@ -3954,6 +3967,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const ds0 = kpGDs(kpG.cont), idx = ds0.indexOf(el);
     el.value = v.endsWith('.') ? v.slice(0, -1) : v;
     el.dispatchEvent(new Event('input', { bubbles: true }));
+    // Ô tự thêm (gõ đủ số là app cộng rồi xoá trống ô) → bàn phím cũng bắt đầu lại từ đầu
+    if (el.dataset.kp && el.isConnected && !el.value && v) { kpG.buf = v = ''; kpG.moi = true; kpG.doi = false; kpGVe(); }
     document.getElementById('kpGt').textContent = v || '0';
     // Ô có thể bị vẽ lại sau khi tính → tìm lại đúng ô theo thứ tự
     if (!el.isConnected && idx >= 0) {
@@ -3970,6 +3985,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       kpGRoi();
       el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
       if (/luuPallet/.test(en)) { kpDong(); return; }
+      if (el.dataset.kp === 'lap') { if (!kpG) kpGMo(el); return; } // gõ tiếp thùng kế ngay tại ô này
       setTimeout(() => { if (kpG) return; const d2 = kpGDs(cont); const nx = d2[i + 1]; if (nx) kpGMo(nx); else kpDong(); }, 120);
       return;
     }
@@ -3981,28 +3997,52 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (i > 0) kpGMo(ds[i - 1]);
   }
   function kpCham() { return kpBat(); }
+  // Mở hộp: máy tính tự đặt con trỏ vào ô đầu; điện thoại thì không (để xem trọn hộp, chạm ô nào gõ ô đó)
+  function tuDatO(id, chon) { if (kpBat()) return; setTimeout(() => { const o = document.getElementById(id); if (o) chon ? o.select() : o.focus(); }, 60); }
   document.addEventListener('pointerdown', e => {
     if (!e.target.closest || !e.target.closest('#kpBox')) return;
     const b = e.target.closest('button[data-k]');
     e.preventDefault();
     if (!b) return;
     const k = b.dataset.k;
-    if (k === 'tiep') kpTiep(); else if (k === 'lui') kpLui(); else if (k === 'xong') kpDong(); else kpBam(k);
+    if (k === 'tiep' || k === 'xong') return; // 2 nút này có thể đóng bàn phím → chờ nhấc tay (click), không thì cú chạm rơi xuống nút nằm dưới bàn phím
+    if (k === 'lui') kpLui(); else kpBam(k);
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('#kpBox button[data-k]'); if (!b) return;
+    if (b.dataset.k === 'tiep') kpTiep(); else if (b.dataset.k === 'xong') kpDong();
   });
   // Chạm vào ô số (điện thoại) → khoá bàn phím máy, mở bàn phím riêng
   document.addEventListener('pointerdown', e => {
     const el = e.target;
     if (kpCham() && kpGLa(el)) { if (!el.readOnly) { el.readOnly = true; el.dataset.kpRo = '1'; } e.preventDefault(); return; }
     if (kpCham() && el.closest && el.closest('#nhapPalletList input[data-kp-r]')) { e.preventDefault(); return; }
-    if (kpR < 0 && !kpG) return;
-    if (e.target.closest('#kpBox') || e.target.closest('#nhapPalletList input[data-kp-r]')) return;
-    kpDong();
   }, true);
-  document.addEventListener('click', e => { if (kpCham() && kpGLa(e.target)) kpGMo(e.target); }, true);
+  // v14.12-177: bấm ra ngoài → chờ cú bấm XONG mới đóng bàn phím. Trước đây đóng ngay lúc vừa chạm tay,
+  // màn hình dịch đi trước khi nhấc tay nên bấm trượt sang chỗ khác.
+  function kpNgoai(t) { return (kpR >= 0 || !!kpG) && t.closest && !t.closest('#kpBox') && !t.closest('#nhapPalletList input[data-kp-r]') && !(kpCham() && kpGLa(t)); }
+  function kpDongSau() { setTimeout(() => { if (!kpG && kpR < 0) kpDong(); }, 0); } // nút vừa bấm có mở ô số khác thì giữ bàn phím
+  document.addEventListener('click', e => {
+    if (kpCham() && kpGLa(e.target)) { kpGMo(e.target); return; }
+    if (!kpNgoai(e.target)) return;
+    kpGRoi(); kpR = -1; // chốt số đang gõ TRƯỚC khi nút được bấm chạy
+    if (e.target.classList.contains('ov')) { e.stopPropagation(); e.preventDefault(); } // chạm nền mờ khi đang gõ: chỉ cất bàn phím, không đóng hộp làm mất số
+    kpDongSau();
+  }, true);
+  // iPhone không phát 'click' khi chạm vùng trống → tự đóng sau khi nhấc tay (vuốt cuộn thì giữ nguyên bàn phím)
+  let kpChamDau = null;
+  document.addEventListener('pointerdown', e => { kpChamDau = kpNgoai(e.target) ? { x: e.clientX, y: e.clientY, g: kpG, r: kpR } : null; }, true);
+  document.addEventListener('pointercancel', () => { kpChamDau = null; }, true);
+  document.addEventListener('pointerup', e => {
+    const c = kpChamDau; kpChamDau = null;
+    if (!c || Math.hypot(e.clientX - c.x, e.clientY - c.y) > 10) return;
+    setTimeout(() => { if (kpG === c.g && kpR === c.r && (kpG || kpR >= 0)) kpDong(); }, 400);
+  }, true);
   // Ô số được app tự đặt con trỏ vào (sau khi thêm dòng / lưu pallet) → chuyển sang bàn phím riêng
   document.addEventListener('focusin', e => {
     const el = e.target;
-    if (!kpCham() || !kpGLa(el) || (kpG && kpG.el === el)) return;
+    if (!kpCham() || !kpGLa(el) ) return;
+    if (kpG && kpG.el === el) { el.blur(); return; }
     el.blur();
     kpGMo(el);
   }, true);
@@ -6461,7 +6501,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     document.getElementById('htHang').innerHTML = (state.hangDuaList || ['1']).map(h => `<option value="${escHtml(h)}">L${escHtml(h)}</option>`).join('');
     document.getElementById('htGoi').textContent = `Gõ số ${dvT}, app gợi ý số ký theo TB kg/${dvT} đã giao — có cân thì sửa lại số thật. Lưu xong, hàng trả vào phiếu nhập · Lưu kho.`;
     document.getElementById('htOv').classList.add('open');
-    setTimeout(() => document.getElementById('htRo').focus(), 60);
+    tuDatO('htRo');
   }
   function htDong() { htA = null; document.getElementById('htOv').classList.remove('open'); }
   function htGoRo() {
@@ -6507,7 +6547,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     document.getElementById('dtSrc').innerHTML = `<b>${escHtml(ph.tai_xe)}</b> · ${escHtml((ph.ngay || '').slice(8, 10) + '/' + (ph.ngay || '').slice(5, 7))}<br>${escHtml(l.loai_dua)} <b>L${escHtml(hangL(l))}</b> · đang có <b>${l.thung || 0} rổ · ${fmtNum(l.ky)} kg</b>`;
     document.getElementById('dtIn').value = ''; dtVe();
     document.getElementById('dtOv').classList.add('open');
-    setTimeout(() => document.getElementById('dtIn').focus(), 60);
+    tuDatO('dtIn');
   }
   function dtDong() { dtId = null; dtCan = []; document.getElementById('dtOv').classList.remove('open'); }
   function dtGo() {
@@ -9521,7 +9561,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const lots = lotsCuaDo(cu, g.melonApp || g.melon, g.dot).filter(l => Number(l.ton_ky_thuc || 0) > 0.05).sort((a, b) => Number(b.ton_ky_thuc) - Number(a.ton_ky_thuc));
     document.getElementById('cqLo').innerHTML = lots.length ? lots.map(l => `<option value="${escHtml(String(l.id))}">${escHtml(l.ma_lo_hien_thi || '')} · còn ${parseInt(l.ton_so_thung) || 0} thùng · ${fmtNum(l.ton_ky_thuc)} kg</option>`).join('') : '<option value="">— Mã DO này không có lô nhập —</option>';
     ['cqKy', 'cqRo', 'cqTh'].forEach(id => { document.getElementById(id).value = ''; }); document.getElementById('cqKieu').value = 'ca';
-    cqVe(); document.getElementById('cqOv').classList.add('open'); setTimeout(() => document.getElementById('cqKy').focus(), 60);
+    cqVe(); document.getElementById('cqOv').classList.add('open'); tuDatO('cqKy');
   }
   function cqDong() { if (cqBusy) return; cqG = null; document.getElementById('cqOv').classList.remove('open'); }
   function cqGoKy() { cqLoTay = false; const g = cqG, k = cqSo('cqKy'), d = g && poDraftSum(g.maPo), tb = d && d.ro > 0 ? d.ky / d.ro : 0; document.getElementById('cqRo').value = tb && k > 0 ? Math.max(1, Math.round(k / tb)) : ''; cqVe(); }
@@ -10275,7 +10315,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     <div style="display:flex;align-items:center;gap:8px;"><h3 style="margin:0;flex:1;color:#6d28d9;text-align:left;">📦 Đóng thùng giấy</h3><button type="button" class="gk-close" onclick="dtDong()" aria-label="Đóng">✕</button></div>
     <div id="dtSrc" class="ln-src" style="background:#f5f3ff;border-color:#ddd6fe;"></div>
     <label for="dtIn" style="text-align:left;display:block;">Cân từng thùng giấy (kg)</label>
-    <div class="ln-tt-row"><input type="text" inputmode="decimal" id="dtIn" placeholder="Ký thùng 1" autocomplete="off" oninput="dtGo()" onkeydown="if(event.key==='Enter'){event.preventDefault();dtThem();}" /><button type="button" class="btn btn-green" onclick="dtThem()">＋ Thêm</button></div>
+    <div class="ln-tt-row"><input type="text" inputmode="decimal" data-kp="lap" id="dtIn" placeholder="Ký thùng 1" autocomplete="off" oninput="dtGo()" onkeydown="if(event.key==='Enter'){event.preventDefault();dtThem();}" /><button type="button" class="btn btn-green" onclick="dtThem()">＋ Thêm</button></div>
     <div id="dtDs" class="ln-tt-ds"></div>
     <div id="dtKq" class="ln-goi"></div>
     <div style="display:flex;gap:8px;margin-top:12px;"><button type="button" class="btn btn-outline" style="flex:1;" onclick="dtDong()">Thôi</button><button type="button" class="btn btn-green" id="dtLuuBtn" style="flex:2;" onclick="dtLuu()">💾 Lưu đóng thùng</button></div>
@@ -10305,7 +10345,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       <option value="ca">Cả thành phẩm + hàng nhập</option>
       <option value="nhap">Chỉ hàng nhập (thành phẩm tôi đã tự sửa bên cân rồi)</option></select></div>
     <div class="ln-g" style="margin-top:10px;">
-      <div><label for="cqKy">Số ký (đã trừ vỏ)</label><input type="text" inputmode="decimal" id="cqKy" autocomplete="off" placeholder="VD: 358,5" oninput="cqGoKy()" /></div>
+      <div><label for="cqKy">Số ký (đã trừ vỏ)</label><input type="text" inputmode="decimal" data-kp="1" id="cqKy" autocomplete="off" placeholder="VD: 358,5" oninput="cqGoKy()" /></div>
       <div id="cqRoWrap"><label for="cqRo" id="cqRoLb">Số thùng thành phẩm</label><input type="number" min="0" step="1" inputmode="numeric" id="cqRo" autocomplete="off" oninput="cqVe()" /></div>
     </div>
     <div id="cqLoWrap" style="margin-top:10px;"><label for="cqLo">Trừ hàng nhập ở lô</label><select id="cqLo" onchange="cqLoTay=false;cqVe()"></select>
@@ -10327,7 +10367,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     <div class="ln-tt">
       <button type="button" id="lnTtBtn" class="ln-tt-btn" onclick="lnTtBat()">⚖ Nhập ký từng thùng (app tự cộng)</button>
       <div id="lnTtBox" style="display:none;">
-        <div class="ln-tt-row"><input type="text" inputmode="decimal" id="lnTtIn" placeholder="Ký thùng 1" autocomplete="off" oninput="lnTtGo()" onkeydown="if(event.key==='Enter'){event.preventDefault();lnTtThem();}" /><button type="button" class="btn btn-green" onclick="lnTtThem()">＋ Thêm</button></div>
+        <div class="ln-tt-row"><input type="text" inputmode="decimal" data-kp="lap" aria-label="Ký từng thùng" id="lnTtIn" placeholder="Ký thùng 1" autocomplete="off" oninput="lnTtGo()" onkeydown="if(event.key==='Enter'){event.preventDefault();lnTtThem();}" /><button type="button" class="btn btn-green" onclick="lnTtThem()">＋ Thêm</button></div>
         <div id="lnTtDs" class="ln-tt-ds"></div>
       </div>
     </div>
