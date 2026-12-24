@@ -691,6 +691,25 @@ body.role-ql .hdr-ls { display:inline-block; }
   .po-dot-big .po-dot-xong { margin-left:auto; }
 }
 .role-kho .po-dot-xong { display:none !important; }
+/* v14.12-180: Sơ chế — Khách / Làm theo / Đợt giao mỗi phần gọn đúng 1 hàng trên màn hình hẹp */
+.kh-cuon { display:flex; flex-wrap:wrap; gap:6px; flex:1 1 auto; min-width:0; }
+@media (max-width:760px) {
+  #khBar { flex-wrap:nowrap !important; }
+  #khBar > * { flex-shrink:0; }
+  .kh-cuon { flex:1 1 0 !important; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+  .kh-cuon::-webkit-scrollbar { display:none; }
+  .kh-cuon .pill-btn { flex:none; white-space:nowrap; }
+  .sc-tools, .sc-tools .pill-group { flex-wrap:nowrap; }
+  .sc-tools .pill-group { gap:4px; align-items:center; margin-right:auto; }
+  .sc-tools .pill-group small { white-space:nowrap; }
+  .sc-tools .btn { padding:6px 9px; min-width:0; }
+  .sc-tools .pc-chu, #poDotBar .pc-chu { display:none; }
+  #poDotBar { flex-wrap:nowrap; }
+  #poDotBar .po-dot-sel { flex:1 1 0; }
+  #poDotBar .po-dot-xong { flex:none; margin-left:0; min-height:40px; }
+}
+@media (max-width:460px) { .sc-tools .sc-lt { display:none; } .sc-tools { gap:5px; } .sc-tools .pill-btn { padding:5px 8px; min-width:0; } .sc-tools .btn { padding:6px 8px; } }
+.sc-tools .btn { gap:.28em; }
 .hh-row { cursor:pointer; }
 .hh-row:hover td { background:#f0fdf4; }
 .hh-plus { display:inline-block; font-size:0.72rem; font-weight:800; color:#15803d; border:1px dashed #86efac; border-radius:10px; padding:1px 7px; margin-left:4px; }
@@ -1248,7 +1267,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-179</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-180</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1456,10 +1475,10 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       <div class="card-title sc-left-title">
         <span>PO Theo HUB (Min – Max ±<span id="poTolTxt">5</span>%)</span>
         <span class="sc-tools">
-          <span style="font-size:0.85rem;color:var(--muted);font-weight:700;">Làm theo:</span>
+          <span class="sc-lt" style="font-size:0.85rem;color:var(--muted);font-weight:700;">Làm theo:</span>
           <span id="poTargetBtns" class="pill-group"></span>
-          <button class="btn btn-green" onclick="togglePoImport()">Nhập PO hôm nay</button>
-          <button class="btn btn-outline" onclick="togglePoTay()">+ Thêm PO tay</button>
+          <button class="btn btn-green" onclick="togglePoImport()">Nhập PO<span class="pc-chu"> hôm nay</span></button>
+          <button class="btn btn-outline" onclick="togglePoTay()">+ <span class="pc-chu">Thêm </span>PO tay</button>
         </span>
       </div>
       <div id="poDotBar" class="po-dot-bar po-dot-big"></div>
@@ -7149,12 +7168,15 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (!state.khachList.includes(state.khach)) state.khach = state.khachList[0];
     state.poTarget = khTarget(state.khach);
     const lb = document.getElementById('nhapKhLbl'); if (lb) lb.textContent = '· cho khách ' + khTen(state.khach);
-    bar.innerHTML = `<span style="font-weight:800;color:var(--muted);font-size:0.85rem;">Khách:</span>` + state.khachList.map(k =>
+    bar.innerHTML = `<span style="font-weight:800;color:var(--muted);font-size:0.85rem;">Khách:</span><span class="kh-cuon">` + state.khachList.map(k =>
       `<button type="button" class="pill-btn ${k === state.khach ? 'active-grade' : ''}" onclick="setKhach(${JSON.stringify(k).replace(/"/g, '&quot;')})">${escHtml(khTen(k))}</button>`).join('')
-      + `<span style="flex:1;"></span><details class="kh-menu"><summary title="Thêm / đổi tên / xoá khách">⋯</summary><div>
+      + `</span><details class="kh-menu"><summary title="Thêm / đổi tên / xoá khách">⋯</summary><div>
           <button type="button" onclick="this.closest('details').open=false;themKhach()">＋ Thêm khách</button>
           <button type="button" onclick="this.closest('details').open=false;doiTenKhach()">✎ Đổi tên ${escHtml(khTen(state.khach))}</button>
           <button type="button" style="color:#c0392b;" onclick="this.closest('details').open=false;xoaKhach()">🗑 Xoá ${escHtml(khTen(state.khach))}</button></div></details>`;
+    // v14.12-180: hàng khách vuốt ngang 1 hàng → tự kéo tới khách đang chọn
+    const cu = bar.querySelector('.kh-cuon'), ac = cu && cu.querySelector('.active-grade');
+    if (ac) cu.scrollLeft = ac.offsetLeft - cu.offsetLeft - (cu.clientWidth - ac.offsetWidth) / 2;
   }
   function setKhach(k) {
     if (k === state.khach) return;
@@ -7374,10 +7396,12 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (!ds.length) { bar.innerHTML = ''; return; }
     const sel = dotSel();
     const dem = d => new Set(state.poHub.filter(p => khOf(p) === state.khach && dotOf(p) === d).map(p => String(p.hub).trim().toLowerCase())).size;
-    bar.innerHTML = `<label class="po-dot-l" for="poDotSel">📅 Đợt giao</label><select id="poDotSel" class="po-dot-sel" onchange="setDot(this.value)">`
-      + ds.map(d => `<option value="${d}"${sel === d ? ' selected' : ''}>${d ? escHtml(dotLabel(d)) : 'không rõ ngày'} · ${dem(d)} HUB</option>`).join('')
+    // v14.12-180: điện thoại → tên đợt ngắn cho vừa 1 hàng (số HUB đã có ở dòng tổng bên dưới; máy rất hẹp bỏ thêm ngày nhận)
+    const tenDot = d => { let t = d ? dotLabel(d) : 'không rõ ngày'; if (innerWidth > 760) return t + ` · ${dem(d)} HUB`; return innerWidth <= 460 ? t.replace(/nhận [^·]+ · /, '') : t; };
+    bar.innerHTML = `<label class="po-dot-l" for="poDotSel">📅<span class="pc-chu"> Đợt giao</span></label><select id="poDotSel" class="po-dot-sel" onchange="setDot(this.value)">`
+      + ds.map(d => `<option value="${d}"${sel === d ? ' selected' : ''}>${escHtml(tenDot(d))}</option>`).join('')
       + (ds.length > 1 ? `<option value="*"${sel === '*' ? ' selected' : ''}>Tất cả đợt</option>` : '') + `</select>`
-      + (sel && sel !== '*' ? `<button type="button" class="pill-btn po-dot-xong" onclick="xongDot('${sel}')">✓ Xong đợt ${dotNhan(sel)}</button>` : '');
+      + (sel && sel !== '*' ? `<button type="button" class="pill-btn po-dot-xong" onclick="xongDot('${sel}')">✓ Xong<span class="pc-chu"> đợt ${dotNhan(sel)}</span></button>` : '');
   }
   async function xongDot(d) {
     const ds = state.poHub.filter(p => khOf(p) === state.khach && dotOf(p) === d);
