@@ -1550,7 +1550,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-229</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-230</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" id="nutTaiLai" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -2921,17 +2921,6 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
   // Phiếu dùng được cho khách đang chọn: phiếu của chính khách đó + phiếu lưu kho (chưa định khách)
   function gkLaDat(l) { const f = gkFindLine(l.id); return !!f && f.ph.loai_nb === 'datkho'; }
   function gkChoKhach(l) { return !l.kh || l.kh === state.khach; }
-  async function gkDoiKhach(phId, kh) {
-    try {
-      const list = await fetchGuiKhoLatest();
-      const ph = list.find(x => x.id === phId);
-      if (!ph) return showMsg('Không tìm thấy phiếu', true);
-      ph.kh = kh || '';
-      await writeGuiKho(list);
-    } catch (e) { return showMsg('Lỗi đổi khách: ' + (e.message || ''), true); }
-    renderGuiKhoList(); renderNhapPallets(); renderNhuCauPO();
-    showMsg(kh ? `Phiếu đã chuyển cho khách ${khTen(kh)}` : 'Phiếu chuyển về Lưu kho');
-  }
   function setPalletNguon(idx, id) {
     const p = nhapPallets[idx];
     if (!p) return;
@@ -3798,7 +3787,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
           const viec = [l.xong ? nut('Mở lại', `gkSetXong('${l.id}', false)`) : lech < -0.05 ? nut('Chốt lệch', `gkSetXong('${l.id}', true)`) : '', ck ? nut(`⚖ Cân kiểm ${fmtNum(ck.ky)}`, `moCanKiem('${l.id}')`) : '', ra <= 0 ? nut('Xoá dòng', `gkXoaDong('${l.id}')`, 'btn-red') : ''].join('');
           return `<div class="xg-d"><span>${nhan(l)}${coLoai ? escHtml(tenDua(l.loai_dua)) + ' · ' : ''}${di || 'Đã chốt'}${dt ? `<small>📦 ${dt.ro_goc} rổ ${fmtNum(dt.ky_goc)} kg → ${l.thung} thùng ${fmtNum(ky)} kg</small>` : ''}${viec ? `<span class="xg-v">${viec}</span>` : ''}</span><span class="xg-s"><b>${fmtNum(ky)}</b> kg${l.thung ? `<small>${l.thung} ${gkLaRo(ph, l) ? 'rổ' : 'thùng'}</small>` : ''}</span></div>`; }).join('')}
           ${ph.ghi_chu ? `<div class="xg-gc">${escHtml(ph.ghi_chu)}</div>` : ''}
-          <div class="xg-n">${ph.noi_bo ? '' : nut('✎ Sửa phiếu', `gkSuaPhieu('${ph.id}')`)}<select aria-label="Phiếu này cho khách nào" onchange="gkDoiKhach('${ph.id}', this.value)"><option value="">Lưu kho</option>${kl.map(k => `<option value="${escHtml(k)}" ${k === (ph.kh || '') ? 'selected' : ''}>cho ${escHtml(khTen(k))}</option>`).join('')}</select></div>
+          <div class="xg-n">${ph.noi_bo ? '' : nut('✎ Sửa phiếu', `gkSuaPhieu('${ph.id}')`)}</div>
         </div></details>`; }).join('');
   }
   function gkHetVe(box) {
@@ -3882,7 +3871,6 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
               <button type="button" onclick="gkSetXong('${l.id}', true)">✓ Đã lấy hết (chốt chênh lệch)</button>
               ${b.ky > 0 ? `<button type="button" onclick="${dong}setGkSub('xuat')">Xem phiếu xuất đã bán</button>` : ''}
               ${ra <= 0 ? `<button type="button" style="color:#c0392b;" onclick="gkXoaDong('${l.id}')">✕ Xoá dòng này</button>` : ''}
-              <label class="kg-doi">Phiếu này cho <select onchange="gkDoiKhach('${ph.id}', this.value)"><option value="">Lưu kho</option>${kl.map(k => `<option value="${escHtml(k)}" ${k === (ph.kh || '') ? 'selected' : ''}>${escHtml(khTen(k))}</option>`).join('')}</select></label>
             </div></details></div></div>`;
       }).join('');
       return `<div class="kg-p">${nhieu ? `<div class="kg-h"><span class="kg-n">${dau}</span><span class="kg-k"><b>${fmtNum(g.con)}</b> kg</span><button type="button" class="btn gk-boc" title="Bốc hết hàng còn của chuyến này lên xe (xem lại trước khi lưu)" onclick='gxBocNhieu(${JSON.stringify(g.ln.map(x => x.l.id))})'>🚚 Bốc hết</button></div>` : ''}${rows}</div>`;
@@ -10936,7 +10924,8 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
   // v14.12-178: menu ⋯ luôn hiện đủ nút — ghim theo màn hình nên khung bảng không cắt mất nữa; hết chỗ phía trên thì xổ xuống dưới.
   function gkMenuDat(d) {
     const m = d.querySelector(':scope > div'), s = d.querySelector('summary'); if (!m || !s) return;
-    const r = s.getBoundingClientRect(), W = document.documentElement.clientWidth, H = window.innerHeight;
+    const r = s.getBoundingClientRect(), W = document.documentElement.clientWidth, tb = document.querySelector('.m-tab'), dy = tb && tb.offsetHeight ? tb.getBoundingClientRect().top : 0;
+    const H = dy > window.innerHeight / 2 ? Math.min(window.innerHeight, dy) : window.innerHeight; // chừa thanh menu dưới đáy điện thoại
     m.style.cssText += ';position:fixed;top:0;left:0;right:auto;bottom:auto;z-index:60;max-height:' + (H - 16) + 'px;overflow-y:auto;';
     const w = m.offsetWidth, h = m.offsetHeight;
     const duoi = r.bottom + 4 + h <= H - 8;
