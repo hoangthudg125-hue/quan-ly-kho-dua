@@ -713,6 +713,10 @@ body.role-ql .hdr-ls { display:inline-block; }
 .hh-row { cursor:pointer; }
 .hh-row:hover td { background:#f0fdf4; }
 .hh-plus { display:inline-block; font-size:0.72rem; font-weight:800; color:#15803d; border:1px dashed #86efac; border-radius:10px; padding:1px 7px; margin-left:4px; }
+/* v14.12-181: thông báo Đã lưu / Lỗi nổi dưới thanh tiêu đề, không chiếm chỗ trong trang */
+#msgBox { position:fixed; left:50%; transform:translateX(-50%); top:calc(66px + env(safe-area-inset-top)); z-index:360; width:max-content; max-width:min(620px, calc(100vw - 24px)); cursor:pointer; }
+#msgBox .alert { margin:0; box-shadow:0 8px 24px rgba(0,0,0,.25); overflow-wrap:anywhere; }
+@media print { #msgBox { display:none; } }
 #rtToast { position:fixed; right:14px; bottom:18px; z-index:350; display:flex; flex-direction:column; gap:6px; max-width:min(380px, calc(100vw - 28px)); pointer-events:none; }
 .rt-t { background:#111827; color:#fff; font-size:0.82rem; padding:9px 12px; border-radius:10px; box-shadow:0 6px 18px rgba(0,0,0,.25); animation:rtIn .25s ease; }
 @keyframes rtIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
@@ -1267,7 +1271,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-180</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-181</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1998,12 +2002,15 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     return 'background:#dbeafe;color:#1e40af;border:1px solid #93c5fd;';
   }
 
+  let msgHen = 0;
   function showMsg(text, isErr = false) {
     if (!isErr && /^Đã /.test(String(text))) { ghiLichSu(String(text)); rtBao(String(text)); }
     const box = document.getElementById('msgBox');
     box.innerHTML = `<div class="alert ${isErr ? 'alert-err' : 'alert-ok'}">${text}</div>`;
-    setTimeout(() => { box.innerHTML = ''; }, 6500);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    // v14.12-181: thông báo nổi ngay trên màn hình → đang làm ở đâu đứng yên ở đó, không cuộn về đầu trang nữa. Bấm vào để tắt sớm.
+    box.onclick = () => { clearTimeout(msgHen); box.innerHTML = ''; };
+    clearTimeout(msgHen);
+    msgHen = setTimeout(() => { box.innerHTML = ''; }, 6500);
   }
 
   function switchTab(id) {
