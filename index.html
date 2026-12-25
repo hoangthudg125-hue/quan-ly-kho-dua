@@ -1344,10 +1344,19 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 .btn:not(:disabled):active, .pill-btn:active, .gk-chip:active, .gk-sum-btn:active, .gk-fab:active, .kh-tool:active { transform:scale(.97); filter:brightness(.95); }
 .btn:focus-visible, .pill-btn:focus-visible, .gk-chip:focus-visible, .gk-fab:focus-visible, .tab-btn:focus-visible { outline:3px solid #86efac; outline-offset:1px; }
 .btn:disabled { opacity:.5; cursor:default; }
+#plDot, #plKhach { height:var(--nut); padding:0 8px; font-size:0.85rem; border:1px solid #a7cdb4; border-radius:8px; }
+@media (max-width:760px) {
+  /* ô Mã DO chiếm trọn 1 hàng để không cắt chữ "giao …"; nhãn ẩn vì trong ô đã ghi mã DO */
+  #ncSlotTab .po-dot-big .po-dot-l { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  /* Lịch sử PO: nhãn bên trái, ô chọn bên phải, hai hàng bằng nhau */
+  #plDotWrap, #plDotWrap + div { grid-column:1 / -1; } 
+  #plDotWrap label, #plDotWrap + div label { float:left; width:5.2rem; margin:0; line-height:var(--nut); }
+  #plDot, #plKhach { width:calc(100% - 5.2rem); }
+}
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-191</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-192</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
