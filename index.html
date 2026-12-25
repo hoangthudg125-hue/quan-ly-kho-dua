@@ -1396,12 +1396,23 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 .gd-t .gd-m td { font-weight:800; color:var(--green-dark); background:var(--green-soft); } .gd-t .gd-b td { font-weight:700; }
 .gd-kq { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:0.85rem; margin-bottom:8px; } .gd-kq span { color:var(--muted); }
 @media (min-width:761px) { .gd, .gd-chon, .gd-ds { max-width:680px; } }
+/* v14.12-205: khung Báo cáo tồn */
+.tn-loc { display:grid; grid-template-columns:5rem minmax(0,1fr); gap:8px; align-items:center; margin:10px 0 8px; }
+.ov-box .tn-l { margin:0; font-size:0.85rem; font-weight:600; color:var(--muted); white-space:nowrap; }
+.tn-h { display:flex; gap:6px; } .tn-h > input, .tn-h > select { flex:1 1 0; min-width:0; width:auto; } .tn-h .btn { flex:none; padding:0 13px; font-size:1.05rem; }
+.tn-loc input, .tn-loc select { height:var(--nut); padding:0 8px; font-size:0.85rem; border:1px solid var(--vien); border-radius:8px; }
+.tn-loc .gx-seg { padding:2px; } .tn-loc .gx-seg button { padding:0 4px; min-height:calc(var(--nut) - 4px); font-size:0.85rem; }
+#tonOv:not(.co-ngay) .tn-ngay { display:none; }
+.tn-gui { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:6px; } .ov-box .tn-gui .btn { min-height:var(--nut); font-size:0.85rem; }
+.tn-goi { font-size:0.75rem; color:var(--muted); margin-bottom:6px; }
+#tonOv.trong .tn-gui, #tonOv.trong .tn-goi { display:none; }
+@media (min-width:761px) { .tn-loc, .tn-gui { max-width:520px; } }
 @media (max-width:1099px) { #gkHetLink { margin-bottom:80px; } } /* chừa chỗ cho 3 nút nổi */
 .pl-sum b { white-space:nowrap; } @media (max-width:760px) { .pl-sum { gap:6px; } .pl-sum div { padding:8px 7px; min-width:0; } .pl-sum b { font-size:0.88rem; letter-spacing:-0.3px; } }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-204</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-205</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -5769,6 +5780,13 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
   }
   function setTonBy(m) { tonBy = m; renderBaoCaoTon(); }
   // v14.12-156: LỊCH xem lại lô nhập từng ngày (kể cả lô đã dùng / bán hết)
+  let tonDsCua = ['*'], tonDsLoai = ['*'];
+  // v14.12-205: chuyển Tồn hiện tại ↔ Theo ngày nhập (mặc định lấy ngày nhập gần nhất)
+  function tonDoiCheDo(theoNgay) {
+    if (!theoNgay) return setTonNgay('');
+    if (tonNgay) return;
+    tonDoiNgay(-1); if (!tonNgay) setTonNgay(todayStr());
+  }
   function setTonNgay(v) { tonNgay = v || ''; renderBaoCaoTon(); }
   function setTonNgayTatCa(v) { tonNgayTatCa = !!v; renderBaoCaoTon(); }
   function tonDoiNgay(dir) {
@@ -5993,20 +6011,23 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
   let tonBlob = null;
   function renderBaoCaoTon() {
     const cuas = ['', ...(state.khachList.length ? state.khachList : ['BHX', 'Jeny'])].filter((k, i, a) => a.indexOf(k) === i);
-    document.getElementById('tonCua').innerHTML = [['*', 'Tất cả']].concat(cuas.map(k => [k, tonCuaNhan(k)])).map(([k, t]) => `<button type="button" class="pill-btn ${tonCua === k ? 'active-grade' : ''}" onclick="setTonCua(${JSON.stringify(k).replace(/"/g, '&quot;')})">${escHtml(t)}</button>`).join('');
+    tonDsCua = ['*', ...cuas]; document.getElementById('tonCua').innerHTML = tonDsCua.map(k => `<option${tonCua === k ? ' selected' : ''}>${escHtml(k === '*' ? 'Tất cả' : tonCuaNhan(k))}</option>`).join('');
     { const lds = tonLoaiCua(tonDuLieuGoc()); if (tonLoai !== '*' && !lds.includes(tonLoai)) tonLoai = '*';
-      const hang = document.getElementById('tonLoaiRow'); if (hang) hang.style.display = lds.length > 1 || tonLoai !== '*' ? '' : 'none';
-      document.getElementById('tonLoai').innerHTML = [['*', 'Tất cả']].concat(lds.map(m => [m, (tonLaVang(m) ? '🟡 ' : '🍈 ') + tenDua(m)])).map(([k, t]) => `<button type="button" class="pill-btn ${tonLoai === k ? 'active-grade' : ''}" onclick="setTonLoai(${JSON.stringify(k).replace(/"/g, '&quot;')})">${escHtml(t)}</button>`).join(''); }
+      tonDsLoai = ['*', ...lds]; const eL = document.getElementById('tonLoai'); eL.style.display = lds.length > 1 || tonLoai !== '*' ? '' : 'none';
+      eL.innerHTML = tonDsLoai.map(m => `<option${tonLoai === m ? ' selected' : ''}>${escHtml(m === '*' ? 'Mọi loại' : tenDua(m))}</option>`).join(''); }
     document.getElementById('tonSeg').innerHTML = [['ngay', 'Lô ngày'], ['vuon', 'Vườn']].map(([v, t]) => `<button type="button" class="${tonBy === v ? 'on' : ''}" onclick="setTonBy('${v}')">${t}</button>`).join('');
     try { localStorage.setItem('kho_tenkho', document.getElementById('tonKho').value.trim()); } catch (_) {}
     // v14.12-156: lịch xem lại lô nhập
     const ni = document.getElementById('tonNgay'); if (ni && ni.value !== tonNgay) ni.value = tonNgay;
-    const nx = document.getElementById('tonNgayXoa'); if (nx) nx.style.display = tonNgay ? '' : 'none';
+    document.getElementById('tonCheDo').innerHTML = [[false, 'Tồn hiện tại'], [true, 'Theo ngày nhập']].map(([v, tx]) => `<button type="button" class="${!!tonNgay === v ? 'on' : ''}" onclick="tonDoiCheDo(${v})">${tx}</button>`).join('');
+    document.getElementById('tonOv').classList.toggle('co-ngay', !!tonNgay);
+    document.getElementById('tonOv').classList.toggle('trong', !tonDuLieu().length);
     const nl = document.getElementById('tonNgayLoai');
-    if (nl) { nl.style.display = tonNgay ? '' : 'none'; nl.innerHTML = [[false, '🚚 Hàng nhập xe'], [true, 'Tất cả (+Dạt, trả)']].map(([v, t]) => `<button type="button" class="${tonNgayTatCa === v ? 'on' : ''}" onclick="setTonNgayTatCa(${v})">${t}</button>`).join(''); }
+    if (nl) { nl.style.display = tonNgay ? '' : 'none'; nl.innerHTML = [[false, 'Hàng nhập xe'], [true, 'Cả dạt + trả']].map(([v, t]) => `<button type="button" class="${tonNgayTatCa === v ? 'on' : ''}" onclick="setTonNgayTatCa(${v})">${t}</button>`).join(''); }
     document.getElementById('tonSeg').style.display = tonNgay ? 'none' : '';
+    document.getElementById('tonGomLbl').textContent = tonNgay ? 'Gồm' : 'Gom theo';
     const box = document.getElementById('tonBc');
-    if (!tonDuLieu().length) { tonBlob = null; box.innerHTML = tonNgay ? `<div class="pallet-row">Ngày ${tonNgay.slice(8, 10)}/${tonNgay.slice(5, 7)}/${tonNgay.slice(0, 4)} không có lô nhập${tonCua === '*' ? '' : ' của ' + escHtml(tonCuaNhan(tonCua))}. Bấm ◀ ▶ để nhảy tới ngày có nhập.</div>` : `<div class="pallet-row">Không còn hàng ${tonCua === '*' ? 'Anfarm' : 'của ' + escHtml(tonCuaNhan(tonCua))}.</div>`; return; }
+    if (!tonDuLieu().length) { tonBlob = null; box.innerHTML = tonNgay ? `<div class="pallet-row">Ngày ${tonNgay.slice(8, 10)}/${tonNgay.slice(5, 7)}/${tonNgay.slice(0, 4)} không có lô nhập${tonCua === '*' ? '' : ' của ' + escHtml(tonCuaNhan(tonCua))}. Bấm ‹ › để nhảy tới ngày có nhập.</div>` : `<div class="pallet-row">Không còn hàng ${tonCua === '*' ? 'Anfarm' : 'của ' + escHtml(tonCuaNhan(tonCua))}.</div>`; return; }
     const cv = veBaoCaoTon();
     box.innerHTML = `<img id="tonImg" class="ton-img" alt="Báo cáo tồn" src="${cv.toDataURL('image/png')}" />`;
     tonBlob = null; cv.toBlob(b => { tonBlob = b; }, 'image/png');
@@ -10642,13 +10663,16 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 <div id="tonOv" class="ov" onclick="if(event.target===this)this.classList.remove('open')">
   <div class="ov-box ls-box">
     <div style="display:flex;align-items:center;gap:8px;"><h3 style="margin:0;flex:1;color:var(--green-dark);">📋 Báo cáo tồn hàng Anfarm</h3><button type="button" class="gk-close" onclick="document.getElementById('tonOv').classList.remove('open')" aria-label="Đóng">✕</button></div>
-    <!-- v14.12-158: gọn bố cục — mỗi nhóm nút 1 hàng -->
-    <div class="ton-row" style="margin-top:10px;"><span class="ton-lbl">📅</span><button type="button" class="btn btn-outline ton-nut" onclick="tonDoiNgay(-1)" aria-label="Ngày nhập trước">◀</button><input type="date" id="tonNgay" style="flex:1;min-width:0;padding:7px 6px;" onchange="setTonNgay(this.value)" aria-label="Lô nhập ngày" /><button type="button" class="btn btn-outline ton-nut" onclick="tonDoiNgay(1)" aria-label="Ngày nhập sau">▶</button><button type="button" id="tonNgayXoa" class="btn btn-outline ton-nut" style="display:none;font-size:0.74rem;" onclick="setTonNgay('')">↩ Tồn nay</button></div>
-    <div class="ton-row"><div class="gx-seg" id="tonSeg" style="flex:1 1 55%;min-width:0;"></div><div class="gx-seg" id="tonNgayLoai" style="display:none;flex:1 1 55%;min-width:0;"></div><input type="text" id="tonKho" placeholder="Tên kho" style="flex:1 1 40%;min-width:0;padding:7px 8px;" oninput="renderBaoCaoTon()" /></div>
-    <div class="ton-row"><span class="ton-lbl">Của:</span><span id="tonCua" class="pill-group ton-cua"></span></div>
-    <div class="ton-row" id="tonLoaiRow"><span class="ton-lbl">Loại:</span><span id="tonLoai" class="pill-group ton-cua"></span></div>
-    <div style="display:flex;gap:6px;margin-bottom:6px;"><button type="button" class="btn btn-green" style="flex:1;" onclick="tonChiaSe()">📤 Gửi ảnh (Zalo…)</button><button type="button" class="btn btn-outline" style="flex:1;" onclick="tonTaiVe()">⬇ Tải ảnh về</button></div>
-    <div style="font-size:0.72rem;color:var(--muted);margin-bottom:6px;">Nếu nút không mở: giữ ngón tay lên ảnh bên dưới → <b>Lưu vào Ảnh</b> hoặc <b>Chia sẻ</b>.</div>
+    <!-- v14.12-205: nhãn 1 cột, ô chọn 1 cột; ô ngày chỉ hiện khi xem theo ngày nhập -->
+    <div class="tn-loc">
+      <span class="tn-l">Xem</span><div class="gx-seg" id="tonCheDo"></div>
+      <span class="tn-l tn-ngay">Ngày nhập</span><div class="tn-h tn-ngay"><button type="button" class="btn btn-outline" onclick="tonDoiNgay(-1)" aria-label="Ngày nhập trước">‹</button><input type="date" id="tonNgay" onchange="setTonNgay(this.value)" aria-label="Lô nhập ngày" /><button type="button" class="btn btn-outline" onclick="tonDoiNgay(1)" aria-label="Ngày nhập sau">›</button></div>
+      <span class="tn-l" id="tonGomLbl">Gom theo</span><div><div class="gx-seg" id="tonSeg"></div><div class="gx-seg" id="tonNgayLoai" style="display:none;"></div></div>
+      <label class="tn-l" for="tonCua">Hàng của</label><div class="tn-h"><select id="tonCua" onchange="setTonCua(tonDsCua[this.selectedIndex])"></select><select id="tonLoai" aria-label="Loại dưa" onchange="setTonLoai(tonDsLoai[this.selectedIndex])"></select></div>
+      <label class="tn-l" for="tonKho">Tên kho</label><input type="text" id="tonKho" placeholder="VD: Bình Nhâm" oninput="renderBaoCaoTon()" />
+    </div>
+    <div class="tn-gui"><button type="button" class="btn btn-green" onclick="tonChiaSe()">📤 Gửi ảnh (Zalo…)</button><button type="button" class="btn btn-outline" onclick="tonTaiVe()">⬇ Tải ảnh về</button></div>
+    <div class="tn-goi">Không gửi được? Giữ ngón tay lên ảnh để lưu hoặc chia sẻ.</div>
     <div id="tonBc" class="ls-list" style="background:#fff;"></div>
   </div>
 </div>
