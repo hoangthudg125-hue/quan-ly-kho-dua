@@ -1115,6 +1115,13 @@ body.kp-on .gk-sheet.open, body.kp-on #scTpCard { padding-bottom:330px !importan
 }
 input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; background:#f0fdf4 !important; }
 #kpBox, #kpBox * { -webkit-touch-callout:none; }
+/* v14.12-226: chữ tổng ký nằm TRÊN ô nhập giữ chiều cao cố định — số dài ra không đẩy ô nhập nhảy xuống nữa */
+@media (pointer:coarse) {
+  .sc-tp-tg .tg-kq { line-height:1.3; min-height:2.6em; }
+  .gx-can-h { display:block !important; }
+  .gx-can-h strong { display:block; font-size:0.82rem; line-height:1.35; min-height:1.35em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .gx-can-msg.giu { line-height:1.3; min-height:2.6em; }
+}
 #nhapPalletList input[readonly] { caret-color:transparent; cursor:pointer; }
 
 /* ===== Thành phẩm chờ PO ===== */
@@ -1532,7 +1539,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-225</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-226</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" id="nutTaiLai" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1823,7 +1830,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
         <div id="hhNoiWrap" style="display:none;"><label for="hhNoi">Hàng dạt</label><select id="hhNoi" onchange="hhToggleFields()"><option value="xe">🚚 Bốc xe ra chợ</option><option value="kho">📦 Kho BN (vào Phiếu nhập)</option></select></div>
         <div id="hhXeWrap" style="display:none;"><label for="hhTaiXe">Bốc lên xe tài xế</label><input type="text" id="hhTaiXe" placeholder="VD: Tiến" /></div>
         <div id="hhAnhWrap" class="hh-anh" style="display:none;"><label>Hình <small>(tuỳ chọn)</small></label><div class="hh-anh-in"><label class="hh-anh-btn">📷 Chụp hình<input type="file" accept="image/*" capture="environment" hidden onchange="hhChonAnh(this)" /></label><label class="hh-anh-btn">🖼 Chọn ảnh có sẵn<input type="file" accept="image/*" multiple hidden onchange="hhChonAnh(this)" /></label><div id="hhAnhList" class="hh-anh-list"></div></div></div>
-        <div class="hh-can"><label for="hhTong">Cân (kg) <small>gõ 365 = 36,5 · có phẩy: 8,5 · tự thêm thùng</small></label><div class="hh-can-in"><input type="text" inputmode="decimal" autocomplete="off" id="hhTong" oninput="hhTuNhay(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();hhThemLan();}" placeholder="0" /><span id="hhNet" class="hh-net">0,0 kg</span><button type="button" title="Thêm thùng cân" onclick="hhThemLan()">＋</button></div></div>
+        <div class="hh-can"><label for="hhTong">Cân (kg) <small>gõ 365 = 36,5 · có phẩy: 8,5 · tự thêm thùng</small></label><div class="hh-can-in"><input type="text" inputmode="decimal" data-kp="lap" autocomplete="off" id="hhTong" oninput="hhTuNhay(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();hhThemLan();}" placeholder="0" /><span id="hhNet" class="hh-net">0,0 kg</span><button type="button" title="Thêm thùng cân" onclick="hhThemLan()">＋</button></div></div>
         <button class="btn btn-green hh-save" onclick="hhAdd()">Lưu</button>
         <button type="button" id="hhHuySua" class="btn btn-outline" style="display:none;" onclick="hhHuySua()">Huỷ sửa</button>
         <div id="hhLan" class="hh-lan"></div>
@@ -3129,7 +3136,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
       ${l.auto
           ? `<input id="gxDat_${i}" class="gx-dat" type="number" inputmode="decimal" value="${l.dat}" oninput="gxLines[${i}].dat=this.value;gxCanSum(${i})" onkeydown="if(event.key==='Enter'){event.preventDefault();const c=document.getElementById('gxCan_${i}_0');if(c)c.focus();}" placeholder="VD: 300" />`
           : `<div class="gx-nhanh">${[5, 10, 15, 20, 30].map(n => `<button type="button" data-n="${n}" class="pill-btn${(l.can || []).length === n ? ' active-grade' : ''}" onclick="gxSetThung(${i}, ${n}, true)">${n}</button>`).join('')}</div>`}
-      <div id="gxCanMsg_${i}" style="font-weight:800;font-size:0.85rem;margin-top:4px;"></div>
+      <div id="gxCanMsg_${i}" class="gx-can-msg${l.auto ? ' giu' : ''}" style="font-weight:800;font-size:0.85rem;margin-top:4px;"></div>
       <div class="can-grid" id="gxGrid_${i}">${gxGridHtml(i)}</div>
       <div class="gx-goi">Gõ 125 = 12,5 kg, tự nhảy ô. Dưới 10 kg gõ có phẩy: 9,5.${l.auto ? ' Cân tự động: không cho vượt số ký khách đặt, gần đủ thì hỏi chốt đơn & in.' : ''}</div>
     </div>` : ''}
@@ -3168,7 +3175,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
   // v14.12-110: gõ Số thùng chỉ vẽ lại lưới T1..Tn — KHÔNG vẽ lại cả form (trước đây làm nhảy con trỏ: gõ 34 ra 43, điện thoại mất bàn phím)
   function gxGridHtml(i) {
     const l = gxLines[i];
-    return (l.can || []).map((v, j) => `<div><label for="gxCan_${i}_${j}">T${j + 1}</label><input id="gxCan_${i}_${j}" inputmode="decimal" class="${v !== '' && v != null ? 'ok' : ''}" value="${v === '' || v == null ? '' : String(v).replace('.', ',')}" oninput="gxCanInput(${i}, ${j}, this)" onkeydown="if(event.key==='Enter'){event.preventDefault();gxCanNext(${i}, ${j});}" /></div>`).join('');
+    return (l.can || []).map((v, j) => `<div><label for="gxCan_${i}_${j}">T${j + 1}</label><input id="gxCan_${i}_${j}" type="text" data-kp="1" autocomplete="off" inputmode="decimal" class="${v !== '' && v != null ? 'ok' : ''}" value="${v === '' || v == null ? '' : String(v).replace('.', ',')}" oninput="gxCanInput(${i}, ${j}, this)" onkeydown="if(event.key==='Enter'){event.preventDefault();gxCanNext(${i}, ${j});}" /></div>`).join('');
   }
   // v14.12-135: "Gõ số ký" — gõ Số thùng thì Số ký bán tự điền dự tính = số thùng × (ký còn ÷ thùng còn của lô), giống ⚡ Lấy làm PO.
   // Gõ tay Số ký bán thì thôi tự điền cho dòng đó. Xoá trống ô Số ký bán → tự điền lại.
@@ -3248,7 +3255,8 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
   function gxCanNext(i, j) {
     if (gxLines[i] && gxLines[i].auto) { gxAutoAccept(i, j); return; }
     const n = document.getElementById(`gxCan_${i}_${j + 1}`);
-    if (n) { n.focus(); n.select && n.select(); }
+    if (n) { if (kpBat()) kpGMo(n); else { n.focus(); n.select && n.select(); } }
+    else if (kpBat()) { kpGRoi(); setTimeout(() => { if (!kpG && kpR < 0) kpDong(); }, 450); } // thùng cuối: cất bàn phím sau khi nhấc tay, không cuộn trang
     else { const b = document.querySelector('#gxCard .btn-green[onclick="saveGkXuat()"]'); if (b) b.focus(); }
   }
   function gxCanSum(i) {
@@ -4322,7 +4330,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     kpGRoi();
     if (kpR >= 0) { document.querySelectorAll('#nhapPalletList input.kp-dang').forEach(x => x.classList.remove('kp-dang')); kpR = -1; }
     if (!el.readOnly) { el.readOnly = true; el.dataset.kpRo = '1'; }
-    kpG = { el, cont: el.closest(KP_KHUNG) || document.body, buf: String(el.value || ''), moi: true, doi: false };
+    kpG = { el, cont: el.closest(KP_KHUNG) || document.body, buf: String(el.value || '').replace(',', '.'), moi: true, doi: false };
     el.classList.add('kp-dang');
     kpHien();
     kpGVe();
@@ -4332,7 +4340,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     const el = kpG.el, ds = kpGDs(kpG.cont), i = ds.indexOf(el), en = kpGEnter(el);
     document.getElementById('kpTen').innerHTML = `<b>${escHtml(kpGTen(el))}</b>`;
     document.getElementById('kpGt').textContent = kpG.buf || '0';
-    document.getElementById('kpTiep').innerHTML = en ? `Tiếp →<small>${/luuPallet/.test(en) ? 'Lưu pallet' : el.dataset.kp === 'lap' ? '+ Thêm thùng' : '+ Dòng mới'}</small>` : (i >= 0 && i < ds.length - 1 ? `Tiếp →<small>${escHtml(kpGTen(ds[i + 1]))}</small>` : `Xong ✓`);
+    document.getElementById('kpTiep').innerHTML = en ? `Tiếp →<small>${/luuPallet/.test(en) ? 'Lưu pallet' : el.dataset.kp === 'lap' ? '+ Thêm thùng' : /gxCanNext/.test(en) ? 'Thùng kế' : '+ Dòng mới'}</small>` : (i >= 0 && i < ds.length - 1 ? `Tiếp →<small>${escHtml(kpGTen(ds[i + 1]))}</small>` : `Xong ✓`);
   }
   function kpGBam(k) {
     const el = kpG.el;
@@ -4346,6 +4354,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     const ds0 = kpGDs(kpG.cont), idx = ds0.indexOf(el);
     el.value = v.endsWith('.') ? v.slice(0, -1) : v;
     el.dispatchEvent(new Event('input', { bubbles: true }));
+    if (!kpG || kpG.el !== el) return; // v14.12-226: gõ đủ số, app đã tự nhảy sang ô kế
     // Ô tự thêm (gõ đủ số là app cộng rồi xoá trống ô) → bàn phím cũng bắt đầu lại từ đầu
     if (el.dataset.kp && el.isConnected && !el.value && v) { kpG.buf = v = ''; kpG.moi = true; kpG.doi = false; kpGVe(); }
     document.getElementById('kpGt').textContent = v || '0';
@@ -4358,6 +4367,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
   function kpGDen(el2) { const b = kpG.buf; kpGMo(el2); return b; }
   function kpGTiep() {
     const el = kpG.el, cont = kpG.cont, en = kpGEnter(el);
+    if (el.id === 'hhTong' && !el.value) return kpDong(); // ô cân Hao hụt trống: chỉ cất bàn phím, không tự Lưu (muốn lưu thì bấm nút Lưu)
     if (en) {
       // Ô cuối dòng có sẵn chức năng Enter (lưu pallet / thêm dòng) → làm như bấm Enter
       const ds = kpGDs(cont), i = ds.indexOf(el);
