@@ -1203,7 +1203,13 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   /* v14.12-222: mỗi HUB 1 dòng, chạm mới xổ số liệu + gán xe */
   .pm-r { padding:0 10px; } .pm-l1 { min-height:44px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
   .pm-l1::after { content:'▾'; flex:none; width:12px; text-align:center; font-size:0.75rem; color:#9ca3af; } .pm-r.mo .pm-l1::after { content:'▴'; }
-  .pm-kg { flex:none; font-size:0.92rem; font-weight:800; white-space:nowrap; }
+  /* v14.12-223: cột cố định — HUB · rổ · ký · dư/thiếu, số thẳng hàng phải */
+  .pm-l1, .pm-cot, .pl-mob .pm-tong.pm-tc { display:grid; grid-template-columns:22px minmax(0,1fr) 38px 58px 54px 10px; gap:0 6px; align-items:center; font-variant-numeric:tabular-nums; }
+  .pm-l1::after { width:10px; }
+  .pm-cot { padding:5px 10px; font-size:0.75rem; font-weight:700; color:#6b7280; white-space:nowrap; border-top:1px solid #e5e7eb; } .pm-cot span:first-child, .pm-tc > b:first-child { grid-column:1 / 3; }
+  .pm-cot span:not(:first-child), .pm-so, .pm-kg, .pm-lt { text-align:right; white-space:nowrap; }
+  .pm-so { font-size:0.88rem; color:#4b5563; } .pm-kg { font-size:0.95rem; font-weight:800; } .pm-lt { font-size:0.82rem; font-weight:800; }
+  .pm-r.mo .pm-hub { white-space:normal; } .pm-tc small { display:block; font-weight:600; color:#6b7280; font-size:0.75rem; }
   .pm-r .pm-cs, .pm-r .pm-act { display:none; } .pm-r.mo .pm-cs { display:grid; margin-top:0; } .pm-r.mo .pm-act { display:flex; }
   .pm-r.mo { background:#f8fafc; padding-bottom:9px; } .pm-r > .pm-tra { margin:-6px 0 8px 28px; } .pm-r.mo > .pm-tra { margin:6px 0 0; }
   .pm-r.mo > .pm-lech { display:none; }
@@ -1524,7 +1530,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-222</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-223</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" id="nutTaiLai" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -6902,6 +6908,8 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     const nh = plNhomTx(d), coDs = (state.txGiao || []).length > 0 || nh.some(x => x.tx);
     const nhom = [...nh.filter(x => !x.tx), ...nh.filter(x => x.tx)];   // HUB chưa gán xe lên đầu
     const q = v => JSON.stringify(v).replace(/'/g, "&#39;");
+    const nhieuLoai = new Set(d.nhom.map(g => g.melon)).size > 1, so1 = v => r1(v).toLocaleString('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const dvC = dvNhom(d.khach, d.nhom), cot = `<div class="pm-cot"><span>HUB${nhieuLoai || !d.nhom[0] ? '' : ' · ' + escHtml(poMelonTen(d.nhom[0].melon))}</span><span>${dvC.charAt(0).toUpperCase() + dvC.slice(1)}</span><span>Ký</span><span>Dư/thiếu</span></div>`;
     const dong = ({ g, gi }) => {
       const o = info[gi] || {};
       const sel = `<select class="pl-tx-sel pm-sel${o.tx ? ' co' : ''}" aria-label="Tài xế giao ${escHtml(g.hub)}" onchange='plChonTx(${q(txKey(d, g))}, this.value)'><option value="">Gán xe</option>${(o.dsTx || []).map(t => `<option value="${escHtml(t)}"${t === o.tx ? ' selected' : ''}>${escHtml(t)}</option>`).join('')}</select>`;
@@ -6909,7 +6917,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
       // v14.12-160: Mẫu 2 — thẻ có 3 ô số liệu bằng nhau (Đặt · BN giao · Khách nhận), Gán xe + ⋯ ở dưới
       const nhanCell = `<label class="pm-c pm-c-nhan"><span class="pm-ck">${escHtml(khTen(d.khach))} nhận</span>${plNhanO(d, g, 'pl-nhan pm-nhan')}${o.nhan == null ? '' : `<span class="pm-ch">chênh ${plChenh(o.nhan, o.thuc)}</span>`}</label>`;
       const k = txKey(d, g), mo = k === plHubMo, lech = o.nhan != null && Math.abs(r1(o.nhan - o.thuc)) >= 0.05;
-      return `<div class="pm-r${mo ? ' mo' : ''}" data-k="${escHtml(k)}"><div class="pm-l1" role="button" tabindex="0" aria-expanded="${mo}" onclick="plHubCham(event, this)" onkeydown="plHubCham(event, this)"><span class="po-stt">${gi + 1}</span><span class="pm-hub"><b>${escHtml(g.hub)}</b> <small>· ${escHtml(poMelonTen(g.melon))} · ${g.ro || 0} ${dvNhom(d.khach, [g])}</small></span><span class="pm-kg">${fmtNum(g.ky)}</span><span class="pm-tt ${o.cls || ''}">${o.tt || ''}</span></div>
+      return `<div class="pm-r${mo ? ' mo' : ''}" data-k="${escHtml(k)}"><div class="pm-l1" role="button" tabindex="0" aria-expanded="${mo}" onclick="plHubCham(event, this)" onkeydown="plHubCham(event, this)"><span class="po-stt">${gi + 1}</span><span class="pm-hub">${nhieuLoai ? `<small>${escHtml(poMelonTen(g.melon))} · </small>` : ''}<b>${escHtml(g.hub)}</b></span><span class="pm-so">${g.ro || 0}</span><span class="pm-kg">${so1(g.ky)}</span><span class="pm-lt ${o.cls || ''}" title="${o.tt || ''}" aria-label="${o.tt || ''}">${o.cls === 'pl-thieu' ? '−' + so1(g.mn - g.ky) : o.cls === 'pl-du' ? '+' + so1(g.ky - g.mx) : '✓'}</span></div>
         <div class="pm-cs"><div class="pm-c"><span class="pm-ck">Đặt</span><b>${fmtNum(g.slpo)}</b></div><div class="pm-c"><span class="pm-ck">BN giao</span><b>${fmtNum(g.ky)}</b></div>${nhanCell}</div>
         ${o.tra ? `<div class="pm-tra pl-thieu">HUB trả ${fmtNum(o.tra)}${o.roTra ? ' (' + o.roTra + ' ' + dvNhom(d.khach, [g]) + ')' : ''} → thực giao ${fmtNum(r1(g.ky - o.tra))}</div>` : ''}
         ${lech ? `<div class="pm-tra pm-lech">${escHtml(khTen(d.khach))} nhận ${fmtNum(o.nhan)} · chênh ${plChenh(o.nhan, o.thuc)}</div>` : ''}
@@ -6920,7 +6928,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
       ? nhom.map(x => `<details class="pm-g" open><summary class="pm-gh${x.tx ? '' : ' chua'}"><b>${x.tx ? '🚚 ' + escHtml(x.tx) : 'Chưa gán xe'} · ${x.xs.length} HUB</b><span>${x.ro} ${dvNhom(d.khach, x.xs.map(o => o.g))} · ${fmtNum(x.ky)} kg</span>${x.tx ? `<button type="button" class="pm-zalo" onclick='event.preventDefault();plAnhTx(${q([d.id, x.tx])})'>💬 Zalo</button>` : ''}</summary>${x.xs.map(dong).join('')}</details>`).join('')
       : `<div class="pm-note">🚚 Chưa có danh sách tài xế giao HUB — thêm ở tab Cài đặt → Tài xế giao HUB.</div>` + d.nhom.map((g, gi) => dong({ g, gi })).join('');
     const ro = d.nhom.reduce((a, g) => a + Number(g.ro || 0), 0);
-    return `<div class="pl-mob">${body}<div class="pm-tong"><b>Tổng ${d.nhom.length} HUB</b><span>Đặt ${fmtNum(r1(tD))} → <b>${fmtNum(r1(tG))} kg</b> · ${ro} ${dvNhom(d.khach, d.nhom)}${tT ? ` · trả ${fmtNum(r1(tT))} → thực ${fmtNum(r1(tG - tT))}` : ''}</span></div></div>`;
+    return `<div class="pl-mob">${cot}${body}<div class="pm-tong pm-tc"><b>Tổng ${d.nhom.length} HUB<small>Đặt ${so1(tD)}${tT ? ` · trả ${so1(tT)} → thực ${so1(tG - tT)}` : ''}</small></b><b class="pm-so">${ro}</b><b class="pm-kg">${so1(tG)}</b></div></div>`;
   }
   function plDsTra(ds) {
     const xs = (state.hubTra || []).filter(x => ds.some(d => d.id === `${x.khach}|${x.dot}`)).sort((a, b) => String(b.ngay).localeCompare(String(a.ngay)));
