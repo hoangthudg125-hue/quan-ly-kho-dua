@@ -1407,7 +1407,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     <div class="sc-split">
     <div class="card" style="flex:1.5 1 600px;">
       <div class="card-title">
-        <span><button type="button" class="btn btn-outline" style="padding:4px 10px;margin-right:6px;" onclick="switchTab('tab-guikho')">‹ Phiếu nhập</button>Cân Pallet <small id="nhapKhLbl" style="color:var(--green-dark);"></small></span>
+        <span><button type="button" class="btn btn-outline" style="padding:4px 10px;margin-right:6px;" onclick="switchTab('tab-guikho', true)">‹ Phiếu nhập</button>Cân Pallet <small id="nhapKhLbl" style="color:var(--green-dark);"></small></span>
         <button type="button" class="btn btn-red" onclick="clearNhapDraft()">Xoá nháp làm lại</button>
       </div>
       <div id="nhapSrcCard" class="nh-src">
@@ -2013,9 +2013,12 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     msgHen = setTimeout(() => { box.innerHTML = ''; }, 6500);
   }
 
-  function switchTab(id) {
+  // giuCho = true: quay về tab cũ sau khi lưu → đứng lại đúng chỗ lúc rời tab (bấm menu thì vẫn mở từ đầu trang)
+  const tabY = {};
+  function switchTab(id, giuCho) {
     if (id === 'tab-quanly' && laNhanVienKho()) { showMsg('Mục Lãi Lỗ & Cài Đặt chỉ dành cho Quản lý', true); return; }
     if (id === 'tab-po' && laNhanVienKho()) { showMsg('Mục Lịch sử PO chỉ dành cho Quản lý', true); return; }
+    { const cu = document.querySelector('.tab-panel.active'); if (cu) tabY[cu.id] = document.body.classList.contains('sheet-open') ? scSheetY : window.scrollY; }
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.getElementById(id).classList.add('active');
@@ -2033,6 +2036,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     if (id === 'tab-soche' || id === 'tab-chot') { renderScMelonPills(); renderScSourceLots(); recalcSoChe(); renderHaoHut(); }
     if (id === 'tab-quanly' && state.adminUnlocked) renderFinanceReport();
     if (id === 'tab-po') plMoTab();
+    if (giuCho) window.scrollTo(0, tabY[id] || 0);
   }
 
   // Lưu nháp tự động trên điện thoại khi đang cân xe
@@ -4277,7 +4281,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     document.getElementById('nhapGhiChu').value = '';
     await loadAllData();
     showMsg(`Đã lưu nhập kho cho khách ${khTen(state.khach)}${nhapDotGan ? ' · mã ' + dotMa(nhapDotGan) : ''} — ${totalSavedLots} lô (Tổng ${fmtNum(grandNet)} kg)!`);
-    switchTab('tab-guikho');
+    switchTab('tab-guikho', true);
   }
 
   // ================= TAB 3: SƠ CHẾ THEO PO =================
@@ -9283,8 +9287,10 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   }
 
   // Điện thoại: mở / đóng khung cân kéo lên
-  function openScSheet() { document.body.classList.add('sheet-open'); window.scrollTo(0, 0); }
-  function closeScSheet() { const was = document.body.classList.contains('sheet-open'); document.body.classList.remove('sheet-open'); if (was) window.scrollTo(0, 0); }
+  // v14.12-181: nhớ chỗ đang đứng ở danh sách HUB, đóng khung cân thì về đúng chỗ đó
+  let scSheetY = 0;
+  function openScSheet() { if (!document.body.classList.contains('sheet-open')) scSheetY = window.scrollY; document.body.classList.add('sheet-open'); window.scrollTo(0, 0); }
+  function closeScSheet() { const was = document.body.classList.contains('sheet-open'); document.body.classList.remove('sheet-open'); if (was) window.scrollTo(0, scSheetY); }
 
   function setPoTab(k) { state.poTab = k; renderPoHub(); }
 
@@ -9845,7 +9851,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     refreshSubRowLotSelects();
     await loadAllData();
     showMsg(`Đã chốt phiếu sơ chế ${maPO} thành công!`);
-    switchTab('tab-soche');
+    switchTab('tab-soche', true);
   }
 
   // ================= TAB 4: XUẤT KHO =================
