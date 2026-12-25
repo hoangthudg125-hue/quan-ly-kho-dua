@@ -1425,10 +1425,35 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 .hdr-ic.co-moi { background:#fde047; color:#422006; font-size:0.8rem; font-weight:800; white-space:nowrap; } .hdr-ic.co-moi:hover { background:#facc15; } /* v14.12-210: có bản mới */
 @media (max-width:1099px) { #gkHetLink { margin-bottom:80px; } } /* chừa chỗ cho 3 nút nổi */
 .pl-sum b { white-space:nowrap; } @media (max-width:760px) { .pl-sum { gap:6px; } .pl-sum div { padding:8px 7px; min-width:0; } .pl-sum b { font-size:0.88rem; letter-spacing:-0.3px; } }
+/* ===== v14.12-214: màn Bốc lên xe / Xuất bán — nhãn trên, ô dưới; mọi ô cao bằng nhau, thẳng cột ===== */
+#gxCard .gk-hrow { gap:8px; align-items:start; }
+#gxCard .gx-f { display:flex; flex-direction:column; align-items:stretch; gap:3px; min-width:0; }
+#gxCard .gx-f > label, #gxCard .gx-can-h label { margin:0; font-size:0.78rem; line-height:1.3; font-weight:700; color:#4b5563; white-space:nowrap; }
+#gxCard .gx-f input, #gxCard .gx-f select, #gxCard .gx-dat { height:40px; min-height:40px; width:100%; margin:0; padding:0 9px !important; box-sizing:border-box; border-radius:8px; font-size:0.9rem !important; -webkit-appearance:none; appearance:none; }
+#gxCard .gx-f select { -webkit-appearance:auto; appearance:auto; font-size:0.85rem !important; }
+#gxCard .gx-row3 { align-items:start; }
+#gxCard .gx-row3 input { text-align:center; font-weight:800; }
+#gxCard .gx-row3 input::placeholder { font-weight:500; }
+#gxCard .gx-blk { gap:10px; }
+#gxCard .gx-seg button { min-height:34px; padding:0 2px; }
+#gxCard input[type=number] { -moz-appearance:textfield; appearance:textfield; }
+#gxCard input[type=number]::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+#gxCard .can-grid { margin-top:8px; }
+#gxCard .can-grid:empty { margin-top:0; }
+#gxCard .gx-hint { font-size:0.75rem; color:#92400e; font-weight:700; text-align:center; margin-top:-5px; }
+#gxCard .gx-hint:empty { display:none; }
+#gxCard .gx-can { padding:10px; }
+#gxCard .gx-can-h { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:2px 8px; margin-bottom:6px; }
+#gxCard .gx-can-h strong { color:var(--green-dark); font-size:0.85rem; }
+#gxCard .gx-nhanh { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:6px; }
+#gxCard .gx-nhanh .pill-btn { min-height:36px; padding:0; text-align:center; justify-content:center; }
+#gxCard .gx-goi { font-size:0.72rem; color:var(--muted); margin-top:6px; }
+#gxCard .gx-foot2 { grid-template-columns:repeat(2, minmax(0,1fr)); }
+#gxCard .gx-foot2 .btn { padding:4px 6px; white-space:nowrap; }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-213</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-214</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" id="nutTaiLai" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1519,10 +1544,10 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
         </table>
       </div>
       <div id="gxLines"></div>
-      <div class="gx-foot1"><button class="btn btn-outline" onclick="addGxLine()">＋ Thêm hàng khác</button><strong id="gxTotal">Tổng: 0,0 kg</strong></div>
+      <div class="gx-foot1"><button class="btn btn-outline" onclick="addGxLine()">＋ Thêm hàng</button><strong id="gxTotal">Tổng: 0,0 kg</strong></div>
       <div class="gx-foot2">
-        <button class="btn btn-green" onclick="saveGkXuat()">💾 Lưu phiếu xuất</button>
-        <button class="btn btn-outline" onclick="saveGkXuat(true)">📄 Lưu &amp; xem phiếu (ảnh / in)</button>
+        <button class="btn btn-green" onclick="saveGkXuat()">💾 Lưu phiếu</button>
+        <button class="btn btn-outline" onclick="saveGkXuat(true)">📄 Lưu &amp; in ảnh</button>
       </div>
       <div id="gxHistory" style="margin-top:12px;"></div>
     </div>
@@ -2980,7 +3005,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
       const mode = l.canMode ? (l.auto ? 'auto' : 'thung') : 'go';
       return `<div class="gx-blk">
       <div class="gx-blk-h"><b>Hàng ${i + 1}</b>${gxLines.length > 1 ? `<button type="button" class="ck-x" title="Bỏ hàng này" onclick="gxLines.splice(${i},1);renderGkXuatForm()">✕</button>` : ''}</div>
-      <div class="gx-f"><label>Lấy từ</label><select onchange="gxLines[${i}].gk_line=this.value;gxDuTinh(${i})"><option value="">— chọn hàng trong kho —</option>${open.map(o =>
+      <div class="gx-f"><label for="gxTu_${i}">Lấy từ</label><select id="gxTu_${i}" onchange="gxLines[${i}].gk_line=this.value;gxDuTinh(${i})"><option value="">— chọn hàng trong kho —</option>${open.map(o =>
         `<option value="${o.id}" ${o.id === l.gk_line ? 'selected' : ''}>${escHtml(gxNhanGon(o))}</option>`).join('')}</select></div>
       <div class="gx-f"><label>Cách bán</label><div class="gx-seg">
         <button type="button" class="${mode === 'go' ? 'on' : ''}" onclick="gxSetMode(${i}, 'go')">Gõ số ký</button>
@@ -2988,20 +3013,21 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
         <button type="button" class="${mode === 'auto' ? 'on' : ''}" onclick="gxSetMode(${i}, 'auto')">Cân đủ đơn</button></div></div>
       <div class="gx-row3">
       <div class="gx-f gx-v"><label for="gxThung_${i}">Số thùng</label><input type="number" inputmode="numeric" id="gxThung_${i}" value="${l.thung}" oninput="gxSetThung(${i}, this.value, false)" placeholder="—" /></div>
-      <div class="gx-f gx-v"><label for="gxKy_${i}">Số ký bán</label><input type="number" step="0.1" inputmode="decimal" class="num-big" id="gxKy_${i}" value="${l.ky}" ${l.canMode ? 'readonly style="background:#f0fdf4;"' : ''} oninput="gxLines[${i}].ky=this.value;gxLines[${i}].kyTay=this.value!=='';gxLines[${i}].kyDuTinh=false;const h=document.getElementById('gxKyHint_${i}');if(h)h.textContent='';gxSum()" placeholder="0" /><small id="gxKyHint_${i}" style="display:block;font-size:0.72rem;color:#92400e;font-weight:700;min-height:0.9rem;">${l.kyDuTinh && !l.canMode ? 'dự tính ≈ ' + fmtNum(gxKyMoiThung(l.gk_line)) + ' kg/thùng' : ''}</small></div>
-      <div class="gx-f gx-v"><label>Xuống loại</label><input type="text" value="${escHtml(l.ghi_chu)}" oninput="gxLines[${i}].ghi_chu=this.value" placeholder="nếu có, VD: L1 → L2" /></div>
+      <div class="gx-f gx-v"><label for="gxKy_${i}">Số ký bán</label><input type="number" step="0.1" inputmode="decimal" class="num-big" id="gxKy_${i}" value="${l.ky}" ${l.canMode ? 'readonly style="background:#f0fdf4;"' : ''} oninput="gxLines[${i}].ky=this.value;gxLines[${i}].kyTay=this.value!=='';gxLines[${i}].kyDuTinh=false;const h=document.getElementById('gxKyHint_${i}');if(h)h.textContent='';gxSum()" placeholder="0" /></div>
+      <div class="gx-f gx-v"><label>Xuống loại</label><input type="text" value="${escHtml(l.ghi_chu)}" oninput="gxLines[${i}].ghi_chu=this.value" placeholder="L1 → L2" /></div>
       </div>
+      <small id="gxKyHint_${i}" class="gx-hint">${l.kyDuTinh && !l.canMode ? 'dự tính ≈ ' + fmtNum(gxKyMoiThung(l.gk_line)) + ' kg/thùng' : ''}</small>
       ${l.canMode ? `<div class="gx-can">
-      <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
-        ${l.auto
-          ? `<label for="gxDat_${i}" style="margin:0;font-weight:800;">${gxBoc ? 'Cần bốc (kg, nếu có)' : 'Khách đặt (kg)'}</label><input id="gxDat_${i}" type="number" inputmode="decimal" value="${l.dat}" style="width:7rem;height:2.3rem;font-weight:800;" oninput="gxLines[${i}].dat=this.value;gxCanSum(${i})" onkeydown="if(event.key==='Enter'){event.preventDefault();const c=document.getElementById('gxCan_${i}_0');if(c)c.focus();}" placeholder="VD: 300" />`
-          : `<span style="font-size:0.8rem;color:var(--muted);">Chọn nhanh số thùng:</span>${[5, 10, 15, 20, 30].map(n => `<button type="button" class="pill-btn" style="padding:4px 10px;" onclick="gxSetThung(${i}, ${n}, true)">${n}</button>`).join('')}`}
-        <span style="flex:1;"></span>
-        <strong id="gxCanSum_${i}" style="color:var(--green-dark);"></strong>
+      <div class="gx-can-h">
+        <label${l.auto ? ` for="gxDat_${i}"` : ''}>${l.auto ? (gxBoc ? 'Cần bốc (kg, nếu có)' : 'Khách đặt (kg)') : 'Chọn nhanh số thùng'}</label>
+        <strong id="gxCanSum_${i}"></strong>
       </div>
+      ${l.auto
+          ? `<input id="gxDat_${i}" class="gx-dat" type="number" inputmode="decimal" value="${l.dat}" oninput="gxLines[${i}].dat=this.value;gxCanSum(${i})" onkeydown="if(event.key==='Enter'){event.preventDefault();const c=document.getElementById('gxCan_${i}_0');if(c)c.focus();}" placeholder="VD: 300" />`
+          : `<div class="gx-nhanh">${[5, 10, 15, 20, 30].map(n => `<button type="button" data-n="${n}" class="pill-btn${(l.can || []).length === n ? ' active-grade' : ''}" onclick="gxSetThung(${i}, ${n}, true)">${n}</button>`).join('')}</div>`}
       <div id="gxCanMsg_${i}" style="font-weight:800;font-size:0.85rem;margin-top:4px;"></div>
       <div class="can-grid" id="gxGrid_${i}">${gxGridHtml(i)}</div>
-      <div style="font-size:0.72rem;color:var(--muted);margin-top:4px;">Gõ 3 số là tự nhảy ô: 125 = 12,5 kg · 100 = 10,0 kg. Thùng dưới 10 kg gõ có dấu phẩy: 9,5 → tự nhảy ô.${l.auto ? ' Cân tự động: không cho vượt số ký khách đặt, gần đủ thì hỏi chốt đơn & in.' : ''}</div>
+      <div class="gx-goi">Gõ 125 = 12,5 kg, tự nhảy ô. Dưới 10 kg gõ có phẩy: 9,5.${l.auto ? ' Cân tự động: không cho vượt số ký khách đặt, gần đủ thì hỏi chốt đơn & in.' : ''}</div>
     </div>` : ''}
     </div>`; }).join('');
     gxLines.forEach((l, i) => { if (l.canMode) gxCanSum(i); });
@@ -3065,7 +3091,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
       l.can = Array.from({ length: n }, (_, k) => (l.can || [])[k] ?? '');
       if (rerender) { document.getElementById(`gxThung_${i}`).value = n; }
       const g = document.getElementById(`gxGrid_${i}`);
-      if (!rerender && g) { g.innerHTML = gxGridHtml(i); gxCanSum(i); gxSum(); return; }
+      if (!rerender && g) { g.innerHTML = gxGridHtml(i); g.parentElement.querySelectorAll('.gx-nhanh button').forEach(b => b.classList.toggle('active-grade', Number(b.dataset.n) === n)); gxCanSum(i); gxSum(); return; }
       renderGkXuatForm();
       const first = l.can.findIndex(x => x === '' || x == null);
       const f = document.getElementById(`gxCan_${i}_${first < 0 ? 0 : first}`); if (f && rerender) f.focus();
@@ -3161,8 +3187,8 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     gxBoc = !!on;
     if (!gxBoc) gxGon = false;
     const t = document.getElementById('gxTitle'); if (t) t.textContent = gxBoc ? '🚚 Bốc lên xe tài xế' : 'Xuất bán cho khách';
-    const k = document.getElementById('gxKhach'); if (k) k.placeholder = gxBoc ? 'để trống = Xe <tài xế>' : 'Gõ hoặc chọn khách';
-    const x = document.getElementById('gxTaiXe'); if (x) x.placeholder = gxBoc ? 'Tên tài xế bốc (bắt buộc)' : 'nếu có';
+    const k = document.getElementById('gxKhach'); if (k) k.placeholder = gxBoc ? 'trống = Xe + tài xế' : 'Gõ hoặc chọn khách';
+    const x = document.getElementById('gxTaiXe'); if (x) x.placeholder = gxBoc ? 'bắt buộc' : 'nếu có';
   }
   function gxBocXe(id) {
     if (!gxBoc) { gxLines = []; ['gxKhach', 'gxTaiXe', 'gxGhiChu'].forEach(e => { const el = document.getElementById(e); if (el) el.value = ''; }); document.getElementById('gxNgay').value = todayStr(); }
