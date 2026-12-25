@@ -1452,7 +1452,8 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 #gxCard .gx-foot2 .btn { padding:4px 6px; white-space:nowrap; }
 /* v14.12-215: Phiếu xuất gần đây — 1 dòng / phiếu, bấm để xổ */
 .xg-h { display:flex; align-items:center; justify-content:space-between; gap:8px; color:var(--green-dark); }
-.xg-ngay { margin-top:8px; padding:3px 8px; background:#f3f4f6; border-radius:6px; font-size:0.78rem; font-weight:800; color:#4b5563; }
+.xg-h > b { white-space:nowrap; } .xg-h select { flex:1; min-width:0; max-width:260px; height:var(--nut); padding:0 8px !important; margin:0 0 0 auto; border-radius:8px; font-size:0.85rem !important; font-weight:700; }
+.xg-ngay { display:flex; justify-content:space-between; gap:8px; margin-top:8px; padding:5px 8px; background:#f3f4f6; border-radius:6px; font-size:0.78rem; font-weight:800; color:#4b5563; }
 .xg { border-bottom:1px solid #e5e7eb; }
 .xg > summary { display:flex; align-items:center; gap:8px; padding:8px 4px; min-height:44px; box-sizing:border-box; cursor:pointer; list-style:none; }
 .xg > summary::-webkit-details-marker { display:none; }
@@ -1468,7 +1469,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-215</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-216</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" id="nutTaiLai" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -3527,21 +3528,26 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     const msg = `${px0.khach} trả về kho ${fmtNum(tongTra)} kg — đã trừ phiếu xuất, hàng cộng lại vào kho`;
     showMsg(msg); try { ghiLichSu(msg); } catch (_) {} try { rtBao(msg); } catch (_) {}
   }
+  // v14.12-216: chọn ngày nào chỉ hiện phiếu ngày đó (mặc định ngày mới nhất có phiếu)
+  let xgNgay = '';
+  function xgChonNgay(v) { xgNgay = v; renderGkXuatHistory(); }
   function renderGkXuatHistory() {
     const box = document.getElementById('gxHistory');
     if (!box) return;
-    const list = state.gkXuat.slice(0, 30);
-    if (!list.length) { box.innerHTML = ''; return; }
+    if (!state.gkXuat.length) { box.innerHTML = ''; return; }
+    const theoNgay = {}; state.gkXuat.forEach(px => { const n = px.ngay || ''; (theoNgay[n] = theoNgay[n] || []).push(px); });
+    const cacNgay = Object.keys(theoNgay).sort().reverse(), chon = theoNgay[xgNgay] ? xgNgay : cacNgay[0], list = theoNgay[chon];
+    const nd = n => n ? n.slice(8, 10) + '/' + n.slice(5, 7) + (n.slice(0, 4) !== todayStr().slice(0, 4) ? '/' + n.slice(0, 4) : '') : 'Chưa ghi ngày';
+    const kyPh = ds => r1(ds.reduce((a, px) => a + (px.dong || []).reduce((b, d) => b + Number(d.ky || 0), 0), 0)), thPh = ds => ds.reduce((a, px) => a + (px.dong || []).reduce((b, d) => b + Number(d.thung || 0), 0), 0);
     // v14.12-215: mỗi phiếu 1 dòng gọn (khách · hạng · thùng · ký), gom theo ngày; bấm vào mới xổ chi tiết + nút In / Huỷ
     const nhan = f => `<span class="hang-tag" style="background:${hangMau(f.l.hang)}">L${escHtml(hangL(f.l))}</span>`;
-    let ngay = null;
-    box.innerHTML = `<div class="xg-h"><b>Phiếu xuất gần đây</b><button type="button" class="btn btn-outline" onclick="moLsXuat()">Xem tất cả</button></div>` + list.slice(0, 10).map(px => {
+    box.innerHTML = `<div class="xg-h"><b>Phiếu xuất</b><select id="xgNgay" aria-label="Chọn ngày xem phiếu xuất" onchange="xgChonNgay(this.value)">${cacNgay.map(n => `<option value="${escHtml(n)}"${n === chon ? ' selected' : ''}>${nd(n)}${n === todayStr() ? ' (hôm nay)' : ''} · ${theoNgay[n].length} phiếu</option>`).join('')}</select><button type="button" class="btn btn-outline" onclick="moLsXuat()">Tất cả</button></div>
+      <div class="xg-ngay"><span>${list.length} phiếu</span><span>${thPh(list) ? thPh(list) + ' thùng · ' : ''}${fmtNum(kyPh(list))} kg</span></div>` + list.map(px => {
       const dong = px.dong || [], tong = r1(dong.reduce((a, d) => a + Number(d.ky || 0), 0)), th = dong.reduce((a, d) => a + Number(d.thung || 0), 0);
-      const n = px.ngay || '', head = n !== ngay ? `<div class="xg-ngay">${escHtml(n.slice(8, 10) + '/' + n.slice(5, 7))}</div>` : ''; ngay = n;
       const tags = [...new Set(dong.map(d => { const f = gkFindLine(d.gk_line); return f ? nhan(f) : ''; }).filter(Boolean))].join('');
       const xe = px.tai_xe && !dbNorm(px.khach).toLowerCase().includes(dbNorm(px.tai_xe).toLowerCase()) ? px.tai_xe : '';
-      const coGop = list.some(x => x.id !== px.id && x.ngay === px.ngay && x.khach === px.khach);
-      return head + `<details class="xg"><summary><span class="xg-k"><b>${escHtml(px.khach)}</b>${xe ? ` <small>xe ${escHtml(xe)}</small>` : ''}</span><span class="xg-t">${tags}</span><span class="xg-s"><b>${fmtNum(tong)}</b> kg${th ? `<small>${th} thùng</small>` : ''}</span></summary>
+      const coGop = list.some(x => x.id !== px.id && x.khach === px.khach);
+      return `<details class="xg"><summary><span class="xg-k"><b>${escHtml(px.khach)}</b>${xe ? ` <small>xe ${escHtml(xe)}</small>` : ''}</span><span class="xg-t">${tags}</span><span class="xg-s"><b>${fmtNum(tong)}</b> kg${th ? `<small>${th} thùng</small>` : ''}</span></summary>
         <div class="xg-ct">${dong.map(d => { const f = gkFindLine(d.gk_line);
           return `<div class="xg-d"><span>${f ? nhan(f) + escHtml(tenDua(f.l.loai_dua)) : 'Phiếu đã xoá'}${d.ghi_chu ? ' · ' + escHtml(d.ghi_chu) : ''}${f ? `<small>${escHtml(gkLineLabel(d.gk_line, true))}${f.ph.vuon ? ' · ' + escHtml(f.ph.vuon) : ''}</small>` : ''}</span><span class="xg-s"><b>${fmtNum(d.ky)}</b> kg${d.thung ? `<small>${d.thung} thùng</small>` : ''}</span></div>`; }).join('')}
           <div class="xg-n"><button type="button" class="btn btn-outline" onclick="inPhieuXuat('${px.id}')">🖨 In</button>${coGop ? `<button type="button" class="btn btn-outline" title="Gộp các toa cùng khách, cùng ngày thành 1 toa" onclick="gopGkXuat('${px.id}')">⧉ Gộp toa</button>` : ''}<button type="button" class="btn btn-red" onclick="huyGkXuat('${px.id}')">Huỷ</button></div>
