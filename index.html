@@ -1427,7 +1427,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-211</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-212</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" id="nutTaiLai" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -6076,7 +6076,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
         if (doSel === '-' ? !!x.dot : x.dot !== doSel) return;
         const t = parseInt(String(x.id).slice(0, 8), 36), d = new Date(isNaN(t) ? Date.now() : t);
         const ngay = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        out.push({ ngay, gio: x.gio || '', kh, m, hang: x.hang || '', ha: x.ha_loai || '', ly: x.ly_do || 'Size không đạt', ky: Number(x.ky || 0), tx: x.tai_xe || (x.de_kho ? 'Kho BN' : ''),
+        out.push({ id: String(x.id), ngay, gio: x.gio || '', kh, m, hang: x.hang || '', ha: x.ha_loai || '', ly: x.ly_do || 'Size không đạt', ky: Number(x.ky || 0), tx: x.tai_xe || (x.de_kho ? 'Kho BN' : ''),
           can: Array.isArray(x.can) && x.can.length ? x.can.map(Number) : [Number(x.ky || 0)], anh: x.anh || [] });
       }));
     });
@@ -6098,11 +6098,30 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     const sel = document.getElementById('datKh'), cur = sel.value;
     sel.innerHTML = (state.khachList.length ? state.khachList : ['BHX', 'Jeny']).map(k => `<option value="${escHtml(k)}" ${k === (cur || state.khach) ? 'selected' : ''}>${escHtml(khTen(k))}</option>`).join('');
     datDoList();
+    datLoKey = '';
     renderBaoCaoDat();
     document.getElementById('datOv').classList.add('open');
   }
   let datBlob = null;
-  function datTenFile() { const d = document.getElementById('datDo').value, kh = document.getElementById('datKh').value; return `${khTen(kh)} ${d === '-' ? 'chua gan ma' : dotMa(d, kh)}`; }
+  // v14.12-212: 1 mã DO có nhiều lô dạt → tick lô cần in (mỗi xe 1 bill riêng). Mặc định: lô mới nhất.
+  let datLoKey = '', datLoChon = new Set(), datLoTen = '';
+  function datLoTick(id, on) { if (on) datLoChon.add(id); else datLoChon.delete(id); renderBaoCaoDat(); }
+  function datLoTatCa(on) { datLoChon = new Set(on ? datDuLieu().map(r => r.id) : []); renderBaoCaoDat(); }
+  function datLocLo(all) {
+    const key = document.getElementById('datKh').value + '|' + document.getElementById('datDo').value, box = document.getElementById('datLo');
+    if (key !== datLoKey) { datLoKey = key; datLoChon = new Set(all.length ? [all[all.length - 1].id] : []); }
+    datLoTen = '';
+    if (all.length < 2) { box.innerHTML = ''; return all; }
+    const rows = all.filter(r => datLoChon.has(r.id)), du = rows.length === all.length;
+    if (!du) datLoTen = 'Lô ' + all.map((r, i) => datLoChon.has(r.id) ? i + 1 : 0).filter(Boolean).join('+') + '/' + all.length;
+    const dong = 'display:flex;align-items:center;gap:8px;margin:0;padding:7px 2px;border-top:1px solid var(--border, #e5e7eb);font-size:0.78rem;font-weight:600;cursor:pointer;text-align:left;';
+    const o = 'width:18px;height:18px;flex:none;margin:0;'; const nhieuLoai = new Set(all.map(r => r.m)).size > 1;
+    box.innerHTML = `<div style="border:1px solid var(--border, #e5e7eb);border-radius:8px;padding:2px 10px;margin-bottom:6px;max-height:30vh;overflow:auto;">
+      <label style="${dong}border-top:0;"><input type="checkbox" style="${o}" ${du ? 'checked' : ''} onchange="datLoTatCa(this.checked)" /><span style="flex:1;">Chọn lô cần in</span><span style="color:var(--muted);">${rows.length}/${all.length} lô</span></label>`
+      + all.map((r, i) => `<label style="${dong}"><input type="checkbox" style="${o}" ${datLoChon.has(r.id) ? 'checked' : ''} onchange="datLoTick('${escHtml(r.id)}',this.checked)" /><span style="flex:1;min-width:0;">Lô ${i + 1} · ${r.ngay.slice(8, 10)}/${r.ngay.slice(5, 7)} ${escHtml(r.gio)}${r.tx ? ' · ' + escHtml(r.tx) : ''}</span><span style="white-space:nowrap;">${nhieuLoai ? escHtml(tenDua(r.m)) + ' · ' : ''}${r.can.length} thùng · ${fmtNum(r.ky)} kg</span></label>`).join('') + '</div>';
+    return rows;
+  }
+  function datTenFile() { const d = document.getElementById('datDo').value, kh = document.getElementById('datKh').value; return `${khTen(kh)} ${d === '-' ? 'chua gan ma' : dotMa(d, kh)}${datLoTen ? ' ' + datLoTen.replace('/', ' tren ') : ''}`; }
   function veBaoCaoDat(rows, anhs) {
     anhs = anhs || [];
     const W = 1080, P = 40, RH = 84;
@@ -6131,7 +6150,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     const gr = c.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, '#7c2d12'); gr.addColorStop(1, '#c2410c'); c.fillStyle = gr; c.fillRect(0, 0, W, 150);
     const doSel = document.getElementById('datDo').value, kho = document.getElementById('datKho').value.trim(), khSel = document.getElementById('datKh').value;
     txt('BÁO CÁO HÀNG DẠT', P, 52, F(800, 44), '#fff');
-    txt(`${kho ? 'Kho ' + kho + ' · ' : ''}${khSel ? 'Khách ' + khTen(khSel) : 'Tất cả khách'}`, P, 104, F(500, 28), '#ffedd5');
+    txt(`${kho ? 'Kho ' + kho + ' · ' : ''}${khSel ? 'Khách ' + khTen(khSel) : 'Tất cả khách'}${datLoTen ? ' · ' + datLoTen : ''}`, P, 104, F(500, 28), '#ffedd5');
     txt(doSel === '-' ? 'Chưa gán mã DO' : 'Mã ' + dotMa(doSel, khSel) + ' · giao ' + dotNhan(doSel), W - P, 52, F(700, 28), '#fde68a', 'right');
     let y = 170;
     if (lys.length) {
@@ -6169,9 +6188,10 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
   }
   let datLan = 0;
   async function renderBaoCaoDat() {
-    const rows = datDuLieu(), box = document.getElementById('datBc');
-    if (!rows.length) { datBlob = null; box.innerHTML = '<div class="pallet-row">Chưa có hàng dạt ở mã DO này.</div>'; return; }
-    const lan = ++datLan;
+    const all = datDuLieu(), rows = datLocLo(all), box = document.getElementById('datBc');
+    if (all.length && !rows.length) { datLan++; datBlob = null; box.innerHTML = '<div class="pallet-row">Tick ít nhất 1 lô để in.</div>'; return; }
+    if (!rows.length) { datLan++; datBlob = null; box.innerHTML = '<div class="pallet-row">Chưa có hàng dạt ở mã DO này.</div>'; return; }
+    const lan = ++datLan; datBlob = null;
     const ds = []; rows.forEach(r => (r.anh || []).forEach(p => ds.push({ path: p, cap: `${r.gio} · ${r.ly} · ${fmtNum(r.ky)} kg` })));
     if (ds.length) box.innerHTML = '<div class="pallet-row">Đang tải hình…</div>';
     const anhs = ds.length ? await anhTaiDs(ds) : [];
@@ -6181,7 +6201,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     datBlob = null; cv.toBlob(b => { datBlob = b; }, 'image/png');
   }
   function datChiaSe() {
-    if (!datBlob) return showMsg('Ảnh đang tạo, bấm lại sau 1 giây', true);
+    if (!datBlob) return showMsg('Chưa có ảnh — chọn lô cần in hoặc bấm lại sau 1 giây', true);
     const file = new File([datBlob], `Bao cao hang dat ${datTenFile()}.png`, { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: 'Báo cáo hàng dạt' }).catch(e => { if (!e || e.name !== 'AbortError') datTaiVe(); }); return; }
     datTaiVe();
@@ -10738,6 +10758,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
       <div><label for="datDo">Mã DO</label><select id="datDo" onchange="renderBaoCaoDat()" style="min-width:11rem;"></select></div>
       <input type="hidden" id="datKho" value="Bình Nhâm" />
     </div>
+    <div id="datLo"></div>
     <div style="display:flex;gap:6px;margin-bottom:6px;"><button type="button" class="btn btn-green" style="flex:1;" onclick="datChiaSe()">📤 Gửi ảnh</button><button type="button" class="btn btn-outline" style="flex:1;" onclick="datTaiVe()">⬇ Tải / In ảnh</button></div>
     <div style="font-size:0.72rem;color:var(--muted);margin-bottom:6px;">Giữ ngón tay lên ảnh → Lưu vào Ảnh / Chia sẻ / In.</div>
     <div id="datBc" class="ls-list" style="background:#fff;"></div>
