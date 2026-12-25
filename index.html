@@ -1412,7 +1412,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-206</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-207</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -5774,7 +5774,6 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     return Object.assign({}, g, { dong, kg, thung, con });
   }
   function moBaoCaoTon() {
-    try { const k = localStorage.getItem('kho_tenkho'); if (k && !document.getElementById('tonKho').value) document.getElementById('tonKho').value = k; } catch (_) {}
     renderBaoCaoTon();
     document.getElementById('tonOv').classList.add('open');
   }
@@ -6016,7 +6015,6 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
       tonDsLoai = ['*', ...lds]; const eL = document.getElementById('tonLoai'); eL.style.display = lds.length > 1 || tonLoai !== '*' ? '' : 'none';
       eL.innerHTML = tonDsLoai.map(m => `<option${tonLoai === m ? ' selected' : ''}>${escHtml(m === '*' ? 'Mọi loại' : tenDua(m))}</option>`).join(''); }
     document.getElementById('tonSeg').innerHTML = [['ngay', 'Lô ngày'], ['vuon', 'Vườn']].map(([v, t]) => `<button type="button" class="${tonBy === v ? 'on' : ''}" onclick="setTonBy('${v}')">${t}</button>`).join('');
-    try { localStorage.setItem('kho_tenkho', document.getElementById('tonKho').value.trim()); } catch (_) {}
     // v14.12-156: lịch xem lại lô nhập
     const ni = document.getElementById('tonNgay'); if (ni && ni.value !== tonNgay) ni.value = tonNgay;
     document.getElementById('tonCheDo').innerHTML = [[false, 'Tồn hiện tại'], [true, 'Theo ngày nhập']].map(([v, tx]) => `<button type="button" class="${!!tonNgay === v ? 'on' : ''}" onclick="tonDoiCheDo(${v})">${tx}</button>`).join('');
@@ -6080,7 +6078,6 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
       + (!ds.length && !khongMa ? '<option value="">Chưa có mã DO</option>' : '');
   }
   function moBaoCaoDat() {
-    try { const k = localStorage.getItem('kho_tenkho'); if (k && !document.getElementById('datKho').value) document.getElementById('datKho').value = k; } catch (_) {}
     const sel = document.getElementById('datKh'), cur = sel.value;
     sel.innerHTML = (state.khachList.length ? state.khachList : ['BHX', 'Jeny']).map(k => `<option value="${escHtml(k)}" ${k === (cur || state.khach) ? 'selected' : ''}>${escHtml(khTen(k))}</option>`).join('');
     datDoList();
@@ -6155,7 +6152,6 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
   }
   let datLan = 0;
   async function renderBaoCaoDat() {
-    try { const k = document.getElementById('datKho').value.trim(); if (k) localStorage.setItem('kho_tenkho', k); } catch (_) {}
     const rows = datDuLieu(), box = document.getElementById('datBc');
     if (!rows.length) { datBlob = null; box.innerHTML = '<div class="pallet-row">Chưa có hàng dạt ở mã DO này.</div>'; return; }
     const lan = ++datLan;
@@ -6195,7 +6191,6 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
       const coSo = ds.filter(d => doTinh(state.khach, d).some(c => !c.v.chua)), chon = coSo.includes(cu) ? cu : (coSo.slice(-1)[0] || (ds.includes(cu) ? cu : ds[ds.length - 1]) || '');
       sel.innerHTML = ds.length ? ds.slice().reverse().map(d => `<option value="${d}"${d === chon ? ' selected' : ''}>${escHtml(dotMa(d))}${dotList().includes(d) ? ' · đang làm' : ''}</option>`).join('') : '<option value="">Chưa có mã DO</option>';
     }
-    try { const k = localStorage.getItem('kho_tenkho'); if (k && !document.getElementById('rpKho').value) document.getElementById('rpKho').value = k; } catch (_) {}
     document.getElementById('rpOv').classList.add('open');
     veRp();
   }
@@ -6373,7 +6368,6 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     const out = rpCanvas(y + 30); const oc = out.getContext('2d'); oc.drawImage(cv, 0, 0); return out;
   }
   async function veRp() {
-    try { const k = document.getElementById('rpKho').value.trim(); if (k) localStorage.setItem('kho_tenkho', k); } catch (_) {}
     const box = document.getElementById('rpBc');
     let cv;
     if (rpLoai === 'hao') { const ds = hhAnhBaoCao(); if (ds.length && !box.querySelector('img')) box.innerHTML = '<div class="pallet-row">Đang tải hình…</div>'; cv = veHaoHut(ds.length ? await anhTaiDs(ds) : []); }
@@ -10669,7 +10663,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
       <span class="tn-l tn-ngay">Ngày nhập</span><div class="tn-h tn-ngay"><button type="button" class="btn btn-outline" onclick="tonDoiNgay(-1)" aria-label="Ngày nhập trước">‹</button><input type="date" id="tonNgay" onchange="setTonNgay(this.value)" aria-label="Lô nhập ngày" /><button type="button" class="btn btn-outline" onclick="tonDoiNgay(1)" aria-label="Ngày nhập sau">›</button></div>
       <span class="tn-l" id="tonGomLbl">Gom theo</span><div><div class="gx-seg" id="tonSeg"></div><div class="gx-seg" id="tonNgayLoai" style="display:none;"></div></div>
       <label class="tn-l" for="tonCua">Hàng của</label><div class="tn-h"><select id="tonCua" onchange="setTonCua(tonDsCua[this.selectedIndex])"></select><select id="tonLoai" aria-label="Loại dưa" onchange="setTonLoai(tonDsLoai[this.selectedIndex])"></select></div>
-      <label class="tn-l" for="tonKho">Tên kho</label><input type="text" id="tonKho" placeholder="VD: Bình Nhâm" oninput="renderBaoCaoTon()" />
+      <input type="hidden" id="tonKho" value="Bình Nhâm" /><!-- v14.12-207: chỉ có 1 kho nên không hỏi tên kho nữa -->
     </div>
     <div class="tn-gui"><button type="button" class="btn btn-green" onclick="tonChiaSe()">📤 Gửi ảnh (Zalo…)</button><button type="button" class="btn btn-outline" onclick="tonTaiVe()">⬇ Tải ảnh về</button></div>
     <div class="tn-goi">Không gửi được? Giữ ngón tay lên ảnh để lưu hoặc chia sẻ.</div>
@@ -10682,7 +10676,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     <div class="ls-filter">
       <div><label for="datKh">Khách</label><select id="datKh" onchange="datDoList();renderBaoCaoDat()"></select></div>
       <div><label for="datDo">Mã DO</label><select id="datDo" onchange="renderBaoCaoDat()" style="min-width:11rem;"></select></div>
-      <div><label for="datKho">Tên kho</label><input type="text" id="datKho" placeholder="Bình Nhâm" oninput="renderBaoCaoDat()" /></div>
+      <input type="hidden" id="datKho" value="Bình Nhâm" />
     </div>
     <div style="display:flex;gap:6px;margin-bottom:6px;"><button type="button" class="btn btn-green" style="flex:1;" onclick="datChiaSe()">📤 Gửi ảnh</button><button type="button" class="btn btn-outline" style="flex:1;" onclick="datTaiVe()">⬇ Tải / In ảnh</button></div>
     <div style="font-size:0.72rem;color:var(--muted);margin-bottom:6px;">Giữ ngón tay lên ảnh → Lưu vào Ảnh / Chia sẻ / In.</div>
@@ -10764,7 +10758,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
       <div id="rpNgayWrap"><label for="rpNgay" id="rpNgayLb">Ngày</label><input type="date" id="rpNgay" onchange="veRp()" /></div>
       <div id="rpDenWrap" style="display:none;"><label for="rpDen">Đến ngày</label><input type="date" id="rpDen" onchange="veRp()" /></div>
       <div id="rpDoWrap" style="display:none;"><label for="rpDo">Mã DO</label><select id="rpDo" onchange="veRp()" style="min-width:12rem;"></select></div>
-      <div><label for="rpKho">Tên kho</label><input type="text" id="rpKho" placeholder="Bình Nhâm" oninput="veRp()" /></div>
+      <input type="hidden" id="rpKho" value="Bình Nhâm" />
     </div>
     <div style="display:flex;gap:6px;margin-bottom:6px;"><button type="button" class="btn btn-green" style="flex:1;" onclick="rpChiaSe()">📤 Gửi ảnh</button><button type="button" class="btn btn-outline" style="flex:1;" onclick="rpTaiVe()">⬇ Tải / In ảnh</button></div>
     <div style="font-size:0.72rem;color:var(--muted);margin-bottom:6px;">Giữ ngón tay lên ảnh → Lưu vào Ảnh / Chia sẻ / In.</div>
