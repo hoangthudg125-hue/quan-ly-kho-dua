@@ -1200,6 +1200,13 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   .pm-r { padding:9px 10px; border-top:1px solid #f1f5f9; }
   .pm-l1 { display:flex; align-items:center; gap:6px; }
   .pm-l1 .po-stt { margin-right:0; flex:none; }
+  /* v14.12-222: mỗi HUB 1 dòng, chạm mới xổ số liệu + gán xe */
+  .pm-r { padding:0 10px; } .pm-l1 { min-height:44px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .pm-l1::after { content:'▾'; flex:none; width:12px; text-align:center; font-size:0.75rem; color:#9ca3af; } .pm-r.mo .pm-l1::after { content:'▴'; }
+  .pm-kg { flex:none; font-size:0.92rem; font-weight:800; white-space:nowrap; }
+  .pm-r .pm-cs, .pm-r .pm-act { display:none; } .pm-r.mo .pm-cs { display:grid; margin-top:0; } .pm-r.mo .pm-act { display:flex; }
+  .pm-r.mo { background:#f8fafc; padding-bottom:9px; } .pm-r > .pm-tra { margin:-6px 0 8px 28px; } .pm-r.mo > .pm-tra { margin:6px 0 0; }
+  .pm-r.mo > .pm-lech { display:none; }
   .pm-hub { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:0.92rem; }
   .pm-hub small { color:#6b7280; font-weight:600; font-size:0.75rem; }
   .pm-tt { flex:none; font-size:0.75rem; font-weight:800; white-space:nowrap; padding:2px 8px; border-radius:999px; background:#f3f4f6; }
@@ -1517,7 +1524,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-220</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-222</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" id="nutTaiLai" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -6884,6 +6891,13 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     }).join('') + ((state.hubTra || []).some(x => ds.some(d => d.id === `${x.khach}|${x.dot}`)) ? plDsTra(ds) : '');
   }
   // v14.12-144: Lịch sử PO đợt trên ĐIỆN THOẠI — Mẫu B: nhóm HUB theo tài xế (chỉ đổi giao diện; chọn xe / HUB trả / ảnh Zalo gọi đúng hàm cũ)
+  // v14.12-222: mỗi HUB 1 dòng — chạm vào HUB mới xổ Đặt / BN giao / Khách nhận / Gán xe; mỗi lúc mở 1 HUB
+  let plHubMo = '';
+  function plHubCham(e, el) {
+    if (e.type === 'keydown') { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); }
+    const k = el.parentElement.dataset.k; plHubMo = plHubMo === k ? '' : k;
+    document.querySelectorAll('.pm-r').forEach(r => { const mo = r.dataset.k === plHubMo; r.classList.toggle('mo', mo); r.firstElementChild.setAttribute('aria-expanded', mo); });
+  }
   function plDotMobile(d, info, tD, tG, tT) {
     const nh = plNhomTx(d), coDs = (state.txGiao || []).length > 0 || nh.some(x => x.tx);
     const nhom = [...nh.filter(x => !x.tx), ...nh.filter(x => x.tx)];   // HUB chưa gán xe lên đầu
@@ -6894,10 +6908,11 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
       const menu = chiQuanLy() ? `<details class="gk-more pm-more"><summary aria-label="Thêm">⋯</summary><div><button type="button" onclick='this.closest("details").open=false;plHubTra(${q([d.khach, d.dot, g.hub, g.melon])})'>↩ HUB trả hàng</button></div></details>` : '';
       // v14.12-160: Mẫu 2 — thẻ có 3 ô số liệu bằng nhau (Đặt · BN giao · Khách nhận), Gán xe + ⋯ ở dưới
       const nhanCell = `<label class="pm-c pm-c-nhan"><span class="pm-ck">${escHtml(khTen(d.khach))} nhận</span>${plNhanO(d, g, 'pl-nhan pm-nhan')}${o.nhan == null ? '' : `<span class="pm-ch">chênh ${plChenh(o.nhan, o.thuc)}</span>`}</label>`;
-      return `<div class="pm-r">
-        <div class="pm-l1"><span class="po-stt">${gi + 1}</span><span class="pm-hub"><b>${escHtml(g.hub)}</b> <small>· ${escHtml(poMelonTen(g.melon))} · ${g.ro || 0} ${dvNhom(d.khach, [g])}</small></span><span class="pm-tt ${o.cls || ''}">${o.tt || ''}</span></div>
+      const k = txKey(d, g), mo = k === plHubMo, lech = o.nhan != null && Math.abs(r1(o.nhan - o.thuc)) >= 0.05;
+      return `<div class="pm-r${mo ? ' mo' : ''}" data-k="${escHtml(k)}"><div class="pm-l1" role="button" tabindex="0" aria-expanded="${mo}" onclick="plHubCham(event, this)" onkeydown="plHubCham(event, this)"><span class="po-stt">${gi + 1}</span><span class="pm-hub"><b>${escHtml(g.hub)}</b> <small>· ${escHtml(poMelonTen(g.melon))} · ${g.ro || 0} ${dvNhom(d.khach, [g])}</small></span><span class="pm-kg">${fmtNum(g.ky)}</span><span class="pm-tt ${o.cls || ''}">${o.tt || ''}</span></div>
         <div class="pm-cs"><div class="pm-c"><span class="pm-ck">Đặt</span><b>${fmtNum(g.slpo)}</b></div><div class="pm-c"><span class="pm-ck">BN giao</span><b>${fmtNum(g.ky)}</b></div>${nhanCell}</div>
         ${o.tra ? `<div class="pm-tra pl-thieu">HUB trả ${fmtNum(o.tra)}${o.roTra ? ' (' + o.roTra + ' ' + dvNhom(d.khach, [g]) + ')' : ''} → thực giao ${fmtNum(r1(g.ky - o.tra))}</div>` : ''}
+        ${lech ? `<div class="pm-tra pm-lech">${escHtml(khTen(d.khach))} nhận ${fmtNum(o.nhan)} · chênh ${plChenh(o.nhan, o.thuc)}</div>` : ''}
         ${(coDs || menu) ? `<div class="pm-act">${coDs ? sel : ''}${menu}</div>` : ''}
       </div>`;
     };
