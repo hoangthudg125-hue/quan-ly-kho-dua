@@ -1550,7 +1550,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-227</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-228</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" id="nutTaiLai" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -3826,7 +3826,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     renderCanChoBar();
     const kl = state.khachList.length ? state.khachList : ['BHX', 'Jeny'];
     const tong = {}, tongT = {}, txDem = {}, cuaDem = {}, chuyen = new Map(); let soHet = 0;
-    const tan = kg => (kg / 1000).toFixed(1) + 't';
+    const tan = kg => fmtNum(kg) + ' kg'; // v14.12-228: hiện đúng số ký, không làm tròn ra tấn
     const ngan = m => String(m || '').replace(/^dưa (lưới )?/i, '');
     state.guiKho.forEach(ph => (ph.dong || []).forEach(l => {
       const c0 = gkCanLai(l.id), b = gkBan(l.id);
