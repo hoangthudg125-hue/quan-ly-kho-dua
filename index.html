@@ -713,9 +713,38 @@ body.role-ql .hdr-ls { display:inline-block; }
 .hh-row { cursor:pointer; }
 .hh-row:hover td { background:#f0fdf4; }
 .hh-plus { display:inline-block; font-size:0.72rem; font-weight:800; color:#15803d; border:1px dashed #86efac; border-radius:10px; padding:1px 7px; margin-left:4px; }
-/* v14.12-181: thông báo Đã lưu / Lỗi nổi dưới thanh tiêu đề, không chiếm chỗ trong trang */
-#msgBox { position:fixed; left:50%; transform:translateX(-50%); top:calc(66px + env(safe-area-inset-top)); z-index:360; width:max-content; max-width:min(620px, calc(100vw - 24px)); cursor:pointer; }
+/* v14.12-181: thông báo Đã lưu / Lỗi nổi ngay trên thanh tiêu đề (v14.12-182), không che nút đang làm */
+#msgBox { position:fixed; left:50%; transform:translateX(-50%); top:calc(7px + env(safe-area-inset-top)); z-index:360; width:max-content; max-width:min(620px, calc(100vw - 24px)); cursor:pointer; }
 #msgBox .alert { margin:0; box-shadow:0 8px 24px rgba(0,0,0,.25); overflow-wrap:anywhere; }
+/* v14.12-182: điện thoại — thanh tiêu đề 1 hàng; đầu khung Cân Thành Phẩm và "Cân bằng · Vỏ" mỗi phần 1 hàng */
+.tp-nut { display:flex; gap:6px; } .tp-hep { display:none; }
+@media (max-width:760px) {
+  .tp-rong { display:none; } .tp-hep { display:inline; }
+  .header-top { flex-wrap:nowrap; gap:6px; }
+  .header-title { flex:1 1 0; min-width:0; gap:6px; white-space:nowrap; overflow:hidden; }
+  .header-title .hdr-ten { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  .header-title small { flex:none; }
+  .hdr-logo { width:28px; height:28px; }
+  .hdr-right { flex:none; }
+  #msgBox .alert { padding:8px 14px; font-size:0.86rem; }
+  .sc-tp-dau { gap:4px 8px; }
+  .sc-tp-dau .tp-ten, .sc-tp-dau .tp-nut { display:contents; }
+  .sc-tp-dau .tp-ten > span { flex:1 1 0; min-width:0; white-space:nowrap; }
+  .sc-tp-dau #scBackBtn { order:-1; }
+  .sc-tp-dau .btn { flex:none; white-space:nowrap; }
+  .sc-tp-dau #scTpHubHead { order:1; flex:1 1 100%; }
+  .sc-tp-tg { gap:6px 8px; }
+  .sc-tp-tg .tg-lb { white-space:nowrap; }
+  #scVoBar .sc-vo-ky { margin-left:auto; }
+}
+@media (max-width:460px) {
+  .hdr-user { width:28px; max-width:28px; text-align:left; text-overflow:clip; word-spacing:40px; }
+  #connStatus { word-spacing:40px; }
+  .header-title { font-size:0.92rem; }
+  .sc-vo-ky input { width:58px; }
+  #scVoBar .pill-btn { padding:7px 11px; }
+}
+@media (max-width:370px) { .header-title { font-size:0.82rem; } .header-title small { font-size:0.52rem !important; } .sc-tp-tg .tg-lb { font-size:0.76rem; } #scVoBar .pill-btn { padding:7px 8px; } .sc-vo-ky input { width:50px; } }
 @media print { #msgBox { display:none; } }
 #rtToast { position:fixed; right:14px; bottom:18px; z-index:350; display:flex; flex-direction:column; gap:6px; max-width:min(380px, calc(100vw - 28px)); pointer-events:none; }
 .rt-t { background:#111827; color:#fff; font-size:0.82rem; padding:9px 12px; border-radius:10px; box-shadow:0 6px 18px rgba(0,0,0,.25); animation:rtIn .25s ease; }
@@ -1271,7 +1300,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> KHO DƯA ANFARM <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-181</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-182</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1513,9 +1542,9 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 
     <div class="card sc-right" id="scTpCard">
       <div class="sheet-handle" aria-hidden="true"></div>
-      <div class="card-title">
-        <span>Cân Thành Phẩm (Đóng Rổ) <small id="scTpHubHead" style="display:block;font-weight:600;color:var(--muted);font-size:0.82rem;margin-top:2px;">Chạm 1 HUB bên trái để làm hàng</small></span>
-        <span style="display:flex;gap:6px;"><button type="button" id="scBackBtn" class="btn m-only" style="background:#e5e7eb;" onclick="closeScSheet()">‹ HUB</button><button class="btn btn-outline" onclick="addScTpPallet()">+ Thêm Pallet</button></span>
+      <div class="card-title sc-tp-dau">
+        <span class="tp-ten"><span>Cân Thành Phẩm<span class="tp-rong"> (Đóng Rổ)</span></span> <small id="scTpHubHead" style="display:block;font-weight:600;color:var(--muted);font-size:0.82rem;margin-top:2px;">Chạm 1 HUB bên trái để làm hàng</small></span>
+        <span class="tp-nut"><button type="button" id="scBackBtn" class="btn m-only" style="background:#e5e7eb;" onclick="closeScSheet()">‹ HUB</button><button class="btn btn-outline" onclick="addScTpPallet()">+ Thêm Pallet</button></span>
       </div>
       <div id="scTpTgBar" class="sc-tp-tg" style="display:none;"></div>
       <div id="scVoBar" class="sc-tp-tg" style="display:none;"></div>
@@ -4434,8 +4463,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     b.style.display = 'flex';
     if (!ep && b.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return; // đang gõ ký vỏ
     const x = scVo(), n = laNhanVienKho() ? 0 : scVoLech().length;
-    b.innerHTML = `<span class="tg-lb">Đang cân bằng:</span><span class="pill-group">${[['ro', 'Rổ'], ['thung', 'Thùng']].map(([v, t]) => `<button type="button" class="pill-btn ${x.dv === v ? 'active-grade' : ''}" aria-pressed="${x.dv === v}" onclick="scVoDoi({ dv: '${v}' })">${t}</button>`).join('')}</span>
-      <span class="sc-vo-ky"><label for="scVoKy">Vỏ 1 ${dvTen(x.dv)}</label><input type="number" step="0.01" min="0" inputmode="decimal" id="scVoKy" value="${x.ky}" onchange="scVoSo(this.value)" onkeydown="if(event.key==='Enter')this.blur()" /> kg</span>
+    b.innerHTML = `<span class="tg-lb"><span class="tp-rong">Đang cân</span><span class="tp-hep">Cân</span> bằng:</span><span class="pill-group">${[['ro', 'Rổ'], ['thung', 'Thùng']].map(([v, t]) => `<button type="button" class="pill-btn ${x.dv === v ? 'active-grade' : ''}" aria-pressed="${x.dv === v}" onclick="scVoDoi({ dv: '${v}' })">${t}</button>`).join('')}</span>
+      <span class="sc-vo-ky"><label for="scVoKy">Vỏ<span class="tp-rong"> 1 ${dvTen(x.dv)}</span></label><input type="number" step="0.01" min="0" inputmode="decimal" id="scVoKy" value="${x.ky}" onchange="scVoSo(this.value)" onkeydown="if(event.key==='Enter')this.blur()" /> kg</span>
       ${n ? `<button type="button" class="btn btn-outline sc-vo-ap" onclick="scVoApDung()">Đổi ${n} pallet đã lưu theo mức này</button>` : ''}`;
   }
   // Quản lý: đổi mức trừ cho các pallet ĐÃ LƯU của HUB đang mở (có hỏi lại, hiện số trước / sau)
