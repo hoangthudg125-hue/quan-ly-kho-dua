@@ -1532,7 +1532,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-224</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-225</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" id="nutTaiLai" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -7139,6 +7139,36 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
   const plXepDo = dos => [plCanGia, d => d.dangLam, d => !d.dangLam && d.lechLo, d => d.tinh].flatMap(f => dos.filter(f));
   function plChonDo(id) { plDoChon = id; renderPlThang(); }
   function plDoiDo(b) { const e = document.getElementById('plDoSel'); if (e && e.options[e.selectedIndex + b]) plChonDo(e.options[e.selectedIndex + b].value); }
+  const gdKq = (d, tam) => d.thieu.length ? `<div class="gd-ghi pl-du">Còn thiếu: ${escHtml(d.thieu.join(', '))}</div>`
+    : `<div class="gd-kq"><span>Thu ${tien(d.dt)} − Vốn ${tien(d.cp)}</span><b class="${d.lai < 0 ? 'pl-thieu' : 'pl-ok'}">${d.lai < 0 ? 'Lỗ' : 'Lãi'} ${tien(Math.abs(d.lai))} đ${d.dangLam ? ' (tạm)' : d.lechLo ? ' (chưa đúng)' : tam ? ' (chưa lưu)' : ''}</b></div>`;
+  // Đọc giá đang có trong các ô của 1 DO vào g (dùng chung cho Lưu giá và tính thử lúc gõ)
+  function gdDocO(khung, g) {
+    g.nhap = g.nhap || {}; g.ban = g.ban || {}; g.dat = g.dat || {};
+    khung.querySelectorAll('.gd-t input').forEach(e => {
+      const { l, m, h } = e.dataset, v = parseFloat(e.value) || 0;
+      if (l === 'nhap') { g.nhap[m] = g.nhap[m] || {}; if (v) g.nhap[m][h] = v; else delete g.nhap[m][h]; }
+      else if (v) g[l][m] = v; else delete g[l][m];
+    });
+    return g;
+  }
+  // v14.12-225: gõ giá tới đâu cột Tiền nhảy tới đó — chỉ tính thử trên màn hình bằng đúng công thức báo cáo, chưa ghi gì; bấm Lưu giá mới ghi
+  function gdTinh(khung) {
+    if (!khung) return;
+    const id = khung.dataset.id, that = state.giaDo; let d;
+    try {
+      state.giaDo = { ...(that || {}), [id]: gdDocO(khung, JSON.parse(JSON.stringify((that || {})[id] || {}))) };
+      d = plBaoCao(thangOf(id.split('|')[1]), id.split('|')[0]).dos.find(x => x.id === id);
+    } finally { state.giaDo = that; }
+    if (!d) return;
+    const t = {};
+    Object.values(d.loai).forEach(v => {
+      Object.entries(v.hang).forEach(([k, x]) => { t[`nhap|${v.m}|${k}`] = x.tien; });
+      t[`bot|${v.m}`] = -v.tienBot; t[`ban|${v.m}`] = v.thuc * v.gb; t[`dat|${v.m}`] = v.dat * v.gd;
+    });
+    khung.querySelectorAll('td[data-gt]').forEach(o => { const v = t[o.dataset.gt]; o.textContent = v ? (v < 0 ? '−' : '') + tien(Math.abs(v)) : ''; });
+    const doi = [...khung.querySelectorAll('.gd-t input')].some(e => e.value !== e.defaultValue);
+    khung.querySelector('.gd-tam').innerHTML = gdKq(d, doi);
+  }
   function renderPlThang() {
     const box = document.getElementById('plBody'), th = document.getElementById('plThang').value || todayStr().slice(0, 7), khL = document.getElementById('plKhach').value;
     // Giá đang gõ dở (chưa lưu) → nhớ lại để vẽ lại màn hình / đổi DO không mất
@@ -7157,28 +7187,28 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     dos.filter(d => d.id === plDoChon).forEach(d => {
       const kq = d.dangLam ? '<i class="gd-n">đang làm</i>' : d.lechLo ? '<i class="gd-n thieu">thiếu lô nhập</i>' : d.thieu.length ? '<i class="gd-n du">chưa đủ giá</i>' : `<b class="${d.lai < 0 ? 'pl-thieu' : 'pl-ok'}">${d.lai < 0 ? 'Lỗ ' : 'Lãi '}${tien(Math.abs(d.lai))}</b>`;
       let n = 0;
-      const o = (loai, m, hg, v, goi) => `<input type="number" inputmode="decimal" step="100" min="0" id="gd_${escHtml(d.id)}_${n++}" data-l="${loai}" data-m="${escHtml(m)}" data-h="${escHtml(hg)}" value="${v || ''}" placeholder="${goi || 'đ/kg'}" aria-label="${loai} ${escHtml(tenDua(m))} ${escHtml(hg)}" />`;
-      const dg = (ten, ky, inp, t, c = '') => `<tr class="${c}"><td>${ten}</td><td>${ky}</td><td>${inp}</td><td>${t}</td></tr>`;
+      const o = (loai, m, hg, v, goi) => `<input type="number" inputmode="decimal" step="100" min="0" id="gd_${escHtml(d.id)}_${n++}" data-l="${loai}" data-m="${escHtml(m)}" data-h="${escHtml(hg)}" value="${v || ''}" placeholder="${goi || 'đ/kg'}" aria-label="${loai} ${escHtml(tenDua(m))} ${escHtml(hg)}" oninput="gdTinh(this.closest('.gd'))" />`;
+      const dg = (ten, ky, inp, t, c = '', k = '') => `<tr class="${c}"><td>${ten}</td><td>${ky}</td><td>${inp}</td><td data-gt="${escHtml(k)}">${t}</td></tr>`;
       const so = v => v ? tien(v) : '';
       h += `<div class="gd" data-id="${escHtml(d.id)}"><div class="gd-h"><span><b>${escHtml(dotMa(d.dot, d.kh))}</b> · ${escHtml(khTen(d.kh))} <small>giao ${escHtml(dotNhan(d.dot))}</small></span>${kq}</div>`;
       h += `<table class="gd-t"><thead><tr><th></th><th>Ký</th><th>Giá đ/kg</th><th>Tiền</th></tr></thead><tbody>`;
       Object.values(d.loai).forEach(v => {
         const hs = Object.keys(v.hang).filter(k => v.hang[k].ky > 0.05).sort((x, y) => x.localeCompare(y, 'vi', { numeric: true }));
         h += `<tr class="gd-m"><td colspan="4">${escHtml(tenDua(v.m))}</td></tr>`;
-        hs.forEach(k => { const x = v.hang[k]; h += dg(`Nhập L${escHtml(k)}`, fmtNum(x.ky), o('nhap', v.m, k, x.go, !x.go && x.gia ? 'lô: ' + tien(x.gia) : ''), so(x.tien)); });
+        hs.forEach(k => { const x = v.hang[k]; h += dg(`Nhập L${escHtml(k)}`, fmtNum(x.ky), o('nhap', v.m, k, x.go, !x.go && x.gia ? 'lô: ' + tien(x.gia) : ''), so(x.tien), '', `nhap|${v.m}|${k}`); });
         if (!hs.length) h += dg('Nhập', '0', '<small>chưa có lô</small>', '');
-        const bot = r1(v.tra + v.ton); if (bot > 0.05) h += dg('Trả NCC + Tồn', '−' + fmtNum(bot), '<small>trừ vốn</small>', v.tienBot ? '−' + tien(v.tienBot) : '');
-        h += dg('Bán (thực giao)', fmtNum(v.thuc), o('ban', v.m, '', v.gb), so(v.thuc * v.gb), 'gd-b');
-        if (v.dat > 0.05 || v.gd) h += dg('Dạt', fmtNum(v.dat), o('dat', v.m, '', v.gd), so(v.dat * v.gd));
+        const bot = r1(v.tra + v.ton); if (bot > 0.05) h += dg('Trả NCC + Tồn', '−' + fmtNum(bot), '<small>trừ vốn</small>', v.tienBot ? '−' + tien(v.tienBot) : '', '', `bot|${v.m}`);
+        h += dg('Bán (thực giao)', fmtNum(v.thuc), o('ban', v.m, '', v.gb), so(v.thuc * v.gb), 'gd-b', `ban|${v.m}`);
+        if (v.dat > 0.05 || v.gd) h += dg('Dạt', fmtNum(v.dat), o('dat', v.m, '', v.gd), so(v.dat * v.gd), '', `dat|${v.m}`);
       });
       h += `</tbody></table>`;
       if (d.lechLo && !d.dangLam) h += `<div class="gd-ghi pl-thieu">${escHtml(d.lechLo.join('; '))}. Gán đủ lô nhập cho mã này thì mới tính lãi đúng.</div>`;
-      if (d.thieu.length) h += `<div class="gd-ghi pl-du">Còn thiếu: ${escHtml(d.thieu.join(', '))}</div>`;
-      else h += `<div class="gd-kq"><span>Thu ${tien(d.dt)} − Vốn ${tien(d.cp)}</span><b class="${d.lai < 0 ? 'pl-thieu' : 'pl-ok'}">${d.lai < 0 ? 'Lỗ' : 'Lãi'} ${tien(Math.abs(d.lai))} đ${d.dangLam ? ' (tạm)' : d.lechLo ? ' (chưa đúng)' : ''}</b></div>`;
+      h += `<div class="gd-tam">${gdKq(d)}</div>`;
       h += `<button type="button" class="btn btn-green" style="width:100%;" onclick="plLuuGiaDo(this)">💾 Lưu giá ${escHtml(dotMa(d.dot, d.kh))}</button></div>`;
     });
     box.innerHTML = h;
     Object.entries(plNhap).forEach(([id, v]) => { const e = document.getElementById(id); if (e) e.value = v; });
+    if (Object.keys(plNhap).length) box.querySelectorAll('.gd').forEach(gdTinh);
     if (dang) { const e = document.getElementById(dang); if (e) e.focus({ preventScroll: true }); }
   }
   async function plLuuGiaDo(nut) {
@@ -7188,12 +7218,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     nut.disabled = true;
     try {
       const all = await fetchKey('GIA_DO', {}), g = all[id] || {};
-      g.nhap = g.nhap || {}; g.ban = g.ban || {}; g.dat = g.dat || {};
-      os.forEach(e => {
-        const { l, m, h } = e.dataset, v = parseFloat(e.value) || 0;
-        if (l === 'nhap') { g.nhap[m] = g.nhap[m] || {}; if (v) g.nhap[m][h] = v; else delete g.nhap[m][h]; }
-        else if (v) g[l][m] = v; else delete g[l][m];
-      });
+      gdDocO(khung, g);
       g.luc = new Date().toISOString(); g.u = state.user ? state.user.ten : ''; all[id] = g;
       await writeKey('GIA_DO', all, 'Giá nhập / bán / dạt theo từng mã DO'); state.giaDo = all;
     } catch (e) { nut.disabled = false; return showMsg('Lỗi lưu giá: ' + (e.message || ''), true); }
