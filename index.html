@@ -1483,10 +1483,18 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 .gt-ds { margin-top:6px; border:1px solid #e5e7eb; border-radius:8px; max-height:46vh; overflow:auto; }
 .gt-d { border:0; border-bottom:1px solid #eef0f2; padding:6px 10px; min-height:44px; } .gt-d:last-child { border-bottom:0; }
 .gt-d:hover, .gt-d.on { background:var(--green-soft, #ecfdf5); }
+/* v14.12-219: Phiếu đã hết — gọn theo ngày */
+.gk-het2 { grid-column:1 / -1; background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:12px; }
+.gh-h { display:flex; align-items:center; gap:10px; color:var(--green-dark); }
+.gh-loc { display:flex; gap:8px; margin-top:8px; } .gh-loc .xg-lich { margin-left:0; flex:1 1 200px; }
+.gh-loc > input { flex:1 1 110px; min-width:0; width:auto; height:var(--nut); min-height:0; margin:0; padding:0 9px !important; border-radius:8px; font-size:0.85rem !important; box-sizing:border-box; }
+.xg-v { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; } .xg-v .btn { min-height:30px; font-size:0.78rem; padding:2px 10px; }
+.xg-gc { font-size:0.78rem; color:var(--muted); padding-top:6px; }
+.xg-n select { flex:1; min-width:0; height:34px; margin:0; padding:0 8px !important; border-radius:8px; font-size:0.85rem !important; }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-218</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-219</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" id="nutTaiLai" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -3700,6 +3708,52 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
   }
   let gkCua = (() => { try { const v = localStorage.getItem('kho_gkcua'); return v === null ? '' : v; } catch (_) { return ''; } })();
   function setGkCua(k) { gkCua = k; gkTx = ''; try { localStorage.setItem('kho_gkcua', k); } catch (_) {} renderGuiKhoList(); }
+  // ===== v14.12-219: PHIẾU ĐÃ HẾT — 1 dòng / phiếu, chọn ngày bằng lịch hoặc gõ tìm; bấm vào mới xổ chi tiết + nút sửa =====
+  let gkHetNgay = '', gkHetTim = '';
+  const gkHetMo = new Set();
+  function gkHetChonNgay(v) { if (v && v < '2020') return; gkHetNgay = v; gkHetTim = ''; renderGuiKhoList(); }
+  function gkHetGo(v) { gkHetTim = v; const b = document.getElementById('gkHetDs'); if (b) b.innerHTML = gkHetDsHtml(gkHetPhieu()); }
+  function gkHetToggle(id, mo) { if (mo) gkHetMo.add(id); else gkHetMo.delete(id); }
+  function gkHetPhieu() { // phiếu có dòng đã hết, theo khách đang lọc (Lưu kho / BHX / Tất cả)
+    return state.guiKho.filter(ph => gkCua === '*' || (ph.kh || '') === gkCua).map(ph => ({ ph, ln: (ph.dong || []).filter(gkHet) })).filter(g => g.ln.length);
+  }
+  function gkHetCacNgay(ds) { return [...new Set(ds.map(g => g.ph.ngay || '').filter(Boolean))].sort(); }
+  function gkHetDsHtml(ds) {
+    const kd = t => normVi(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'); // gõ không dấu vẫn ra
+    const tim = kd(gkHetTim), cac = gkHetCacNgay(ds), chon = gkHetNgay || cac[cac.length - 1] || todayStr();
+    const loc = tim ? ds.filter(g => kd(`${g.ph.tai_xe || ''} ${g.ph.vuon || ''} ${g.ph.ghi_chu || ''}`).includes(tim)).sort((a, b) => String(b.ph.ngay || '').localeCompare(String(a.ph.ngay || ''))) : ds.filter(g => (g.ph.ngay || '') === chon);
+    const kl = state.khachList.length ? state.khachList : ['BHX', 'Jeny'], coLoai = new Set(loc.flatMap(g => g.ln.map(l => l.loai_dua))).size > 1;
+    const nhan = l => `<span class="hang-tag" style="background:${hangMau(l.hang)}">L${escHtml(hangL(l))}</span>`;
+    const cong = (a, k) => a.reduce((t, l) => t + (Number(l[k]) || 0), 0);
+    const tat = loc.flatMap(g => g.ln), tT = cong(tat, 'thung');
+    const nut = (t, on, cls) => `<button type="button" class="btn ${cls || 'btn-outline'}" onclick="${on}">${t}</button>`;
+    return `<div class="xg-ngay"><span>${loc.length} phiếu</span><span>Nhập ${tT ? tT + ' thùng · ' : ''}${fmtNum(r1(cong(tat, 'ky')))} kg</span></div>`
+      + (loc.length ? '' : `<div class="xg-trong">${tim ? 'Không tìm thấy phiếu nào.' : 'Ngày này không có phiếu đã hết — bấm ‹ › để tới ngày có phiếu.'}</div>`)
+      + loc.map(({ ph, ln }) => {
+        const n = ph.ngay || '', nb = String(ph.tai_xe || '').replace(/^Kho BN trả /i, 'Trả ').replace(/^Dạt PO /i, 'Dạt ');
+        const ten = ph.noi_bo ? nb : ph.vuon || 'TX ' + (ph.tai_xe || '');
+        const phu = [tim ? n.slice(8, 10) + '/' + n.slice(5, 7) : '', !ph.noi_bo && ph.vuon && ph.vuon !== ph.tai_xe ? 'xe ' + ph.tai_xe : ''].filter(Boolean).join(' · ');
+        const th = cong(ln, 'thung');
+        return `<details class="xg" ${gkHetMo.has(ph.id) ? 'open' : ''} ontoggle="gkHetToggle('${ph.id}', this.open)"><summary><span class="xg-k"><b>${escHtml(ten)}</b>${phu ? ` <small>${escHtml(phu)}</small>` : ''}</span><span class="xg-t">${[...new Set(ln.map(nhan))].join('')}</span><span class="xg-s"><b>${fmtNum(r1(cong(ln, 'ky')))}</b> kg${th ? `<small>${th} ${ln.every(l => gkLaRo(ph, l)) ? 'rổ' : 'thùng'}</small>` : ''}</span></summary>
+        <div class="xg-ct">${ln.map(l => {
+          const c = gkCanLai(l.id), b = gkBan(l.id), ky = Number(l.ky) || 0, ra = r1(c.ky + b.ky), lech = r1(ra - ky), ck = l.can_kiem, dt = l.dong_thung;
+          const di = [b.ky > 0.05 ? `Bán ${fmtNum(b.ky)}` : '', c.ky > 0.05 ? `PO ${fmtNum(c.ky)}` : '', Math.abs(lech) > 0.05 ? `<b style="color:${lech < 0 ? '#b45309' : '#166534'};">Lệch ${lech > 0 ? '+' : ''}${fmtNum(lech)}</b>` : ''].filter(Boolean).join(' · ');
+          const viec = [l.xong ? nut('Mở lại', `gkSetXong('${l.id}', false)`) : lech < -0.05 ? nut('Chốt lệch', `gkSetXong('${l.id}', true)`) : '', ck ? nut(`⚖ Cân kiểm ${fmtNum(ck.ky)}`, `moCanKiem('${l.id}')`) : '', ra <= 0 ? nut('Xoá dòng', `gkXoaDong('${l.id}')`, 'btn-red') : ''].join('');
+          return `<div class="xg-d"><span>${nhan(l)}${coLoai ? escHtml(tenDua(l.loai_dua)) + ' · ' : ''}${di || 'Đã chốt'}${dt ? `<small>📦 ${dt.ro_goc} rổ ${fmtNum(dt.ky_goc)} kg → ${l.thung} thùng ${fmtNum(ky)} kg</small>` : ''}${viec ? `<span class="xg-v">${viec}</span>` : ''}</span><span class="xg-s"><b>${fmtNum(ky)}</b> kg${l.thung ? `<small>${l.thung} ${gkLaRo(ph, l) ? 'rổ' : 'thùng'}</small>` : ''}</span></div>`; }).join('')}
+          ${ph.ghi_chu ? `<div class="xg-gc">${escHtml(ph.ghi_chu)}</div>` : ''}
+          <div class="xg-n">${ph.noi_bo ? '' : nut('✎ Sửa phiếu', `gkSuaPhieu('${ph.id}')`)}<select aria-label="Phiếu này cho khách nào" onchange="gkDoiKhach('${ph.id}', this.value)"><option value="">Lưu kho</option>${kl.map(k => `<option value="${escHtml(k)}" ${k === (ph.kh || '') ? 'selected' : ''}>cho ${escHtml(khTen(k))}</option>`).join('')}</select></div>
+        </div></details>`; }).join('');
+  }
+  function gkHetVe(box) {
+    const ds = gkHetPhieu(), cac = gkHetCacNgay(ds), chon = gkHetNgay || cac[cac.length - 1] || todayStr();
+    const truoc = cac.filter(n => n < chon).pop() || '', sau = cac.find(n => n > chon) || '';
+    const cu = document.getElementById('gkHetTim'), dangGo = cu && document.activeElement === cu ? cu.selectionStart : -1;
+    box.innerHTML = `<div class="gk-het2"><div class="gh-h"><button type="button" class="btn btn-green" onclick="setGkFilter('open')">‹ Về kho</button><b>Phiếu đã hết</b></div>
+      <div class="gh-loc"><span class="xg-lich"><button type="button" class="btn btn-outline" aria-label="Ngày trước có phiếu" ${truoc ? '' : 'disabled'} onclick="gkHetChonNgay('${truoc}')">‹</button><input type="date" id="gkHetNgay" aria-label="Chọn ngày xem phiếu đã hết" value="${escHtml(chon)}" onchange="gkHetChonNgay(this.value)" /><button type="button" class="btn btn-outline" aria-label="Ngày sau có phiếu" ${sau ? '' : 'disabled'} onclick="gkHetChonNgay('${sau}')">›</button></span>
+      <input type="search" id="gkHetTim" value="${escHtml(gkHetTim)}" placeholder="Tìm vườn, xe…" aria-label="Tìm phiếu đã hết theo vườn, tài xế" oninput="gkHetGo(this.value)" /></div>
+      <div id="gkHetDs">${gkHetDsHtml(ds)}</div></div>`;
+    if (dangGo >= 0) { const t = document.getElementById('gkHetTim'); t.focus(); try { t.setSelectionRange(dangGo, dangGo); } catch (_) {} }
+  }
   function renderGuiKhoList() {
     const box = document.getElementById('gkList');
     if (!box) return;
@@ -3831,8 +3885,13 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
         })() : '';
     }
     capNhatDanhBaList();
-    box.innerHTML = (gkFilter === 'het' ? `<div class="gk-het-bar">📁 Đang xem <b>phiếu đã hết</b> (chỉ để sửa / cân kiểm / xem chênh) <button type="button" class="btn btn-green" onclick="setGkFilter('open')">‹ Về hàng còn trong kho</button></div>` : '')
-      + (cards.length ? '<div class="gk-thead" aria-hidden="true"><span>Chuyến</span><span>Hạng · Thùng</span><span>Kg còn</span><span>Thao tác</span></div>' + cards.join('') : `<div class="pallet-row">${gkFilter === 'open' ? 'Không có phiếu nào còn hàng. Bấm <b>⚖ Cân Pallet</b> khi nhận hàng (hoặc <b>＋ Phiếu tay</b> nếu không cân).' : 'Chưa có phiếu đã hết.'}</div>`);
+    if (gkFilter === 'het') {
+      // v14.12-219: phiếu đã hết xem gọn theo ngày — bỏ dãy nút ngày + bảng tổng của màn kho
+      if (tb2) tb2.innerHTML = ''; if (sumBox) sumBox.innerHTML = '';
+      const lk0 = document.getElementById('gkHetLink'); if (lk0) lk0.innerHTML = '';
+      gkHetVe(box); return;
+    }
+    box.innerHTML = (cards.length ? '<div class="gk-thead" aria-hidden="true"><span>Chuyến</span><span>Hạng · Thùng</span><span>Kg còn</span><span>Thao tác</span></div>' + cards.join('') : `<div class="pallet-row">${gkFilter === 'open' ? 'Không có phiếu nào còn hàng. Bấm <b>⚖ Cân Pallet</b> khi nhận hàng (hoặc <b>＋ Phiếu tay</b> nếu không cân).' : 'Chưa có phiếu đã hết.'}</div>`);
     const lk = document.getElementById('gkHetLink');
     if (lk) lk.innerHTML = gkFilter === 'open' ? (soHet ? `<button type="button" class="gk-het-link" onclick="setGkFilter('het')">📁 Xem phiếu đã hết (${soHet})</button>` : `<span class="gk-het-link" style="cursor:default;text-decoration:none;">📁 Phiếu đã hết (0) — bán hết phiếu nào sẽ vào đây</span>`) : '';
   }
