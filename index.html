@@ -1412,7 +1412,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-207</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-208</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -8289,7 +8289,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
       if (d) e.dot = d; else delete e.dot;
       await writeDoiSoat(o);
     } catch (er) { return showMsg('Lỗi gắn mã: ' + (er.message || ''), true); }
-    renderHaoHut(); showMsg(d ? `Đã gắn dòng vào ${dotMa(d)}` : 'Dòng chuyển về chưa gán mã');
+    renderHaoHut(); renderNhuCauPO(); showMsg(d ? `Đã gắn dòng vào ${dotMa(d)}` : 'Dòng chuyển về chưa gán mã');
   }
   // Bảng tổng hợp theo mã DO (giống sheet TONG_HOP): mọi đợt đang làm + đã xong của khách
   // Xoá 1 mã DO (lỡ nhập sai để nhập lại): xoá đợt khỏi Lịch Sử PO; lô cân nhập + dòng hao hụt của mã → về "chưa gán" (không mất lô / dòng)
@@ -8908,7 +8908,8 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
         vua(`${n1 ? 'nhận ' + dotNhan(n1) + ' · ' : ''}giao ${dotNhan(k)}`, X[0], m + 18, 500, 20, 360, '#6b7280');
         if (tg === 'PO') T.txt(fmtNum(x.tg), X[1], m, T.F(700, 28), '#111827', 'right');
         else { T.txt(fmtNum(x.tg), X[1], m - 12, T.F(700, 28), '#111827', 'right'); T.txt('làm theo ' + tgTen(tg), X[1], m + 18, T.F(600, 18), '#6b7280', 'right'); }
-        T.txt(fmtNum(x.da), X[2], m, T.F(700, 28), '#1d4ed8', 'right');
+        if (x.tra > 0.05) { T.txt(fmtNum(x.da), X[2], m - 12, T.F(700, 28), '#1d4ed8', 'right'); T.txt('trả NCC −' + fmtNum(x.tra), X[2], m + 18, T.F(700, 18), '#b45309', 'right'); }
+        else T.txt(fmtNum(x.da), X[2], m, T.F(700, 28), '#1d4ed8', 'right');
         T.txt(canTxt(x.can), X[3], m, T.F(800, 32), canMau(x.can), 'right');
         y += RH;
       });
@@ -9089,6 +9090,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     const melons = state.loaiDua.map(d => d.ten_loai).filter(m => groups.some(g => g.melonApp === m) || gkOpenLines().some(l => l.loai_dua === m && gkChoKhach(l)) || khTronKg(TT, state.khach, m) > 0);
     if (!melons.length) { box.innerHTML = ncLichBar(ncDotCur()) + '<div class="pallet-row">Chưa có PO và chưa có tồn kho.</div>'; renderNhapDot(); renderTronCard(TT); const sl0 = document.getElementById('ncSumLine'); if (sl0) sl0.innerHTML = '<span class="nc-chip" style="background:#f3f4f6;color:#374151;">Chưa có PO</span>'; nhapPoBanner([]); return; }
     const p = state.poHao / 100;
+    const dongTra = hhTatCaDong(state.khach).filter(x => x.muc === 'tra' && x.dot);
     const col = melons.map(m => {
       const p = poHaoOf(m) / 100; // % dạt riêng của loại dưa này
       const gs = groups.filter(g => g.melonApp === m);
@@ -9114,14 +9116,16 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
       const kd = (daGan + tron) * (1 - p);
       const tgNc = khTarget(state.khach, ncDotCur() === '*' ? '' : ncDotCur(), m);
       const tg = tgNc === 'MIN' ? mm.mn : tgNc === 'MAX' ? mm.mx : po;
+      // v14.12-208: hàng đã ghi Trả NCC (Hao hụt) của mã nào thì trừ khỏi phần còn để làm của mã đó. "Đã nhập" giữ nguyên để đối chiếu hao hụt.
+      const traCua = d => d ? r1(dongTra.filter(x => x.dot === d && x.m === m).reduce((a, x) => a + Number(x.ky || 0), 0)) : 0;
       const theoMa = key => {
         const tgOf = x => { const q = poMinMax(x); return key === 'MIN' ? q.mn : key === 'MAX' ? q.mx : r1(x); };
         let tronCon = tron * (1 - p); const out = {};
         Object.keys(dotPo).sort((a, b) => (a || '9999').localeCompare(b || '9999')).forEach(d => {
-          const da = kgOf(gan.filter(l => lotDot(l) === d)), t = tgOf(dotPo[d]);
-          let thieu = t - da * (1 - p);
+          const da = kgOf(gan.filter(l => lotDot(l) === d)), t = tgOf(dotPo[d]), tra = traCua(d), conLam = Math.max(0, r1(da - tra));
+          let thieu = t - conLam * (1 - p);
           if (thieu > 0 && tronCon > 0) { const lay = Math.min(tronCon, thieu); tronCon -= lay; thieu -= lay; }
-          out[d] = { po: dotPo[d], tg: r1(t), da, can: r1(p < 1 ? thieu / (1 - p) : 0) };
+          out[d] = { po: dotPo[d], tg: r1(t), da, tra, conLam, can: r1(p < 1 ? thieu / (1 - p) : 0) };
         });
         const xs = Object.values(out), duong = xs.reduce((a, x) => a + Math.max(0, x.can), 0);
         return { out, tong: duong > 0.05 ? r1(duong) : r1(xs.reduce((a, x) => a + x.can, 0)) };
@@ -9159,6 +9163,8 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     html += sec('NGUYÊN LIỆU');
     // v14.12-176: bỏ dòng "Phiếu nhập còn" (khó hiểu) — hàng có sẵn trong kho chỉ báo 1 chỗ ở khung kết luận cuối bảng
     html += `<tr><td>Đã nhập (kho cân lại)${ncD !== '*' ? ` <small>· ${escHtml(dotMa(ncD))}</small>` : ''}<br><small style="color:var(--muted);">bấm số để xem lô · gán mã PO</small></td>${col.map(c => `<td class="num"><button type="button" onclick="toggleNcLots(${JSON.stringify(c.m).replace(/"/g, '&quot;')})" style="background:none;border:0;padding:0;font:inherit;font-weight:800;color:var(--green-dark);text-decoration:underline;cursor:pointer;">${fmtNum(c.daLay)}</button><br><small style="color:var(--muted);">${c.lots.filter(l => lotDot(l)).length} lô${c.lots.some(l => !lotDot(l)) ? ` · <span style="color:#b45309;">${c.lots.filter(l => !lotDot(l)).length} chưa gán</span>` : ''}</small></td>`).join('')}</tr>`;
+    { const traC = c => r1(Object.values(c.dot).reduce((a, x) => a + (x.tra || 0), 0));
+      if (col.some(c => traC(c) > 0.05)) html += `<tr><td>Đã trả NCC<br><small style="color:var(--muted);">ghi ở Hao hụt · đã trừ khi tính cần nhập</small></td>${col.map(c => `<td class="num" style="color:#b45309;font-weight:800;">${traC(c) > 0.05 ? '−' + fmtNum(traC(c)) : '0'}</td>`).join('')}</tr>`; }
     // v14.12-153: bỏ dòng "↳ Chưa gán mã" (không tính cho PO nào, chỉ để xem)
     { const cho = dotChoList(); if (cho.length) { const t = new Set(cho); const kgCho = c => r1(state.loNhap.filter(l => l.loai_dua === c.m && lotKh(l) === state.khach && t.has(lotDot(l))).reduce((a, l) => a + Number(l.tong_ky_thuc || 0), 0));
       if (col.some(c => kgCho(c) > 0.05)) html += `<tr><td style="padding-left:16px;">↳ Gán mã chờ PO<br><small style="color:var(--muted);">${cho.map(d => escHtml(dotMa(d))).join(', ')} — PO về tự khớp</small></td>${col.map(c => `<td class="num" style="color:#1d4ed8;font-weight:800;">${fmtNum(kgCho(c))}</td>`).join('')}</tr>`; } }
@@ -9172,6 +9178,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
       html += `<tr style="background:#f9fafb;"><td colspan="${melons.length + 1}"><b>📅 ${escHtml(d ? dotMa(d) : 'Không rõ ngày')}</b> · ${d && dotNgayNhan(d) ? 'nhận ' + dotNhan(dotNgayNhan(d)) + ' · ' : ''}giao ${dotNhan(d)}${d ? ` <button type="button" class="pill-btn" style="padding:1px 8px;font-size:0.72rem;" onclick="doiTenDot('${d}')">✎ đổi mã</button>` : ''}</td></tr>`;
       html += `<tr><td style="padding-left:16px;">${tgTen}</td>${col.map(c => `<td class="num">${c.dot[d] ? fmtNum(c.dot[d].tg) : '—'}</td>`).join('')}</tr>`;
       html += `<tr><td style="padding-left:16px;">Đã nhập (gán mã)</td>${col.map(c => `<td class="num">${c.dot[d] ? fmtNum(c.dot[d].da) : '—'}</td>`).join('')}</tr>`;
+      if (col.some(c => c.dot[d] && c.dot[d].tra > 0.05)) html += `<tr><td style="padding-left:16px;">Còn để làm <small style="color:var(--muted);">(đã trừ trả NCC)</small></td>${col.map(c => `<td class="num"><b>${c.dot[d] ? fmtNum(c.dot[d].conLam) : '—'}</b></td>`).join('')}</tr>`;
       html += `<tr style="font-weight:800;"><td style="padding-left:16px;">Cần nhập</td>${col.map(c => { const x = c.dot[d]; if (!x) return '<td class="num">—</td>';
         return `<td class="num" style="${x.can > 0.05 ? 'color:var(--red);background:#fee2e2;' : x.can < -0.05 ? 'color:#92400e;background:#fef3c7;' : 'color:var(--green-dark);background:#dcfce7;'}">${x.can > 0.05 ? fmtNum(x.can) : x.can < -0.05 ? 'dư ' + fmtNum(-x.can) : 'đủ ✓'}</td>`; }).join('')}</tr>`;
     });
