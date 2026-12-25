@@ -1550,7 +1550,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-230</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-231</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" id="nutTaiLai" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1566,8 +1566,8 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     <button class="tab-btn" style="display:none;" onclick="switchTab('tab-nhap')">2. Cân Nhập Kho</button>
     <button class="tab-btn" onclick="switchTab('tab-cannhap')">2. Hàng Cần Nhập PO</button>
     <button class="tab-btn" onclick="switchTab('tab-soche')">3. Sơ Chế PO</button>
-    <button class="tab-btn" onclick="switchTab('tab-po')">4. Lịch Sử PO</button>
-    <button class="tab-btn" onclick="switchTab('tab-quanly')">5. Lãi Lỗ & Cài Đặt</button>
+    <button class="tab-btn" onclick="switchTab('tab-po')">4. Lịch Sử & Lãi Lỗ</button>
+    <button class="tab-btn" onclick="switchTab('tab-quanly')">5. Cài Đặt</button>
   </div>
 </nav>
 
@@ -1577,7 +1577,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
   <button type="button" class="m-tab" data-tab="tab-nhap" style="display:none;" onclick="switchTab('tab-nhap')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M7 16l5-10 5 10"/></svg>Cân nhập</button>
   <button type="button" class="m-tab" data-tab="tab-cannhap" onclick="switchTab('tab-cannhap')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h6"/><path d="M17 14v6M14 17h6"/></svg>Cần nhập</button>
   <button type="button" class="m-tab" data-tab="tab-soche" onclick="switchTab('tab-soche')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>Sơ chế</button>
-  <button type="button" class="m-tab" data-tab="tab-po" onclick="switchTab('tab-po')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>Lịch sử PO</button>
+  <button type="button" class="m-tab" data-tab="tab-po" onclick="switchTab('tab-po')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>Lịch sử & Lãi</button>
   <button type="button" class="m-tab" data-tab="tab-quanly" onclick="switchTab('tab-quanly')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18l6-6 4 4 6-8"/></svg>Cài đặt</button>
 </div>
 
@@ -1980,11 +1980,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
       <label for="qlMuc">Chọn mục cần xem</label>
       <select id="qlMuc" autocomplete="off" onchange="qlChonMuc(this.value)">
         <option value="">— Bấm để chọn mục —</option>
-        <optgroup label="Giá &amp; lãi lỗ">
-          <option value="mua">Điền giá mua nhà vườn (theo ngày nhập)</option>
-          <option value="ban">Điền giá bán PO</option>
-          <option value="lai">Báo cáo lãi / lỗ tháng · Xuất Excel</option>
-        </optgroup>
+        <!-- v14.12-231: bỏ 3 mục giá / lãi lỗ kiểu cũ (đọc phiếu sơ chế không còn dùng). Giá + lãi lỗ điền ở tab 4 → Tổng tháng · lãi lỗ -->
         <optgroup label="Danh sách &amp; cài đặt">
           <option value="danhba">Danh bạ khách hàng &amp; tài xế</option>
           <option value="xehub">Tài xế giao HUB</option>
@@ -2019,7 +2015,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
       </div>
       <div data-m="xehub">
         <b>🚚 Tài xế giao HUB (<span id="txgN">0</span>)</b>
-        <div style="font-size:0.78rem;color:var(--muted);margin:2px 0 6px;">Danh sách để chọn xe cho từng HUB ở tab <b>4. Lịch Sử PO</b>. Bấm ‹ để đưa tên lên trước.</div>
+        <div style="font-size:0.78rem;color:var(--muted);margin:2px 0 6px;">Danh sách để chọn xe cho từng HUB ở tab <b>4. Lịch Sử & Lãi Lỗ</b>. Bấm ‹ để đưa tên lên trước.</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;"><input type="text" id="txgTen" placeholder="Tên tài xế (VD: TX Tâm)" style="flex:1;min-width:160px;" onkeydown="if(event.key==='Enter')txgThem()" /><button type="button" class="btn btn-green" onclick="txgThem()">＋ Thêm</button></div>
         <div id="txgChips" class="db-chips"></div>
       </div>
@@ -2034,7 +2030,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
         <div><label for="tkVai">Vai trò</label><select id="tkVai"><option value="kho">Nhân viên kho</option><option value="quanly">Quản lý</option></select></div>
         <button type="button" class="btn btn-green" onclick="tkThem()">+ Tạo tài khoản</button>
       </div>
-      <div style="font-size:0.75rem;color:var(--muted);margin-top:6px;"><b>Nhân viên kho</b>: dùng Phiếu nhập, Cân nhập, Sơ chế; không xoá/huỷ phiếu, không vào Lãi Lỗ & Cài Đặt. <b>Quản lý</b>: dùng tất cả, tạo / khoá tài khoản. Mọi thao tác được ghi vào 🕘 Lịch sử kèm tên người làm.</div>
+      <div style="font-size:0.75rem;color:var(--muted);margin-top:6px;"><b>Nhân viên kho</b>: dùng Phiếu nhập, Cân nhập, Sơ chế; không xoá/huỷ phiếu, không vào Lịch Sử & Lãi Lỗ, Cài Đặt. <b>Quản lý</b>: dùng tất cả, tạo / khoá tài khoản. Mọi thao tác được ghi vào 🕘 Lịch sử kèm tên người làm.</div>
     </div>
     <div class="card" data-m="dua">
       <div class="card-title">
@@ -2304,8 +2300,8 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
   // giuCho = true: quay về tab cũ sau khi lưu → đứng lại đúng chỗ lúc rời tab (bấm menu thì vẫn mở từ đầu trang)
   const tabY = {};
   function switchTab(id, giuCho) {
-    if (id === 'tab-quanly' && laNhanVienKho()) { showMsg('Mục Lãi Lỗ & Cài Đặt chỉ dành cho Quản lý', true); return; }
-    if (id === 'tab-po' && laNhanVienKho()) { showMsg('Mục Lịch sử PO chỉ dành cho Quản lý', true); return; }
+    if (id === 'tab-quanly' && laNhanVienKho()) { showMsg('Mục Cài Đặt chỉ dành cho Quản lý', true); return; }
+    if (id === 'tab-po' && laNhanVienKho()) { showMsg('Mục Lịch Sử & Lãi Lỗ chỉ dành cho Quản lý', true); return; }
     { const cu = document.querySelector('.tab-panel.active'); if (cu) tabY[cu.id] = document.body.classList.contains('sheet-open') ? scSheetY : window.scrollY; }
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -6839,7 +6835,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
   }
   function plTxTong(d) {
     const nh = plNhomTx(d);
-    if (!(state.txGiao || []).length && !nh.some(x => x.tx)) return `<div class="pl-tx"><small style="color:var(--muted);">🚚 Chưa có danh sách tài xế giao HUB — thêm ở tab <b>5. Lãi Lỗ &amp; Cài Đặt</b> → <b>Tài xế giao HUB</b>.</small></div>`;
+    if (!(state.txGiao || []).length && !nh.some(x => x.tx)) return `<div class="pl-tx"><small style="color:var(--muted);">🚚 Chưa có danh sách tài xế giao HUB — thêm ở tab <b>5. Cài Đặt</b> → <b>Tài xế giao HUB</b>.</small></div>`;
     return `<div class="pl-tx"><div class="pl-tx-h">🚚 Tổng theo tài xế</div>${nh.map(x => `<div class="pl-tx-r${x.tx ? '' : ' chua'}"><span><b>${x.tx ? escHtml(x.tx) : '— Chưa chia —'}</b> · ${x.xs.length} HUB · <b>${x.ro} ${dvNhom(d.khach, x.xs.map(o => o.g))}</b> · <b>${fmtNum(x.ky)} kg</b></span>${x.tx ? `<button type="button" class="btn btn-outline pl-tx-zalo" onclick='plAnhTx(${JSON.stringify([d.id, x.tx]).replace(/'/g, "&#39;")})'>💬 Ảnh Zalo</button>` : ''}</div>`).join('')}</div>`;
   }
   function plVeAnhTx(d, tx) {
