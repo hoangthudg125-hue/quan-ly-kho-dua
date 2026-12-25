@@ -1319,7 +1319,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-236</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-237</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" id="nutTaiLai" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -2063,7 +2063,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     const badge = document.getElementById('connStatus');
     try {
       const [rCfg, rDua, rVuon, rLo, rSc, rDv, rPp, rXuat] = await Promise.all([
-        db.from('kho_cai_dat').select('*'),
+        db.from('kho_cai_dat').select('*').not('ma_cai_dat', 'like', 'LICH_SU_%'), // v14.12-237: nhật ký thao tác chỉ tải khi bấm xem Lịch sử
         db.from('kho_loai_dua').select('*').eq('dang_hoat_dong', true).order('ngay_tao'),
         db.from('kho_nha_vuon').select('*').order('ten_vuon'),
         db.from('kho_lo_nhap').select('*').order('ngay_tao', { ascending: false }),
