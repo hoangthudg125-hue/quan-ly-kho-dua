@@ -654,6 +654,8 @@ body.tron-full-on { overflow:hidden; }
 .ls-filter input, .ls-filter select { width:100%; }
 /* v14.12-138: Lịch sử PO — ô Đợt giao rộng ra (tên đợt dài: khách · mã DO · ngày giao · loại dưa) */
 #plDotWrap { grid-column:span 3; }
+.lsd-nd { display:flex; flex-wrap:wrap; gap:6px; min-width:0; } .lsd-nd .xg-lich { margin-left:0; flex:1 1 220px; } .lsd-nd #plDot { flex:1 1 220px; width:auto; min-width:0; }
+@media (max-width:760px) { .lsd-nd .xg-lich { max-width:none; } }
 @media (max-width:760px) { #plDotWrap { grid-column:1 / -1; } }
 .ls-list { flex:1; overflow:auto; border-top:1px solid #e5e7eb; }
 .ls-day { position:sticky; top:0; background:#f3f4f6; font-weight:800; font-size:0.8rem; color:#374151; padding:5px 8px; }
@@ -1366,7 +1368,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
   /* Lịch sử PO: nhãn bên trái, ô chọn bên phải, hai hàng bằng nhau */
   #plThangWrap, #plDotWrap, #plDotWrap + div { grid-column:1 / -1; } 
   #plThangWrap label, #plDotWrap label, #plDotWrap + div label { float:left; width:5.2rem; margin:0; line-height:var(--nut); }
-  #plDot, #plKhach, #plThang { width:calc(100% - 5.2rem); }
+  #plKhach, #plThang { width:calc(100% - 5.2rem); } #plDotWrap { display:flex; } #plDotWrap label { flex:none; float:none; } #plDotWrap .lsd-nd { flex:1; }
 }
 /* v14.12-195: một khung lọc — nhãn 1 cột, ô chọn 1 cột, cách đều; ô chọn nền trắng, chỉ tô xanh mục đang chọn */
 #khBar { gap:8px !important; margin-bottom:8px !important; flex-wrap:nowrap !important; }
@@ -1530,7 +1532,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-223</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-224</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" id="nutTaiLai" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1947,8 +1949,8 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     <div class="pl-seg" id="plSeg"><button type="button" data-v="dot" onclick="plSet('dot')">Từng đợt PO</button><button type="button" data-v="thang" class="ql-only" onclick="plSet('thang')">Tổng tháng · lãi lỗ</button></div>
     <div class="ls-filter">
       <div id="plThangWrap"><label for="plThang">Tháng</label><input type="month" id="plThang" onchange="renderPoLs()" /></div>
-      <div id="plDotWrap"><label for="plDot">Đợt giao</label><select id="plDot" onchange="renderPoLs()"></select></div>
-      <div><label for="plKhach">Khách</label><select id="plKhach" onchange="renderPoLs()"></select></div>
+      <div id="plDotWrap"><label for="lsdNgay">Ngày giao</label><div class="lsd-nd"><span class="xg-lich"><button type="button" id="lsdTruoc" class="btn btn-outline" aria-label="Đợt trước" title="Ngày trước có đợt" onclick="lsdChonNgay(this.dataset.n)">‹</button><input type="date" id="lsdNgay" onchange="lsdChonNgay(this.value)" /><button type="button" id="lsdSau" class="btn btn-outline" aria-label="Đợt sau" title="Ngày sau có đợt" onclick="lsdChonNgay(this.dataset.n)">›</button></span><select id="plDot" aria-label="Chọn đợt trong ngày" onchange="renderPoLs()"></select></div></div>
+      <div><label for="plKhach">Khách</label><select id="plKhach" onchange="lsdDoiKhach()"></select></div>
     </div>
     <div style="display:flex;gap:6px;margin-bottom:6px;"><button type="button" class="btn btn-outline" style="flex:1;" onclick="plAnh()">💬 Ảnh báo cáo · Zalo</button><button type="button" class="btn btn-outline" style="flex:1;" onclick="plExcel()">⬇ Tải Excel</button></div>
     <div id="plBody"></div>
@@ -6736,14 +6738,24 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     renderPoLs();
   }
   function renderPoLs() { if (plView === 'thang') renderPlThang(); else { plDotOpts(); renderPlDot(); } }
-  // v14.12-94: Từng đợt PO — chọn 1 đợt giao (mới nhất trước) thay cho cả tháng, bảng gọn lại
+  // v14.12-224: chọn ngày giao bằng lịch + nút ‹ › nhảy tới ngày có đợt gần nhất (danh sách không dài thêm theo tháng);
+  // ngày có nhiều đợt mới hiện thêm ô chọn đợt của riêng ngày đó. Mặc định ngày mới nhất có đợt.
+  let lsdNgay = '';
+  const lsdNgayCua = d => (String(d.dot || '').match(/^\d{4}-\d{2}-\d{2}/) || [''])[0];
+  function lsdCacDot() { const kh = document.getElementById('plKhach').value; return poCacDot().filter(d => !kh || d.khach === kh); }
+  function lsdChonNgay(v) { if (v && v < '2020') return; lsdNgay = v || ''; renderPoLs(); }
+  function lsdDoiKhach() { if (lsdNgay && !lsdCacDot().some(d => lsdNgayCua(d) === lsdNgay)) lsdNgay = ''; renderPoLs(); }
   function plDotOpts() {
     const sel = document.getElementById('plDot'); if (!sel) return;
-    const kh = document.getElementById('plKhach').value, cur = sel.value;
-    const ds = poCacDot().filter(d => !kh || d.khach === kh);
+    const kh = document.getElementById('plKhach').value, cur = sel.value, tat = lsdCacDot();
+    const cac = [...new Set(tat.map(lsdNgayCua).filter(Boolean))].sort(), moi = cac[cac.length - 1] || '', ngay = lsdNgay || moi || todayStr();
+    const ds = tat.filter(d => (lsdNgayCua(d) || moi || ngay) === ngay);   // đợt không rõ ngày: xếp chung ngày mới nhất
     const chon = ds.some(d => d.id === cur) ? cur : (ds[0] ? ds[0].id : '');
-    sel.innerHTML = ds.length ? ds.map(d => `<option value="${escHtml(d.id)}"${d.id === chon ? ' selected' : ''}>${kh ? '' : escHtml(khTen(d.khach)) + ' · '}${escHtml(dotMa(d.dot, d.khach))} · giao ${escHtml(dotNhan(d.dot))}${d.dangLam ? ' (đang làm)' : ' ✓'}</option>`).join('') : '<option value="">Chưa có đợt</option>';
-    sel.value = chon;
+    sel.innerHTML = ds.map(d => `<option value="${escHtml(d.id)}"${d.id === chon ? ' selected' : ''}>${kh ? '' : escHtml(khTen(d.khach)) + ' · '}${escHtml(dotMa(d.dot, d.khach))}${d.dangLam ? ' (đang làm)' : ' ✓'}</option>`).join('');
+    sel.value = chon; sel.style.display = ds.length > 1 ? '' : 'none';
+    document.getElementById('lsdNgay').value = ngay;
+    const nut = (id, n) => { const b = document.getElementById(id); b.dataset.n = n || ''; b.disabled = !n; };
+    nut('lsdTruoc', cac.filter(n => n < ngay).pop()); nut('lsdSau', cac.find(n => n > ngay));
   }
   function plDotLoc() {
     const th = document.getElementById('plThang').value, kh = document.getElementById('plKhach').value;
@@ -6875,7 +6887,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
   }
   function renderPlDot() {
     const box = document.getElementById('plBody'), ds = plDotLoc();
-    if (!ds.length) { box.innerHTML = '<div class="pallet-row">Chưa có đợt PO nào.</div>'; return; }
+    if (!ds.length) { box.innerHTML = `<div class="pallet-row">${lsdNgay ? 'Ngày này không có đợt giao. Bấm ‹ hoặc › để tới ngày có đợt.' : 'Chưa có đợt PO nào.'}</div>`; return; }
     box.innerHTML = ds.map(d => {
       let tD = 0, tG = 0, tT = 0, tN = 0, tNT = 0, coN = 0;
       const info = [];   // v14.12-144: dùng lại cho bản điện thoại (Mẫu B — nhóm theo tài xế)
@@ -6891,7 +6903,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
         info[gi] = { tra, roTra, cls, tt, tx, dsTx, nhan, thuc };
         return `<tr><td><span class="po-stt">${gi + 1}</span><b>${escHtml(g.hub)}</b><br><small>${escHtml(poMelonTen(g.melon))}</small></td><td class="pl-tx-td">${selTx}</td><td>${fmtNum(g.slpo)}</td><td>${fmtNum(g.ky)}<br><small>${g.ro || 0} ${dvNhom(d.khach, [g])}</small></td><td class="${cls}">${tt}</td><td>${tra ? `<span class="pl-thieu">${fmtNum(tra)}</span>${roTra ? `<br><small class="pl-thieu">${roTra} ${dvNhom(d.khach, [g])}</small>` : ''}` : '—'}${chiQuanLy() ? `<br><button type="button" class="pl-tra" onclick='plHubTra(${JSON.stringify([d.khach, d.dot, g.hub, g.melon]).replace(/'/g, "&#39;")})'>↩ HUB trả</button>` : ''}</td><td><b>${fmtNum(r1(g.ky - tra))}</b>${g.ro ? `<br><small>${Math.max(0, (g.ro || 0) - roTra)} ${dvNhom(d.khach, [g])}</small>` : ''}</td><td>${plNhanO(d, g)}</td><td>${plChenh(nhan, thuc)}</td></tr>`;
       }).join('');
-      return `<div class="pl-dot"><div class="pl-dot-h"><span>${escHtml(khTen(d.khach))} · đợt ${dotNhan(d.dot)} ${d.dangLam ? '<small>(đang làm)</small>' : '<small>✓ đã xong</small>'}</span><small>${d.nhom.length} HUB</small></div>
+      return `<div class="pl-dot"><div class="pl-dot-h"><span>${escHtml(khTen(d.khach))} · ${escHtml(dotMa(d.dot, d.khach))} · giao ${dotNhan(d.dot)} ${d.dangLam ? '<small>(đang làm)</small>' : '<small>✓ đã xong</small>'}</span><small>${d.nhom.length} HUB</small></div>
         <div class="pl-wrap"><table class="pl-t"><thead><tr><th>HUB</th><th>Tài xế</th><th>Đặt (kg)</th><th>BN giao</th><th>So với Min–Max</th><th>HUB trả</th><th>Thực giao</th><th>${escHtml(khTen(d.khach))} thực nhận</th><th>Chênh lệch</th></tr></thead><tbody>${rows}
         <tr class="tong"><td>TỔNG</td><td></td><td>${fmtNum(r1(tD))}</td><td>${fmtNum(r1(tG))}<br><small>${d.nhom.reduce((a, g) => a + Number(g.ro || 0), 0)} ${dvNhom(d.khach, d.nhom)}</small></td><td></td><td>${fmtNum(r1(tT))}</td><td>${fmtNum(r1(tG - tT))}</td><td>${coN ? fmtNum(r1(tN)) + (coN < d.nhom.length ? `<br><small>${coN}/${d.nhom.length} HUB</small>` : '') : '—'}</td><td>${coN ? plChenh(r1(tN), r1(tNT)) : '—'}</td></tr></tbody></table></div>${plTxTong(d)}${plDotMobile(d, info, tD, tG, tT)}</div>`;
     }).join('') + ((state.hubTra || []).some(x => ds.some(d => d.id === `${x.khach}|${x.dot}`)) ? plDsTra(ds) : '');
