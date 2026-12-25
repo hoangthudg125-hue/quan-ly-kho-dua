@@ -528,7 +528,7 @@ body.tron-full-on { overflow:hidden; }
 .pl-thieu { color:#b91c1c; font-weight:700; } .pl-du { color:#b45309; font-weight:700; } .pl-ok { color:#15803d; font-weight:700; }
 .pl-tx-sel { font-size:0.8rem; padding:3px 4px; border:1px solid #d1d5db; border-radius:8px; max-width:130px; background:#fff; color:#6b7280; }
 .pl-tx-sel.co { border-color:#93c5fd; background:#eff6ff; color:#1e3a8a; font-weight:700; }
-.pl-t td.pl-tx-td { text-align:left; }
+.pl-t td.pl-tx-td, .pl-t th.pl-tx-td { text-align:left; }
 .pl-nhan { width:84px; height:28px; text-align:right; padding:0 6px; border:1px solid #93c5fd; border-radius:6px; background:#eff6ff; font-weight:700; }
 .pm-nhan { width:90px; }
 .pl-t tbody td:first-child { white-space:nowrap; } .pl-t .pl-tx-sel { min-width:84px; }
@@ -1553,7 +1553,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-233</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-234</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" id="nutTaiLai" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -6930,19 +6930,18 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
       const rows = d.nhom.map((g, gi) => {
         const trs = hubTraCua(d.khach, d.dot, g.hub, g.melon);
         const tra = r1(trs.reduce((a, x) => a + Number(x.ky || 0), 0)), roTra = trs.reduce((a, x) => a + (parseInt(x.ro) || 0), 0);
-        const [cls, tt] = plTrangThai(g, g.ky);
         tD += g.slpo; tG += g.ky; tT += tra;
         const tx = txCua(d, g), dsTx = [...(state.txGiao || [])]; if (tx && !dsTx.includes(tx)) dsTx.push(tx);
         const selTx = `<select class="pl-tx-sel${tx ? ' co' : ''}" title="Tài xế giao HUB này" onchange='plChonTx(${JSON.stringify(txKey(d, g)).replace(/'/g, "&#39;")}, this.value)'><option value="">— chưa chia —</option>${dsTx.map(t => `<option value="${escHtml(t)}"${t === tx ? ' selected' : ''}>${escHtml(t)}</option>`).join('')}</select>`;
         const nhan = nhanCua(d, g), thuc = r1(g.ky - tra);
         if (nhan != null) { tN += nhan; tNT += thuc; coN++; }
         const di = diCua(d, g); if (di != null) { tDi += di; tDiT += nhan != null ? nhan : thuc; coDi++; }
-        info[gi] = { tra, roTra, cls, tt, tx, dsTx, nhan, thuc, di };
-        return `<tr><td><span class="po-stt">${gi + 1}</span><b>${escHtml(g.hub)}</b><br><small>${escHtml(poMelonTen(g.melon))}</small></td><td class="pl-tx-td">${selTx}</td><td>${fmtNum(g.slpo)}</td><td>${fmtNum(g.ky)}<br><small>${g.ro || 0} ${dvNhom(d.khach, [g])}</small></td><td class="${cls}">${tt}</td><td>${tra ? `<span class="pl-thieu">${fmtNum(tra)}</span>${roTra ? `<br><small class="pl-thieu">${roTra} ${dvNhom(d.khach, [g])}</small>` : ''}` : '—'}${chiQuanLy() ? `<br><button type="button" class="pl-tra" onclick='plHubTra(${JSON.stringify([d.khach, d.dot, g.hub, g.melon]).replace(/'/g, "&#39;")})'>↩ HUB trả</button>` : ''}</td><td><b>${fmtNum(r1(g.ky - tra))}</b>${g.ro ? `<br><small>${Math.max(0, (g.ro || 0) - roTra)} ${dvNhom(d.khach, [g])}</small>` : ''}</td><td>${plNhanO(d, g)}</td><td>${plChenh(nhan, thuc)}</td><td>${plDiO(d, g)}</td><td>${di == null ? plChenh(null) : plChenh(di, nhan != null ? nhan : thuc)}</td></tr>`;
+        info[gi] = { tra, roTra, tx, dsTx, nhan, thuc, di };
+        return `<tr><td><span class="po-stt">${gi + 1}</span><b>${escHtml(g.hub)}</b><br><small>${escHtml(poMelonTen(g.melon))}</small></td><td class="pl-tx-td">${selTx}</td><td>${fmtNum(g.slpo)}</td><td>${fmtNum(g.ky)}<br><small>${g.ro || 0} ${dvNhom(d.khach, [g])}</small></td><td>${tra ? `<span class="pl-thieu">${fmtNum(tra)}</span>${roTra ? `<br><small class="pl-thieu">${roTra} ${dvNhom(d.khach, [g])}</small>` : ''}` : '—'}${chiQuanLy() ? `<br><button type="button" class="pl-tra" onclick='plHubTra(${JSON.stringify([d.khach, d.dot, g.hub, g.melon]).replace(/'/g, "&#39;")})'>↩ HUB trả</button>` : ''}</td><td><b>${fmtNum(r1(g.ky - tra))}</b>${g.ro ? `<br><small>${Math.max(0, (g.ro || 0) - roTra)} ${dvNhom(d.khach, [g])}</small>` : ''}</td><td>${plNhanO(d, g)}</td><td>${plChenh(nhan, thuc)}</td><td>${plDiO(d, g)}</td><td>${di == null ? plChenh(null) : plChenh(di, nhan != null ? nhan : thuc)}</td></tr>`;
       }).join('');
       return `<div class="pl-dot"><div class="pl-dot-h"><span>${escHtml(khTen(d.khach))} · ${escHtml(dotMa(d.dot, d.khach))} · giao ${dotNhan(d.dot)} ${d.dangLam ? '<small>(đang làm)</small>' : '<small>✓ đã xong</small>'}</span><small>${d.nhom.length} HUB</small></div>
-        <div class="pl-wrap"><table class="pl-t"><thead><tr><th>HUB</th><th>Tài xế</th><th>Đặt (kg)</th><th>BN giao</th><th>Min–Max</th><th>HUB trả</th><th>Thực giao</th><th>${escHtml(khTen(d.khach))} thực nhận</th><th>Chênh</th><th>Giao cửa hàng</th><th>Chênh</th></tr></thead><tbody>${rows}
-        <tr class="tong"><td>TỔNG</td><td></td><td>${fmtNum(r1(tD))}</td><td>${fmtNum(r1(tG))}<br><small>${d.nhom.reduce((a, g) => a + Number(g.ro || 0), 0)} ${dvNhom(d.khach, d.nhom)}</small></td><td></td><td>${fmtNum(r1(tT))}</td><td>${fmtNum(r1(tG - tT))}</td><td>${coN ? fmtNum(r1(tN)) + (coN < d.nhom.length ? `<br><small>${coN}/${d.nhom.length} HUB</small>` : '') : '—'}</td><td>${coN ? plChenh(r1(tN), r1(tNT)) : '—'}</td><td>${coDi ? fmtNum(r1(tDi)) + (coDi < d.nhom.length ? `<br><small>${coDi}/${d.nhom.length} HUB</small>` : '') : '—'}</td><td>${coDi ? plChenh(r1(tDi), r1(tDiT)) : '—'}</td></tr></tbody></table></div>${plTxTong(d)}${plDotMobile(d, info, tD, tG, tT)}</div>`;
+        <div class="pl-wrap"><table class="pl-t"><thead><tr><th>HUB</th><th class="pl-tx-td">Tài xế</th><th>Đặt (kg)</th><th>BN giao</th><th>HUB trả</th><th>Thực giao</th><th>${escHtml(khTen(d.khach))} thực nhận</th><th>Chênh</th><th>Giao cửa hàng</th><th>Chênh</th></tr></thead><tbody>${rows}
+        <tr class="tong"><td>TỔNG</td><td></td><td>${fmtNum(r1(tD))}</td><td>${fmtNum(r1(tG))}<br><small>${d.nhom.reduce((a, g) => a + Number(g.ro || 0), 0)} ${dvNhom(d.khach, d.nhom)}</small></td><td>${fmtNum(r1(tT))}</td><td>${fmtNum(r1(tG - tT))}</td><td>${coN ? fmtNum(r1(tN)) + (coN < d.nhom.length ? `<br><small>${coN}/${d.nhom.length} HUB</small>` : '') : '—'}</td><td>${coN ? plChenh(r1(tN), r1(tNT)) : '—'}</td><td>${coDi ? fmtNum(r1(tDi)) + (coDi < d.nhom.length ? `<br><small>${coDi}/${d.nhom.length} HUB</small>` : '') : '—'}</td><td>${coDi ? plChenh(r1(tDi), r1(tDiT)) : '—'}</td></tr></tbody></table></div>${plTxTong(d)}${plDotMobile(d, info, tD, tG, tT)}</div>`;
     }).join('') + ((state.hubTra || []).some(x => ds.some(d => d.id === `${x.khach}|${x.dot}`)) ? plDsTra(ds) : '');
   }
   // v14.12-144: Lịch sử PO đợt trên ĐIỆN THOẠI — Mẫu B: nhóm HUB theo tài xế (chỉ đổi giao diện; chọn xe / HUB trả / ảnh Zalo gọi đúng hàm cũ)
@@ -6958,7 +6957,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     const nhom = [...nh.filter(x => !x.tx), ...nh.filter(x => x.tx)];   // HUB chưa gán xe lên đầu
     const q = v => JSON.stringify(v).replace(/'/g, "&#39;");
     const nhieuLoai = new Set(d.nhom.map(g => g.melon)).size > 1, so1 = v => r1(v).toLocaleString('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-    const dvC = dvNhom(d.khach, d.nhom), cot = `<div class="pm-cot"><span>HUB${nhieuLoai || !d.nhom[0] ? '' : ' · ' + escHtml(poMelonTen(d.nhom[0].melon))}</span><span>${dvC.charAt(0).toUpperCase() + dvC.slice(1)}</span><span>Ký</span><span>Dư/thiếu</span></div>`;
+    const dvC = dvNhom(d.khach, d.nhom), cot = `<div class="pm-cot"><span>HUB${nhieuLoai || !d.nhom[0] ? '' : ' · ' + escHtml(poMelonTen(d.nhom[0].melon))}</span><span>${dvC.charAt(0).toUpperCase() + dvC.slice(1)}</span><span>Ký</span><span>Hao</span></div>`;
     const dong = ({ g, gi }) => {
       const o = info[gi] || {};
       const sel = `<select class="pl-tx-sel pm-sel${o.tx ? ' co' : ''}" aria-label="Tài xế giao ${escHtml(g.hub)}" onchange='plChonTx(${q(txKey(d, g))}, this.value)'><option value="">Gán xe</option>${(o.dsTx || []).map(t => `<option value="${escHtml(t)}"${t === o.tx ? ' selected' : ''}>${escHtml(t)}</option>`).join('')}</select>`;
@@ -6966,9 +6965,10 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
       // v14.12-160: Mẫu 2 — thẻ có 3 ô số liệu bằng nhau (Đặt · BN giao · Khách nhận), Gán xe + ⋯ ở dưới
       const nhanCell = `<label class="pm-c pm-c-nhan"><span class="pm-ck">${escHtml(khTen(d.khach))} nhận</span>${plNhanO(d, g, 'pl-nhan pm-nhan')}${o.nhan == null ? '' : `<span class="pm-ch">chênh ${plChenh(o.nhan, o.thuc)}</span>`}</label>`;
       const diCell = `<label class="pm-c pm-c-nhan pm-c-di"><span class="pm-ck">HUB giao cửa hàng <b>(tính tiền)</b></span>${plDiO(d, g, 'pl-nhan pm-nhan')}</label>`;
+      const cuoi = o.di != null ? o.di : o.nhan, haoTxt = plChenh(cuoi == null ? null : cuoi, o.thuc); // v14.12-234: chênh số cuối cùng (cửa hàng / khách nhận) so với thực giao
       const lechDi = o.di != null && Math.abs(r1(o.di - (o.nhan != null ? o.nhan : o.thuc))) >= 0.05;
       const k = txKey(d, g), mo = k === plHubMo, lech = o.nhan != null && Math.abs(r1(o.nhan - o.thuc)) >= 0.05;
-      return `<div class="pm-r${mo ? ' mo' : ''}" data-k="${escHtml(k)}"><div class="pm-l1" role="button" tabindex="0" aria-expanded="${mo}" onclick="plHubCham(event, this)" onkeydown="plHubCham(event, this)"><span class="po-stt">${gi + 1}</span><span class="pm-hub">${nhieuLoai ? `<small>${escHtml(poMelonTen(g.melon))} · </small>` : ''}<b>${escHtml(g.hub)}</b></span><span class="pm-so">${g.ro || 0}</span><span class="pm-kg">${so1(g.ky)}</span><span class="pm-lt ${o.cls || ''}" title="${o.tt || ''}" aria-label="${o.tt || ''}">${o.cls === 'pl-thieu' ? '−' + so1(g.mn - g.ky) : o.cls === 'pl-du' ? '+' + so1(g.ky - g.mx) : '✓'}</span></div>
+      return `<div class="pm-r${mo ? ' mo' : ''}" data-k="${escHtml(k)}"><div class="pm-l1" role="button" tabindex="0" aria-expanded="${mo}" onclick="plHubCham(event, this)" onkeydown="plHubCham(event, this)"><span class="po-stt">${gi + 1}</span><span class="pm-hub">${nhieuLoai ? `<small>${escHtml(poMelonTen(g.melon))} · </small>` : ''}<b>${escHtml(g.hub)}</b></span><span class="pm-so">${g.ro || 0}</span><span class="pm-kg">${so1(g.ky)}</span><span class="pm-lt">${haoTxt}</span></div>
         <div class="pm-cs"><div class="pm-c"><span class="pm-ck">Đặt</span><b>${fmtNum(g.slpo)}</b></div><div class="pm-c"><span class="pm-ck">BN giao</span><b>${fmtNum(g.ky)}</b></div>${nhanCell}${diCell}</div>
         ${o.tra ? `<div class="pm-tra pl-thieu">HUB trả ${fmtNum(o.tra)}${o.roTra ? ' (' + o.roTra + ' ' + dvNhom(d.khach, [g]) + ')' : ''} → thực giao ${fmtNum(r1(g.ky - o.tra))}</div>` : ''}
         ${lech ? `<div class="pm-tra pm-lech">${escHtml(khTen(d.khach))} nhận ${fmtNum(o.nhan)} · chênh ${plChenh(o.nhan, o.thuc)}</div>` : ''}
@@ -7345,31 +7345,29 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     let y = 170;
     ds.forEach(d => {
       // v14.12-148: có số khách thực nhận → thêm 2 cột THỰC NHẬN + CHÊNH (cột gọn lại)
-      const coNhan = d.nhom.some(g => nhanCua(d, g) != null), dvD = dvNhom(d.khach, d.nhom);
-      const X = coNhan ? [P + 18, P + 430, P + 535, P + 600, P + 685, P + 800, P + 895, W - P - 18] : [P + 18, P + 500, P + 620, P + 715, P + 835, W - P - 18];
-      const XM = X[X.length - 1], TEN_W = X[1] - (coNhan ? 95 : 110) - X[0];
+      const coDi = d.nhom.some(g => diCua(d, g) != null), coNhan = coDi || d.nhom.some(g => nhanCua(d, g) != null), dvD = dvNhom(d.khach, d.nhom);
+      const X = coDi ? [P + 18, P + 385, P + 495, P + 560, P + 650, P + 765, P + 885, W - P - 18] : coNhan ? [P + 18, P + 450, P + 570, P + 645, P + 745, P + 875, W - P - 18] : [P + 18, P + 560, P + 700, P + 810, W - P - 18];
+      const XM = X[X.length - 1], TEN_W = X[1] - (coNhan ? 85 : 110) - X[0];
       const nh = nhOf(d), hBox = TH + CH + d.nhom.length * RR + (nh ? nh.length * GH : 0) + TR + TG + 14;
       T.fill('#fff', P, y, W - P * 2, hBox, 16);
       T.fill('#dcfce7', P, y, W - P * 2, TH, 16); c.fillStyle = '#dcfce7'; c.fillRect(P, y + TH - 16, W - P * 2, 16);
       const tieuDe = `${khTen(d.khach)} · đợt ${dotNhan(d.dot)}${d.dangLam ? ' (đang làm)' : ''}`;
       T.txt(vua(tieuDe, T.F(800, 25), W - P * 2 - 36), X[0], y + TH / 2, T.F(800, 25), '#14532d');
       y += TH;
-      (coNhan ? ['HUB · LOẠI DƯA', 'ĐẶT', 'BN GIAO', dvD === 'rổ/thùng' ? 'SL' : dvD.toUpperCase(), 'HUB TRẢ', khTen(d.khach).toUpperCase() + ' NHẬN', 'CHÊNH', 'MIN–MAX'] : ['HUB · LOẠI DƯA', 'ĐẶT', 'BN GIAO', dvD === 'rổ/thùng' ? 'SL' : dvD === 'thùng' ? 'THÙNG' : 'SỐ RỔ', 'HUB TRẢ', 'SO MIN–MAX']).forEach((h, i) => T.txt(h, X[i], y + CH / 2, T.F(800, 16), '#6b7280', i ? 'right' : 'left'));
+['HUB · LOẠI DƯA', 'ĐẶT', 'BN GIAO', dvD === 'rổ/thùng' ? 'SL' : dvD.toUpperCase(), 'HUB TRẢ', ...(coNhan ? [khTen(d.khach).toUpperCase() + ' NHẬN'] : []), ...(coDi ? ['CỬA HÀNG'] : []), ...(coNhan ? ['HAO'] : [])].forEach((h, i) => T.txt(h, X[i], y + CH / 2, T.F(800, 16), '#6b7280', i ? 'right' : 'left'));
       c.fillStyle = '#d1d5db'; c.fillRect(P + 16, y + CH - 1, W - P * 2 - 32, 1);
-      y += CH; let tD = 0, tG = 0, tT = 0, tR = 0, tN = 0, tNT = 0, cN = 0;
-      const veDong = (g, gi) => { const tra = r1(hubTraCua(d.khach, d.dot, g.hub, g.melon).reduce((a, x) => a + Number(x.ky || 0), 0)); const [cls, tt] = plTrangThai(g, g.ky); tD += g.slpo; tG += g.ky; tT += tra; tR += Number(g.ro || 0);
+      y += CH; let tD = 0, tG = 0, tT = 0, tR = 0, tN = 0, cN = 0, tDi = 0, cDi = 0, tHao = 0; const mauHao = v => Math.abs(v) < 0.05 ? '#15803d' : v < 0 ? '#b91c1c' : '#b45309', soHao = v => Math.abs(v) < 0.05 ? '0' : (v > 0 ? '+' : '') + fmtNum(v);
+      const veDong = (g, gi) => { const tra = r1(hubTraCua(d.khach, d.dot, g.hub, g.melon).reduce((a, x) => a + Number(x.ky || 0), 0)); tD += g.slpo; tG += g.ky; tT += tra; tR += Number(g.ro || 0);
         T.txt(vua(`${gi + 1}. ${g.hub}`, T.F(700, 22), TEN_W), X[0], y + 26, T.F(700, 22), '#111827');
         T.txt(vua(poMelonTen(g.melon), T.F(500, 17), TEN_W), X[0], y + 52, T.F(500, 17), '#6b7280');
         const m = y + RR / 2;
         T.txt(fmtNum(g.slpo), X[1], m, T.F(600, 22), '#374151', 'right'); T.txt(fmtNum(g.ky), X[2], m, T.F(800, 22), '#111827', 'right');
         T.txt(g.ro ? String(g.ro) : '—', X[3], m, T.F(700, 22), g.ro ? '#1d4ed8' : '#9ca3af', 'right');
         T.txt(tra ? fmtNum(tra) : '—', X[4], m, T.F(600, 22), tra ? '#b91c1c' : '#9ca3af', 'right');
-        if (coNhan) { const nhan = nhanCua(d, g), thuc = r1(g.ky - tra);
-          if (nhan == null) { T.txt('—', X[5], m, T.F(600, 22), '#9ca3af', 'right'); T.txt('—', X[6], m, T.F(600, 22), '#9ca3af', 'right'); }
-          else { const ch = r1(nhan - thuc); tN += nhan; tNT += thuc; cN++;
-            T.txt(fmtNum(nhan), X[5], m, T.F(800, 22), '#1e3a8a', 'right');
-            T.txt(Math.abs(ch) < 0.05 ? '0' : (ch > 0 ? '+' : '') + fmtNum(ch), X[6], m, T.F(800, 22), Math.abs(ch) < 0.05 ? '#15803d' : ch < 0 ? '#b91c1c' : '#b45309', 'right'); } }
-        T.txt(tt, XM, m, T.F(800, coNhan ? 18 : 20), cls === 'pl-thieu' ? '#b91c1c' : cls === 'pl-du' ? '#b45309' : '#15803d', 'right');
+        if (coNhan) { const nhan = nhanCua(d, g), di = diCua(d, g), thuc = r1(g.ky - tra), cuoi = di != null ? di : nhan, o = (v, x, f, mau) => T.txt(v == null ? '—' : f(v), x, m, T.F(v == null ? 600 : 800, 22), v == null ? '#9ca3af' : mau, 'right');
+          if (nhan != null) { tN += nhan; cN++; } if (di != null) { tDi += di; cDi++; }
+          const hao = cuoi == null ? null : r1(cuoi - thuc); if (hao != null) tHao += hao;
+          o(nhan, X[5], fmtNum, '#1e3a8a'); if (coDi) o(di, X[6], fmtNum, '#166534'); o(hao, XM, soHao, mauHao(hao)); }
         c.fillStyle = '#e5e7eb'; c.fillRect(P + 16, y + RR - 1, W - P * 2 - 32, 1); y += RR; };
       if (nh) nh.forEach(n => {
         T.fill(n.tx ? '#dbeafe' : '#fef3c7', P + 8, y + 5, W - P * 2 - 16, GH - 10, 10);
@@ -7381,11 +7379,10 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
       const m = y + TR / 2;
       T.txt('TỔNG', X[0], m, T.F(800, 23), '#111827'); T.txt(fmtNum(r1(tD)), X[1], m, T.F(800, 22), '#111827', 'right'); T.txt(fmtNum(r1(tG)), X[2], m, T.F(800, 22), '#111827', 'right');
       T.txt(String(tR), X[3], m, T.F(800, 22), '#1d4ed8', 'right'); T.txt(fmtNum(r1(tT)), X[4], m, T.F(800, 22), tT ? '#b91c1c' : '#9ca3af', 'right');
-      const tCh = r1(tN - tNT);
-      if (coNhan) { T.txt(fmtNum(r1(tN)), X[5], m, T.F(800, 22), '#1e3a8a', 'right'); T.txt(Math.abs(tCh) < 0.05 ? '0' : (tCh > 0 ? '+' : '') + fmtNum(tCh), X[6], m, T.F(800, 22), Math.abs(tCh) < 0.05 ? '#15803d' : tCh < 0 ? '#b91c1c' : '#b45309', 'right'); }
+      if (coNhan) { T.txt(cN ? fmtNum(r1(tN)) : '—', X[5], m, T.F(800, 22), '#1e3a8a', 'right'); if (coDi) T.txt(fmtNum(r1(tDi)), X[6], m, T.F(800, 22), '#166534', 'right'); T.txt(soHao(r1(tHao)), XM, m, T.F(800, 22), mauHao(r1(tHao)), 'right'); }
       y += TR;
       T.fill('#f0fdf4', P + 16, y, W - P * 2 - 32, TG, 10);
-      T.txt(`Thực giao (đã trừ HUB trả): ${fmtNum(r1(tG - tT))} kg · ${tR} ${dvD}` + (coNhan ? ` · ${khTen(d.khach)} nhận ${fmtNum(r1(tN))} kg${cN < d.nhom.length ? ` (${cN}/${d.nhom.length} HUB)` : ''}` : ''), XM - 8, y + TG / 2, T.F(800, coNhan ? 18 : 20), '#14532d', 'right');
+      T.txt(`Thực giao (đã trừ HUB trả): ${fmtNum(r1(tG - tT))} kg · ${tR} ${dvD}` + (coDi ? ` · Giao cửa hàng ${fmtNum(r1(tDi))} kg${cDi < d.nhom.length ? ` (${cDi}/${d.nhom.length} HUB)` : ''}` : coNhan ? ` · ${khTen(d.khach)} nhận ${fmtNum(r1(tN))} kg${cN < d.nhom.length ? ` (${cN}/${d.nhom.length} HUB)` : ''}` : ''), XM - 8, y + TG / 2, T.F(800, coNhan ? 18 : 20), '#14532d', 'right');
       y += TG + 14 + 40;
     });
     plTen = `Lich su PO ${th}.png`; return cv;
