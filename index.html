@@ -1396,7 +1396,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-199</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-200</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -6962,8 +6962,8 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
       ['MÃ DO · KHÁCH · LOẠI', 'NHẬP', 'THỰC GIAO', 'TRẢ NCC', 'DẠT', 'LÃI / LỖ'].forEach((h, i) => T.txt(h, X[i], y + 32, T.F(800, 19), '#6b7280', i ? 'right' : 'left'));
       y += 64;
       rows.forEach(r => {
-        T.txt(`${dotMa(r.dot, r.kh)} · ${khTen(r.kh)} · ${tenDua(r.m)}`, X[0], y + 24, T.F(700, 21), '#111827');
-        T.txt(`Giao ${fmtNum(r.giao)} · HUB trả ${fmtNum(r.hubTra)} · Hủy+Test ${fmtNum(r1(r.huy + r.test))} · DT ${tien(r.dt)} · CP ${tien(r.cp)}`, X[0], y + 56, T.F(500, 17), '#6b7280');
+        T.txt(`${dotMa(r.dot, r.kh)} · ${khTen(r.kh)}`, X[0], y + 24, T.F(700, 21), '#111827');
+        T.txt(`${tenDua(r.m)} · Giao ${fmtNum(r.giao)} · HUB trả ${fmtNum(r.hubTra)} · Hủy+Test ${fmtNum(r1(r.huy + r.test))} · DT ${tien(r.dt)} · CP ${tien(r.cp)}`, X[0], y + 56, T.F(500, 17), '#6b7280');
         [r.nhap, r.thuc, r.tra, r.dat].forEach((v, i) => T.txt(fmtNum(v), X[i + 1], y + 24, T.F(600, 23), '#111827', 'right'));
         T.txt(r.ghi || tien(r.lai), X[5], y + 24, T.F(800, r.ghi ? 19 : 23), r.ghi ? '#b45309' : r.lai < 0 ? '#b91c1c' : '#15803d', 'right');
         c.fillStyle = '#e5e7eb'; c.fillRect(P + 16, y + RH + 29, W - P * 2 - 32, 1); y += RH + 30;
