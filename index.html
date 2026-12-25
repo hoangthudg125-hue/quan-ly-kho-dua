@@ -1308,7 +1308,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-183</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-184</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -6155,16 +6155,18 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   function hhAnhBaoCao() {
     const ds = [], d0 = document.getElementById('rpDo').value, en = {};
     hhTatCaDong(state.khach).forEach(x => { if (d0 && x.dot === d0) (en[x.m] = en[x.m] || []).push(x); });
-    Object.entries(en).forEach(([m, arr]) => (arr || []).forEach(x => { if (['huy', 'test'].includes(x.muc)) (x.anh || []).forEach(p => ds.push({ path: p, cap: `${x.gio || ''} · ${HH_MUC[x.muc] || x.muc} · ${fmtNum(x.ky)} kg` })); }));
+    Object.entries(en).forEach(([m, arr]) => (arr || []).forEach(x => { if (ANH_MUC.includes(x.muc)) (x.anh || []).forEach(p => ds.push({ path: p, muc: x.muc, cap: `${x.gio || ''} · ${x.muc === 'dat' ? (x.ly_do || 'Dạt') : (HH_MUC[x.muc] || x.muc)} · ${fmtNum(x.ky)} kg` })); }));
     return ds;
   }
   function veHaoHut(anhs) {
     anhs = anhs || [];
+    // v14.12-184: thêm hình hàng dạt, tách riêng với hình Hủy / Test
+    const nhomAnh = [['HÌNH ẢNH HÀNG DẠT', anhs.filter(a => a.muc === 'dat')], ['HÌNH ẢNH HỦY / TEST', anhs.filter(a => a.muc !== 'dat')]].filter(g => g[1].length);
     const dO = document.getElementById('rpDo').value;
     const col = doTinh(state.khach, dO), kho = document.getElementById('rpKho').value.trim();
     const rows = [['Nhập (kho cân lại)', 'nhap', 1], ['Sơ chế (thành phẩm)', 'soChe', 0], ['Trả NCC', 'tra', 0], ['Tồn sau sơ chế', 'ton', 0], ['Dạt', 'dat', 0], ['Test HUB', 'test', 0], ['Hủy', 'huy', 0], ['HAO HỤT', 'hao', 2], ['TỶ LỆ HAO HỤT', 'tyLe', 3]];
     const W = 1080, P = 40, RH = 62, n = Math.max(1, col.length);
-    const H = 170 + 70 + rows.length * RH + 60 + (anhs.length ? anhLuoiCao(anhs.length) + 10 : 0);
+    const H = 170 + 70 + rows.length * RH + 60 + nhomAnh.reduce((a, g) => a + anhLuoiCao(g[1].length) + 10, 0);
     const cv = rpCanvas(H), c = cv.getContext('2d'), T = rpTools(c);
     c.fillStyle = '#f3f4f6'; c.fillRect(0, 0, W, H);
     rpHeader(c, T, W, 'BÁO CÁO HAO HỤT', `${kho ? 'Kho ' + kho + ' · ' : ''}Khách ${khTen(state.khach)} · giao ${dotNhan(dO)}`, 'Mã ' + dotMa(dO), '#1e3a8a', '#2563eb');
@@ -6186,7 +6188,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       });
       y += RH;
     });
-    if (anhs.length) veAnhLuoi(c, T, y + 30, W, anhs, 'HÌNH ẢNH HỦY / TEST');
+    y += 30; nhomAnh.forEach(([t, ds]) => { y = veAnhLuoi(c, T, y, W, ds, t) + 10; });
     rpTen = `Bao cao hao hut ${khTen(state.khach)} ${dotMa(dO)}.png`;
     return col.length ? cv : null;
   }
