@@ -1536,10 +1536,21 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 .gk-locsum .gls-h { align-items:center; border-bottom:0; margin:0; padding:0; flex-wrap:nowrap; }
 .kg-ct { margin-top:4px; } .kg-ct > summary { list-style:none; cursor:pointer; font-size:0.78rem; color:var(--muted); font-weight:600; } .kg-ct > summary::-webkit-details-marker { display:none; }
 @media (min-width:761px) { .kg-r { display:flex; padding:8px 14px; gap:14px; } .kg-k { min-width:90px; } .kg-a > .btn { flex:none; min-width:74px; } .kg-h { padding:8px 14px; } }
+/* v14.12-221: điện thoại — chạm lô mới hiện nút */
+.kg-mt, .kg-nb { display:none; }
+@media (max-width:760px) {
+  .kg-r { grid-template-columns:auto minmax(0,1fr) auto 12px; cursor:pointer; min-height:52px; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  .kg-r + .kg-r { border-top:1px solid #f0f2f1; }
+  .kg-r .kg-a { display:none; } .kg-r.mo .kg-a { display:flex; }
+  .kg-r.mo { background:#f0fdf4; } .kg-p:last-child .kg-r:last-child { border-radius:0 0 12px 12px; } .kg-p:first-child > .kg-r:first-child { border-top-left-radius:12px; border-top-right-radius:12px; }
+  .kg-mt { display:block; font-style:normal; font-size:0.75rem; color:#9ca3af; text-align:right; } .kg-mt::before { content:'▾'; } .kg-r.mo .kg-mt::before { content:'▴'; }
+  .kg-r.mo .kg-nb { display:block; grid-column:1 / -1; font-size:0.82rem; color:#4b5563; }
+  .kg-ct { display:none; }
+}
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-226</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-227</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" id="nutTaiLai" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -3801,6 +3812,14 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     if (dangGo >= 0) { const t = document.getElementById('gkHetTim'); t.focus(); try { t.setSelectionRange(dangGo, dangGo); } catch (_) {} }
   }
   let gkCtMo = false;
+  // v14.12-221: điện thoại — chạm vào lô mới hiện nút PO / Bốc / Bán + số nhập, bán; mỗi lúc mở 1 lô
+  let kgMo = '';
+  function kgCham(e, id) {
+    if (e.target.closest('.kg-a')) return;
+    if (e.type === 'keydown') { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); }
+    kgMo = kgMo === id ? '' : id;
+    document.querySelectorAll('.kg-r').forEach(r => { const mo = r.dataset.id === kgMo; r.classList.toggle('mo', mo); r.setAttribute('aria-expanded', mo); });
+  }
   function renderGuiKhoList() {
     const box = document.getElementById('gkList');
     if (!box) return;
@@ -3850,9 +3869,11 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
         const tin = [`Nhập <b>${l.thung ? l.thung + ' ' + dv + ' · ' : ''}${fmtNum(ky)} kg</b>`, c0.ky > 0.05 ? `Lấy PO <b>${c0.thung ? c0.thung + ' th · ' : ''}${fmtNum(c0.ky)} kg</b>` : '', b.ky > 0.05 ? `Đã bán <b>${b.thung ? b.thung + ' th · ' : ''}${fmtNum(b.ky)} kg</b>` : '',
           dt ? `Đóng thùng: ${dt.ro_goc} rổ ${fmtNum(dt.ky_goc)} kg → ${l.thung} thùng ${fmtNum(ky)} kg` : '', ph.kho_can ? 'Kho đã cân' : '', ph.ghi_chu ? escHtml(ph.ghi_chu) : ''].filter(Boolean).join('<br>');
         const dong = `this.closest('details').open=false;`;
-        return `<div class="kg-r"><span class="hang-tag" style="background:${hangMau(l.hang)}">L${escHtml(hangL(l))}</span>
+        return `<div class="kg-r${kgMo === l.id ? ' mo' : ''}" data-id="${l.id}" role="button" tabindex="0" aria-expanded="${kgMo === l.id}" onclick="kgCham(event, '${l.id}')" onkeydown="kgCham(event, '${l.id}')"><span class="hang-tag" style="background:${hangMau(l.hang)}">L${escHtml(hangL(l))}</span>
           <div class="kg-n">${nhieu ? '' : dau}${coLoaiKho ? ` <small>${escHtml(tenDua(l.loai_dua))}</small>` : ''}${ra > 0.05 ? `<div class="gk-pbar" title="Đã lấy ${fmtNum(ra)} / ${fmtNum(ky)} kg"><i style="width:${Math.min(100, ky > 0 ? ra / ky * 100 : 0).toFixed(1)}%;background:#f59e0b;"></i></div>` : ''}</div>
           <div class="kg-k"><b>${fmtNum(con)}</b> kg${l.thung ? `<small>${ra > 0.05 ? tc + '/' + l.thung : l.thung} ${dv}</small>` : ''}</div>
+          <i class="kg-mt" aria-hidden="true"></i>
+          ${ra > 0.05 ? `<div class="kg-nb">Nhập <b>${fmtNum(ky)}</b>${c0.ky > 0.05 ? ` · PO <b>${fmtNum(c0.ky)}</b>` : ''}${b.ky > 0.05 ? ` · Bán <b>${fmtNum(b.ky)}</b>` : ''} kg</div>` : ''}
           <div class="kg-a">${gkLaRo(ph, l) ? `<button type="button" class="btn btn-outline" title="Đóng thùng giấy" onclick="dtMo('${l.id}')">📦 Đóng</button>` : ''}<button type="button" class="btn gk-lay" title="Lấy làm PO" onclick="lnMo('${l.id}')">⚡ PO</button><button type="button" class="btn gk-boc" title="Bốc lên xe tài xế — cân từng thùng" onclick="gxBocXe('${l.id}')">🚚 Bốc</button><button type="button" class="btn gk-ban" title="Bán cho khách" onclick="gxBanTu('${l.id}')">↑ Bán</button>
             <details class="gk-more"><summary aria-label="Xem thêm">⋯</summary><div>
               <div class="kg-tin">${tin}</div>
