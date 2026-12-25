@@ -736,6 +736,14 @@ body.role-ql .hdr-ls { display:inline-block; }
   .sc-tp-tg { gap:6px 8px; }
   .sc-tp-tg .tg-lb { white-space:nowrap; }
   #scVoBar .sc-vo-ky { margin-left:auto; }
+  .sc-tp-tbl thead th:nth-child(1) { width:17% !important; }
+  .sc-tp-tbl thead th:nth-child(2) { width:18% !important; }
+  .sc-tp-tbl thead th:nth-child(3) { width:15% !important; }
+  .sc-tp-tbl thead th:nth-child(4) { width:13% !important; }
+  .sc-tp-tbl thead th:nth-child(5) { width:22% !important; }
+  .sc-tp-tbl thead th:nth-child(7) { width:15% !important; }
+  .sc-tp-tbl tbody td { letter-spacing:-0.2px; }
+  #scTpCard .sc-tp-tbl input { padding:0 2px !important; font-size:0.95rem !important; }
 }
 @media (max-width:460px) {
   .hdr-user { width:28px; max-width:28px; text-align:left; text-overflow:clip; word-spacing:40px; }
@@ -744,7 +752,7 @@ body.role-ql .hdr-ls { display:inline-block; }
   .sc-vo-ky input { width:58px; }
   #scVoBar .pill-btn { padding:7px 11px; }
 }
-@media (max-width:370px) { .header-title { font-size:0.82rem; } .header-title small { font-size:0.52rem !important; } .sc-tp-tg .tg-lb { font-size:0.76rem; } #scVoBar .pill-btn { padding:7px 8px; } .sc-vo-ky input { width:50px; } }
+@media (max-width:370px) { .sc-tp-tbl { font-size:0.74rem; } .header-title { font-size:0.82rem; } .header-title small { font-size:0.52rem !important; } .sc-tp-tg .tg-lb { font-size:0.76rem; } #scVoBar .pill-btn { padding:7px 8px; } .sc-vo-ky input { width:50px; } }
 @media print { #msgBox { display:none; } }
 #rtToast { position:fixed; right:14px; bottom:18px; z-index:350; display:flex; flex-direction:column; gap:6px; max-width:min(380px, calc(100vw - 28px)); pointer-events:none; }
 .rt-t { background:#111827; color:#fff; font-size:0.82rem; padding:9px 12px; border-radius:10px; box-shadow:0 6px 18px rgba(0,0,0,.25); animation:rtIn .25s ease; }
@@ -1300,7 +1308,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-182</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-183</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -4493,6 +4501,12 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     const r = document.getElementById('scTpPalletList').lastElementChild; if (r) r.scrollIntoView({ block: 'nearest' });
   }
 
+  // v14.12-183: ngày cân pallet (dd/mm) — mã pallet chứa sẵn thời điểm lưu nên pallet cũ cũng có ngày
+  function plNgay(p) {
+    const t = parseInt(String(p.id || '').slice(0, 13), 10), d = new Date(t);
+    if (t > 1.6e12 && !isNaN(d)) return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+    return p.ngay ? p.ngay.slice(8, 10) + '/' + p.ngay.slice(5, 7) : '';
+  }
   function renderScTpPallets() {
     const tinh = scKyTinh();
     const vo = scVo();
@@ -4505,7 +4519,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       : `Thành phẩm = Cân tổng − Xác pallet − Số ${dvTen(vo.dv)} × ${fmtNum(vo.ky, 2)} kg. Cân xong pallet nào bấm <b>Lưu</b> (hoặc Enter ở ô Số ${dvTen(vo.dv)}) — pallet được lưu ngay, máy khác cũng thấy.`;
     document.getElementById('scTpPalletList').innerHTML = scTpPallets.map((p, i) => p.saved ? `
       <tr style="background:#f0fdf4;">
-        <td class="sc-tp-no" style="font-weight:800;"><button type="button" class="sc-tp-x" aria-label="Xoá pallet đã lưu ${i + 1}" title="Xoá pallet (phải ghi lý do)" onclick="xoaPalletDaCan('${p.id}')">✕</button>#${i + 1}<small style="color:var(--green-dark);font-weight:700;">✓${escHtml(p.gio || '')}</small></td>
+        <td class="sc-tp-no" style="font-weight:800;"><button type="button" class="sc-tp-x" aria-label="Xoá pallet đã lưu ${i + 1}" title="Xoá pallet (phải ghi lý do)" onclick="xoaPalletDaCan('${p.id}')">✕</button>#${i + 1}<small style="color:var(--green-dark);font-weight:700;white-space:nowrap;"><span class="tp-rong"> ✓ </span>${escHtml((plNgay(p) + ' ' + (p.gio || '')).trim())}</small></td>
         ${Number(p.ky_tinh) > 0 ? `<td class="num" style="font-weight:700;color:#92400e;" colspan="2">tịnh ${fmtNum(p.ky_tinh)}/rổ</td>` : `<td class="num" style="font-weight:800;">${fmtNum(p.can_tong)}</td>
         <td class="num">${fmtNum(p.can_pallet)}</td>`}
         <td class="num"${p.ky_vo !== undefined && !(Number(p.ky_tinh) > 0) ? ` title="Vỏ 1 ${dvTen(p.dv)} ${fmtNum(p.ky_vo, 2)} kg"` : ''}>${Number(p.so_ro || 0)}${p.dv === 'thung' && !(Number(p.ky_tinh) > 0) ? '<small style="color:#1d4ed8;font-weight:700;"> th</small>' : ''}</td>
@@ -4710,7 +4724,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       goiY = `<div class="sc-cho-goiy" style="background:${S.bg};color:${S.fg};">Sau khi chuyển: ${escHtml(g.hub)} có <b>${fmtNum(sau)} kg</b> / ${poTargetName(g.dot, g.melon)} ${fmtNum(tg)} (Max ${fmtNum(mx)}) → <b>${S.label}</b></div>`;
     }
     box.innerHTML = `<div class="sc-cho-h2">Chuyển pallet chờ cho HUB</div>
-      <div class="sc-cho-list">${ds.map((p, i) => `<label class="sc-cho-p"><input type="checkbox" ${choChon.has(p.id) ? 'checked' : ''} onchange="choTick('${p.id}', this.checked)" /><span>#${i + 1} <small>${escHtml(p.ngay ? p.ngay.slice(8, 10) + '/' + p.ngay.slice(5, 7) + ' ' : '')}${escHtml(p.gio || '')}</small></span><span>${Number(p.so_ro || 0)} ${dvTen(p.dv)}</span><b>${fmtNum(choNet(p))} kg</b></label>`).join('')}</div>
+      <div class="sc-cho-list">${ds.map((p, i) => `<label class="sc-cho-p"><input type="checkbox" ${choChon.has(p.id) ? 'checked' : ''} onchange="choTick('${p.id}', this.checked)" /><span>#${i + 1} <small>${escHtml((plNgay(p) + ' ' + (p.gio || '')).trim())}</small></span><span>${Number(p.so_ro || 0)} ${dvTen(p.dv)}</span><b>${fmtNum(choNet(p))} kg</b></label>`).join('')}</div>
       <div class="sc-cho-tools"><button type="button" class="btn btn-outline" onclick="choTatCa(${choChon.size === ds.length ? 'false' : 'true'})">${choChon.size === ds.length ? 'Bỏ chọn hết' : 'Chọn hết'}</button><span>Đã chọn <b>${choChon.size}</b> pallet · ${roChon} ${dvDs(ds)} · <b>${fmtNum(kyChon)} kg</b></span></div>
       ${hubs.length ? `<div class="sc-cho-den"><label for="choDen">Chuyển sang HUB</label><select id="choDen" onchange="renderChoChuyen()">${hubs.map(opt).join('')}</select></div>${goiY}
       <button type="button" class="btn btn-green sc-cho-go" ${choChon.size ? '' : 'disabled'} onclick="choChuyen()">➜ Chuyển ${choChon.size || ''} pallet cho HUB</button>`
@@ -4834,7 +4848,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     xoaPl = { id, g, p, so: i + 1 };
     const kyRo = parseFloat(document.getElementById('scKyRo').value) || state.kyRoMacDinh || 1.6;
     const net = tpNet(p, kyRo);
-    document.getElementById('xoaPlInfo').innerHTML = `<b>Pallet #${i + 1}</b> · ${escHtml(g.cho ? 'Chờ PO' : g.hub)} · lưu lúc ${escHtml(p.gio || '')}<br>${Number(p.ky_tinh) > 0 ? 'Rổ tịnh ' + fmtNum(p.ky_tinh) + ' kg' : 'Cân ' + fmtNum(p.can_tong) + ' · Xác ' + fmtNum(p.can_pallet)} · ${Number(p.so_ro || 0)} ${dvTen(p.dv)} → <b>${fmtNum(net)} kg</b>`;
+    document.getElementById('xoaPlInfo').innerHTML = `<b>Pallet #${i + 1}</b> · ${escHtml(g.cho ? 'Chờ PO' : g.hub)} · lưu lúc ${escHtml((plNgay(p) + ' ' + (p.gio || '')).trim())}<br>${Number(p.ky_tinh) > 0 ? 'Rổ tịnh ' + fmtNum(p.ky_tinh) + ' kg' : 'Cân ' + fmtNum(p.can_tong) + ' · Xác ' + fmtNum(p.can_pallet)} · ${Number(p.so_ro || 0)} ${dvTen(p.dv)} → <b>${fmtNum(net)} kg</b>`;
     document.getElementById('xoaPlLyDo').value = '';
     document.querySelectorAll('#xoaPlChon button').forEach(b => b.classList.remove('on'));
     xoaPlKiem();
