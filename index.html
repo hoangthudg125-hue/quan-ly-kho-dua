@@ -1550,7 +1550,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-228</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-229</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" id="nutTaiLai" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -7702,24 +7702,25 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     }).join('');
   }
   // v14.12-210: NHẮC CÓ BẢN MỚI — chỉ nhắc, không tự tải lại (tránh cắt ngang lúc đang cân).
-  // Hỏi máy chủ "trang có đổi chưa" (HEAD, không tải nội dung) lúc mở lại app + 10 phút/lần. Có đổi mới tải trang 1 lần để đọc số phiên bản.
+  // Hỏi máy chủ "trang có đổi chưa" (HEAD, không tải nội dung) lúc mở lại app + 1 phút/lần. Có đổi mới tải trang 1 lần để đọc số phiên bản.
   // Không cần khai báo gì khi ra bản mới: chỉ cần đổi số ở #appVer như mọi lần.
   let bmDau = '', bmLuc = 0, bmCo = '', bmDang = false;
   const bmSo = s => { const m = String(s || '').match(/v(\d+)\.(\d+)-(\d+)/); return m ? [+m[1], +m[2], +m[3]] : null; };
   const bmMoiHon = (a, b) => { const x = bmSo(a), y = bmSo(b); if (!x || !y) return false; for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
   async function bmKiem() {
-    if (bmDang || bmCo || document.visibilityState !== 'visible' || Date.now() - bmLuc < 60000) return;
+    if (bmDang || bmCo || document.visibilityState !== 'visible' || Date.now() - bmLuc < 15000) return;
     bmDang = true; bmLuc = Date.now();
+    const ngat = new AbortController(), hen = setTimeout(() => ngat.abort(), 15000); // điện thoại ngủ giữa chừng / mạng treo → bỏ lần này, lần sau hỏi lại
     try {
-      const r = await fetch('/', { method: 'HEAD', cache: 'no-store' });
+      const r = await fetch('/', { method: 'HEAD', cache: 'no-store', signal: ngat.signal });
       const dau = r.ok ? (r.headers.get('etag') || r.headers.get('last-modified') || '').replace(/^W\//, '') : '';
       if (dau && dau !== bmDau) {
-        const h = await fetch('/', { cache: 'no-store' }), tx = h.ok ? await h.text() : '';
+        const h = await fetch('/', { cache: 'no-store', signal: ngat.signal }), tx = h.ok ? await h.text() : '';
         const moi = (tx.match(/id="appVer"[^>]*>(v[\d.\-]+)</) || [])[1] || '';
         if (moi) { bmDau = dau; if (bmMoiHon(moi, document.getElementById('appVer').textContent)) bmHien(moi); }
       }
     } catch (_) {} // mất mạng → lần sau hỏi lại
-    bmDang = false;
+    clearTimeout(hen); bmDang = false;
   }
   function bmHien(v) {
     bmCo = v;
@@ -7727,8 +7728,9 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     b.textContent = '↻ Cập nhật'; b.classList.add('co-moi'); b.title = 'Có bản mới ' + v; b.setAttribute('aria-label', 'Có bản mới ' + v + ', bấm để cập nhật');
     showMsg(`Có bản mới ${v}. Lưu xong việc đang làm rồi bấm nút vàng "Cập nhật" ở góc trên.`);
   }
-  setTimeout(bmKiem, 15000); setInterval(bmKiem, 10 * 60000);
+  setTimeout(bmKiem, 5000); setInterval(bmKiem, 60000); // v14.12-229: 1 phút/lần (trước 10 phút)
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(bmKiem, 1500); });
+  window.addEventListener('pageshow', e => { if (e.persisted) setTimeout(bmKiem, 1500); });
   function taiLai() {
     const u = new URL(location.href); u.searchParams.set('r', Date.now().toString(36));
     location.replace(u.toString());
