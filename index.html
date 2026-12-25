@@ -1305,54 +1305,10 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   .sc-tp-tbl .sc-tp-x { padding:0 5px; }
   .sc-tp-tbl tbody tr, .sc-tp-tbl tbody input { scroll-margin:120px 0 60px; }
 }
-/* ===== v14.12-186: GIAO DIỆN MỚI — trang DO (bật / tắt ở menu tài khoản 👤) ===== */
-.gd-nut { display:none !important; }
-body.gd-moi .gd-nut { display:block !important; order:-1; }
-body.gd-moi .m-tab.gd-nut { display:flex !important; }
-#tab-do { max-width:760px; }
-.dx-h { font-size:1.35rem; font-weight:800; margin:4px 2px 2px; }
-.dx-s { color:var(--muted); font-size:0.88rem; }
-.dx-nhom { font-size:0.95rem; font-weight:800; margin:18px 2px 8px; }
-.dx-the { display:block; width:100%; text-align:left; font:inherit; color:inherit; background:#fff; border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:10px; cursor:pointer; }
-.dx-the:hover { border-color:var(--green-main); }
-.dx-r { display:flex; justify-content:space-between; align-items:center; gap:10px; }
-.dx-r > :first-child { min-width:0; }
-.dx-ma { font-size:1.15rem; font-weight:800; }
-.dx-chip { flex:none; font-size:0.8rem; font-weight:700; padding:4px 10px; border-radius:8px; white-space:nowrap; background:#f3f4f6; color:#374151; }
-.dx-chip.ok { background:#dcfce7; color:#166534; } .dx-chip.loi { background:#fee2e2; color:#991b1b; } .dx-chip.cho { background:#fef3c7; color:#92400e; }
-.dx-vach { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-top:12px; font-size:0.78rem; color:var(--muted); }
-.dx-vach span { border-top:5px solid #d1d5db; padding-top:5px; }
-.dx-vach .ok { border-color:#16a34a; } .dx-vach .loi { border-color:#dc2626; color:#991b1b; font-weight:700; } .dx-vach .cho { border-color:#f59e0b; }
-.dx-xong { padding:11px 14px; margin-bottom:6px; }
-.dx-lui { border:0; background:none; font:inherit; font-weight:700; color:var(--green-main); padding:8px 8px 8px 2px; cursor:pointer; }
-.dx-dau { position:relative; padding:0 2px 12px; }
-.dx-buoc { position:relative; margin-left:14px; padding:0 0 14px 28px; border-left:3px solid #d1d5db; }
-.dx-buoc:last-of-type { border-left-color:transparent; }
-.dx-so { position:absolute; left:-17px; top:8px; width:31px; height:31px; border-radius:50%; background:#6b7280; color:#fff; display:grid; place-items:center; font-weight:800; }
-.dx-buoc.ok .dx-so { background:#16a34a; } .dx-buoc.loi .dx-so { background:#dc2626; } .dx-buoc.cho .dx-so { background:#b45309; }
-.dx-buoc.ok { border-left-color:#86efac; }
-.dx-hop { background:#fff; border:1px solid var(--border); border-radius:14px; padding:12px 14px; }
-.dx-buoc.loi .dx-hop { border-color:#fca5a5; }
-.dx-ten { font-size:1.05rem; font-weight:800; }
-.dx-to { font-size:1.45rem; font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; }
-.dx-loai + .dx-loai { border-top:1px solid #f1f5f9; margin-top:10px; padding-top:10px; }
-.dx-loai .dx-r + .dx-s { margin-top:2px; }
-.dx-bar { height:8px; background:#e5e7eb; border-radius:4px; overflow:hidden; margin:7px 0 4px; } .dx-bar i { display:block; height:100%; background:#16a34a; } .dx-bar i.cho { background:#f59e0b; }
-.dx-nhac { background:#fee2e2; color:#991b1b; border-radius:10px; padding:9px 11px; font-size:0.88rem; font-weight:600; margin-top:9px; }
-.dx-nhac.cho { background:#fef3c7; color:#92400e; }
-.dx-ct { margin-top:9px; border-top:1px solid #f1f5f9; } .dx-ct summary { cursor:pointer; padding:10px 0 4px; font-weight:700; color:var(--green-main); font-size:0.9rem; }
-.dx-d { display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-top:1px solid #f1f5f9; font-size:0.9rem; } .dx-d > :first-child { min-width:0; overflow-wrap:anywhere; } .dx-d > :last-child { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
-.dx-nuts { display:flex; flex-wrap:wrap; gap:8px; margin-top:11px; } .dx-nuts .btn { flex:1 1 130px; min-height:42px; }
-.dx-mot .dx-loai > .dx-r:first-child { margin-top:-1.75rem; min-height:1.75rem; }
-@media (min-width:1100px) {
-  #tab-do { max-width:none; } .dx-luoi { display:grid; grid-template-columns:repeat(auto-fill,minmax(360px,1fr)); gap:12px; } .dx-luoi .dx-the { margin:0; }
-  .dx-4 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:start; } .dx-4 .dx-buoc { margin:0; border:0; padding:0 0 0 42px; } .dx-4 .dx-so { left:0; }
-}
-.dx-cu { display:block; margin:22px auto 6px; border:0; background:none; color:var(--muted); text-decoration:underline; font:inherit; font-size:0.85rem; cursor:pointer; padding:8px; }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-186</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-185</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1370,7 +1326,6 @@ body.gd-moi .m-tab.gd-nut { display:flex !important; }
     <button class="tab-btn" onclick="switchTab('tab-soche')">3. Sơ Chế PO</button>
     <button class="tab-btn" onclick="switchTab('tab-po')">4. Lịch Sử PO</button>
     <button class="tab-btn" onclick="switchTab('tab-quanly')">5. Lãi Lỗ & Cài Đặt</button>
-    <button class="tab-btn gd-nut" onclick="switchTab('tab-do')">Theo mã DO</button>
   </div>
 </nav>
 
@@ -1382,7 +1337,6 @@ body.gd-moi .m-tab.gd-nut { display:flex !important; }
   <button type="button" class="m-tab" data-tab="tab-soche" onclick="switchTab('tab-soche')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>Sơ chế</button>
   <button type="button" class="m-tab" data-tab="tab-po" onclick="switchTab('tab-po')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>Lịch sử PO</button>
   <button type="button" class="m-tab" data-tab="tab-quanly" onclick="switchTab('tab-quanly')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18l6-6 4 4 6-8"/></svg>Cài đặt</button>
-  <button type="button" class="m-tab gd-nut" data-tab="tab-do" onclick="switchTab('tab-do')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14M10 6h10M10 12h10M10 18h10"/><circle cx="6" cy="6" r="1"/><circle cx="6" cy="12" r="1"/><circle cx="6" cy="18" r="1"/></svg>Mã DO</button>
 </div>
 
 <div class="container">
@@ -1390,8 +1344,6 @@ body.gd-moi .m-tab.gd-nut { display:flex !important; }
   <div id="msgBox"></div>
 
   <!-- TAB: HÀNG TÀI XẾ GỬI KHO -->
-  <!-- v14.12-186: giao diện mới — mỗi mã DO một trang -->
-  <div id="tab-do" class="tab-panel"><div id="dxBody"></div></div>
   <div id="tab-guikho" class="tab-panel active">
     <div class="gk-sheet-bg" id="gkSheetBg" onclick="setGkSub('kho')"></div>
     <div class="card gk-sub gk-sheet" data-sub="kiem">
@@ -2109,7 +2061,7 @@ body.gd-moi .m-tab.gd-nut { display:flex !important; }
     document.getElementById(id).classList.add('active');
     { const c = document.getElementById('ncCard'), g = document.getElementById('ncSlotTab');
       if (c && g && window.__ncHome) { if (id === 'tab-nhap') window.__ncHome.appendChild(c); else if (c.parentNode !== g) g.appendChild(c); } }
-    const idx = ['tab-guikho','tab-nhap','tab-cannhap','tab-soche','tab-po','tab-quanly','tab-do'].indexOf(id);
+    const idx = ['tab-guikho','tab-nhap','tab-cannhap','tab-soche','tab-po','tab-quanly'].indexOf(id);
     if (idx >= 0) document.querySelectorAll('.tab-btn')[idx].classList.add('active');
     document.querySelectorAll('.m-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
     const kb = document.getElementById('khBar'); if (kb) kb.style.display = (id === 'tab-nhap' || id === 'tab-soche' || id === 'tab-cannhap') ? 'flex' : 'none';
@@ -2121,7 +2073,6 @@ body.gd-moi .m-tab.gd-nut { display:flex !important; }
     if (id === 'tab-soche' || id === 'tab-chot') { renderScMelonPills(); renderScSourceLots(); recalcSoChe(); renderHaoHut(); }
     if (id === 'tab-quanly' && state.adminUnlocked) renderFinanceReport();
     if (id === 'tab-po') plMoTab();
-    if (id === 'tab-do') { if (!giuCho) dxMo = ''; renderTrangDo(); }
     if (giuCho) window.scrollTo(0, tabY[id] || 0);
   }
 
@@ -10380,128 +10331,6 @@ body.gd-moi .m-tab.gd-nut { display:flex !important; }
     XLSX.writeFile(wb, `Bao_Cao_Lai_Lo_Kho_Dua_${m}.xlsx`);
   }
 
-  // ===================== v14.12-186: GIAO DIỆN MỚI — MỖI MÃ DO MỘT TRANG =====================
-  // Chỉ ĐỌC số liệu (cùng công thức với bảng Tổng hợp theo mã DO). Mọi việc nhập / sửa vẫn mở đúng màn cũ, không ghi gì ở đây.
-  // Bật / tắt theo từng máy (kho_gd_moi). Bản chính mặc định TẮT, bản xem thử của nhánh này mặc định BẬT.
-  let gdBat = (() => { let v = null; try { v = localStorage.getItem('kho_gd_moi'); } catch (_) {} return v === null ? /-git-giao-dien-moi-/.test(location.hostname) : v === '1'; })();
-  let dxMo = '', dxCt = {}, dxHet = false, dxHen = 0, dxDs = [];
-  function gdApDung() { document.body.classList.toggle('gd-moi', gdBat); const b = document.getElementById('gdNut'); if (b) b.textContent = gdBat ? 'Về giao diện cũ' : 'Dùng giao diện mới'; }
-  function gdDoi() {
-    gdBat = !gdBat; try { localStorage.setItem('kho_gd_moi', gdBat ? '1' : '0'); } catch (_) {}
-    document.getElementById('userMenu').classList.remove('open'); gdApDung(); switchTab(gdBat ? 'tab-do' : 'tab-guikho');
-  }
-  function gdMoDau() { // lần đầu trên máy này → mở trang DO; các lần sau app tự mở lại đúng màn đang làm
-    const act = (document.querySelector('.tab-panel.active') || {}).id;
-    if (!gdBat) { if (act === 'tab-do') switchTab('tab-guikho'); return; }
-    let da = ''; try { da = localStorage.getItem('kho_gd_da') || ''; localStorage.setItem('kho_gd_da', '1'); } catch (_) {}
-    if (!da) switchTab('tab-do');
-  }
-  function dxTinh() {
-    const lo = new Map(), hh = new Map(), tron = tronLotSet(), them = (mp, k, x) => { if (!mp.has(k)) mp.set(k, []); mp.get(k).push(x); };
-    state.loNhap.forEach(l => { const d = lotDot(l); if (d && !tron.has(l.id)) them(lo, lotKh(l) + '|' + d, l); });
-    const kl = state.khachList.length ? state.khachList : ['BHX'];
-    kl.forEach(k => hhTatCaDong(k).forEach(x => { if (x.dot) them(hh, k + '|' + x.dot, x); }));
-    const rec = new Map(poCacDot().filter(x => x.dot && kl.includes(x.khach)).map(x => [x.khach + '|' + x.dot, x]));
-    return [...new Set([...rec.keys(), ...lo.keys(), ...hh.keys()])].filter(id => kl.includes(id.slice(0, id.lastIndexOf('|')))).map(id => {
-      const i = id.lastIndexOf('|'), kh = id.slice(0, i), dot = id.slice(i + 1), rc = rec.get(id), nhom = rc ? rc.nhom || [] : [], ls = lo.get(id) || [], hs = hh.get(id) || [];
-      const mG = g => poMelonOf(g.melon) || g.melon, ms = [...new Set([...nhom.map(mG), ...ls.map(l => l.loai_dua), ...hs.map(x => x.m)])];
-      const loai = ms.map(m => {
-        const L = ls.filter(l => l.loai_dua === m), G = nhom.filter(g => mG(g) === m), H = hs.filter(x => x.m === m);
-        const c = (a, f) => r1(a.reduce((t, x) => t + Number(f(x) || 0), 0)), muc = k => c(H.filter(x => x.muc === k), x => x.ky);
-        const v = { m, lots: L, hubs: G, nhap: c(L, l => l.tong_ky_thuc), thung: c(L, l => l.tong_so_thung), soChe: c(G, g => g.ky), po: c(G, g => g.slpo), tra: muc('tra'), ton: muc('ton'), dat: muc('dat'), test: muc('test'), huy: muc('huy') };
-        const xl = r1(v.soChe + v.tra + v.ton + v.dat + v.test + v.huy);
-        v.chua = xl <= 0.05; v.hao = v.chua ? 0 : r1(v.nhap - xl); v.tl = !v.chua && v.nhap > 0 ? v.hao / v.nhap * 100 : null;
-        v.am = v.hao < -0.05; v.cao = !v.am && (v.tl || 0) > poHaoOf(m);
-        return v;
-      });
-      const xong = !!(rc && !rc.dangLam), lam = !!(rc && rc.dangLam);
-      // Đang sơ chế dở: phần chênh là hàng CHƯA LÀM, chưa phải hao hụt → không báo cao
-      loai.forEach(v => { v.dang = !xong && !v.am && !v.chua && !(v.hubs.length && v.hubs.every(g => Number(g.ky) > 0 && g.ky >= g.mn)); if (v.dang) v.cao = false; });
-      const am = loai.some(v => v.am), cao = loai.some(v => v.cao);
-      const hubXong = nhom.filter(g => Number(g.ky) > 0 && g.ky >= g.mn).length, coXe = rc ? nhom.filter(g => txCua(rc, g)).length : 0;
-      const coSc = loai.some(v => v.soChe > 0.05), thieuNhap = loai.some(v => v.hubs.length && v.nhap <= 0.05);
-      const tt = [am ? 'loi' : !ls.length ? '' : thieuNhap ? 'cho' : 'ok', !coSc ? '' : hubXong === nhom.length ? 'ok' : 'cho', am ? 'loi' : loai.every(v => v.chua) ? '' : cao || loai.some(v => v.chua || v.dang) ? 'cho' : 'ok', xong ? 'ok' : nhom.length && coXe === nhom.length ? 'cho' : ''];
-      return { id, kh, dot, rc, nhom, loai, ls, hs, xong, lam, am, cao, hubXong, coXe, tt };
-    });
-  }
-  const dxKg = n => fmtNum(n) + ' kg';
-  const dxGiao = x => /^\d{4}-\d{2}-\d{2}/.test(x.dot) ? 'giao ' + dotNhan(x.dot) : '';
-  const dxLoai = x => x.loai.map(v => tenDua(v.m)).join(' + ');
-  function dxChip(x) {
-    if (x.am) return ['loi', 'Hao hụt âm'];
-    if (x.xong) return ['ok', 'Đã xong'];
-    if (!x.rc) return ['cho', 'Chưa có PO'];
-    if (!x.ls.length) return ['cho', 'Chưa có hàng nhập'];
-    if (!x.tt[1]) return ['cho', 'Chưa sơ chế'];
-    if (x.tt[1] === 'cho') return ['cho', `Đạt ${x.hubXong}/${x.nhom.length} HUB`];
-    return ['ok', 'Đủ hàng'];
-  }
-  function dxHenVe() { if (!gdBat || !document.getElementById('tab-do').classList.contains('active')) return; clearTimeout(dxHen); dxHen = setTimeout(renderTrangDo, 60); }
-  function dxVao(i) { dxMo = dxDs[i] || ''; dxCt = {}; renderTrangDo(); window.scrollTo(0, 0); }
-  function dxRa() { dxMo = ''; renderTrangDo(); window.scrollTo(0, 0); }
-  function renderTrangDo() {
-    const box = document.getElementById('dxBody'); if (!box) return;
-    const ds = dxTinh(), x = dxMo && ds.find(d => d.id === dxMo);
-    if (dxMo && !x) dxMo = '';
-    box.innerHTML = (x ? dxTrang(x) : dxDanhSach(ds)) + '<button type="button" class="dx-cu" onclick="gdDoi()">Về giao diện cũ</button>';
-  }
-  function dxDanhSach(ds) {
-    const lam = ds.filter(x => !x.xong).sort((a, b) => a.dot.localeCompare(b.dot) || a.kh.localeCompare(b.kh)), het = ds.filter(x => x.xong).sort((a, b) => b.dot.localeCompare(a.dot));
-    const hien = dxHet ? het : het.slice(0, 5); dxDs = [...lam, ...hien].map(x => x.id);
-    const loi = lam.filter(x => x.am).length, B = ['Nhập', 'Sơ chế', 'Hao hụt', 'Giao'];
-    return `<div class="dx-h">Mã DO</div><div class="dx-s">${lam.length} mã đang làm${loi ? ` · <b style="color:var(--red);">${loi} mã cần kiểm tra</b>` : ''}</div><div class="dx-nhom">Đang làm</div><div class="dx-luoi">`
-      + (lam.map((x, i) => { const c = dxChip(x); return `<button type="button" class="dx-the" onclick="dxVao(${i})"><div class="dx-r"><div><div class="dx-ma">${escHtml(dotMa(x.dot, x.kh))}</div><div class="dx-s">${escHtml([khTen(x.kh), dxLoai(x), dxGiao(x)].filter(Boolean).join(' · '))}</div></div><span class="dx-chip ${c[0]}">${c[1]}</span></div><div class="dx-vach">${B.map((b, k) => `<span class="${x.tt[k]}">${b}</span>`).join('')}</div></button>`; }).join('') || '<div class="dx-hop dx-s">Không có mã DO nào đang làm.</div>') + '</div>'
-      + (het.length ? `<div class="dx-nhom">Đã xong</div><div class="dx-luoi">` + hien.map((x, i) => `<button type="button" class="dx-the dx-xong" onclick="dxVao(${lam.length + i})"><div class="dx-r"><div><b>${escHtml(dotMa(x.dot, x.kh))}</b> <span class="dx-s">${escHtml([khTen(x.kh), dxLoai(x)].filter(Boolean).join(' · '))}</span></div><span class="dx-chip ${x.am ? 'loi' : ''}">${x.loai.filter(v => v.tl != null).map(v => (x.loai.length > 1 ? tenDua(v.m) + ' ' : '') + fmtNum(v.tl, 2) + '%').join(' · ') || 'chưa có số'}</span></div></button>`).join('') + '</div>'
-        + (het.length > 5 ? `<button type="button" class="btn btn-outline btn-block" onclick="dxHet=!dxHet;renderTrangDo()">${dxHet ? 'Thu gọn' : `Xem hết ${het.length} mã đã xong`}</button>` : '') : '');
-  }
-  function dxTrang(x) {
-    const nhieu = x.loai.length > 1, nl = v => nhieu ? `<b>${escHtml(tenDua(v.m))}</b>` : '', c = dxChip(x);
-    const loai = f => x.loai.map(v => `<div class="dx-loai">${f(v)}</div>`).join('') || '<div class="dx-s">Chưa có số liệu.</div>';
-    const ct = (k, ten, h) => h ? `<details class="dx-ct" ${dxCt[k] ? 'open' : ''} ontoggle="dxCt.${k}=this.open"><summary>${ten}</summary>${h}</details>` : '';
-    const nut = (l, t, ch) => `<button type="button" class="btn ${ch ? 'btn-green' : 'btn-outline'}" onclick="dxLam('${l}')">${t}</button>`;
-    const buoc = (i, ten, h) => `<section class="dx-buoc ${x.tt[i]}"><span class="dx-so">${i + 1}</span><div class="dx-hop"><div class="dx-ten">${ten}</div>${h}</div></section>`;
-    const thu = { tra: 'Trả NCC', ton: 'Tồn', dat: 'Dạt', test: 'Test', huy: 'Hủy' }, ng = s => s ? s.slice(8, 10) + '/' + s.slice(5, 7) : '';
-    const ql = !laNhanVienKho();
-    const b1 = loai(v => `<div class="dx-r"><span>${nl(v)}</span><span class="dx-to">${dxKg(v.nhap)}</span></div><div class="dx-s">${v.lots.length} lô · ${v.thung} thùng</div>`)
-      + (x.am ? '<div class="dx-nhac">Hàng ra nhiều hơn hàng nhập. Kiểm tra xem có xe về mà quên nhập phiếu không.</div>' : '')
-      + ct('lo', `Xem ${x.ls.length} lô`, x.ls.slice().sort((a, b) => String(b.ngay_nhap).localeCompare(String(a.ngay_nhap)) || String(b.ngay_tao).localeCompare(String(a.ngay_tao))).map(l => `<div class="dx-d"><span><b>${escHtml(l.ten_vuon || '')}</b> · L${escHtml(l.hang_dua)}${nhieu ? ' · ' + escHtml(tenDua(l.loai_dua)) : ''}<br><small class="dx-s">${ng(String(l.ngay_nhap || ''))}</small></span><span><b>${dxKg(l.tong_ky_thuc)}</b><br><small class="dx-s">${parseInt(l.tong_so_thung) || 0} thùng</small></span></div>`).join(''))
-      + (x.xong ? '' : `<div class="dx-nuts">${nut('can', '⚖ Xe mới về', !x.ls.length || x.am)}${nut('lay', '⚡ Lấy hàng trong kho')}${x.lam ? nut('cannhap', 'Cần nhập thêm') : ''}</div>`);
-    const b2 = loai(v => { const d = r1(v.soChe - v.po), pt = v.po > 0 ? Math.min(100, v.soChe / v.po * 100) : 0;
-      return `<div class="dx-r"><span>${nl(v)}</span><span class="dx-to">${dxKg(v.soChe)}</span></div>` + (v.po > 0 ? `<div class="dx-bar"><i class="${pt < 100 ? 'cho' : ''}" style="width:${pt.toFixed(1)}%"></i></div><div class="dx-s">PO ${dxKg(v.po)} · ${Math.abs(d) < 0.05 ? 'vừa đủ' : d > 0 ? 'dư ' + dxKg(d) : 'thiếu ' + dxKg(-d)}</div>` : '<div class="dx-s">Chưa có PO</div>'); })
-      + ct('hub', `Xem ${x.nhom.length} HUB`, x.nhom.map(g => { const s = !(g.ky > 0) ? ['', 'Chưa làm'] : g.ky < g.mn ? ['cho', 'Thiếu ' + fmtNum(r1(g.mn - g.ky))] : g.ky > g.mx ? ['cho', 'Dư ' + fmtNum(r1(g.ky - g.mx))] : ['ok', 'Đạt'];
-        return `<div class="dx-d"><span><b>${escHtml(g.hub)}</b>${nhieu ? ' · ' + escHtml(tenDua(g.melon)) : ''}<br><small class="dx-s">${g.ro || 0} ${g.dv === 'lan' ? 'rổ/thùng' : dvTen(g.dv)}</small></span><span><b>${fmtNum(g.ky)}</b> / ${fmtNum(g.slpo)}<br><span class="dx-chip ${s[0]}">${s[1]}</span></span></div>`; }).join('') + (x.nhom.length ? '<div class="dx-s">Thiếu / dư ở từng HUB tính theo mức Min – Max.</div>' : ''))
-      + (x.lam ? `<div class="dx-nuts">${nut('soche', 'Cân thành phẩm', x.tt[1] !== 'ok' && x.ls.length && !x.am)}</div>` : '');
-    const b3 = loai(v => v.chua ? `<div class="dx-r"><span>${nl(v)}</span><span class="dx-s">Chưa làm</span></div>`
-        : v.dang ? `<div class="dx-r"><span>${nl(v)}</span><span class="dx-to">${dxKg(v.hao)}</span></div><div class="dx-s">Đang làm dở: đây là hàng chưa sơ chế, chưa phải hao hụt</div>`
-        : `<div class="dx-r"><span>${nl(v)}</span><span class="dx-to" style="color:var(${v.am || v.cao ? '--red' : '--green-dark'});">${dxKg(v.hao)}</span></div><div class="dx-s">${v.tl == null ? '' : `<b>${fmtNum(v.tl, 2)}%</b> · `}${Object.keys(thu).filter(k => v[k] > 0.05).map(k => `${thu[k]} ${fmtNum(v[k])}`).join(' · ') || 'chưa ghi dạt, test, hủy'}</div>${v.cao ? `<div class="dx-nhac cho">Cao hơn mức dự kiến ${fmtNum(poHaoOf(v.m), 1)}%.</div>` : ''}`)
-      + ct('hh', `Xem ${x.hs.length} dòng đã ghi`, x.hs.map(h => `<div class="dx-d"><span><b>${thu[h.muc] || escHtml(h.muc)}</b>${nhieu ? ' · ' + escHtml(tenDua(h.m)) : ''}${h.ly_do ? ' · ' + escHtml(h.ly_do) : ''}<br><small class="dx-s">${escHtml([h.gio, h.u].filter(Boolean).join(' · '))}</small></span><b>${dxKg(h.ky)}</b></div>`).join(''))
-      + `<div class="dx-nuts">${x.lam ? nut('ghi', 'Ghi dạt, test, hủy') : ''}${nut('tonghop', 'Bảng tổng hợp')}</div>`;
-    const b4 = `<div class="dx-s" style="margin-top:3px;">${x.nhom.length ? `${x.coXe}/${x.nhom.length} HUB đã gán xe` : 'Chưa có PO'}${dxGiao(x) ? ' · ' + dxGiao(x) : ''}</div>`
-      + (x.lam && x.am ? '<div class="dx-nhac">Chưa chốt được ở trang này vì hao hụt đang âm.</div>' : '')
-      + (ql && x.rc ? `<div class="dx-nuts">${nut('xe', 'Gán xe, gửi Zalo')}${x.lam && !x.am ? nut('chot', '✓ Chốt DO', x.tt[1] === 'ok') : ''}</div>` : '');
-    return `<button type="button" class="dx-lui" onclick="dxRa()">‹ Tất cả mã DO</button><div class="dx-dau"><div class="dx-r"><div class="dx-h" style="margin:0;">${escHtml(dotMa(x.dot, x.kh))}</div><span class="dx-chip ${c[0]}">${c[1]}</span></div><div class="dx-s">${escHtml([khTen(x.kh), dxLoai(x), dxGiao(x)].filter(Boolean).join(' · '))}</div></div>`
-      + `<div class="dx-4${nhieu ? '' : ' dx-mot'}">` + buoc(0, 'Nhập', b1) + buoc(1, 'Sơ chế', b2) + buoc(2, 'Hao hụt', b3) + buoc(3, x.xong ? 'Giao · đã chốt' : 'Giao và chốt', b4) + '</div>';
-  }
-  // Nút trên trang DO: chọn sẵn khách + mã DO rồi mở đúng màn cũ
-  function dxLam(l) {
-    const id = dxMo; if (!id) return; const i = id.lastIndexOf('|'), kh = id.slice(0, i), d = id.slice(i + 1);
-    setKhach(kh);
-    if (l === 'can') { switchTab('tab-guikho'); let co = false; try { co = ((JSON.parse(localStorage.getItem(CP_DRAFT) || 'null') || {}).pallets || []).some(p => parseFloat(p.can_tong) > 0); } catch (_) {} moCanPallet(); if (!co) cpVePo(kh, d); return; }
-    if (l === 'lay') return switchTab('tab-guikho');
-    if (l === 'cannhap') return switchTab('tab-cannhap');
-    if (l === 'soche') { setDot(d); return switchTab('tab-soche'); }
-    if (l === 'ghi' || l === 'tonghop') {
-      if (l === 'ghi') { setDot(d); setHhDot(d); } else { thChon = d; try { localStorage.setItem('kho_thdo_chon', d); } catch (_) {} }
-      switchTab('tab-soche'); document.getElementById('hhDet').open = true; hhTab(l === 'ghi' ? 'nhap' : 'th'); renderTongHopDo();
-      return setTimeout(() => { const y = document.getElementById('hhDet').getBoundingClientRect().top + window.scrollY - 120; window.scrollTo(0, Math.max(0, y)); }, 50);
-    }
-    if (l === 'xe') { document.getElementById('plKhach').value = ''; plView = 'dot'; switchTab('tab-po'); const s = document.getElementById('plDot'); if (s && [...s.options].some(o => o.value === id)) { s.value = id; renderPoLs(); } return; }
-    if (l === 'chot') return xongDot(d).then(dxHenVe);
-  }
-  // Số liệu đổi (máy này hoặc máy khác) → vẽ lại trang DO nếu đang mở
-  { const cu = renderHaoHut; renderHaoHut = function () { const r = cu.apply(this, arguments); dxHenVe(); return r; }; }
-  gdApDung();
-
   window.addEventListener('DOMContentLoaded', () => {
     const d = todayStr();
     document.getElementById('nhapNgay').value = d;
@@ -10511,7 +10340,7 @@ body.gd-moi .m-tab.gd-nut { display:flex !important; }
     restoreNhapDraft();
     scTpPallets = [{ can_tong: '', can_pallet: '', so_ro: '' }];
     renderScTpPallets();
-    loadAllData().then(() => { try { khoiPhucNhapTam(); } catch (_) {} gdMoDau(); }).then(rtKetNoi);
+    loadAllData().then(() => { try { khoiPhucNhapTam(); } catch (_) {} }).then(rtKetNoi);
   });
 
   // v14.12-178: menu ⋯ luôn hiện đủ nút — ghim theo màn hình nên khung bảng không cắt mất nữa; hết chỗ phía trên thì xổ xuống dưới.
@@ -10550,7 +10379,6 @@ body.gd-moi .m-tab.gd-nut { display:flex !important; }
   <div class="ov-box" style="text-align:left;">
     <div id="umInfo" style="font-weight:800;margin-bottom:10px;"></div>
     <button type="button" class="btn btn-outline btn-block" onclick="doiMatKhauCuaToi()">🔑 Đổi mật khẩu</button>
-    <button type="button" id="gdNut" class="btn btn-outline btn-block" style="margin-top:8px;" onclick="gdDoi()">Dùng giao diện mới</button>
     <button type="button" class="btn btn-block" style="margin-top:8px;background:#fee2e2;color:#991b1b;" onclick="dangXuat()">Đăng xuất</button>
     <button type="button" class="btn btn-block" style="margin-top:8px;background:#f3f4f6;" onclick="document.getElementById('userMenu').classList.remove('open')">Đóng</button>
   </div>
