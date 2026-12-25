@@ -1353,15 +1353,28 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
   #plDotWrap label, #plDotWrap + div label { float:left; width:5.2rem; margin:0; line-height:var(--nut); }
   #plDot, #plKhach { width:calc(100% - 5.2rem); }
 }
-/* v14.12-194: chọn Khách bằng ô xổ xuống */
-#khBar label { margin:0; font-size:0.85rem; font-weight:700; color:var(--muted); white-space:nowrap; }
-#khSel { flex:0 1 280px; width:auto; min-width:0; height:var(--nut); padding:0 8px; font-size:0.92rem; font-weight:800; color:#fff; background-color:var(--green-main); border:1px solid var(--green-main); border-radius:8px; }
-#khSel option { background:#fff; color:var(--text); }
-@media (max-width:760px) { #khBar { margin-bottom:8px !important; } #khSel { flex:1 1 0; } #khBar .kh-menu summary { padding:0 9px; } }
+/* v14.12-195: một khung lọc — nhãn 1 cột, ô chọn 1 cột, cách đều; ô chọn nền trắng, chỉ tô xanh mục đang chọn */
+#khBar { gap:8px !important; margin-bottom:8px !important; flex-wrap:nowrap !important; }
+#khBar label, .nc-tools > span:first-child, #ncSlotTab .po-dot-l, .nc-lich label { flex:0 0 5rem !important; width:5rem; margin:0; font-size:0.85rem !important; font-weight:600; color:var(--muted) !important; white-space:nowrap; }
+#khSel, .po-dot-sel, .po-dot-big .po-dot-sel, .nc-lich input, #plDot, #plKhach { background-color:#fff; color:var(--text); border:1px solid var(--vien); }
+#khSel { flex:1 1 0; width:auto; min-width:0; max-width:420px; height:var(--nut); padding:0 8px; font-size:0.85rem; font-weight:800; border-radius:8px; }
+#ncSlotTab .po-dot-sel { max-width:420px; }
+#khBar .kh-menu { margin:0; } #khBar .kh-menu summary { padding:0 10px; border-color:var(--vien); }
+#ncCard .nc-tools { margin:0 0 8px !important; } #ncCard .nc-sum { margin-bottom:10px; }
+#ncCard .nc-tools .btn-green { background:#fff; color:var(--green-main); border:1px solid #a7cdb4; }
+.nc-lich-do .pill-btn.active-grade { background:var(--green-light); color:var(--green-dark); border-color:#a7cdb4; }
+@media (max-width:760px) {
+  #ncSlotTab .po-dot-big .po-dot-l { position:static; width:5rem; height:auto; overflow:visible; clip-path:none; }
+  #khSel, #ncSlotTab .po-dot-sel { max-width:none; }
+  #ncSlotTab .po-dot-sel { padding:0 2px 0 5px !important; font-size:0.8rem !important; letter-spacing:-0.1px; }
+  /* Sơ chế: không nhãn, các hàng thẳng cả hai mép */
+  #tab-soche #khBar label, #poDotBar .po-dot-l { display:none; }
+  .sc-left-title > #khBar { margin-bottom:0 !important; }
+}
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-194</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-195</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -2127,6 +2140,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     if (idx >= 0) document.querySelectorAll('.tab-btn')[idx].classList.add('active');
     document.querySelectorAll('.m-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
     const kb = document.getElementById('khBar'); if (kb) kb.style.display = (id === 'tab-nhap' || id === 'tab-soche' || id === 'tab-cannhap') ? 'flex' : 'none';
+    datKhBar(id);
     closeScSheet();
     window.scrollTo(0, 0);
     if (id === 'tab-nhap') { renderNhapPallets(); renderNhuCauPO(); }
@@ -7280,6 +7294,12 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     if (state.khach === 'BHX') state.poNgay = v;
     await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'PO_NGAY_THEO_KHACH', gia_tri: JSON.stringify(state.poNgayMap), ghi_chu: 'Tính hàng đã nhập cho PO từ ngày, theo khách' });
   }
+  // v14.12-195: ô chọn Khách nằm chung khung với các ô lọc của tab đang mở (chỉ đổi chỗ hiển thị)
+  function datKhBar(id) {
+    const bar = document.getElementById('khBar'); if (!bar) return;
+    const moc = id === 'tab-cannhap' ? document.querySelector('#ncCard .nc-tools') : id === 'tab-soche' ? document.querySelector('#tab-soche .sc-tools') : document.getElementById('msgBox');
+    if (moc && bar.nextElementSibling !== moc) moc.parentNode.insertBefore(bar, moc);
+  }
   function renderKhachBar() {
     const bar = document.getElementById('khBar');
     if (!bar) return;
@@ -8879,7 +8899,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
   function ncLichBar(ncD) {
     const ngay = ncNgayNhan || (ncD && ncD !== '*' ? dotNgayNhan(ncD) : '') || todayStr();
     const ds = ncDoTheoNgay(ngay), mo = new Set(dotList());
-    return `<div class="nc-lich"><label for="ncNgayNhan">📅 Ngày nhận PO</label><input type="date" id="ncNgayNhan" value="${ngay}" onchange="setNcNgayNhan(this.value)" />`
+    return `<div class="nc-lich"><label for="ncNgayNhan">Ngày nhận</label><input type="date" id="ncNgayNhan" value="${ngay}" onchange="setNcNgayNhan(this.value)" />`
       + (ds.length ? `<div class="nc-lich-do">${ds.map(d => `<button type="button" class="pill-btn${d === ncD ? ' active-grade' : ''}" onclick="setNcDot('${d}')">${escHtml(dotMa(d))}${mo.has(d) ? '' : ' ✓'}</button>`).join('')}</div>` : `<span class="nc-lich-0">Ngày ${dotNhan(ngay)} không nhận PO nào</span>`) + `</div>`;
   }
   function ncGoiYNgay(ngay) {
@@ -8936,12 +8956,12 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
       `<button type="button" class="pill-btn ${khTarget(state.khach, ncDotCur() === '*' ? '' : ncDotCur()) === v ? 'active-grade' : ''}" style="padding:4px 9px;font-size:0.8rem;" onclick="setPoTarget('${v}', ncDotCur() === '*' ? '' : ncDotCur())">${l}</button>`).join('');
     if (ncNgayNhan && !ncDoTheoNgay(ncNgayNhan).length) { // v14.12-153: ngày không nhận PO nào → ẩn bảng, gợi ý ngày gần nhất có PO
       const dsNc1 = dotList().filter(Boolean);
-      box.innerHTML = (dsNc1.length ? `<div class="po-dot-bar po-dot-big"><label class="po-dot-l" for="ncDotSel">📅 Mã DO</label><select id="ncDotSel" class="po-dot-sel" onchange="setNcDot(this.value)"><option value="" selected>— chọn mã DO —</option>${dsNc1.map(d => `<option value="${d}">${escHtml(dotLabel(d))}</option>`).join('')}<option value="*">Tất cả mã đang làm</option></select></div>` : '') + ncLichBar('') + ncGoiYNgay(ncNgayNhan);
+      box.innerHTML = (dsNc1.length ? `<div class="po-dot-bar po-dot-big"><label class="po-dot-l" for="ncDotSel">Mã DO</label><select id="ncDotSel" class="po-dot-sel" onchange="setNcDot(this.value)"><option value="" selected>— chọn mã DO —</option>${dsNc1.map(d => `<option value="${d}">${escHtml(dotLabel(d))}</option>`).join('')}<option value="*">Tất cả mã đang làm</option></select></div>` : '') + ncLichBar('') + ncGoiYNgay(ncNgayNhan);
       renderNhapDot(); return;
     }
     { const d0 = ncDotCur(); if (d0 && d0 !== '*' && !dotList().includes(d0)) { // v14.12-153: mã DO đã xong (chọn từ lịch)
       const dsNc0 = dotList().filter(Boolean);
-      box.innerHTML = `<div class="po-dot-bar po-dot-big"><label class="po-dot-l" for="ncDotSel">📅 Mã DO</label><select id="ncDotSel" class="po-dot-sel" onchange="setNcDot(this.value)"><option value="${d0}" selected>${escHtml(dotLabel(d0))} ✓ đã xong</option>${dsNc0.map(d => `<option value="${d}">${escHtml(dotLabel(d))}</option>`).join('')}<option value="*">Tất cả mã đang làm</option></select></div>` + ncLichBar(d0) + ncBangDoXong(d0);
+      box.innerHTML = `<div class="po-dot-bar po-dot-big"><label class="po-dot-l" for="ncDotSel">Mã DO</label><select id="ncDotSel" class="po-dot-sel" onchange="setNcDot(this.value)"><option value="${d0}" selected>${escHtml(dotLabel(d0))} ✓ đã xong</option>${dsNc0.map(d => `<option value="${d}">${escHtml(dotLabel(d))}</option>`).join('')}<option value="*">Tất cả mã đang làm</option></select></div>` + ncLichBar(d0) + ncBangDoXong(d0);
       renderNhapDot(); return; } }
     const groups = poGroups(true);
     const TT = tronTinh();
@@ -9012,7 +9032,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     const tgKey = khTarget(state.khach, ncDotCur() === '*' ? '' : ncDotCur());
     const tuNgayV = poNgayCur();
     const ncD = ncDotCur(), dsNc = dotList().filter(Boolean);
-    let html = dsNc.length ? `<div class="po-dot-bar po-dot-big"><label class="po-dot-l" for="ncDotSel">📅 Mã DO</label><select id="ncDotSel" class="po-dot-sel" onchange="setNcDot(this.value)">${dsNc.map(d => `<option value="${d}"${ncD === d ? ' selected' : ''}>${escHtml(dotLabel(d))}</option>`).join('')}<option value="*"${ncD === '*' ? ' selected' : ''}>Tất cả mã</option></select></div>` : '';
+    let html = dsNc.length ? `<div class="po-dot-bar po-dot-big"><label class="po-dot-l" for="ncDotSel">Mã DO</label><select id="ncDotSel" class="po-dot-sel" onchange="setNcDot(this.value)">${dsNc.map(d => `<option value="${d}"${ncD === d ? ' selected' : ''}>${escHtml(dotLabel(d))}</option>`).join('')}<option value="*"${ncD === '*' ? ' selected' : ''}>Tất cả mã</option></select></div>` : '';
     html += ncLichBar(ncD); // v14.12-153: bỏ ô "Lô chưa gán mã: tính từ ngày" — thay bằng lịch ngày nhận PO
     html += `<div style="overflow-x:auto;"><table class="sc-table"><thead><tr><th style="width:40%;"></th>${col.map(c => `<th class="num" style="${hdr(c.m)}border-left:0;border-right:0;border-top:0;">${escHtml(c.m)}</th>`).join('')}</tr></thead><tbody>`;
     html += sec('NGUYÊN LIỆU');
