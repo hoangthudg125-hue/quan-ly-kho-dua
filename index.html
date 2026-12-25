@@ -1307,34 +1307,47 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 }
 </style>
 <style>
-/* ===== v14.12-190: NÚT + CỠ CHỮ (chỉ đổi kiểu dáng, giữ màu cũ) — cỡ chữ gom về vài cỡ đều nhau, nút cùng một kiểu ===== */
+/* ===== v14.12-191: NÚT + CỠ CHỮ (chỉ đổi kiểu dáng, giữ màu cũ) — mọi nút / ô chọn trên thanh công cụ cao bằng nhau (--nut), PO-Min-Max ghép 1 cụm, nhãn canh thẳng cột ===== */
+:root { --nut:36px; --vien:#cfd8d2; }
+@media (max-width:760px) { :root { --nut:32px; } }
 .btn, .pill-btn, .gk-chip, .gk-sum-btn, .gk-fab, .kh-tool, .gk-more-btn, .pm-zalo, .hh-tabs button, .gx-seg button, .gk-seg button, .pl-seg button { font-weight:700; }
-.btn, .pill-btn, .gk-sum-btn, .gk-chip, .kh-menu summary, .gk-more summary, .gk-trip .gk-act > .btn { border-radius:10px; }
 .btn, .pill-btn, .gk-chip, .gk-sum-btn, .gk-fab, .kh-tool, .tab-btn, .m-tab, .hdr-ic, .hdr-user, summary { touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
-.btn { line-height:1.2; transition:background .12s, filter .12s, transform .08s; }
-.btn-outline { border:1.5px solid #a7cdb4; }
-.btn-outline:hover { background:var(--green-soft); border-color:var(--green-main); }
-.pill-btn { border-width:1.5px; line-height:1.25; }
+.btn, .pill-btn, .gk-sum-btn, .gk-chip, .kh-menu summary, .gk-more summary, .gk-trip .gk-act > .btn, .po-dot-sel, .nc-lich input { border-radius:8px; }
+.btn { font-size:0.85rem; line-height:1.2; min-height:var(--nut); padding-top:4px; padding-bottom:4px; transition:filter .12s, transform .08s; }
+.btn-block, .gx-foot2 .btn, .gk-foot .btn, .ov-box .btn { min-height:40px; font-size:0.92rem; }
+.btn-outline { border:1px solid #a7cdb4; }
+.btn-outline:hover { background:var(--green-soft); }
+.pill-btn { font-size:0.85rem; line-height:1.2; min-height:var(--nut); padding:4px 11px; border:1px solid var(--vien); }
 .pill-btn.active-grade { border-color:var(--green-main); box-shadow:none; }
-.gk-trip .gk-can { border:1.5px solid #a7cdb4; }
-.gk-fabs .gk-fab { border-radius:14px; }
-.gk-fabs .gk-fab.gk-fab-tay { border:1.5px solid #15803d; }
+.gk-trip .gk-can { border:1px solid #a7cdb4; }
+/* hàng nhỏ trong bảng: nút thấp hơn để không đẩy cao dòng */
+table .btn, .sc-table .btn, .btn-red, .gk-trip .btn, .gk-boc-all, .gx-gon-h .btn, .hh-gon .btn { min-height:30px; }
+table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
+/* cụm ghép PO | Min | Max, Rổ | Thùng */
+#ncTargetBtns, #poTargetBtns, .sc-tp-tg .pill-group { display:inline-flex; flex-wrap:nowrap; gap:0 !important; border:1px solid var(--vien); border-radius:8px; overflow:hidden; background:#fff; flex:none; }
+#ncTargetBtns .pill-btn, #poTargetBtns .pill-btn, .sc-tp-tg .pill-group .pill-btn { border:0; border-radius:0; min-width:42px; min-height:calc(var(--nut) - 2px); padding:0 10px; font-size:0.85rem; }
+#ncTargetBtns .pill-btn + .pill-btn, #poTargetBtns .pill-btn + .pill-btn, .sc-tp-tg .pill-group .pill-btn + .pill-btn { border-left:1px solid var(--vien); }
+#poTargetBtns small { align-self:center; padding:0 8px; }
+/* thanh công cụ: cùng chiều cao, nhãn cùng cột */
+#khBar .kh-menu summary, #khBar .pill-btn, .gk-sum-btn, .gk-sum-more summary { min-height:var(--nut); padding:4px 11px; box-sizing:border-box; display:inline-flex; align-items:center; font-size:0.85rem; }
+.po-dot-sel, .po-dot-big .po-dot-sel, .nc-lich input { height:var(--nut) !important; min-height:0 !important; border:1px solid #a7cdb4; padding:0 8px !important; font-size:0.85rem !important; font-weight:700; }
+#poDotBar .po-dot-xong { min-height:var(--nut); }
+.po-dot-big { margin:0 0 8px; } .nc-lich { margin:0 0 10px; } .nc-tools { margin-bottom:8px !important; }
+.nc-tools > span:first-child, #ncSlotTab .po-dot-l, .nc-lich label { flex:0 0 7.6rem; width:7.6rem; margin:0; font-size:0.85rem !important; font-weight:700; color:var(--muted) !important; white-space:nowrap; }
+#ncSlotTab .po-dot-big { flex-wrap:nowrap; gap:8px; } #ncSlotTab .po-dot-sel { flex:1 1 0; min-width:0; text-overflow:ellipsis; }
+.nc-tools { display:flex; align-items:center; gap:8px !important; } .nc-tools .btn { padding:4px 11px !important; }
+.nc-lich-do .pill-btn { padding:4px 11px; font-size:0.85rem; }
+.po-tbl tbody tr.po-row td.po-mx .po-del { width:26px; height:26px; }
+.gk-fabs .gk-fab, .gk-fabs .gk-fab.gk-fab-tay { border-radius:10px; min-height:38px; padding:0 14px; font-size:0.92rem; box-sizing:border-box; }
+.gk-fabs .gk-fab.gk-fab-tay { border:1px solid #15803d; }
+.gk-fabs { gap:8px; }
 .btn:not(:disabled):active, .pill-btn:active, .gk-chip:active, .gk-sum-btn:active, .gk-fab:active, .kh-tool:active { transform:scale(.97); filter:brightness(.95); }
 .btn:focus-visible, .pill-btn:focus-visible, .gk-chip:focus-visible, .gk-fab:focus-visible, .tab-btn:focus-visible { outline:3px solid #86efac; outline-offset:1px; }
 .btn:disabled { opacity:.5; cursor:default; }
-@media (min-width:761px) {
-  .btn { min-height:40px; padding-top:8px; padding-bottom:8px; }
-  .pill-btn { min-height:38px; }
-  .sc-table .btn, .btn-red, .sc-tools .btn, .sc-tools .pill-btn, .gk-trip .btn, .gk-boc-all, .gx-gon-h .btn, .hh-gon .btn, table .btn { min-height:34px; }
-}
-@media (max-width:760px) {
-  .btn, .pill-btn { min-height:38px; }
-  .sc-table .btn, table .btn, .btn-red, .gk-trip .btn, .gk-boc-all, .gx-gon-h .btn, .sc-tools .btn, .sc-tools .pill-btn { min-height:34px; }
-}
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-190</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-191</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
