@@ -1371,10 +1371,19 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
   #tab-soche #khBar label, #poDotBar .po-dot-l { display:none; }
   .sc-left-title > #khBar { margin-bottom:0 !important; }
 }
+/* v14.12-197: Thành phẩm chờ PO ẩn / mở */
+#scChoBar { padding:0; margin-bottom:8px; border-radius:8px; background:#fff; border-color:var(--vien); }
+#scChoBar.co-hang { background:#eff6ff; border-color:#93c5fd; }
+#scChoBar summary { display:flex; align-items:center; gap:8px; min-height:var(--nut); padding:0 10px; margin:0; cursor:pointer; list-style:none; font-size:0.85rem; font-weight:700; }
+#scChoBar summary::-webkit-details-marker { display:none; }
+#scChoBar summary span { white-space:nowrap; } #scChoBar summary small { flex:1; min-width:0; text-align:right; font-size:0.8rem; }
+#scChoBar.co-hang summary small { color:#1e3a8a; font-weight:800; }
+#scChoBar summary i { font-style:normal; color:#64748b; } #scChoBar details[open] summary i { transform:rotate(180deg); }
+#scChoBar .sc-cho-r { padding:2px 10px 10px; }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-196</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-197</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -4742,6 +4751,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
   // Sơ chế, đóng rổ trước khi có PO: pallet lưu vào "kho chờ" riêng theo khách + loại dưa (cùng chỗ lưu với pallet HUB: SC_PALLET_DA_CAN, khoá "CHO|khách|loại dưa").
   // Khi có PO: chọn pallet → chuyển sang HUB → thành pallet đã cân của HUB đó (chốt phiếu như thường, không cân lại).
   let scCho = '';
+  var scChoMo = false;   // khung Thành phẩm chờ PO đang mở hay thu gọn
   function choKey(m, kh) { return `CHO|${kh || state.khach}|${m}`; }
   function laChoKey(k) { return String(k || '').startsWith('CHO|'); }
   // Nhóm đang làm ở bảng Cân thành phẩm: HUB đang chọn, hoặc kho chờ PO
@@ -4758,10 +4768,13 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
   function renderScCho() {
     const box = document.getElementById('scChoBar'); if (!box) return;
     const ngan = m => String(m || '').replace(/^dưa (lưới )?/i, '');
-    box.innerHTML = `<div class="sc-cho-h">📦 Thành phẩm chờ PO <small>(đóng rổ trước, có PO thì chuyển cho HUB)</small></div><div class="sc-cho-r">` + state.loaiDua.map(d => {
+    // v14.12-197: thu gọn 1 dòng, bấm mới mở; dòng thu gọn vẫn báo số pallet đang chờ để không bỏ quên
+    const dangCho = state.loaiDua.map(d => { const ds = choList(d.ten_loai); return ds.length ? `${ngan(d.ten_loai)} ${fmtNum(ds.reduce((a, p) => a + choNet(p), 0))} kg · ${ds.length} pallet` : ''; }).filter(Boolean);
+    box.classList.toggle('co-hang', dangCho.length > 0);
+    box.innerHTML = `<details ${scChoMo ? 'open' : ''} ontoggle="scChoMo=this.open"><summary class="sc-cho-h"><span>📦 Thành phẩm chờ PO</span><small>${dangCho.length ? escHtml(dangCho.join(' | ')) : 'chưa có'}</small><i>▾</i></summary><div class="sc-cho-r">` + state.loaiDua.map(d => {
       const m = d.ten_loai, ds = choList(m), ky = r1(ds.reduce((a, p) => a + choNet(p), 0)), ro = ds.reduce((a, p) => a + (parseInt(p.so_ro) || 0), 0);
       return `<button type="button" class="sc-cho-btn ${scCho === m ? 'on' : ''}" onclick="pickCho(${JSON.stringify(m).replace(/"/g, '&quot;')})"><span style="text-transform:capitalize;">${escHtml(ngan(m))}</span><b>${ds.length ? fmtNum(ky) + ' kg' : 'Cân chờ PO'}</b><small>${ds.length ? ds.length + ' pallet · ' + ro + ' ' + dvDs(ds) : 'chưa có pallet'}</small></button>`;
-    }).join('') + `</div>`;
+    }).join('') + `</div></details>`;
   }
   function pickCho(m) {
     scCho = m;
