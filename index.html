@@ -1399,7 +1399,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 /* v14.12-205: khung Báo cáo tồn */
 .tn-loc { display:grid; grid-template-columns:5rem minmax(0,1fr); gap:8px; align-items:center; margin:10px 0 8px; }
 .ov-box .tn-l { margin:0; font-size:0.85rem; font-weight:600; color:var(--muted); white-space:nowrap; }
-.tn-h { display:flex; gap:6px; } .tn-h > input, .tn-h > select { flex:1 1 0; min-width:0; width:auto; } .tn-h .btn { flex:none; padding:0 13px; font-size:1.05rem; }
+.tn-h { display:flex; gap:6px; } .tn-h > input, .tn-h > select { flex:1 1 0; min-width:0; width:auto; } .tn-h { align-items:center; } .ov-box .tn-h .btn { flex:none; padding:0 13px; font-size:1.05rem; min-height:0; height:var(--nut); }
 .tn-loc input, .tn-loc select { height:var(--nut); padding:0 8px; font-size:0.85rem; border:1px solid var(--vien); border-radius:8px; }
 .tn-loc .gx-seg { padding:2px; } .tn-loc .gx-seg button { padding:0 4px; min-height:calc(var(--nut) - 4px); font-size:0.85rem; }
 #tonOv:not(.co-ngay) .tn-ngay { display:none; }
@@ -1412,7 +1412,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-205</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-206</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
