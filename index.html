@@ -1308,7 +1308,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-184</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-185</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1499,7 +1499,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         <summary class="nc-sum"><div class="nc-sum-t"><span>Hàng Cần Nhập Cho PO</span><span class="nc-chev">▾</span></div><div id="ncSumLine" class="nc-sum-line"></div></summary>
         <div class="nc-tools"><span style="font-size:0.8rem;color:var(--muted);">Làm theo</span><span id="ncTargetBtns" class="pill-group"></span><button type="button" class="btn btn-green" style="margin-left:auto;padding:6px 12px;font-size:0.82rem;white-space:nowrap;" onclick="ncPoAnh()">💬 Ảnh Zalo</button></div>
         <div id="ncTable"></div>
-        <div style="font-size:0.78rem;color:var(--muted);margin-top:8px;">Kho có sẵn = hàng ở tab Phiếu Nhập Anfarm chưa lấy làm PO, gồm phiếu của khách này + phiếu Lưu kho. Đã nhập = ký kho cân lại trên pallet từ ngày dán PO. Lô gắn mã PO (VD DO1712) chỉ tính cho đợt giao đó; lô chưa gán mã không tính cho PO nào. Cần nhập thêm = (PO − Đã nhập × (1 − %)) ÷ (1 − %).</div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:8px;">Kho có sẵn = hàng ở tab Phiếu Nhập Anfarm chưa lấy làm PO, gồm phiếu của khách này + phiếu Lưu kho, không gồm hàng dạt (hàng dạt báo dòng riêng). Đã nhập = ký kho cân lại trên pallet từ ngày dán PO. Lô gắn mã PO (VD DO1712) chỉ tính cho đợt giao đó; lô chưa gán mã không tính cho PO nào. Cần nhập thêm = (PO − Đã nhập × (1 − %)) ÷ (1 − %).</div>
       </details>
     </div>
     </div>
@@ -2667,6 +2667,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     return out;
   }
   // Phiếu dùng được cho khách đang chọn: phiếu của chính khách đó + phiếu lưu kho (chưa định khách)
+  function gkLaDat(l) { const f = gkFindLine(l.id); return !!f && f.ph.loai_nb === 'datkho'; }
   function gkChoKhach(l) { return !l.kh || l.kh === state.khach; }
   async function gkDoiKhach(phId, kh) {
     try {
@@ -8724,7 +8725,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         T.txt(t, x + oW / 2, y + 30, T.F(600, 19), '#6b7280', 'center'); T.txt(canTxt(v), x + oW / 2, y + 64, T.F(800, 27), canMau(v), 'center');
       });
       y += MH;
-      vua(`Đã tính ${String(poHaoOf(c.m)).replace('.', ',')}% dạt + trả + hủy`, X[0], y + IH / 2, 600, 22, W - P * 2 - 48, '#4b5563');
+      vua(`Đã tính ${String(poHaoOf(c.m)).replace('.', ',')}% dạt + trả + hủy`, X[0], y + IH / 2, 600, 22, c.tonDat > 0.05 ? 460 : W - P * 2 - 48, '#4b5563');
+      if (c.tonDat > 0.05) vua(`Hàng dạt trong kho (để riêng): ${fmtNum(c.tonDat)} kg`, X[3], y + IH / 2, 700, 22, 480, '#9a3412', 'right');
       y += IH;
       let a, b, bg, fg;
       if (c.nTg > 0.05) {
@@ -8892,7 +8894,10 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       const gs = groups.filter(g => g.melonApp === m);
       const codes = gs.flatMap(g => g.codes);
       // Tồn = hàng tài xế gửi kho chưa cân lại; Đã nhập = ký kho cân lại (lô nhập) từ ngày dán PO
-      const ton = gkOpenLines().filter(l => l.loai_dua === m && gkChoKhach(l)).reduce((a, l) => a + l.con, 0);
+      // v14.12-185: hàng dạt để kho (phiếu "Dạt PO …") tách riêng, không tính vào "Kho có sẵn" để làm PO
+      const mo = gkOpenLines().filter(l => l.loai_dua === m && gkChoKhach(l));
+      const tonDat = r1(mo.filter(gkLaDat).reduce((a, l) => a + l.con, 0));
+      const ton = r1(mo.filter(l => !gkLaDat(l)).reduce((a, l) => a + l.con, 0));
       const tuNgay = poNgayCur();
       const po = gs.reduce((a, g) => a + Number(g.slpo || 0), 0);
       const mm = poMinMax(po);
@@ -8931,10 +8936,10 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
         const pick = k => k.out[ncD] ? k.out[ncD].can : 0;
         const poD = dotPo[ncD] || 0, mmD = poMinMax(poD), ganD = gan.filter(l => lotDot(l) === ncD);
         const lotsD = [...ganD, ...chua].sort((a, b) => String(b.ngay_nhap || '').localeCompare(String(a.ngay_nhap || '')));
-        return { m, lots: lotsD, ton, daLay: r1(kgOf(ganD)), daGan: kgOf(ganD), chuaGan, tron, kd, po: poD, mn: mmD.mn, mx: mmD.mx,
+        return { m, lots: lotsD, ton, tonDat, daLay: r1(kgOf(ganD)), daGan: kgOf(ganD), chuaGan, tron, kd, po: poD, mn: mmD.mn, mx: mmD.mx,
           nMin: pick(kMin), nPO: pick(kPO), nMax: pick(kMax), nTg: pick(kTg), dot: kTg.out[ncD] ? { [ncD]: kTg.out[ncD] } : {} };
       }
-      return { m, lots, ton, daLay, daGan, chuaGan, tron, kd, po, mn: mm.mn, mx: mm.mx, nMin: kMin.tong, nPO: kPO.tong, nMax: kMax.tong, nTg: kTg.tong, dot: kTg.out };
+      return { m, lots, ton, tonDat, daLay, daGan, chuaGan, tron, kd, po, mn: mm.mn, mx: mm.mx, nMin: kMin.tong, nPO: kPO.tong, nMax: kMax.tong, nTg: kTg.tong, dot: kTg.out };
     });
     ncPoCur = { d: ncDotCur(), xong: false, col };
     const hdr = k => state.loaiDua.some(d => d.ten_loai === k) ? melonHeaderStyle(k) : '';
@@ -9019,7 +9024,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
       else if (c.nTg > 0.05) { t = `Cần nhập thêm ${fmtNum(c.nTg)} kg — ${ncThieuTxt(c).replace(/^K/, 'k')}`; bg = '#fee2e2'; fg = '#991b1b'; }
       else if (c.nTg < -0.05) { t = `Đã nhập dư ${fmtNum(-c.nTg)} kg · kho còn ${fmtNum(c.ton)} kg có thể bán`; bg = '#fef3c7'; fg = '#92400e'; }
       else { t = `Đã nhập đủ · kho còn ${fmtNum(c.ton)} kg có thể bán`; bg = '#dcfce7'; fg = '#166534'; }
-      return `<div style="background:${bg};color:${fg};border-radius:8px;padding:8px 10px;font-weight:800;font-size:0.9rem;">${escHtml(c.m)}: ${t}</div>`;
+      return `<div style="background:${bg};color:${fg};border-radius:8px;padding:8px 10px;font-weight:800;font-size:0.9rem;">${escHtml(c.m)}: ${t}</div>${c.tonDat > 0.05 ? `<div style="background:#fff7ed;color:#9a3412;border-radius:8px;padding:6px 10px;font-weight:700;font-size:0.82rem;">Hàng dạt trong kho: ${fmtNum(c.tonDat)} kg — để riêng, không tính làm PO</div>` : ''}`;
     }).join('')}</div>`;
     box.innerHTML = html;
     renderTronCard(TT);
