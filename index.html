@@ -1308,7 +1308,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-185</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-188</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1340,6 +1340,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 </div>
 
 <div class="container">
+  <div id="banThu" style="display:none;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;border-radius:10px;padding:9px 12px;margin-bottom:10px;font-weight:700;">Bản thử, chỉ để xem. Bấm lưu ở đây không đổi số liệu thật.</div>
   <div id="khBar" class="pill-group" style="display:none;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap;"></div>
   <div id="msgBox"></div>
 
@@ -1908,7 +1909,15 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <script>
   const SUPABASE_URL = 'https://tbbicihaaubszdbdkfia.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_W0iCEofkjeARdUhjB9h8WQ_P5rDTtLp';
-  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  // v14.12-188: BẢN THỬ CHỈ XEM — link thử của Vercel (…-git-<nhánh>-… hoặc link riêng từng lần đẩy) không được ghi vào số liệu thật.
+  // Chặn ngay ở đường gửi: mọi lệnh thêm / sửa / xoá đều bị trả lỗi, chỉ cho đọc. Bản chính không bị ảnh hưởng.
+  const BAN_THU = /^quan-ly-kho-dua-(git-(?!main-)|[a-z0-9]{9}-anfarm\.)/.test(location.hostname);
+  function guiChiXem(u, o) {
+    const m = String((o && o.method) || (u && u.method) || 'GET').toUpperCase(), doc = m === 'GET' || m === 'HEAD' || /\/storage\/v1\/object\/list\//.test(String((u && u.url) || u));
+    if (doc) return fetch(u, o);
+    return Promise.resolve(new Response(JSON.stringify({ message: 'Bản thử chỉ để xem, không lưu. Muốn nhập số liệu hãy mở bản chính.', code: 'BAN_THU' }), { status: 403, headers: { 'Content-Type': 'application/json' } }));
+  }
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, BAN_THU ? { global: { fetch: guiChiXem } } : undefined);
 
   const STANDARD_GRADES = ['1', '2', '3', 'F', 'Fx', 'Fxx', 'SL', '1L', '2L', '3L'];
   const DRAFT_KEY = 'kho_dua_nhap_draft_v2';
@@ -6909,7 +6918,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   let rtKenh = null, rtOn = false, rtCho = false, rtHen = null;
   const rtMay = Math.random().toString(36).slice(2, 8);
   function rtKetNoi() {
-    if (rtKenh || !db.channel) return;
+    if (rtKenh || !db.channel || BAN_THU) return; // bản thử không báo sang máy khác
     try {
       rtKenh = db.channel('kho-dua-anfarm', { config: { broadcast: { self: false } } });
       rtKenh.on('broadcast', { event: 'doi' }, ({ payload }) => {
@@ -7042,7 +7051,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
   function moMenuUser() {
     if (!state.user) return kiemTraDangNhap();
     document.getElementById('umInfo').innerHTML = `${escHtml(state.user.ten)} <small style="color:var(--muted);font-weight:600;">(${escHtml(state.user.tk)} · ${state.user.vai === 'quanly' ? 'Quản lý' : 'Nhân viên kho'})</small>`;
-    document.getElementById('userMenu').classList.add('open');
+    document.getElementById('userMenu').classList.add('open'); slVe();
   }
   function dangXuat() {
     try { localStorage.removeItem('kho_user'); } catch (_) {}
@@ -10331,6 +10340,49 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
     XLSX.writeFile(wb, `Bao_Cao_Lai_Lo_Kho_Dua_${m}.xlsx`);
   }
 
+  // ===================== v14.12-188: SAO LƯU MỖI NGÀY TRÊN MÁY QUẢN LÝ =====================
+  // Mỗi ngày 1 lần, 20 giây sau khi mở app, lúc máy rảnh: đọc toàn bộ số liệu, nén lại (~70 KB), cất trong trình duyệt của máy này, giữ 14 ngày.
+  // Không ghi gì lên Supabase. Không chứa tài khoản / mã PIN. Hình dạt / test / hủy không nằm trong bản sao.
+  const SL_BANG = { kho_cai_dat: 'ma_cai_dat', kho_loai_dua: 'ten_loai', kho_nha_vuon: 'ten_vuon', kho_lo_nhap: 'id', kho_pallet_nhap: 'id', kho_phieu_so_che: 'id', kho_so_che_dau_vao: 'id', kho_so_che_phu_pham: 'id', kho_phieu_xuat: 'id' };
+  const SL_GIU = 14; let slDang = false;
+  const slDuoc = () => !!(state.user && state.user.vai === 'quanly') && typeof CompressionStream !== 'undefined' && !!window.indexedDB;
+  function slKho(kieu, f) {
+    return new Promise((ok, loi) => { const o = indexedDB.open('kho_sao_luu', 1); o.onupgradeneeded = () => o.result.createObjectStore('ngay'); o.onerror = () => loi(o.error);
+      o.onsuccess = () => { const d = o.result, t = d.transaction('ngay', kieu), q = f(t.objectStore('ngay')); t.oncomplete = () => { d.close(); ok(q && q.result); }; t.onerror = t.onabort = () => { d.close(); loi(t.error); }; }; });
+  }
+  async function slDocBang(b, khoa) { // đọc từng 1.000 dòng để không bị cắt khi số liệu nhiều lên
+    const out = [];
+    for (let i = 0; ; i += 1000) { const { data, error } = await db.from(b).select('*').order(khoa).range(i, i + 999); if (error) throw error; out.push(...(data || [])); if (!data || data.length < 1000) return out; }
+  }
+  async function slLam() {
+    if (slDang || !slDuoc()) return false; slDang = true;
+    try {
+      const bang = {}; for (const [b, k] of Object.entries(SL_BANG)) bang[b] = await slDocBang(b, k);
+      bang.kho_cai_dat = bang.kho_cai_dat.filter(x => !['TAI_KHOAN', 'MA_PIN_QUAN_LY'].includes(x.ma_cai_dat));
+      const buf = await new Response(new Blob([JSON.stringify({ app: 'kho-dua', luc: new Date().toISOString(), bang })]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+      const ngay = todayStr(); await slKho('readwrite', s => s.put({ luc: new Date().toISOString(), buf }, ngay));
+      const ks = (await slKho('readonly', s => s.getAllKeys())).sort(); if (ks.length > SL_GIU) await slKho('readwrite', s => { ks.slice(0, ks.length - SL_GIU).forEach(k => s.delete(k)); });
+      return true;
+    } catch (e) { console.warn('Sao lưu lỗi', e); return false; } finally { slDang = false; }
+  }
+  async function slKiem() { // đã có bản hôm nay thì thôi
+    if (!slDuoc() || document.visibilityState !== 'visible') return;
+    try { if ((await slKho('readonly', s => s.getAllKeys())).includes(todayStr())) return; } catch (_) { return; }
+    (window.requestIdleCallback || (f => setTimeout(f, 500)))(() => slLam());
+  }
+  async function slVe() {
+    const h = document.getElementById('slHop'); h.style.display = slDuoc() ? '' : 'none'; if (!slDuoc()) return;
+    let ks = []; try { ks = (await slKho('readonly', s => s.getAllKeys())).sort(); } catch (_) {}
+    const c = ks[ks.length - 1]; document.getElementById('slTin').innerHTML = c ? `Sao lưu trên máy này: <b>${ks.length} ngày</b>, mới nhất <b>${c.slice(8, 10)}/${c.slice(5, 7)}</b>` : 'Máy này chưa có bản sao lưu';
+  }
+  async function slTai() { // luôn làm bản mới nhất rồi tải về
+    if (!(await slLam())) return showMsg('Chưa tạo được bản sao lưu — kiểm tra mạng rồi bấm lại', true);
+    const ngay = todayStr(), r = await slKho('readonly', s => s.get(ngay)), a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([r.buf], { type: 'application/gzip' })); a.download = `Sao luu Kho Dua ${ngay}.json.gz`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); slVe();
+  }
+  if (BAN_THU) document.getElementById('banThu').style.display = '';
+  setTimeout(slKiem, 20000); setInterval(slKiem, 30 * 60000);
+
   window.addEventListener('DOMContentLoaded', () => {
     const d = todayStr();
     document.getElementById('nhapNgay').value = d;
@@ -10378,6 +10430,7 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 <div id="userMenu" class="ov" onclick="if(event.target===this)this.classList.remove('open')">
   <div class="ov-box" style="text-align:left;">
     <div id="umInfo" style="font-weight:800;margin-bottom:10px;"></div>
+    <div id="slHop" style="display:none;border:1px solid #e5e7eb;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:0.88rem;"><div id="slTin"></div><button type="button" class="btn btn-outline btn-block" style="margin-top:8px;" onclick="slTai()">⬇ Tải bản sao lưu về máy</button></div>
     <button type="button" class="btn btn-outline btn-block" onclick="doiMatKhauCuaToi()">🔑 Đổi mật khẩu</button>
     <button type="button" class="btn btn-block" style="margin-top:8px;background:#fee2e2;color:#991b1b;" onclick="dangXuat()">Đăng xuất</button>
     <button type="button" class="btn btn-block" style="margin-top:8px;background:#f3f4f6;" onclick="document.getElementById('userMenu').classList.remove('open')">Đóng</button>
