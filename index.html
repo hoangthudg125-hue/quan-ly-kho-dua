@@ -1353,23 +1353,15 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
   #plDotWrap label, #plDotWrap + div label { float:left; width:5.2rem; margin:0; line-height:var(--nut); }
   #plDot, #plKhach { width:calc(100% - 5.2rem); }
 }
-/* v14.12-193: thanh chọn Khách — ghép 1 cụm liền; điện thoại ẩn chữ "Khách:", chia đều để thấy đủ 4 khách, nhiều khách hơn thì vuốt ngang */
-#khBar .kh-cuon { gap:0; flex:0 1 auto; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; border:1px solid var(--vien); border-radius:8px; background:#fff; }
-#khBar .kh-cuon .pill-btn { flex:none; white-space:nowrap; border:0; border-radius:0; min-height:calc(var(--nut) - 2px); justify-content:center; }
-#khBar .kh-cuon .pill-btn + .pill-btn { border-left:1px solid var(--vien); }
-#khBar .kh-cuon .pill-btn:active { transform:none; }
-#khBar .kh-menu { margin-left:auto; }
-@media (max-width:760px) {
-  #khBar { margin-bottom:8px !important; }
-  #khBar > span:first-child { display:none; }
-  #khBar .kh-cuon { flex:1 1 0 !important; }
-  #khBar .kh-cuon .pill-btn { flex:1 0 auto; min-width:0; padding:0 6px; font-size:0.8rem; letter-spacing:-0.1px; }
-  #khBar .kh-menu summary { padding:0 9px; }
-}
+/* v14.12-194: chọn Khách bằng ô xổ xuống */
+#khBar label { margin:0; font-size:0.85rem; font-weight:700; color:var(--muted); white-space:nowrap; }
+#khSel { flex:0 1 280px; width:auto; min-width:0; height:var(--nut); padding:0 8px; font-size:0.92rem; font-weight:800; color:#fff; background-color:var(--green-main); border:1px solid var(--green-main); border-radius:8px; }
+#khSel option { background:#fff; color:var(--text); }
+@media (max-width:760px) { #khBar { margin-bottom:8px !important; } #khSel { flex:1 1 0; } #khBar .kh-menu summary { padding:0 9px; } }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-193</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-194</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -7295,15 +7287,12 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     if (!state.khachList.includes(state.khach)) state.khach = state.khachList[0];
     state.poTarget = khTarget(state.khach);
     const lb = document.getElementById('nhapKhLbl'); if (lb) lb.textContent = '· cho khách ' + khTen(state.khach);
-    bar.innerHTML = `<span style="font-weight:800;color:var(--muted);font-size:0.85rem;">Khách:</span><span class="kh-cuon">` + state.khachList.map(k =>
-      `<button type="button" class="pill-btn ${k === state.khach ? 'active-grade' : ''}" onclick="setKhach(${JSON.stringify(k).replace(/"/g, '&quot;')})">${escHtml(khTen(k))}</button>`).join('')
-      + `</span><details class="kh-menu"><summary title="Thêm / đổi tên / xoá khách">⋯</summary><div>
+    bar.innerHTML = `<label for="khSel">Khách</label><select id="khSel" onchange="setKhach(state.khachList[this.selectedIndex])">` + state.khachList.map(k =>
+      `<option${k === state.khach ? ' selected' : ''}>${escHtml(khTen(k))}</option>`).join('')
+      + `</select><details class="kh-menu"><summary title="Thêm / đổi tên / xoá khách">⋯</summary><div>
           <button type="button" onclick="this.closest('details').open=false;themKhach()">＋ Thêm khách</button>
           <button type="button" onclick="this.closest('details').open=false;doiTenKhach()">✎ Đổi tên ${escHtml(khTen(state.khach))}</button>
           <button type="button" style="color:#c0392b;" onclick="this.closest('details').open=false;xoaKhach()">🗑 Xoá ${escHtml(khTen(state.khach))}</button></div></details>`;
-    // v14.12-180: hàng khách vuốt ngang 1 hàng → tự kéo tới khách đang chọn
-    const cu = bar.querySelector('.kh-cuon'), ac = cu && cu.querySelector('.active-grade');
-    if (ac) cu.scrollLeft = ac.offsetLeft - cu.offsetLeft - (cu.clientWidth - ac.offsetWidth) / 2;
   }
   function setKhach(k) {
     if (k === state.khach) return;
