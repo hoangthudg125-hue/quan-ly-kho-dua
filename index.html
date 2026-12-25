@@ -1344,14 +1344,14 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 .btn:not(:disabled):active, .pill-btn:active, .gk-chip:active, .gk-sum-btn:active, .gk-fab:active, .kh-tool:active { transform:scale(.97); filter:brightness(.95); }
 .btn:focus-visible, .pill-btn:focus-visible, .gk-chip:focus-visible, .gk-fab:focus-visible, .tab-btn:focus-visible { outline:3px solid #86efac; outline-offset:1px; }
 .btn:disabled { opacity:.5; cursor:default; }
-#plDot, #plKhach { height:var(--nut); padding:0 8px; font-size:0.85rem; border:1px solid #a7cdb4; border-radius:8px; }
+#plDot, #plKhach, #plThang { height:var(--nut); padding:0 8px; font-size:0.85rem; border:1px solid #a7cdb4; border-radius:8px; }
 @media (max-width:760px) {
   /* ô Mã DO chiếm trọn 1 hàng để không cắt chữ "giao …"; nhãn ẩn vì trong ô đã ghi mã DO */
   #ncSlotTab .po-dot-big .po-dot-l { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
   /* Lịch sử PO: nhãn bên trái, ô chọn bên phải, hai hàng bằng nhau */
-  #plDotWrap, #plDotWrap + div { grid-column:1 / -1; } 
-  #plDotWrap label, #plDotWrap + div label { float:left; width:5.2rem; margin:0; line-height:var(--nut); }
-  #plDot, #plKhach { width:calc(100% - 5.2rem); }
+  #plThangWrap, #plDotWrap, #plDotWrap + div { grid-column:1 / -1; } 
+  #plThangWrap label, #plDotWrap label, #plDotWrap + div label { float:left; width:5.2rem; margin:0; line-height:var(--nut); }
+  #plDot, #plKhach, #plThang { width:calc(100% - 5.2rem); }
 }
 /* v14.12-195: một khung lọc — nhãn 1 cột, ô chọn 1 cột, cách đều; ô chọn nền trắng, chỉ tô xanh mục đang chọn */
 #khBar { gap:8px !important; margin-bottom:8px !important; flex-wrap:nowrap !important; }
@@ -1383,7 +1383,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 /* v14.12-198: giá + lãi lỗ theo từng mã DO */
 .gd-ghi { font-size:0.8rem; color:var(--muted); margin:0 0 8px; }
 .gd > summary > span:first-child { font-weight:600; } .gd > summary small { color:var(--muted); font-weight:500; white-space:nowrap; } .gd > summary > b { white-space:nowrap; }
-.gd-n { font-style:normal; font-size:0.75rem; font-weight:700; white-space:nowrap; padding:2px 8px; border-radius:99px; background:#f3f4f6; color:#4b5563; } .gd-n.du { background:#fef3c7; color:#92400e; }
+.gd-n { font-style:normal; font-size:0.75rem; font-weight:700; white-space:nowrap; padding:2px 8px; border-radius:99px; background:#f3f4f6; color:#4b5563; } .gd-n.thieu { background:#fee2e2; color:#991b1b; } .gd-n.du { background:#fef3c7; color:#92400e; }
 .gd > summary { gap:8px; }
 .gd-t { width:100%; table-layout:fixed; font-size:0.85rem; margin-bottom:8px; }
 .gd-t th, .gd-t td { padding:4px 4px; text-align:right; border-bottom:1px solid #f1f5f9; } .gd-t th:first-child, .gd-t td:first-child { text-align:left; width:30%; }
@@ -1396,7 +1396,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-198</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-199</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -6834,7 +6834,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     }));
     const dos = [...R.values()].sort((p, q) => q.dot.localeCompare(p.dot) || p.kh.localeCompare(q.kh)), rows = [];
     const tong = { dt: 0, cp: 0, lai: 0, so: 0 };
-    let thieu = 0, dangLam = 0;
+    let thieu = 0, dangLam = 0, lech = 0;
     dos.forEach(d => {
       const gia = (state.giaDo || {})[d.id] || {};
       d.dt = 0; d.cp = 0; d.thieu = [];
@@ -6855,14 +6855,16 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
         v.dt = v.thuc * v.gb + v.dat * v.gd; v.cp = Math.max(0, tienG - v.tienBot); v.lai = v.dt - v.cp;
         if (v.thuc > 0.05 && !v.gb) d.thieu.push(`giá bán ${tenDua(v.m)}`);
         if (v.dat > 0.05 && !v.gd) d.thieu.push(`giá dạt ${tenDua(v.m)}`);
-        if (v.nhap <= 0.05 && v.giao > 0.05) d.thieu.push(`lô nhập ${tenDua(v.m)}`);
+        // Giao + xử lý nhiều hơn ký nhập quá 5% → DO thiếu lô nhập, tính ra lãi ảo nên không cộng
+        const ra = r1(v.giao + v.tra + v.ton + v.dat + v.huy + v.test);
+        if (ra > v.nhap * 1.05 + 0.05) d.lechLo = (d.lechLo || []).concat(`${tenDua(v.m)} nhập ${fmtNum(v.nhap)} kg nhưng giao + xử lý ${fmtNum(ra)} kg`);
         d.dt += v.dt; d.cp += v.cp;
       });
-      d.lai = d.dt - d.cp; d.tinh = !d.dangLam && !d.thieu.length;
-      Object.values(d.loai).forEach(v => { v.tinh = d.tinh; v.ghi = d.dangLam ? 'đang làm' : d.thieu.length ? 'thiếu giá' : ''; rows.push(v); });
-      if (d.tinh) { tong.dt += d.dt; tong.cp += d.cp; tong.lai += d.lai; tong.so++; } else if (d.dangLam) dangLam++; else thieu++;
+      d.lai = d.dt - d.cp; d.tinh = !d.dangLam && !d.thieu.length && !d.lechLo;
+      Object.values(d.loai).forEach(v => { v.tinh = d.tinh; v.ghi = d.dangLam ? 'đang làm' : d.lechLo ? 'thiếu lô nhập' : d.thieu.length ? 'thiếu giá' : ''; rows.push(v); });
+      if (d.tinh) { tong.dt += d.dt; tong.cp += d.cp; tong.lai += d.lai; tong.so++; } else if (d.dangLam) dangLam++; else if (d.lechLo) lech++; else thieu++;
     });
-    return { dos, rows, tong, thieu, dangLam, chuaGan };
+    return { dos, rows, tong, thieu, dangLam, lech, chuaGan };
   }
   const tien = v => Math.round(v).toLocaleString('vi-VN');
   let plMoDo = null; // các DO đang mở để nhập giá
@@ -6871,14 +6873,14 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     // Giá đang gõ dở mà màn hình vẽ lại (máy khác vừa lưu) → giữ nguyên chữ đang gõ
     const nhap0 = {}; box.querySelectorAll('.gd-t input').forEach(e => { if (e.value !== e.defaultValue) nhap0[e.id] = e.value; });
     const dang = document.activeElement && box.contains(document.activeElement) ? document.activeElement.id : '';
-    const { dos, tong, thieu, dangLam, chuaGan } = plBaoCao(th, khL);
+    const { dos, tong, thieu, dangLam, lech, chuaGan } = plBaoCao(th, khL);
     if (!dos.length) { box.innerHTML = '<div class="pallet-row">Tháng này chưa có mã DO nào.</div>'; return; }
-    if (!plMoDo) { const d0 = dos.find(d => !d.dangLam && d.thieu.length); plMoDo = new Set(d0 ? [d0.id] : []); }
+    if (!plMoDo) { const d0 = dos.find(d => !d.dangLam && d.thieu.length && !d.lechLo); plMoDo = new Set(d0 ? [d0.id] : []); }
     let h = `<div class="pl-sum"><div><span>Doanh thu</span><b>${tien(tong.dt)} đ</b></div><div><span>Chi phí hàng</span><b>${tien(tong.cp)} đ</b></div><div style="background:${tong.lai < 0 ? '#fee2e2' : '#dcfce7'};"><span>${tong.lai < 0 ? 'LỖ' : 'LÃI'}</span><b style="color:${tong.lai < 0 ? '#991b1b' : '#166534'};">${tien(tong.lai)} đ</b></div></div>`;
-    h += `<div class="gd-ghi">Đã cộng <b>${tong.so}/${dos.length}</b> DO${thieu ? ` · <b class="pl-du">${thieu} DO chưa đủ giá</b>` : ''}${dangLam ? ` · ${dangLam} DO đang làm` : ''}${thieu || dangLam ? ' (chưa cộng)' : ''}</div>`;
+    h += `<div class="gd-ghi">Đã cộng <b>${tong.so}/${dos.length}</b> DO${thieu ? ` · <b class="pl-du">${thieu} DO chưa đủ giá</b>` : ''}${lech ? ` · <b class="pl-thieu">${lech} DO thiếu lô nhập</b>` : ''}${dangLam ? ` · ${dangLam} DO đang làm` : ''}${thieu || dangLam || lech ? ' (chưa cộng)' : ''}</div>`;
     if (chuaGan) h += `<div class="gd-ghi pl-du">Có ${chuaGan} dòng Trả / Tồn / Dạt / Hủy / Test chưa gắn mã DO nên chưa tính.</div>`;
     dos.forEach((d, di) => {
-      const kq = d.dangLam ? '<i class="gd-n">đang làm</i>' : d.thieu.length ? '<i class="gd-n du">chưa đủ giá</i>' : `<b class="${d.lai < 0 ? 'pl-thieu' : 'pl-ok'}">${d.lai < 0 ? 'Lỗ ' : 'Lãi '}${tien(Math.abs(d.lai))}</b>`;
+      const kq = d.dangLam ? '<i class="gd-n">đang làm</i>' : d.lechLo ? '<i class="gd-n thieu">thiếu lô nhập</i>' : d.thieu.length ? '<i class="gd-n du">chưa đủ giá</i>' : `<b class="${d.lai < 0 ? 'pl-thieu' : 'pl-ok'}">${d.lai < 0 ? 'Lỗ ' : 'Lãi '}${tien(Math.abs(d.lai))}</b>`;
       let n = 0;
       const o = (loai, m, hg, v, goi) => `<input type="number" inputmode="decimal" step="100" min="0" id="gd_${escHtml(d.id)}_${n++}" data-l="${loai}" data-m="${escHtml(m)}" data-h="${escHtml(hg)}" value="${v || ''}" placeholder="${goi || 'đ/kg'}" aria-label="${loai} ${escHtml(tenDua(m))} ${escHtml(hg)}" />`;
       const dg = (ten, ky, inp, t, c = '') => `<tr class="${c}"><td>${ten}</td><td>${ky}</td><td>${inp}</td><td>${t}</td></tr>`;
@@ -6895,8 +6897,9 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
         if (v.dat > 0.05 || v.gd) h += dg('Dạt', fmtNum(v.dat), o('dat', v.m, '', v.gd), so(v.dat * v.gd));
       });
       h += `</tbody></table>`;
+      if (d.lechLo && !d.dangLam) h += `<div class="gd-ghi pl-thieu">${escHtml(d.lechLo.join('; '))}. Gán đủ lô nhập cho mã này thì mới tính lãi đúng.</div>`;
       if (d.thieu.length) h += `<div class="gd-ghi pl-du">Còn thiếu: ${escHtml(d.thieu.join(', '))}</div>`;
-      else h += `<div class="gd-kq"><span>Thu ${tien(d.dt)} − Vốn ${tien(d.cp)}</span><b class="${d.lai < 0 ? 'pl-thieu' : 'pl-ok'}">${d.lai < 0 ? 'Lỗ' : 'Lãi'} ${tien(Math.abs(d.lai))} đ${d.dangLam ? ' (tạm)' : ''}</b></div>`;
+      else h += `<div class="gd-kq"><span>Thu ${tien(d.dt)} − Vốn ${tien(d.cp)}</span><b class="${d.lai < 0 ? 'pl-thieu' : 'pl-ok'}">${d.lai < 0 ? 'Lỗ' : 'Lãi'} ${tien(Math.abs(d.lai))} đ${d.dangLam ? ' (tạm)' : d.lechLo ? ' (chưa đúng)' : ''}</b></div>`;
       h += `<button type="button" class="btn btn-green" style="width:100%;" onclick="plLuuGiaDo(this)">💾 Lưu giá ${escHtml(dotMa(d.dot, d.kh))}</button></details>`;
     });
     box.innerHTML = h;
@@ -6933,7 +6936,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(r1s.length ? r1s : [{ 'Ghi chú': 'Không có đợt PO' }]), 'Tung_dot_PO');
     if (chiQuanLy()) {
       const { rows, tong } = plBaoCao(th, document.getElementById('plKhach').value);
-      const r2 = rows.map(r => ({ 'Mã DO': dotMa(r.dot, r.kh), 'Ngày giao': dotNhan(r.dot), 'Khách': khTen(r.kh), 'Loại dưa': poMelonTen(r.m), 'Nhập (kg)': r.nhap, 'Giao HUB (kg)': r.giao, 'HUB trả (kg)': r.hubTra, 'Thực giao (kg)': r.thuc, 'Trả NCC (kg)': r.tra, 'Tồn sau sơ chế (kg)': r.ton, 'Dạt (kg)': r.dat, 'Hủy (kg)': r.huy, 'Test (kg)': r.test, 'Giá nhập (bình quân)': Math.round(r.gn), 'Giá bán': r.gb, 'Giá dạt': r.gd, 'Doanh thu': Math.round(r.dt), 'Chi phí': Math.round(r.cp), 'Lãi/lỗ': r.ghi === 'thiếu giá' ? '' : Math.round(r.lai), 'Ghi chú': r.ghi ? r.ghi + ' — chưa cộng vào tổng' : '' }));
+      const r2 = rows.map(r => ({ 'Mã DO': dotMa(r.dot, r.kh), 'Ngày giao': dotNhan(r.dot), 'Khách': khTen(r.kh), 'Loại dưa': poMelonTen(r.m), 'Nhập (kg)': r.nhap, 'Giao HUB (kg)': r.giao, 'HUB trả (kg)': r.hubTra, 'Thực giao (kg)': r.thuc, 'Trả NCC (kg)': r.tra, 'Tồn sau sơ chế (kg)': r.ton, 'Dạt (kg)': r.dat, 'Hủy (kg)': r.huy, 'Test (kg)': r.test, 'Giá nhập (bình quân)': Math.round(r.gn), 'Giá bán': r.gb, 'Giá dạt': r.gd, 'Doanh thu': Math.round(r.dt), 'Chi phí': Math.round(r.cp), 'Lãi/lỗ': r.ghi === 'thiếu giá' || r.ghi === 'thiếu lô nhập' ? '' : Math.round(r.lai), 'Ghi chú': r.ghi ? r.ghi + ' — chưa cộng vào tổng' : '' }));
       r2.push({ 'Khách': 'TỔNG', 'Doanh thu': Math.round(tong.dt), 'Chi phí': Math.round(tong.cp), 'Lãi/lỗ': Math.round(tong.lai) });
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(r2), 'Tong_thang');
     }
