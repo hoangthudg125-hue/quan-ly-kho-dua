@@ -76,6 +76,7 @@
     }
     input:focus, select:focus { outline: none; border-color: var(--green-main); background: #fcfffd; }
     .num-big { font-size: 1.1rem; font-weight: 800; color: var(--green-dark); }
+    button { color: inherit; } /* iPhone tự tô xanh dương chữ nút chưa đặt màu */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       padding: 11px 16px; border-radius: 9px; border: none; font-size: 0.92rem;
@@ -1407,12 +1408,25 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 .tn-goi { font-size:0.75rem; color:var(--muted); margin-bottom:6px; }
 #tonOv.trong .tn-gui, #tonOv.trong .tn-goi { display:none; }
 @media (min-width:761px) { .tn-loc, .tn-gui { max-width:520px; } }
+/* v14.12-209: màn Cân Thành Phẩm gọn */
+.tp-chuyen { display:flex; gap:8px; } .tp-chuyen .btn { flex:1 1 0; min-width:0; white-space:nowrap; padding-left:8px; padding-right:8px; } .tp-du { background:#fff7ed; color:#9a3412; border:1px solid #fdba74; }
+.tp-du-o { margin-top:8px; padding:10px; border:1px solid #fdba74; border-radius:10px; background:#fff7ed; } .tp-du-t { font-size:0.85rem; font-weight:700; color:#9a3412; margin-bottom:6px; }
+.tp-du-o select, .tp-du-o input { height:38px; padding:0 8px; font-size:0.92rem; } .tp-du-h { display:flex; gap:8px; align-items:center; margin-top:8px; }
+.tp-du-h label { flex:1 1 0; min-width:0; display:flex; align-items:center; gap:6px; margin:0; white-space:nowrap; font-size:0.85rem; } .tp-du-h input { flex:1 1 0; min-width:0; } .tp-du-h .btn { flex:none; min-height:38px; }
+@media (min-width:761px) { .tp-chuyen, .tp-du-o { max-width:520px; } }
+@media (max-width:760px) {
+  .tp-loc:has(> [style*="flex"]) { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin-bottom:8px; padding:6px; border:1px solid #e5e7eb; border-radius:10px; background:#f9fafb; }
+  .tp-loc > [style*="flex"] { display:contents !important; }
+  .tp-loc .tg-lb { display:none; } .tp-loc .tg-kq { order:5; flex:1 1 100%; font-size:0.85rem; padding:0 2px; } .tp-loc .sc-vo-ap { order:6; }
+  #scTpCard .tp-loc .pill-group .pill-btn { padding:0 9px; min-width:0; } .tp-loc .sc-vo-ky { margin-left:auto; gap:4px; } .tp-loc .sc-vo-ky input { width:52px; height:var(--nut); padding:0 6px; font-size:0.92rem; border:1px solid var(--vien); }
+  #scPoWarn { margin-top:8px !important; } #scPoSaved { margin-top:8px !important; }
+}
 @media (max-width:1099px) { #gkHetLink { margin-bottom:80px; } } /* chừa chỗ cho 3 nút nổi */
 .pl-sum b { white-space:nowrap; } @media (max-width:760px) { .pl-sum { gap:6px; } .pl-sum div { padding:8px 7px; min-width:0; } .pl-sum b { font-size:0.88rem; letter-spacing:-0.3px; } }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-208</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-209</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1657,8 +1671,10 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
         <span class="tp-ten"><span>Cân Thành Phẩm<span class="tp-rong"> (Đóng Rổ)</span></span> <small id="scTpHubHead" style="display:block;font-weight:600;color:var(--muted);font-size:0.82rem;margin-top:2px;">Chạm 1 HUB bên trái để làm hàng</small></span>
         <span class="tp-nut"><button type="button" id="scBackBtn" class="btn m-only" style="background:#e5e7eb;" onclick="closeScSheet()">‹ HUB</button><button class="btn btn-outline" onclick="addScTpPallet()">+ Thêm Pallet</button></span>
       </div>
+      <div class="tp-loc"><!-- v14.12-209: điện thoại gộp PO/Min/Max + Rổ/Thùng + Vỏ vào 1 hàng -->
       <div id="scTpTgBar" class="sc-tp-tg" style="display:none;"></div>
       <div id="scVoBar" class="sc-tp-tg" style="display:none;"></div>
+      </div>
       <div class="sc-tp-scroll" id="scTpScroll">
         <table class="sc-table sc-tp-tbl">
           <thead><tr><th style="width:15%;">#</th><th class="num" style="width:15%;">Cân tổng</th><th class="num" style="width:12%;">Xác</th><th class="num" style="width:9%;" id="scTpThSl">Rổ</th><th class="num" style="width:17%;">Thành phẩm</th><th class="num sc-acc" style="width:17%;">Cộng dồn</th><th style="width:15%;"></th></tr></thead>
@@ -4585,7 +4601,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     if (!ep && b.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return; // đang gõ ký vỏ
     const x = scVo(), n = laNhanVienKho() ? 0 : scVoLech().length;
     b.innerHTML = `<span class="tg-lb"><span class="tp-rong">Đang cân</span><span class="tp-hep">Cân</span> bằng:</span><span class="pill-group">${[['ro', 'Rổ'], ['thung', 'Thùng']].map(([v, t]) => `<button type="button" class="pill-btn ${x.dv === v ? 'active-grade' : ''}" aria-pressed="${x.dv === v}" onclick="scVoDoi({ dv: '${v}' })">${t}</button>`).join('')}</span>
-      <span class="sc-vo-ky"><label for="scVoKy">Vỏ<span class="tp-rong"> 1 ${dvTen(x.dv)}</span></label><input type="number" step="0.01" min="0" inputmode="decimal" id="scVoKy" value="${x.ky}" onchange="scVoSo(this.value)" onkeydown="if(event.key==='Enter')this.blur()" /> kg</span>
+      <span class="sc-vo-ky"><label for="scVoKy">Vỏ<span class="tp-rong"> 1 ${dvTen(x.dv)}</span></label><input type="number" step="0.01" min="0" inputmode="decimal" id="scVoKy" value="${x.ky}" onchange="scVoSo(this.value)" onkeydown="if(event.key==='Enter')this.blur()" /><span class="tp-rong"> kg</span></span>
       ${n ? `<button type="button" class="btn btn-outline sc-vo-ap" onclick="scVoApDung()">Đổi ${n} pallet đã lưu theo mức này</button>` : ''}`;
   }
   // Quản lý: đổi mức trừ cho các pallet ĐÃ LƯU của HUB đang mở (có hỏi lại, hiện số trước / sau)
@@ -9798,9 +9814,12 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     const per = d.ro > 0 ? d.ky / d.ro : 0;
     const du = r1(d.ky - tg);
 
-    let html = `<button type="button" class="btn btn-outline" style="margin-bottom:12px;" onclick="cqMo()">⇄ Chuyển hàng qua PO khác</button><div style="font-weight:800;color:var(--green-dark);margin-bottom:6px;">Phiếu đã lưu của ${escHtml(g.hub)}</div>`;
-    if (!phieu.length && !moves.length) html += `<div style="font-size:0.88rem;color:var(--muted);">Chưa có phiếu nào.</div>`;
-    else {
+    // v14.12-209: gọn — 2 nút chuyển hàng nằm 1 hàng, ô "Chuyển dư" bấm mới mở; chưa có phiếu thì không hiện mục phiếu
+    const coDu = du > 0.05 && (d.ky > mx + 1e-9 || per <= 0 || du >= per - 1e-9), moDu = coDu && scMoDu === g.maPo;
+    const nut = `<div class="tp-chuyen"><button type="button" class="btn btn-outline" onclick="cqMo()">⇄ Qua PO khác</button>${coDu ? `<button type="button" class="btn tp-du" aria-expanded="${moDu}" onclick="scBatDu()">Chuyển dư ${fmtNum(du)} kg ${moDu ? '▴' : '▾'}</button>` : ''}</div>`;
+    let html = '';
+    if (phieu.length || moves.length) html += `<div style="font-weight:800;color:var(--green-dark);margin:10px 0 6px;">Phiếu đã lưu của ${escHtml(g.hub)}</div>`;
+    if (phieu.length || moves.length) {
       html += `<div style="overflow-x:auto;"><table class="sc-table"><thead><tr><th>Ngày</th><th>Phiếu</th><th class="num">Thành phẩm</th><th class="num">Rổ</th><th></th></tr></thead><tbody>`;
       phieu.forEach(p => {
         html += `<tr><td>${escHtml(p.ngay_so_che || '')}</td><td><small>${escHtml(p.ma_po || '')}</small></td><td class="num"><strong>${fmtNum(p.ky_thanh_pham)}</strong></td><td class="num">${Number(p.so_ro_thanh_pham || 0)}</td>
@@ -9816,24 +9835,23 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     }
 
     // Chỉ hiện ô chuyển khi vượt mục tiêu từ 1 rổ trở lên hoặc vượt Max
-    if (du > 0.05 && (d.ky > mx + 1e-9 || per <= 0 || du >= per - 1e-9)) {
+    let oDu = '';
+    if (moDu) {
       const opts = poGroups().filter(x => x.maPo !== g.maPo).map(x => {
         const mm = poMinMax(x.slpo); const t2 = poTargetKg(x.slpo, mm.mn, mm.mx, x.dot, x.melon); const d2 = poDone(x.codes);
         const thieu = r1(t2 - d2.ky);
         return `<option value="${escHtml(x.maPo)}">${escHtml(x.hub)}${thieu > 0 ? ' (thiếu ' + fmtNum(thieu) + ' kg)' : ' (đã đủ)'}</option>`;
       }).join('');
-      html += `<div style="margin-top:10px;padding:12px;border:2px dashed #fb923c;border-radius:10px;background:#fff7ed;">
-        <div style="font-weight:800;color:#9a3412;margin-bottom:8px;">Chuyển phần dư ${fmtNum(du)} kg (so với ${poTargetName(g.dot, g.melon)})</div>
-        <div class="grid-3">
-          <div><label>Chuyển sang</label><select id="mvDen"><option value="KHO">Về kho thành phẩm (chưa giao HUB nào)</option>${opts}</select></div>
-          <div><label>Số ký</label><input type="number" step="0.1" inputmode="decimal" id="mvKy" value="${du}" /></div>
-          <div><label>Số rổ</label><input type="number" inputmode="numeric" id="mvRo" value="${per > 0 ? Math.max(1, Math.round(du / per)) : 0}" /></div>
-        </div>
-        <button class="btn btn-amber" style="margin-top:8px;" onclick="chuyenDu()">Chuyển</button>
+      oDu = `<div class="tp-du-o">
+        <div class="tp-du-t">So với ${poTargetName(g.dot, g.melon)}, dư ${fmtNum(du)} kg</div>
+        <select id="mvDen" aria-label="Chuyển sang"><option value="KHO">Về kho thành phẩm (chưa giao HUB nào)</option>${opts}</select>
+        <div class="tp-du-h"><label>Ký<input type="number" step="0.1" inputmode="decimal" id="mvKy" value="${du}" /></label><label>Số rổ<input type="number" inputmode="numeric" id="mvRo" value="${per > 0 ? Math.max(1, Math.round(du / per)) : 0}" /></label><button class="btn btn-amber" onclick="chuyenDu()">Chuyển</button></div>
       </div>`;
     }
-    box.innerHTML = html;
+    box.innerHTML = nut + oDu + html;
   }
+  let scMoDu = '';
+  function scBatDu() { const g = poGroupFor(document.getElementById('scMaPO').value); if (!g) return; scMoDu = scMoDu === g.maPo ? '' : g.maPo; renderPoSaved(); }
 
   async function savePoMoves() {
     const { error } = await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'PO_HUB_CHUYEN', gia_tri: JSON.stringify(state.poMoves), ghi_chu: 'Chuyển phần dư giữa các HUB' });
