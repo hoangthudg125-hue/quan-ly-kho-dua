@@ -1553,7 +1553,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-234</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-235</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" id="nutTaiLai" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1966,7 +1966,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
   <!-- TAB 6: QUẢN LÝ GIÁ, BÁO CÁO LÃI LỖ (KHÓA PIN) & CÀI ĐẶT -->
   <div id="tab-po" class="tab-panel">
     <div class="card">
-    <div style="display:flex;align-items:center;gap:8px;"><h2 id="plTit" style="margin:0;flex:1;color:var(--green-dark);font-size:1.15rem;">📜 Lịch sử PO</h2></div>
+    <div style="display:flex;align-items:center;gap:8px;"><h2 id="plTit" style="margin:0;flex:1;color:var(--green-dark);font-size:1.15rem;">📜 Lịch sử PO</h2><small id="plLuuTt" aria-live="polite" style="font-weight:700;"></small></div>
     <div class="pl-seg" id="plSeg"><button type="button" data-v="dot" onclick="plSet('dot')">Từng đợt PO</button><button type="button" data-v="thang" class="ql-only" onclick="plSet('thang')">Tổng tháng · lãi lỗ</button></div>
     <div class="ls-filter">
       <div id="plThangWrap"><label for="plThang">Tháng</label><input type="month" id="plThang" onchange="renderPoLs()" /></div>
@@ -2453,6 +2453,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
         });
       }
 
+      nhanKhoiPhuc();
       state.loaiDua = rDua.data || [];
       state.nhaVuon = rVuon.data || [];
       state.loNhap = rLo.data || [];
@@ -4349,7 +4350,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     const el = kpG.el, ds = kpGDs(kpG.cont), i = ds.indexOf(el), en = kpGEnter(el);
     document.getElementById('kpTen').innerHTML = `<b>${escHtml(kpGTen(el))}</b>`;
     document.getElementById('kpGt').textContent = kpG.buf || '0';
-    document.getElementById('kpTiep').innerHTML = en ? `Tiếp →<small>${/luuPallet/.test(en) ? 'Lưu pallet' : el.dataset.kp === 'lap' ? '+ Thêm thùng' : /gxCanNext/.test(en) ? 'Thùng kế' : '+ Dòng mới'}</small>` : (i >= 0 && i < ds.length - 1 ? `Tiếp →<small>${escHtml(kpGTen(ds[i + 1]))}</small>` : `Xong ✓`);
+    document.getElementById('kpTiep').innerHTML = en ? `Tiếp →<small>${/luuPallet/.test(en) ? 'Lưu pallet' : el.dataset.kp === 'lap' ? '+ Thêm thùng' : /gxCanNext/.test(en) ? 'Thùng kế' : /plNhanXuong/.test(en) ? 'Ô kế' : '+ Dòng mới'}</small>` : (i >= 0 && i < ds.length - 1 ? `Tiếp →<small>${escHtml(kpGTen(ds[i + 1]))}</small>` : `Xong ✓`);
   }
   function kpGBam(k) {
     const el = kpG.el;
@@ -6821,33 +6822,89 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
   function nhanCua(d, g) { const x = (state.hubNhan || {})[txKey(d, g)]; return x && x.ky != null && x.ky !== '' ? Number(x.ky) : null; }
   // v14.12-233: HUB GIAO CỬA HÀNG — số cuối cùng để tính tiền (sau hao HUB → cửa hàng). Lưu riêng ở 'PO_HUB_DI', cùng kiểu với PO_HUB_NHAN
   function diCua(d, g) { const x = (state.hubDi || {})[txKey(d, g)]; return x && x.ky != null && x.ky !== '' ? Number(x.ky) : null; }
-  let nhanDangLuu = false;
-  async function plLuuNhan(key, val, di) {
-    const KHO = di ? 'hubDi' : 'hubNhan', MA = di ? 'PO_HUB_DI' : 'PO_HUB_NHAN';
-    if (nhanDangLuu) return showMsg('Đang lưu, đợi 1 giây rồi nhập lại', true);
-    const t = String(val == null ? '' : val).trim().replace(',', '.'), ky = t === '' ? null : r1(parseFloat(t));
+  // v14.12-235: nhập xong hiện ngay, KHÔNG chờ mạng, không vẽ lại cả bảng. Số vừa nhập nằm ở nhanCho rồi lưu ngầm, gom nhiều ô 1 lần.
+  // Bản chép nhanCho nằm trên máy (localStorage) tới khi lưu xong → rớt mạng / tắt app giữa chừng mở lại vẫn lưu tiếp.
+  const NHAN_MA = { hubNhan: ['PO_HUB_NHAN', 'Khách thực nhận từng HUB theo đợt PO'], hubDi: ['PO_HUB_DI', 'HUB giao cửa hàng (số tính tiền) theo đợt PO'] };
+  let nhanCho = { hubNhan: {}, hubDi: {} }, nhanDangLuu = false, nhanHen = 0;
+  const nhanConCho = () => Object.keys(nhanCho.hubNhan).length + Object.keys(nhanCho.hubDi).length;
+  function nhanCat() { try { nhanConCho() ? localStorage.setItem('kho_nhan_cho', JSON.stringify({ t: Date.now(), o: nhanCho })) : localStorage.removeItem('kho_nhan_cho'); } catch (_) {} }
+  function nhanTt(t, loi) { const e = document.getElementById('plLuuTt'); if (e) { e.textContent = t; e.style.color = loi ? '#b91c1c' : '#6b7280'; } }
+  const nhanDat = (o, k, x) => { if (x.ky == null) delete o[k]; else o[k] = x; };
+  function plLuuNhan(key, val, di) {
+    const KHO = di ? 'hubDi' : 'hubNhan', t = String(val == null ? '' : val).trim().replace(',', '.'), ky = t === '' ? null : r1(parseFloat(t));
     if (t !== '' && !(ky >= 0)) { renderPoLs(); return showMsg('Số ký không hợp lệ', true); }
     const cu = (state[KHO] || {})[key]; if ((cu ? Number(cu.ky) : null) === ky) return;
-    nhanDangLuu = true;
-    try {
-      const o = await fetchKey(MA, {}), m = o && typeof o === 'object' && !Array.isArray(o) ? o : {};
-      if (ky == null) delete m[key]; else m[key] = { ky, u: state.user ? state.user.ten : '', luc: new Date().toISOString() };
-      await writeKey(MA, m, di ? 'HUB giao cửa hàng (số tính tiền) theo đợt PO' : 'Khách thực nhận từng HUB theo đợt PO');
-      state[KHO] = m;
-      const [kh, , hub] = key.split('|');
-      if (di) showMsg(ky == null ? `Đã bỏ số ${hub} giao cửa hàng` : `Đã lưu ${hub} giao cửa hàng: ${fmtNum(ky)} kg`);
-      else showMsg(ky == null ? `Đã bỏ số ${khTen(kh)} thực nhận của ${hub}` : `Đã lưu ${khTen(kh)} thực nhận ${hub}: ${fmtNum(ky)} kg`);
-    } catch (e) { showMsg('Lỗi lưu thực nhận: ' + (e.message || e), true); }
+    const x = { ky, u: state.user ? state.user.ten : '', luc: new Date().toISOString() };
+    state[KHO] = { ...(state[KHO] || {}) }; nhanDat(state[KHO], key, x);
+    nhanCho[KHO][key] = x; nhanCat(); nhanTt('Đang lưu…');
+    if (plView === 'dot') plVaDot();
+    clearTimeout(nhanHen); nhanHen = setTimeout(nhanLuuNgam, 900);
+  }
+  async function nhanLuuNgam() {
+    clearTimeout(nhanHen);
+    if (nhanDangLuu || !nhanConCho()) return;
+    nhanDangLuu = true; let loi = false; const da = [];
+    for (const KHO of ['hubNhan', 'hubDi']) {
+      const gui = { ...nhanCho[KHO] }, ks = Object.keys(gui); if (!ks.length) continue;
+      try {
+        const o = await fetchKey(NHAN_MA[KHO][0], {}), m = o && typeof o === 'object' && !Array.isArray(o) ? o : {};
+        ks.forEach(k => nhanDat(m, k, gui[k]));
+        await writeKey(NHAN_MA[KHO][0], m, NHAN_MA[KHO][1]);
+        ks.forEach(k => { if (nhanCho[KHO][k] === gui[k]) delete nhanCho[KHO][k]; }); // ô vừa sửa tiếp trong lúc lưu thì giữ lại, lưu lượt sau
+        Object.entries(nhanCho[KHO]).forEach(([k, x]) => nhanDat(m, k, x));
+        state[KHO] = m; nhanCat();
+        ks.forEach(k => { const [kh, , hub] = k.split('|'); da.push(`${hub} ${KHO === 'hubDi' ? 'giao cửa hàng' : khTen(kh) + ' nhận'} ${gui[k].ky == null ? '(bỏ số)' : fmtNum(gui[k].ky)}`); });
+      } catch (_) { loi = true; }
+    }
     nhanDangLuu = false;
-    renderPoLs();
+    if (da.length) { const t = 'Đã lưu: ' + da.join(' · '); ghiLichSu(t); rtBao(t); }
+    if (loi) { nhanTt('⚠ Chưa lưu được, đang thử lại…', true); nhanHen = setTimeout(nhanLuuNgam, 5000); }
+    else if (nhanConCho()) nhanHen = setTimeout(nhanLuuNgam, 300);
+    else nhanTt('✓ Đã lưu');
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') nhanLuuNgam(); });
+  // Mở lại app: còn số nhập chưa kịp lưu (trong 12 giờ) → đưa lại vào và lưu tiếp
+  function nhanKhoiPhuc() {
+    ['hubNhan', 'hubDi'].forEach(K => { state[K] = { ...(state[K] || {}) }; Object.entries(nhanCho[K]).forEach(([k, x]) => nhanDat(state[K], k, x)); }); // vừa tải lại số liệu giữa lúc chờ lưu → giữ số vừa nhập
+    try {
+      const c = JSON.parse(localStorage.getItem('kho_nhan_cho') || 'null'); if (!c || nhanConCho()) return;
+      if (Date.now() - c.t > 12 * 36e5) { localStorage.removeItem('kho_nhan_cho'); return; }
+      ['hubNhan', 'hubDi'].forEach(K => Object.entries((c.o || {})[K] || {}).forEach(([k, x]) => {
+        const sv = (state[K] || {})[k]; if (sv && String(sv.luc) > String(x.luc)) return; // máy khác đã nhập mới hơn
+        nhanCho[K][k] = x; state[K] = { ...(state[K] || {}) }; nhanDat(state[K], k, x); }));
+      nhanCat(); if (nhanConCho()) nhanHen = setTimeout(nhanLuuNgam, 1000);
+    } catch (_) {}
+  }
+  // Vá đúng chữ đã đổi vào bảng đang hiện; ô nhập / ô chọn giữ nguyên nên không mất con trỏ, không mất số đang gõ
+  function plVaDot() {
+    const cu = document.getElementById('plBody'), moi = document.createElement('div'); renderPlDot(moi);
+    const ten = e => e.nodeType === 1 ? e.tagName + '.' + String(e.className).replace(/\b(kp-dang|mo|pl-ok|pl-thieu|pl-du)\b/g, '').trim() : '#';
+    const va = (a, b) => {
+      if (a.nodeType === 3) { if (a.data !== b.data) a.data = b.data; return; }
+      if (a.tagName === 'INPUT') { if (a !== document.activeElement && !(kpG && kpG.el === a) && a.value !== b.value) a.value = b.value; return; }
+      if (a.tagName === 'SELECT' || a.tagName === 'SUMMARY' && a.closest('.gk-more')) return;
+      if (a.className !== b.className) a.className = b.className;
+      const A = [...a.childNodes]; let i = 0;
+      [...b.childNodes].forEach(y => { let j = i; while (j < A.length && ten(A[j]) !== ten(y)) j++;
+        if (j < A.length) { for (; i < j; i++) A[i].remove(); va(A[i++], y); } else a.insertBefore(y, A[i] || null); });
+      for (; i < A.length; i++) A[i].remove();
+    };
+    va(cu, moi);
+  }
+  // Máy tính: Enter → xuống ô cùng cột của HUB kế; điện thoại dùng nút Tiếp của bàn phím số
+  function plNhanXuong(e, el) {
+    if (e.key !== 'Enter') return; e.preventDefault();
+    if (kpBat()) return;
+    const cot = el.closest('td').cellIndex, tr = el.closest('tr').nextElementSibling, o = tr && tr.cells[cot] && tr.cells[cot].querySelector('input');
+    if (o) { o.focus(); o.select(); } else el.blur();
   }
   function plNhanO(d, g, cls) {
     const v = nhanCua(d, g), x = (state.hubNhan || {})[txKey(d, g)];
-    return `<input type="number" step="0.1" inputmode="decimal" class="${cls || 'pl-nhan'}" value="${v == null ? '' : v}" placeholder="nhập" title="${escHtml(khTen(d.khach))} thực nhận (kg)${x && x.u ? ' · ' + escHtml(x.u) : ''}" onkeydown="if(event.key==='Enter')this.blur()" onchange='plLuuNhan(${JSON.stringify(txKey(d, g)).replace(/'/g, "&#39;")}, this.value)' />`;
+    return `<input type="number" step="0.1" inputmode="decimal" class="${cls || 'pl-nhan'}" value="${v == null ? '' : v}" placeholder="nhập" title="${escHtml(khTen(d.khach))} thực nhận (kg)${x && x.u ? ' · ' + escHtml(x.u) : ''}" onkeydown="plNhanXuong(event,this)" onchange='plLuuNhan(${JSON.stringify(txKey(d, g)).replace(/'/g, "&#39;")}, this.value)' />`;
   }
   function plDiO(d, g, cls) {
     const v = diCua(d, g);
-    return `<input type="number" step="0.1" inputmode="decimal" class="${cls || 'pl-nhan pl-di'}" value="${v == null ? '' : v}" placeholder="nhập" title="HUB giao cửa hàng (kg) — số tính tiền" aria-label="HUB giao cửa hàng" onkeydown="if(event.key==='Enter')this.blur()" onchange='plLuuNhan(${JSON.stringify(txKey(d, g)).replace(/'/g, "&#39;")}, this.value, true)' />`;
+    return `<input type="number" step="0.1" inputmode="decimal" class="${cls || 'pl-nhan pl-di'}" value="${v == null ? '' : v}" placeholder="nhập" title="HUB giao cửa hàng (kg) — số tính tiền" aria-label="HUB giao cửa hàng" onkeydown="plNhanXuong(event,this)" onchange='plLuuNhan(${JSON.stringify(txKey(d, g)).replace(/'/g, "&#39;")}, this.value, true)' />`;
   }
   function plChenh(nhan, thuc) {
     if (nhan == null) return '<span style="color:#9ca3af;">—</span>';
@@ -6921,8 +6978,8 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     if (giao > g.mx + 0.05) return ['pl-du', 'Dư ' + fmtNum(r1(giao - g.mx))];
     return ['pl-ok', 'Đạt'];
   }
-  function renderPlDot() {
-    const box = document.getElementById('plBody'), ds = plDotLoc();
+  function renderPlDot(khung) {
+    const box = khung || document.getElementById('plBody'), ds = plDotLoc();
     if (!ds.length) { box.innerHTML = `<div class="pallet-row">${lsdNgay ? 'Ngày này không có đợt giao. Bấm ‹ hoặc › để tới ngày có đợt.' : 'Chưa có đợt PO nào.'}</div>`; return; }
     box.innerHTML = ds.map(d => {
       let tD = 0, tG = 0, tT = 0, tN = 0, tNT = 0, coN = 0, tDi = 0, tDiT = 0, coDi = 0;
@@ -7452,7 +7509,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
   }
   function dangGo() {
     // v14.12-112: bàn phím số riêng của app (điện thoại) đang mở = đang gõ — trước đây không tính, nên máy khác lưu là màn hình tự vẽ lại giữa chừng (nhảy ô, mất số)
-    if (document.body.classList.contains('kp-on') || kpG || kpR >= 0) return true;
+    if (document.body.classList.contains('kp-on') || kpG || kpR >= 0 || nhanConCho() || nhanDangLuu) return true;
     const a = document.activeElement;
     return !!a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT') && a.type !== 'button';
   }
