@@ -2,25 +2,26 @@
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<meta name="apple-mobile-web-app-title" content="Tồn Kho BN"><meta name="theme-color" content="#14532d">
+<meta name="apple-mobile-web-app-title" content="Tồn Kho BN"><meta name="theme-color" content="#ffffff">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/logo-64.png">
 <title>Tồn Kho Bình Nhâm</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f3f4f6;color:#111827;font-size:16px;-webkit-text-size-adjust:100%}
-header{background:#14532d;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
-header>div,main{max-width:640px;margin:0 auto}header>div{display:flex;align-items:center;gap:10px}
-h1{font-size:1.15rem;margin:0;flex:1}header small{display:block;font-weight:400;font-size:.85rem;opacity:.85;margin-top:2px}
-header button{min-height:44px;padding:0 14px;border:1px solid rgba(255,255,255,.45);border-radius:10px;background:transparent;color:#fff;font:700 .95rem inherit;font-family:inherit;cursor:pointer}
-main{padding:12px 12px 40px}.the{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:14px;margin-bottom:12px}
-.tong{font-size:2.2rem;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}.tong span{font-size:1rem;font-weight:600;color:#4b5563}
-h2{font-size:1rem;margin:0 0 6px;display:flex;justify-content:space-between;gap:8px}
-.d{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #f3f4f6}.d>div{flex:1;min-width:0}.d small{color:#4b5563;display:block;font-size:.85rem}
-.d .k{flex:none;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.k b{font-size:1.08rem}
-.h{flex:none;min-width:42px;padding:3px 7px;border-radius:7px;color:#fff;font-weight:800;font-size:.88rem;text-align:center;white-space:nowrap}
-.bao{padding:12px 14px;border-radius:12px;background:#fef3c7;color:#78350f;margin-bottom:12px;font-weight:600}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#fff;color:#111827;font-size:17px;-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums}
+main{max-width:560px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 20px 48px}
+.dau{display:flex;align-items:center;justify-content:space-between;gap:12px}h1{font-size:1rem;font-weight:600;color:#4b5563;margin:0}
+button{min-height:44px;padding:0 4px 0 14px;border:0;background:none;color:#15803d;font:600 .95rem system-ui,-apple-system,sans-serif;cursor:pointer;white-space:nowrap}
+.tong{font-size:3.2rem;font-weight:800;line-height:1.1;letter-spacing:-.02em;margin-top:4px}.tong small{font-size:1.2rem;font-weight:600;letter-spacing:0}
+.phu{color:#4b5563;margin-top:4px}
+h2{font-size:1rem;font-weight:700;margin:30px 0 0;padding-bottom:8px;border-bottom:2px solid #111827;display:flex;justify-content:space-between;gap:10px}
+.d{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 0;border-bottom:1px solid #e5e7eb}.d>span:not(.h){flex:1;min-width:0}.d small{display:block;color:#4b5563;font-size:.85rem}
+.d em{font-style:normal;color:#4b5563;white-space:nowrap}.d b.k{min-width:5.4em;text-align:right;font-size:1.12rem;white-space:nowrap}
+.h{flex:none;min-width:40px;padding:3px 7px;border-radius:7px;color:#fff;font-weight:800;font-size:.88rem;text-align:center;white-space:nowrap}
+.het{color:#4b5563;padding:14px 0}
+details{margin-top:28px}summary{min-height:44px;display:flex;align-items:center;color:#15803d;font-weight:600;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"▾";margin-left:6px}details[open] summary::after{content:"▴"}
+.bao{padding:12px 14px;border-radius:12px;background:#fef3c7;color:#78350f;margin:14px 0 0;font-weight:600}
 </style></head><body>
-<header><div><h1>Tồn Kho Bình Nhâm<small id="luc">Đang tải…</small></h1><button type="button" id="nut">Cập nhật</button></div></header>
-<main><div id="bao" class="bao" role="status" hidden></div><div id="nd"></div></main>
+<main><div class="dau"><h1>Tồn kho Bình Nhâm</h1><button type="button" id="nut">Cập nhật</button></div>
+<div id="nd"></div><div id="bao" class="bao" role="status" hidden></div></main>
 <script>
 const $=i=>document.getElementById(i),so=n=>Number(n).toLocaleString('vi-VN',{minimumFractionDigits:1,maximumFractionDigits:1}),
 e=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),
@@ -32,20 +33,27 @@ ngay=n=>n.slice(8,10)+'/'+n.slice(5,7);
 let khoa='',dang=false,luc=0;
 try{khoa=decodeURIComponent(location.hash.slice(1))||localStorage.getItem('ton_khoa')||''}catch(_){}
 function bao(t){$('bao').hidden=!t;$('bao').textContent=t||''}
+const TEN={kho:'Hàng trong kho',dat:'Hàng dạt',tra:'Chờ trả Anfarm'};
+let gio='',moLo=false;
 function ve(j){
-  const T=cong(j.ds),L=nhom(j.ds,x=>x.loai).sort((a,b)=>a[0].localeCompare(b[0],'vi'));
-  $('nd').innerHTML=`<section class="the"><div class="tong">${so(T.ky)} <span>kg${T.t?' · '+T.t:''}</span></div></section>`+(j.ds.length?'':'<section class="the">Kho hiện không còn hàng tồn.</section>')
-  +L.map(([m,a])=>{const S=cong(a);return `<section class="the"><h2><span>${e(m)}</span><span>${so(S.ky)} kg</span></h2>`+nhom(a,x=>x.hang).sort((x,y)=>x[0].localeCompare(y[0])).map(([h,b])=>{const s=cong(b);return `<div class="d">${nhan(h)}<div>${e(s.t)}</div><div class="k"><b>${so(s.ky)}</b> kg</div></div>`}).join('')+'</section>'}).join('')
-  +(j.ds.length?`<section class="the"><h2>Từng lô</h2>${j.ds.map(x=>`<div class="d">${nhan(x.hang,x.goc)}<div><b>${e(x.ten)}</b><small>${ngay(x.ngay)}${L.length>1?' · '+e(x.loai):''}${x.thung?' · '+x.thung+' '+x.dv:''}</small></div><div class="k"><b>${so(x.ky)}</b> kg</div></div>`).join('')}</section>`:'');
-  const d=new Date(j.luc);$('luc').textContent='Cập nhật lúc '+d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+' · '+d.toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'});
+  const T=cong(j.ds),nl=new Set(j.ds.map(x=>x.loai)).size,d=new Date(j.luc);
+  gio='Lúc '+d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+', ngày '+d.getDate()+'/'+(d.getMonth()+1);
+  let h=`<div class="tong">${so(T.ky)} <small>kg</small></div><div class="phu">${T.t?T.t+' · ':''}${gio}</div>`;
+  ['kho','dat','tra'].forEach(n=>{
+    const a=j.ds.filter(x=>x.nhom===n);if(!a.length&&n!=='kho')return;
+    const g=nhom(a,x=>x.loai+'|'+x.hang).sort((x,y)=>x[0].localeCompare(y[0],'vi')),S=cong(a);
+    h+=`<h2><span>${TEN[n]}</span>${g.length>1&&a.length<j.ds.length?`<span>${so(S.ky)} kg</span>`:''}</h2>`+(g.length?g.map(([,b])=>{const s=cong(b);return `<div class="d">${nhan(b[0].hang)}<span>${e(b[0].loai)}</span><em>${e(s.t)}</em><b class="k">${so(s.ky)} kg</b></div>`}).join(''):'<div class="het">Hiện không còn</div>');
+  });
+  if(j.ds.length)h+=`<details${moLo?' open':''}><summary>Xem từng lô (${j.ds.length})</summary>${j.ds.map(x=>`<div class="d">${nhan(x.hang,x.goc)}<span>${e(x.ten)}<small>${ngay(x.ngay)}${nl>1?' · '+e(x.loai):''}${x.thung?' · '+x.thung+' '+x.dv:''}</small></span><b class="k">${so(x.ky)} kg</b></div>`).join('')}</details>`;
+  $('nd').innerHTML=h;const o=$('nd').querySelector('details');if(o)o.ontoggle=()=>moLo=o.open;
 }
 async function tai(){
-  if(dang)return;if(!khoa){$('luc').textContent='';return bao('Link này thiếu khoá. Hãy mở đúng link kho đã gửi.')}
+  if(dang)return;if(!khoa){return bao('Link này thiếu khoá. Hãy mở đúng link kho đã gửi.')}
   dang=true;$('nut').textContent='Đang tải…';const c=new AbortController(),h=setTimeout(()=>c.abort(),20000);
   try{const r=await fetch('/api/ton',{headers:{'x-khoa':khoa},cache:'no-store',signal:c.signal});
-    if(r.status===401){$('luc').textContent='';$('nd').innerHTML='';try{localStorage.removeItem('ton_khoa')}catch(_){}bao('Link không đúng hoặc đã đổi. Hãy xin lại link từ kho.')}
+    if(r.status===401){$('nd').innerHTML='';try{localStorage.removeItem('ton_khoa')}catch(_){}bao('Link không đúng hoặc đã đổi. Hãy xin lại link từ kho.')}
     else if(!r.ok)throw 0;else{ve(await r.json());bao('');luc=Date.now();try{localStorage.setItem('ton_khoa',khoa)}catch(_){}}
-  }catch(_){bao(luc?'Chưa cập nhật được. Số bên dưới là số cũ, xem giờ ở trên.':'Chưa tải được tồn kho. Kiểm tra mạng rồi bấm Cập nhật.');if(!luc)$('luc').textContent='Chưa có số liệu'}
+  }catch(_){bao(luc?'Chưa cập nhật được. Số bên dưới là số cũ, xem giờ phía trên.':'Chưa tải được tồn kho. Kiểm tra mạng rồi bấm Cập nhật.');}
   clearTimeout(h);dang=false;$('nut').textContent='Cập nhật';
 }
 $('nut').onclick=tai;tai();

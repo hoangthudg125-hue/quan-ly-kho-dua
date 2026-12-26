@@ -29,6 +29,7 @@ function tinhTon(phieu, xuat, lo, tenNgan) {
     if (l.xong || con <= 0.05 || (t > 0 && da.thung >= t)) return;
     const h = String(l.hang == null ? '' : l.hang), g = l.hang_goc == null ? '' : String(l.hang_goc);
     ds.push({
+      nhom: ph.loai_nb === 'datkho' ? 'dat' : ph.loai_nb === 'tra' || (ph.noi_bo && !ph.loai_nb && /trả\s*(ncc|anfarm)/i.test(ph.tai_xe || '')) ? 'tra' : 'kho', // hàng dạt / chờ trả Anfarm / còn lại
       ngay: ph.ngay || '', loai: tenNgan[l.loai_dua] || l.loai_dua || '', hang: h, goc: g && g !== h ? g : '',
       ten: ph.noi_bo ? String(ph.tai_xe || '').replace(/^Kho BN trả /i, 'Trả ').replace(/^Dạt PO /i, 'Dạt ') : ph.vuon || ph.tai_xe || '',
       thung: Math.max(0, t - da.thung), dv: ph.loai_nb === 'hubtra' && ph.dv !== 'thung' && !l.dong_thung ? 'rổ' : 'thùng', ky: con
