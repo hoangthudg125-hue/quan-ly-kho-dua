@@ -1,9 +1,12 @@
 // v14.12-238: TỒN KHO CHO SẾP XEM — chỉ trả ra tồn còn lại (ngày, nguồn, loại, hạng, thùng, ký).
 // Không có giá, PO, khách, lãi lỗ; chỉ nhận GET, không ghi gì. Phải có khoá trong link; ở đây chỉ lưu dấu vân tay SHA-256 của khoá.
-// Đổi khoá = tạo khoá ngẫu nhiên dài mới rồi thay KHOA_SHA256.
+// Mỗi nơi dùng 1 khoá riêng. Đổi khoá = tạo khoá ngẫu nhiên dài mới rồi thay dòng tương ứng.
 // Công thức giống app (gkCanLai / gkBan / gkHet / thungCon trong index.html) — sửa bên kia thì sửa cả ở đây.
 const { createHash } = require('crypto');
-const KHOA_SHA256 = '34736a760067d853e1f4340a314f65a605b079f2358e9f08813e090d16cf0b5d';
+const KHOA_SHA256 = {
+  '34736a760067d853e1f4340a314f65a605b079f2358e9f08813e090d16cf0b5d': 'Link của sếp',
+  '64a359404ee0d1c382f90ec0ed1b5548567822a59bdf20b14ff48de6b42bd330': 'AF App (Sơn)'
+}; // xoá 1 dòng = tắt riêng khoá đó
 const URL_DB = 'https://tbbicihaaubszdbdkfia.supabase.co/rest/v1/';
 const KEY_DB = 'sb_publishable_W0iCEofkjeARdUhjB9h8WQ_P5rDTtLp';
 const r1 = n => Math.round((Number(n) || 0) * 10) / 10;
@@ -43,7 +46,7 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Robots-Tag', 'noindex');
   if (req.method !== 'GET') return res.status(405).json({ loi: 'chi_doc' });
   const khoa = String(req.headers['x-khoa'] || '');
-  if (createHash('sha256').update(khoa).digest('hex') !== KHOA_SHA256) return res.status(401).json({ loi: 'sai_khoa' });
+  if (!Object.hasOwn(KHOA_SHA256, createHash('sha256').update(khoa).digest('hex'))) return res.status(401).json({ loi: 'sai_khoa' });
   try {
     const [cfg, lo] = await Promise.all([
       doc('kho_cai_dat?select=ma_cai_dat,gia_tri&ma_cai_dat=in.(GUI_KHO_PHIEU,GUI_KHO_XUAT,TEN_NGAN_DUA,KHACH_TEN)&order=ma_cai_dat'),
