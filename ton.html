@@ -16,18 +16,17 @@ main.khung{padding-top:14px;padding-bottom:40px}
 .tq{background:#fff;border-radius:12px;border-left:6px solid #15803d;padding:14px 16px;margin-bottom:14px}
 .tq>small{color:#6b7280;font-weight:800;font-size:.85rem}.tq>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .tq strong{font-size:2rem;font-weight:800;line-height:1.25}.tq em{font-style:normal;font-weight:700;color:#374151;font-size:1.1rem;white-space:nowrap}
-.tq p{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}.tq p span{background:#dcfce7;color:#14532d;font-weight:800;font-size:.92rem;border-radius:8px;padding:5px 10px}.tq p span.v{background:#fef9c3;color:#854d0e}
+
 .nut{display:flex;gap:8px;margin-bottom:14px}.nut button{min-height:44px;border-radius:10px;border:1px solid #d1d5db;background:#fff;color:#374151;font-family:inherit;font-size:.92rem;font-weight:700;white-space:nowrap;padding:0 12px;cursor:pointer}.nut button[aria-pressed=true]{border-color:#15803d;background:#ecfdf5;color:#14532d}.nut #nut{margin-left:auto;color:#15803d}
 table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border-radius:12px;overflow:hidden}
 th{color:#6b7280;font-size:.8rem;font-weight:800;padding:12px 6px;text-align:right}td{padding:9px 6px;text-align:right;border-bottom:1px solid #e5e7eb}
-th:nth-child(2),td:nth-child(2){text-align:center}th:first-child{width:38%}th:nth-child(n+2),td:nth-child(n+2){padding-left:4px;padding-right:4px}td small i{font-style:normal;white-space:nowrap}
-td:first-child{font-weight:600}tr>:first-child{text-align:left;padding-left:14px}tr>th:last-child,tr>td:last-child{padding-right:14px}td small{display:block;color:#6b7280;font-weight:500;font-size:.82rem;line-height:1.3}td:last-child{font-weight:800;font-size:1.1rem;white-space:nowrap}
-.h{display:inline-block;min-width:44px;padding:4px 8px;border-radius:7px;background:#f3f4f6;color:#14532d;font-weight:800;white-space:nowrap}.h.x{background:#ffedd5;color:#9a3412;font-size:.88rem}
-tr.g td,tr.b td,tr.s td{border:0}tr td>.hai{display:flex;justify-content:space-between;gap:10px;font-weight:800;font-size:1rem;color:#14532d}.hai span:last-child{white-space:nowrap}
-tr.g td,tr.b td,tr.s td{padding:11px 14px;white-space:normal}
+th:first-child{width:50%}td small i{font-style:normal;white-space:nowrap}
+td:first-child{font-weight:600}tr>:first-child{text-align:left;padding-left:14px}tr>th:last-child,tr>td:last-child{padding-right:14px}td small{display:inline-block;vertical-align:middle;margin-left:8px;max-width:calc(100% - 60px);color:#6b7280;font-weight:500;font-size:.82rem;line-height:1.3}.hai small{display:inline;margin-left:6px;font-size:.88rem}td:last-child{font-weight:800;font-size:1.1rem;white-space:nowrap}
+.h{display:inline-block;vertical-align:middle;text-align:center;min-width:44px;padding:4px 8px;border-radius:7px;background:#f3f4f6;color:#14532d;font-weight:800;white-space:nowrap}.h.x{background:#ffedd5;color:#9a3412;font-size:.88rem}
+tr.g td,tr.b td{border:0}tr td>.hai{display:flex;justify-content:space-between;gap:10px;font-weight:800;font-size:1rem;color:#14532d}.hai span:last-child{white-space:nowrap}
+tr.g td,tr.b td{padding:11px 14px;white-space:normal}
 .g0 td{background:#ecfdf5}.gton td{background:#e0f2fe}.ghubtra td{background:#ede9fe}.gdatkho td{background:#ffe4e6}.gtra td{background:#fef3c7}
-tr.b td{background:#166534}tr.b .hai{color:#fff}tr.b.v td{background:#ca8a04}tr.s td{background:#dcfce7}tr.s.v td{background:#fef9c3}tr.s.v .hai{color:#854d0e}
-.ct{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#14532d;color:#fff;font-weight:800;font-size:1.05rem;border-radius:12px;padding:16px;margin-top:14px}.ct b{color:#fde68a;font-size:1.2rem;white-space:nowrap}
+tr.b td{background:#166534}tr.b .hai{color:#fff}tr.b.v td{background:#ca8a04}
 .bao{padding:12px 14px;border-radius:12px;background:#fef3c7;color:#78350f;margin-bottom:14px;font-weight:600}.het{background:#fff;border-radius:12px;padding:18px 16px;color:#4b5563}
 </style></head><body>
 <header><div class="khung"><h1>BÁO CÁO TỒN HÀNG ANFARM</h1><div class="hd"><span>Kho Bình Nhâm</span><b id="gio"></b></div></div></header>
@@ -44,21 +43,25 @@ dm=n=>n.slice(8,10)+'/'+n.slice(5,7),vang=m=>/vàng|hoàng kim/i.test(m);
 let khoa='',kieu='ngay',cuoi=null,dang=false,luc=0;
 try{khoa=decodeURIComponent(location.hash.slice(1))||localStorage.getItem('ton_khoa')||'';kieu=localStorage.getItem('ton_kieu')==='vuon'?'vuon':'ngay'}catch(_){}
 function bao(t){$('bao').hidden=!t;$('bao').textContent=t||''}
-const hai=(c,a,b)=>`<tr class="${c}"><td colspan="4"><div class="hai"><span>${e(a)}</span><span>${b}</span></div></td></tr>`;
+const hai=(c,a,b,n)=>`<tr class="${c}"><td colspan="3"><div class="hai"><span>${e(a)}${n?`<small>${e(n)}</small>`:''}</span><span>${b}</span></div></td></tr>`;
+// Mỗi con số chỉ hiện 1 lần: tổng nhóm chỉ ghi khi loại dưa có nhiều nhóm và nhóm có nhiều dòng; ngày / vườn giống nhau cả nhóm thì ghi 1 lần ở đầu nhóm
 function veNhom(ds){
   const TT={'':0,ton:1,hubtra:2,datkho:3,tra:4};
   const ten=x=>x.nb==='ton'?'Tồn sau sơ chế (dư)':x.nb==='tra'?'Kho BN trả Anfarm':x.nb==='hubtra'?'HUB trả về kho':x.nb==='datkho'?'Dạt PO '+x.po:kieu==='vuon'?'Vườn '+(x.ten||'(chưa ghi vườn)'):'Lô '+dm(x.ngay);
   const phu=x=>x.nb==='datkho'?'dạt ngày '+dm(x.ngay):x.nb==='hubtra'?'trả ngày '+dm(x.ngay):x.nb||kieu==='vuon'?'lô '+dm(x.ngay):x.ten;
   const kh=x=>x.nb?x.nb+'|'+x.po:kieu==='vuon'?x.ten:x.ngay;
-  return nhom(ds,kh).sort((a,b)=>(TT[a[1][0].nb]??5)-(TT[b[1][0].nb]??5)||a[0].localeCompare(b[0],'vi')).map(([,a])=>hai('g g'+(a[0].nb||'0'),ten(a[0]),tk(cong(a)))
-    +nhom(a,x=>x.loai+'|'+x.goc+'|'+x.hang).sort((x,y)=>x[0].localeCompare(y[0],'vi')).map(([,b])=>{const s=cong(b),p=nhom(b,phu);
-      return `<tr><td>${e(b[0].loai)}<small>${p.length===1?(b[0].nb||kieu==='vuon'?`<i>${e(p[0][0])}</i>`:e(p[0][0])):p.map(([n,c])=>{const q=cong(c);return `<i>${e(n)} ${q.t||so(q.k)+'kg'}</i>`}).join(' · ')}</small></td><td>${nhan(b[0])}</td><td>${s.t||'—'}</td><td>${so(s.k)}</td></tr>`}).join('')).join('');
+  const G=nhom(ds,kh).sort((a,b)=>(TT[a[1][0].nb]??5)-(TT[b[1][0].nb]??5)||a[0].localeCompare(b[0],'vi'));
+  return G.map(([,a])=>{const H=nhom(a,x=>x.goc+'|'+x.hang).sort((x,y)=>x[0].localeCompare(y[0],'vi')),chung=nhom(a,phu),mot=chung.length===1;
+    return hai('g g'+(a[0].nb||'0'),ten(a[0]),G.length>1&&H.length>1?tk(cong(a)):'',mot?chung[0][0].replace(/^(dạt|trả) ngày /,''):'')
+      +H.map(([,b])=>{const s=cong(b),p=nhom(b,phu);
+        return `<tr><td>${nhan(b[0])}${mot?'':`<small>${p.length===1?e(p[0][0]):p.map(([n,c])=>{const q=cong(c);return `<i>${e(n)} ${q.t?q.t+' th':so(q.k)+' kg'}</i>`}).join(' · ')}</small>`}</td><td>${s.t||'—'}</td><td>${so(s.k)}</td></tr>`}).join('')}).join('');
 }
+const soDong=a=>new Set(a.map(x=>[x.nb,x.nb?x.po:kieu==='vuon'?x.ten:x.ngay,x.goc,x.hang].join('|'))).size;
 function ve(){
   const j=cuoi;if(!j)return;const T=cong(j.ds),L=nhom(j.ds,x=>x.loai).sort((a,b)=>a[0].localeCompare(b[0],'vi')),d=new Date(j.luc);
   $('gio').textContent=d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+' · '+[d.getDate(),d.getMonth()+1].map(n=>String(n).padStart(2,'0')).join('/')+'/'+d.getFullYear();
-  $('tq').innerHTML=`<section class="tq"><small>TỔNG TỒN KHO</small><div><strong>${so(T.k)} kg</strong>${T.t?`<em>${T.t} thùng</em>`:''}</div>${L.length?`<p>${L.map(([m,a])=>{const s=cong(a);return `<span class="${vang(m)?'v':''}">${e(m)}: ${s.t?s.t+' th · ':''}${so(s.k)} kg</span>`}).join('')}</p>`:''}</section>`;
-  $('nd').innerHTML=j.ds.length?`<table><thead><tr><th>LOẠI DƯA</th><th>HẠNG</th><th>THÙNG</th><th>SỐ KÝ</th></tr></thead><tbody>${L.length>1?L.map(([m,a])=>{const v=vang(m)?' v':'',s=tk(cong(a));return hai('b'+v,m.toUpperCase(),s)+veNhom(a)+hai('s'+v,'Tổng '+m,s)}).join(''):veNhom(j.ds)}</tbody></table><div class="ct"><span>TỔNG TỒN</span><b>${tk(T)}</b></div>`:'<div class="het">Kho hiện không còn hàng tồn.</div>';
+  $('tq').innerHTML=`<section class="tq"><small>TỔNG TỒN KHO${L.length===1?' · '+e(L[0][0].toUpperCase()):''}</small><div><strong>${so(T.k)} kg</strong>${T.t?`<em>${T.t} thùng</em>`:''}</div></section>`;
+  $('nd').innerHTML=j.ds.length?`<table><thead><tr><th>HẠNG</th><th>THÙNG</th><th>SỐ KÝ</th></tr></thead><tbody>${L.length>1?L.map(([m,a])=>hai('b'+(vang(m)?' v':''),m.toUpperCase(),soDong(a)>1?tk(cong(a)):'')+veNhom(a)).join(''):veNhom(j.ds)}</tbody></table>`:'<div class="het">Kho hiện không còn hàng tồn.</div>';
   document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===kieu));
 }
 document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kieu=b.dataset.k;try{localStorage.setItem('ton_kieu',kieu)}catch(_){}ve()});
