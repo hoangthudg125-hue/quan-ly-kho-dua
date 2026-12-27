@@ -936,6 +936,20 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 .sc-cho-list { display:flex; flex-direction:column; border:1px solid #e5e7eb; border-radius:10px; overflow:hidden; }
 .gy { margin-top:8px; padding:6px 10px; border:1px solid #bfdbfe; border-radius:8px; background:#eff6ff; color:#1e3a8a; font-size:0.9rem; }
 .gy-d { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:3px 0; } .gy-d > span { min-width:0; } .gy-d .btn { flex:none; padding:3px 12px; min-height:30px; font-size:0.82rem; white-space:nowrap; } .gy-ok { flex:none; color:#166534; font-size:0.82rem; }
+.cho-le1, .sc-gom-tg { display:none; }
+@media (max-width:760px) {
+  .cho-g { display:flex; flex-direction:column; }
+  .cho-g > .sc-cho-den { order:1; } .cho-g > .gy { order:2; margin-bottom:8px; } .cho-g > .sc-cho-list { order:3; margin-top:0; } .cho-g > .sc-cho-tools { order:4; } .cho-g > .sc-cho-goiy { order:5; } .cho-g > .sc-cho-go { order:6; }
+  .cho-g > .sc-cho-den { margin-top:0; margin-bottom:4px; }
+  .cho-g .sc-cho-list { display:grid; grid-template-columns:1fr 1fr; }
+  .cho-g .sc-cho-p { grid-template-columns:20px 1fr auto auto; gap:6px; padding:0 8px; min-height:40px; border-right:1px solid #f1f5f9; font-size:0.88rem; }
+  .cho-g .sc-cho-p:has(input:checked) { background:#dcfce7; }
+  .cho-g .sc-cho-p small, .cho-g .sc-cho-le { display:none; }
+  .cho-g .sc-cho-p > span:nth-of-type(2) { color:var(--muted); font-size:0.76rem; white-space:nowrap; } .cho-g .sc-cho-p b i { display:none; }
+  .cho-g .cho-le1 { display:inline-flex; } .cho-g .sc-cho-tools { gap:8px; } .cho-g .sc-cho-tools > span { flex-basis:100%; font-size:0.86rem; }
+  .sc-gom-tg { display:table-row; } .sc-gom-tg td { padding:4px 0 !important; } .sc-gom-tg button { width:100%; border:1px solid #bbf7d0; border-radius:8px; background:#f0fdf4; color:var(--green-dark); font:inherit; font-size:0.86rem; font-weight:700; padding:8px; }
+  #scTpPalletList.gom .sc-da { display:none; }
+}
 .sc-cho-le { padding:3px 8px; min-height:28px; font-size:0.78rem; white-space:nowrap; }
 .sc-cho-p { display:grid; grid-template-columns:26px 1fr auto auto auto; gap:10px; align-items:center; padding:9px 10px; border-bottom:1px solid #f1f5f9; margin:0; font-weight:600; cursor:pointer; }
 .sc-cho-p:last-child { border-bottom:0; }
@@ -1335,7 +1349,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-245</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-246</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" id="nutTaiLai" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -4304,6 +4318,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     if (t > 1.6e12 && !isNaN(d)) return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
     return p.ngay ? p.ngay.slice(8, 10) + '/' + p.ngay.slice(5, 7) : '';
   }
+  var scGomMo = false;
   function renderScTpPallets() {
     const tinh = scKyTinh();
     const vo = scVo();
@@ -4314,8 +4329,11 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     if (hint) hint.innerHTML = tinh > 0
       ? `<b style="color:#92400e;">Hoàng kim — rổ tịnh ${fmtNum(tinh)} kg:</b> không cần cân, chỉ nhập <b>Số rổ</b>. Thành phẩm = Số rổ × ${fmtNum(tinh)} kg. Nhập xong bấm <b>Lưu</b> (hoặc Enter).`
       : `Thành phẩm = Cân tổng − Xác pallet − Số ${dvTen(vo.dv)} × ${fmtNum(vo.ky, 2)} kg. Cân xong pallet nào bấm <b>Lưu</b> (hoặc Enter ở ô Số ${dvTen(vo.dv)}) — pallet được lưu ngay, máy khác cũng thấy.`;
-    document.getElementById('scTpPalletList').innerHTML = scTpPallets.map((p, i) => p.saved ? `
-      <tr style="background:#f0fdf4;">
+    // v14.12-246: điện thoại, ở Thành phẩm chờ PO: pallet đã cân đã có ở danh sách chuyển bên dưới → gom lại 1 dòng, bấm mới mở (để xem / xoá)
+    const nDa = scCho ? scTpPallets.filter(p => p.saved).length : 0;
+    document.getElementById('scTpPalletList').classList.toggle('gom', nDa > 0 && !scGomMo);
+    document.getElementById('scTpPalletList').innerHTML = (nDa ? `<tr class="sc-gom-tg"><td colspan="7"><button type="button" onclick="scGomMo=!scGomMo;renderScTpPallets();">${nDa} pallet đã cân · ${scGomMo ? 'thu gọn ▴' : 'xem / xoá ▾'}</button></td></tr>` : '') + scTpPallets.map((p, i) => p.saved ? `
+      <tr class="sc-da" style="background:#f0fdf4;">
         <td class="sc-tp-no" style="font-weight:800;"><button type="button" class="sc-tp-x" aria-label="Xoá pallet đã lưu ${i + 1}" title="Xoá pallet (phải ghi lý do)" onclick="xoaPalletDaCan('${p.id}')">✕</button>#${i + 1}<small style="color:var(--green-dark);font-weight:700;white-space:nowrap;"><span class="tp-rong"> ✓ </span>${escHtml((plNgay(p) + ' ' + (p.gio || '')).trim())}</small></td>
         ${Number(p.ky_tinh) > 0 ? `<td class="num" style="font-weight:700;color:#92400e;" colspan="2">tịnh ${fmtNum(p.ky_tinh)}/rổ</td>` : `<td class="num" style="font-weight:800;">${fmtNum(p.can_tong)}</td>
         <td class="num">${fmtNum(p.can_pallet)}</td>`}
@@ -4524,12 +4542,12 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
       const st = poStatus(sau, mn, mx, tg, 0), S = PO_STY[st];
       goiY = `<div class="sc-cho-goiy" style="background:${S.bg};color:${S.fg};">Sau khi chuyển: ${escHtml(g.hub)} có <b>${fmtNum(sau)} kg</b> / ${poTargetName(g.dot, g.melon)} ${fmtNum(tg)} (Max ${fmtNum(mx)}) → <b>${S.label}</b></div>`;
     }
-    box.innerHTML = `<div class="sc-cho-h2">Chuyển pallet chờ cho HUB</div>
-      <div class="sc-cho-list">${ds.map((p, i) => `<label class="sc-cho-p"><input type="checkbox" ${choChon.has(p.id) ? 'checked' : ''} onchange="choTick('${p.id}', this.checked)" /><span>#${i + 1} <small>${escHtml((plNgay(p) + ' ' + (p.gio || '')).trim())}</small></span><span>${Number(p.so_ro || 0)} ${dvTen(p.dv)}</span><b>${fmtNum(choNet(p))} kg</b>${hubs.length ? `<button type="button" class="btn btn-outline sc-cho-le" onclick="event.preventDefault();lpMo('${p.id}')">Lấy 1 phần</button>` : ''}</label>`).join('')}</div>
-      <div class="sc-cho-tools"><button type="button" class="btn btn-outline" onclick="choTatCa(${choChon.size === ds.length ? 'false' : 'true'})">${choChon.size === ds.length ? 'Bỏ chọn hết' : 'Chọn hết'}</button><span>Đã chọn <b>${choChon.size}</b> pallet · ${roChon} ${dvDs(ds)} · <b>${fmtNum(kyChon)} kg</b></span></div>
+    box.innerHTML = `<div class="cho-g"><div class="sc-cho-h2">Chuyển pallet chờ cho HUB</div>
+      <div class="sc-cho-list">${ds.map((p, i) => `<label class="sc-cho-p"><input type="checkbox" ${choChon.has(p.id) ? 'checked' : ''} onchange="choTick('${p.id}', this.checked)" /><span>#${i + 1} <small>${escHtml((plNgay(p) + ' ' + (p.gio || '')).trim())}</small></span><span>${Number(p.so_ro || 0)} ${dvTen(p.dv)}</span><b>${fmtNum(choNet(p))}<i style="font-style:normal;"> kg</i></b>${hubs.length ? `<button type="button" class="btn btn-outline sc-cho-le" onclick="event.preventDefault();lpMo('${p.id}')">Lấy 1 phần</button>` : ''}</label>`).join('')}</div>
+      <div class="sc-cho-tools"><button type="button" class="btn btn-outline" onclick="choTatCa(${choChon.size === ds.length ? 'false' : 'true'})">${choChon.size === ds.length ? 'Bỏ chọn hết' : 'Chọn hết'}</button>${hubs.length ? `<button type="button" class="btn btn-outline cho-le1" ${choChon.size === 1 ? '' : 'disabled'} onclick="lpMo([...choChon][0])">Lấy 1 phần</button>` : ''}<span>Đã chọn <b>${choChon.size}</b> pallet · ${roChon} ${dvDs(ds)} · <b>${fmtNum(kyChon)} kg</b></span></div>
       ${hubs.length ? `<div class="sc-cho-den"><label for="choDen">Chuyển sang HUB</label><select id="choDen" onchange="renderChoChuyen()">${hubs.map(opt).join('')}</select></div>${g ? gyHtml(g, ds) : ''}${goiY}
       <button type="button" class="btn btn-green sc-cho-go" ${choChon.size ? '' : 'disabled'} onclick="choChuyen()">➜ Chuyển ${choChon.size || ''} pallet cho HUB</button>`
-      : `<div class="sc-cho-note">Chưa có PO của ${escHtml(khTen(state.khach))} cho loại dưa này. Bấm <b>Nhập PO hôm nay</b> hoặc <b>+ Thêm PO tay</b>, rồi quay lại đây chuyển pallet.</div>`}`;
+      : `<div class="sc-cho-note">Chưa có PO của ${escHtml(khTen(state.khach))} cho loại dưa này. Bấm <b>Nhập PO hôm nay</b> hoặc <b>+ Thêm PO tay</b>, rồi quay lại đây chuyển pallet.</div>`}</div>`;
   }
   // ===== GỢI Ý PALLET CHO HUB (v14.12-245) — chỉ gợi ý, người dùng bấm mới tick / mới chuyển =====
   // Tìm nhóm pallet có tổng sát mục tiêu nhất mà không quá Max. ds: [{ky}], trả mảng vị trí (rỗng = không có nhóm nào vừa)
