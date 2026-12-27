@@ -1349,7 +1349,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-246</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-247</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" id="nutTaiLai" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -9332,6 +9332,11 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     const poMoi = out.filter(o => !daCo.has(o.po)), hubMoi = new Set(poMoi.map(o => normVi(o.hub) + '|' + kDot(o))), dotMoiK = new Set(poMoi.map(kDot));
     const laTam = p => /^chưa chia hub/.test(normVi(p.hub));
     const tayTrung = manual.filter(p => p.tay && Number(p.slpo) > 0 && (laTam(p) ? dotMoiK.has(kDot(p)) : hubMoi.has(normVi(p.hub) + '|' + kDot(p))));
+    // v14.12-247: sửa số PO chỉ Quản lý. Nhân viên kho dán PO mới thì được, dán làm đổi số / thay PO đang có thì chặn, không lưu gì
+    if (laNhanVienKho()) {
+      const doi = out.filter(o => { const cu = state.poHub.find(p => p.po === o.po); return cu && (r1(Number(cu.slpo || 0)) !== r1(Number(o.slpo || 0)) || dotOf(cu) !== dotOf(o) || khOf(cu) !== o.kh); });
+      if (doi.length || tayTrung.length) { msg.style.color = 'var(--red)'; msg.textContent = `Chưa lưu: danh sách này làm đổi PO đang có (${[...new Set([...doi, ...tayTrung].map(p => p.hub))].slice(0, 3).join(', ')}${doi.length + tayTrung.length > 3 ? '…' : ''}). Chỉ Quản lý mới được sửa PO.`; return; }
+    }
     let nThay = 0;
     if (tayTrung.length) {
       const tam = tayTrung.filter(laTam), hubT = tayTrung.length - tam.length, tg = ds => fmtNum(r1(ds.reduce((a, p) => a + Number(p.slpo || 0), 0)));
