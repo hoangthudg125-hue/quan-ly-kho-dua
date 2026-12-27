@@ -1332,7 +1332,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-241</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-242</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" id="nutTaiLai" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -7592,7 +7592,8 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
       const d = { ky: r1(d0.ky + dr.ky), ro: d0.ro + dr.ro };
       const tg = poTargetKg(p.slpo, mn, mx, p.dot, p.melon);
       const s = poStatus(d.ky, mn, mx, tg, d.ro > 0 ? d.ky / d.ro : 0), S = PO_STY[s];
-      const diff = (s === 'thieu' || s === 'gan' || s === 'chua') ? ' −' + fmtNum(tg - d.ky) : s === 'du' ? ' +' + fmtNum(d.ky - mx) : (d.ky - tg > 0.05 ? ' +' + fmtNum(d.ky - tg) : '');
+      const choChia = !(Number(p.slpo) > 0) && d.ky > 0.05;
+      const diff = choChia ? '' : (s === 'thieu' || s === 'gan' || s === 'chua') ? ' −' + fmtNum(tg - d.ky) : s === 'du' ? ' +' + fmtNum(d.ky - mx) : (d.ky - tg > 0.05 ? ' +' + fmtNum(d.ky - tg) : '');
       const mk = p.melon || '—';
       const t = tot[mk] = tot[mk] || { slpo: 0, tg: 0, ky: 0, ro: 0, n: 0 };
       t.slpo += Number(p.slpo || 0); t.tg += tg; t.ky += d.ky; t.ro += d.ro; t.n += 1;
@@ -7607,7 +7608,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
         <td class="num" style="white-space:nowrap;">${fmtNum(p.slpo)}<button type="button" class="po-sua" title="Sửa số ký PO" aria-label="Sửa số ký PO ${escHtml(p.hub)}" onclick="event.stopPropagation();suaPoHub(${i})">✎</button></td>
         <td class="num"><strong>${fmtNum(d.ky)}</strong><small class="m-po"> / ${fmtNum(p.slpo)}</small></td>
         <td class="num" style="color:var(--muted);">${d.ro}</td>
-        <td class="num"><span class="tag" style="background:${S.bg};color:${S.fg};white-space:nowrap;">${s === 'gan' ? 'Chưa tới' : s === 'vuot' ? 'Vượt ' + poTargetName(p.dot, p.melon) : S.label}${diff}</span><button type="button" class="po-del" title="Xoá HUB này khỏi danh sách PO" onclick="event.stopPropagation();xoaPoHub(${i})">✕</button></td>
+        <td class="num"><span class="tag" style="background:${choChia ? '#eff6ff' : S.bg};color:${choChia ? '#1e3a8a' : S.fg};white-space:nowrap;">${choChia ? 'Chờ chia' : s === 'gan' ? 'Chưa tới' : s === 'vuot' ? 'Vượt ' + poTargetName(p.dot, p.melon) : S.label}${diff}</span><button type="button" class="po-del" title="Xoá HUB này khỏi danh sách PO" onclick="event.stopPropagation();xoaPoHub(${i})">✕</button></td>
         <td class="po-mbar">${mBar}</td>
         <td class="po-mx"><button type="button" class="po-sua" title="Sửa số ký PO" aria-label="Sửa số ký PO ${escHtml(p.hub)}" onclick="event.stopPropagation();suaPoHub(${i})">✎ PO</button><button type="button" class="po-del" title="Xoá HUB này khỏi danh sách PO" aria-label="Xoá HUB ${escHtml(p.hub)}" onclick="event.stopPropagation();xoaPoHub(${i})">✕</button></td>
       </tr>`);
@@ -9160,6 +9161,11 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     { const nn = document.getElementById('poNgayNhan'); if (nn && !nn.value) nn.value = todayStr(); }
   }
 
+  // Mã PO này đã có hàng: pallet đã cân, phiếu đã lưu, hoặc hàng chuyển đi / nhận về
+  function coHangMa(ma) {
+    return Object.keys(state.scDraft || {}).some(k => coMa(k, ma) && (state.scDraft[k] || []).length) || state.phieuSoChe.some(p => coMa(p.ma_po, ma))
+      || state.poMoves.some(mv => coMa(mv.tu, ma) || coMa(mv.den, ma));
+  }
   async function readPoPaste() {
     const raw = document.getElementById('poPaste').value || '';
     const toNum = (v) => {
@@ -9179,7 +9185,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
       const hubRaw = (cells[i + 3] || '').trim();
       out.push({
         po: cells[i].trim(),
-        hub: (hubRaw.split(' - ').slice(1).join(' - ') || hubRaw).replace(/\s*\(HUB\)\s*$/i, ''),
+        hub: (hubRaw.split(' - ').slice(1).join(' - ') || hubRaw).replace(/\s*\(\s*HUB\s*\)\s*$/i, '').trim(),
         area: (cells[i + 4] || '').replace(/^MN-/, '').trim(),
         time: (cells[i + 5] || '').trim(),
         ten_hang: (cells[i + 6] || '').trim(),
@@ -9190,6 +9196,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     const msg = document.getElementById('poImportMsg');
     if (!out.length) { msg.style.color = 'var(--red)'; msg.textContent = 'Không đọc được dòng PO nào — kiểm tra đã copy cả cột Mã PO và SLPO chưa.'; return; }
     // Thêm đợt mới, GIỮ các đợt cũ đang làm dở (PO trùng mã thì cập nhật theo bản mới)
+    try { const moiNhat = await fetchKey('PO_HUB_DANH_SACH', []); if (Array.isArray(moiNhat)) state.poHub = moiNhat; } catch (e) { msg.style.color = 'var(--red)'; msg.textContent = 'Lỗi đọc PO: ' + (e.message || ''); return; }
     const coTruoc = state.poHub.some(p => khOf(p) === state.khach);
     const nnV = (document.getElementById('poNgayNhan') || {}).value;
     const nnPo = /^\d{4}-\d{2}-\d{2}$/.test(nnV || '') ? nnV : todayStr();
@@ -9197,7 +9204,21 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
       const d0 = dotOf(o) || todayStr(); o.dot = cu && dotNgay(dotOf(cu)) === d0 ? dotOf(cu) : ls && dotNgay(ls.dot) === d0 ? ls.dot : dotChoPoMoi(state.khach, d0); o.ngay_nhan = (cu && cu.ngay_nhan) || nnPo; });
     const nMoi = out.length;
     const dotMoi = [...new Set(out.map(o => o.dot))];
-    const manual = state.poHub.filter(p => khOf(p) === state.khach && !out.some(o => o.po === p.po));
+    let manual = state.poHub.filter(p => khOf(p) === state.khach && !out.some(o => o.po === p.po));
+    // v14.12-242: HUB đã nhập PO tay trước, nay có PO chính thức (mã mới) → hỏi thay, tránh cộng đôi.
+    // Dòng tay đã có hàng cân / chuyển vào thì giữ mã với PO = 0 để không mất hàng; dòng tay trống thì bỏ.
+    const daCo = new Set(state.poHub.map(p => p.po)), loai = p => normVi(poMelonOf(p.ten_hang) || p.ten_hang), kDot = p => dotOf(p) + '|' + loai(p);
+    const poMoi = out.filter(o => !daCo.has(o.po)), hubMoi = new Set(poMoi.map(o => normVi(o.hub) + '|' + kDot(o))), dotMoiK = new Set(poMoi.map(kDot));
+    const laTam = p => /^chưa chia hub/.test(normVi(p.hub));
+    const tayTrung = manual.filter(p => p.tay && Number(p.slpo) > 0 && (laTam(p) ? dotMoiK.has(kDot(p)) : hubMoi.has(normVi(p.hub) + '|' + kDot(p))));
+    let nThay = 0;
+    if (tayTrung.length) {
+      const tam = tayTrung.filter(laTam), hubT = tayTrung.length - tam.length, tg = ds => fmtNum(r1(ds.reduce((a, p) => a + Number(p.slpo || 0), 0)));
+      if (confirm(`${hubT} HUB đang có PO nhập tay${tam.length ? ` và dòng tạm "Chưa chia HUB" ${tg(tam)} kg` : ''}.\nPO chính thức vừa dán: ${nMoi} PO · ${tg(out)} kg.\n\nOK = THAY PO tay bằng PO chính thức (hàng đã cân vẫn giữ)\nHuỷ = giữ PO tay và CỘNG THÊM`)) {
+        const thay = new Set(tayTrung); nThay = tayTrung.length;
+        manual = manual.flatMap(p => !thay.has(p) ? [p] : coHangMa(p.po) ? [{ ...p, slpo: 0 }] : []);
+      }
+    }
     const khac = state.poHub.filter(p => khOf(p) !== state.khach);
     out.push(...manual, ...khac);
     const { error } = await db.from('kho_cai_dat').upsert({ ma_cai_dat: 'PO_HUB_DANH_SACH', gia_tri: JSON.stringify(out), ghi_chu: 'Danh sách PO theo HUB (Excel + nhập tay)' });
@@ -9206,7 +9227,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     if (!coTruoc) await setPoNgayCur(todayStr());
     if (dotMoi.length === 1) setDot(dotMoi[0]);
     msg.style.color = 'var(--green-dark)';
-    msg.textContent = `Đã đọc và lưu ${nMoi} PO đợt giao ${dotMoi.map(dotNhan).join(', ')} cho ${khTen(state.khach)}` + (manual.length ? ` (giữ ${manual.length} PO của đợt khác / nhập tay).` : '.');
+    msg.textContent = `Đã đọc và lưu ${nMoi} PO đợt giao ${dotMoi.map(dotNhan).join(', ')} cho ${khTen(state.khach)}` + (manual.length ? ` (giữ ${manual.length} PO của đợt khác / nhập tay).` : '.') + (nThay ? ` Đã thay ${nThay} dòng PO tay.` : '');
     ghiLichSu(msg.textContent);
     document.getElementById('poPaste').value = '';
     document.getElementById('poImportBox').style.display = 'none';
@@ -9299,7 +9320,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     const du = r1(d.ky - tg);
 
     // v14.12-209: gọn — 2 nút chuyển hàng nằm 1 hàng, ô "Chuyển dư" bấm mới mở; chưa có phiếu thì không hiện mục phiếu
-    const coDu = du > 0.05 && (d.ky > mx + 1e-9 || per <= 0 || du >= per - 1e-9), moDu = coDu && scMoDu === g.maPo;
+    const coDu = Number(g.slpo) > 0 && du > 0.05 && (d.ky > mx + 1e-9 || per <= 0 || du >= per - 1e-9), moDu = coDu && scMoDu === g.maPo;
     const nut = `<div class="tp-chuyen"><button type="button" class="btn btn-outline" onclick="cqMo()">⇄ Qua PO khác</button>${d.ro > 0 && d.ky > 0.05 && poGroups(true).some(x => x.maPo !== g.maPo && x.dot === g.dot && normVi(x.melon) === normVi(g.melon)) ? `<button type="button" class="btn btn-green" onclick="crMo()">Chia ${dvNhom(state.khach, [g])} cho HUB</button>` : ''}${coDu ? `<button type="button" class="btn tp-du" aria-expanded="${moDu}" onclick="scBatDu()">Chuyển dư ${fmtNum(du)} kg ${moDu ? '▴' : '▾'}</button>` : ''}</div>`;
     let html = '';
     if (phieu.length || moves.length) html += `<div style="font-weight:800;color:var(--green-dark);margin:10px 0 6px;">Phiếu đã lưu của ${escHtml(g.hub)}</div>`;
