@@ -934,6 +934,8 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 .sc-cho-note { font-size:0.85rem; color:#475569; background:#f8fafc; border-radius:10px; padding:10px 12px; }
 .sc-cho-h2 { font-weight:800; color:#1e3a8a; margin-bottom:6px; }
 .sc-cho-list { display:flex; flex-direction:column; border:1px solid #e5e7eb; border-radius:10px; overflow:hidden; }
+.gy { margin-top:8px; padding:6px 10px; border:1px solid #bfdbfe; border-radius:8px; background:#eff6ff; color:#1e3a8a; font-size:0.9rem; }
+.gy-d { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:3px 0; } .gy-d > span { min-width:0; } .gy-d .btn { flex:none; padding:3px 12px; min-height:30px; font-size:0.82rem; white-space:nowrap; } .gy-ok { flex:none; color:#166534; font-size:0.82rem; }
 .sc-cho-le { padding:3px 8px; min-height:28px; font-size:0.78rem; white-space:nowrap; }
 .sc-cho-p { display:grid; grid-template-columns:26px 1fr auto auto auto; gap:10px; align-items:center; padding:9px 10px; border-bottom:1px solid #f1f5f9; margin:0; font-weight:600; cursor:pointer; }
 .sc-cho-p:last-child { border-bottom:0; }
@@ -1333,7 +1335,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-244</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-245</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" id="nutTaiLai" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -4525,9 +4527,43 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     box.innerHTML = `<div class="sc-cho-h2">Chuyển pallet chờ cho HUB</div>
       <div class="sc-cho-list">${ds.map((p, i) => `<label class="sc-cho-p"><input type="checkbox" ${choChon.has(p.id) ? 'checked' : ''} onchange="choTick('${p.id}', this.checked)" /><span>#${i + 1} <small>${escHtml((plNgay(p) + ' ' + (p.gio || '')).trim())}</small></span><span>${Number(p.so_ro || 0)} ${dvTen(p.dv)}</span><b>${fmtNum(choNet(p))} kg</b>${hubs.length ? `<button type="button" class="btn btn-outline sc-cho-le" onclick="event.preventDefault();lpMo('${p.id}')">Lấy 1 phần</button>` : ''}</label>`).join('')}</div>
       <div class="sc-cho-tools"><button type="button" class="btn btn-outline" onclick="choTatCa(${choChon.size === ds.length ? 'false' : 'true'})">${choChon.size === ds.length ? 'Bỏ chọn hết' : 'Chọn hết'}</button><span>Đã chọn <b>${choChon.size}</b> pallet · ${roChon} ${dvDs(ds)} · <b>${fmtNum(kyChon)} kg</b></span></div>
-      ${hubs.length ? `<div class="sc-cho-den"><label for="choDen">Chuyển sang HUB</label><select id="choDen" onchange="renderChoChuyen()">${hubs.map(opt).join('')}</select></div>${goiY}
+      ${hubs.length ? `<div class="sc-cho-den"><label for="choDen">Chuyển sang HUB</label><select id="choDen" onchange="renderChoChuyen()">${hubs.map(opt).join('')}</select></div>${g ? gyHtml(g, ds) : ''}${goiY}
       <button type="button" class="btn btn-green sc-cho-go" ${choChon.size ? '' : 'disabled'} onclick="choChuyen()">➜ Chuyển ${choChon.size || ''} pallet cho HUB</button>`
       : `<div class="sc-cho-note">Chưa có PO của ${escHtml(khTen(state.khach))} cho loại dưa này. Bấm <b>Nhập PO hôm nay</b> hoặc <b>+ Thêm PO tay</b>, rồi quay lại đây chuyển pallet.</div>`}`;
+  }
+  // ===== GỢI Ý PALLET CHO HUB (v14.12-245) — chỉ gợi ý, người dùng bấm mới tick / mới chuyển =====
+  // Tìm nhóm pallet có tổng sát mục tiêu nhất mà không quá Max. ds: [{ky}], trả mảng vị trí (rỗng = không có nhóm nào vừa)
+  function gyTim(ds, can, tran) {
+    const T = Math.floor(tran * 10 + 1e-6); if (T <= 0 || !ds.length) return [];
+    const w = ds.map(p => Math.round(p.ky * 10)), tu = new Int16Array(T + 1).fill(-1), co = new Uint8Array(T + 1); co[0] = 1; // tu[x] = pallet thêm sau cùng để ra tổng x
+    w.forEach((k, i) => { if (k > 0) for (let x = T; x >= k; x--) if (!co[x] && co[x - k]) { co[x] = 1; tu[x] = i; } });
+    const m = Math.round(can * 10); let b = 0;
+    for (let x = 0; x <= T; x++) if (co[x] && Math.abs(x - m) < Math.abs(b - m)) b = x;
+    const kq = []; for (let x = b; x > 0; x -= w[tu[x]]) kq.push(tu[x]);
+    return kq.sort((a, b) => a - b);
+  }
+  function gyTinh(g, ds) {
+    const { mn, mx } = poMinMax(g.slpo), tg = poTargetKg(g.slpo, mn, mx, g.dot, g.melon), da = crCo(g).ky, can = r1(tg - da);
+    if (can <= 0.05 || da >= mn && da > 0) return { du: true };
+    const P = ds.map((p, i) => ({ id: p.id, so: i + 1, ky: r1(choNet(p)), ro: parseInt(p.so_ro) || 0, dv: dvTen(p.dv) }));
+    let ch = gyTim(P, can, r1(mx - da)).map(i => P[i]), ky = r1(ch.reduce((a, p) => a + p.ky, 0));
+    if (r1(da + ky) >= mn - 1e-9) return { ch, ky, sau: r1(da + ky), tg, thieu: 0 };
+    // Nguyên pallet không vừa → lấy phần nguyên không quá mục tiêu, còn thiếu thì lấy lẻ từ 1 pallet khác (ưu tiên pallet đang lẻ)
+    ch = gyTim(P, can, can).map(i => P[i]); ky = r1(ch.reduce((a, p) => a + p.ky, 0));
+    const thieu = r1(can - ky), le = P.filter(p => !ch.includes(p) && p.ro > 1 && p.ky > thieu).sort((a, b) => a.ro - b.ro || a.so - b.so)[0];
+    return { ch, ky, sau: r1(da + ky), tg, thieu, le, roLe: le ? Math.min(le.ro - 1, Math.max(1, Math.round(thieu / (le.ky / le.ro)))) : 0 };
+  }
+  function gyHtml(g, ds) {
+    const k = gyTinh(g, ds); if (k.du) return `<div class="gy">✓ ${escHtml(g.hub)} đã đủ, không cần thêm pallet</div>`;
+    const daTick = k.ch.length === choChon.size && k.ch.every(p => choChon.has(p.id)), le = r1(k.sau - k.tg);
+    const d1 = k.ch.length ? `<div class="gy-d"><span>💡 Lấy nguyên <b>${k.ch.map(p => '#' + p.so).join(' ')}</b> = <b>${fmtNum(k.ky)} kg</b>${k.thieu ? '' : ` <small>(${Math.abs(le) < 0.05 ? 'vừa đúng' : (le > 0 ? 'dư ' : 'thiếu ') + fmtNum(Math.abs(le)) + ', vẫn đạt'})</small>`}</span>${daTick ? '<b class="gy-ok">✓ đã chọn</b>' : '<button type="button" class="btn btn-outline" onclick="gyChon()">Chọn</button>'}</div>` : '';
+    const d2 = !k.thieu ? '' : k.le ? `<div class="gy-d"><span>${k.ch.length ? '➕ Thêm' : '💡 Lấy'} khoảng <b>${k.roLe} ${k.le.dv}</b> ở <b>#${k.le.so}</b> <small>(cần ${fmtNum(k.thieu)} kg, cân thật rồi gõ)</small></span><button type="button" class="btn btn-outline" onclick="lpMo('${k.le.id}',${k.roLe})">Lấy 1 phần</button></div>`
+      : `<div class="gy-d"><span>⚖ Còn thiếu <b>${fmtNum(k.thieu)} kg</b> — cân thêm hàng mới cho HUB này</span></div>`;
+    return `<div class="gy">${d1}${d2}</div>`;
+  }
+  function gyChon() {
+    const g = poGroups().find(x => x.maPo === (document.getElementById('choDen') || {}).value); if (!g) return;
+    const k = gyTinh(g, choList(scCho)); if (k.ch && k.ch.length) { choChon = new Set(k.ch.map(p => p.id)); renderChoChuyen(); }
   }
   function choTick(id, on) { if (!choChon) choChon = new Set(); if (on) choChon.add(id); else choChon.delete(id); renderChoChuyen(); }
   function choTatCa(on) { choChon = new Set(on ? choList(scCho).map(p => p.id) : []); renderChoChuyen(); }
@@ -4562,7 +4598,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
   const lpKyRo = () => parseFloat(document.getElementById('scKyRo').value) || state.kyRoMacDinh || 1.6;
   const lpSo = id => { const v = String(document.getElementById(id).value || '').trim(); return v === '' ? 0 : docKy(v); };
   const lpR2 = x => Math.round(x * 100) / 100;
-  function lpMo(id) {
+  function lpMo(id, roGoiY) {
     const ds = choList(scCho), i = ds.findIndex(p => String(p.id) === String(id)), p = ds[i]; if (!p) return showMsg('Không tìm thấy pallet này (có thể máy khác đã chuyển).', true);
     const hubs = poGroups().filter(g => !g.melonApp || g.melonApp === scCho); if (!hubs.length) return showMsg('Chưa có HUB để chuyển', true);
     lpP = { p, so: i + 1, cho: scCho, key: choKey(scCho), kh: state.khach, tinh: Number(p.ky_tinh) || 0, dv: dvTen(p.dv), vo: voCua(p, lpKyRo()), ky: r1(choNet(p)), ro: parseInt(p.so_ro) || 0 };
@@ -4571,8 +4607,9 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     document.getElementById('lpDen').innerHTML = hubs.map(g => { const { mn, mx } = poMinMax(g.slpo), th = r1(poTargetKg(g.slpo, mn, mx, g.dot, g.melon) - crCo(g).ky); return `<option value="${escHtml(g.maPo)}" ${cur === g.maPo ? 'selected' : ''}>${escHtml(g.hub)} — ${th > 0.05 ? 'thiếu ' + fmtNum(th) + ' kg' : 'đã đủ'}</option>`; }).join('');
     document.getElementById('lpRoLb').textContent = `Số ${lpP.dv} lấy`;
     ['lpRo', 'lpTong'].forEach(k => { document.getElementById(k).value = ''; });
+    if (roGoiY > 0) document.getElementById('lpRo').value = roGoiY;
     document.getElementById('lpCanWrap').style.display = lpP.tinh > 0 ? 'none' : '';
-    lpVe(); document.getElementById('lpOv').classList.add('open'); tuDatO('lpRo');
+    lpVe(); document.getElementById('lpOv').classList.add('open'); tuDatO(roGoiY > 0 ? 'lpTong' : 'lpRo');
   }
   function lpDong() { if (lpBusy) return; lpP = null; document.getElementById('lpOv').classList.remove('open'); }
   function lpDoc() {
