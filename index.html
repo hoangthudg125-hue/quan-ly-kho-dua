@@ -1205,6 +1205,10 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 @media (min-width:761px) { .tn-loc, .tn-gui { max-width:520px; } }
 /* v14.12-209: màn Cân Thành Phẩm gọn */
 .tp-chuyen { display:flex; gap:8px; } .tp-chuyen .btn { flex:1 1 0; min-width:0; white-space:nowrap; padding-left:8px; padding-right:8px; } .tp-du { background:#fff7ed; color:#9a3412; border:1px solid #fdba74; }
+.cr-ds { max-height:52vh; overflow-y:auto; margin-top:8px; border-top:1px solid #e5e7eb; }
+.cr-r { text-align:left; display:grid; grid-template-columns:minmax(0,1fr) auto 74px; gap:8px; align-items:center; padding:6px 2px; border-bottom:1px solid #eef0f2; }
+.cr-r b { display:block; font-size:0.92rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .cr-r small { color:var(--muted); font-size:0.78rem; white-space:nowrap; }
+.cr-r input { height:38px; padding:0 8px; text-align:right; font-weight:800; } .cr-r .cr-can { padding:4px 8px; font-size:0.8rem; white-space:nowrap; min-height:32px; }
 .tp-du-o { margin-top:8px; padding:10px; border:1px solid #fdba74; border-radius:10px; background:#fff7ed; } .tp-du-t { font-size:0.85rem; font-weight:700; color:#9a3412; margin-bottom:6px; }
 .tp-du-o select, .tp-du-o input { height:38px; padding:0 8px; font-size:0.92rem; } .tp-du-h { display:flex; gap:8px; align-items:center; margin-top:8px; }
 .tp-du-h label { flex:1 1 0; min-width:0; display:flex; align-items:center; gap:6px; margin:0; white-space:nowrap; font-size:0.85rem; } .tp-du-h input { flex:1 1 0; min-width:0; } .tp-du-h .btn { flex:none; min-height:38px; }
@@ -1327,7 +1331,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-239</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-240</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" id="nutTaiLai" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -9295,7 +9299,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 
     // v14.12-209: gọn — 2 nút chuyển hàng nằm 1 hàng, ô "Chuyển dư" bấm mới mở; chưa có phiếu thì không hiện mục phiếu
     const coDu = du > 0.05 && (d.ky > mx + 1e-9 || per <= 0 || du >= per - 1e-9), moDu = coDu && scMoDu === g.maPo;
-    const nut = `<div class="tp-chuyen"><button type="button" class="btn btn-outline" onclick="cqMo()">⇄ Qua PO khác</button>${coDu ? `<button type="button" class="btn tp-du" aria-expanded="${moDu}" onclick="scBatDu()">Chuyển dư ${fmtNum(du)} kg ${moDu ? '▴' : '▾'}</button>` : ''}</div>`;
+    const nut = `<div class="tp-chuyen"><button type="button" class="btn btn-outline" onclick="cqMo()">⇄ Qua PO khác</button>${d.ro > 0 && d.ky > 0.05 && poGroups(true).some(x => x.maPo !== g.maPo && x.dot === g.dot && normVi(x.melon) === normVi(g.melon)) ? `<button type="button" class="btn btn-green" onclick="crMo()">Chia ${dvNhom(state.khach, [g])} cho HUB</button>` : ''}${coDu ? `<button type="button" class="btn tp-du" aria-expanded="${moDu}" onclick="scBatDu()">Chuyển dư ${fmtNum(du)} kg ${moDu ? '▴' : '▾'}</button>` : ''}</div>`;
     let html = '';
     if (phieu.length || moves.length) html += `<div style="font-weight:800;color:var(--green-dark);margin:10px 0 6px;">Phiếu đã lưu của ${escHtml(g.hub)}</div>`;
     if (phieu.length || moves.length) {
@@ -9451,6 +9455,68 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     cqBusy = false; nut.textContent = '⇄ Chuyển'; cqDong(); await loadAllData();
     renderPoHub(); syncDraftRows(); renderPoSaved(); renderHaoHut();
     showMsg(`Đã chuyển ${fmtNum(k)} kg ${chiNhap ? 'hàng nhập ' : ''}từ ${khTen(g.kh)} sang ${khTen(x.kh)}${nhap && !chiNhap ? ' (cả thành phẩm + hàng nhập)' : ''}`);
+  }
+  // ===== CHIA RỔ CHO HUB (v14.12-240) =====
+  // Đã cân gộp trước khi có PO → gõ số rổ từng HUB, ký = số rổ × trung bình. Ghi như "Qua PO khác" cùng mã DO (bên đi trừ, bên nhận cộng), pallet gốc giữ nguyên.
+  let crG = null, crDs = [];
+  function crCo(g) { const a = poDone(g.codes), b = poDraftSum(g.maPo); return { ky: r1(a.ky + b.ky), ro: a.ro + b.ro }; }
+  // so = số rổ từng HUB → ký từng HUB; chia hết rổ thì phần lẻ dồn vào HUB nhiều rổ nhất để tổng khớp đúng
+  function crTinh(so, co) {
+    const tong = so.reduce((a, n) => a + n, 0), ky = so.map(n => n > 0 ? r1(n * co.ky / co.ro) : 0);
+    if (tong > 0 && tong === co.ro) { const m = so.indexOf(Math.max(...so)); ky[m] = r1(ky[m] + co.ky - ky.reduce((a, k) => a + k, 0)); }
+    return { tong, ky, tongKy: r1(ky.reduce((a, k) => a + k, 0)) };
+  }
+  const crSo = () => crDs.map((_, i) => Math.max(0, parseInt(document.getElementById('crRo_' + i).value) || 0));
+  function crMo() {
+    const g = poGroupFor(document.getElementById('scMaPO').value); if (!g) return;
+    const co = crCo(g); if (co.ro <= 0 || co.ky <= 0.05) return showMsg('Dòng này chưa có hàng đã cân để chia', true);
+    crDs = poGroups(true).filter(x => x.maPo !== g.maPo && x.dot === g.dot && normVi(x.melon) === normVi(g.melon)).map(x => {
+      const mm = poMinMax(x.slpo), tg = poTargetKg(x.slpo, mm.mn, mm.mx, x.dot, x.melon), da = crCo(x).ky;
+      return { ...x, mm, tg, da, can: Math.max(0, Math.round((tg - da) / (co.ky / co.ro))) };
+    });
+    if (!crDs.length) return showMsg('Chưa có HUB nào khác cùng mã DO, cùng loại dưa', true);
+    crG = { ...g, co, dv: dvNhom(state.khach, [g]), kh: state.khach };
+    document.getElementById('crTit').textContent = `Chia ${crG.dv} cho HUB`;
+    document.getElementById('crSrc').innerHTML = `<b>${escHtml(g.hub)}</b> · ${escHtml(dotMa(g.dot))} · ${escHtml(poMelonTen(g.melon))}<br>Có <b>${co.ro} ${crG.dv} · ${fmtNum(co.ky)} kg</b> · trung bình ${(co.ky / co.ro).toFixed(2).replace('.', ',')} kg/${crG.dv}`;
+    document.getElementById('crDs').innerHTML = crDs.map((x, i) => `<div class="cr-r"><div style="min-width:0;"><b>${escHtml(x.hub)}</b><small id="crT_${i}"></small></div>${x.can > 0 ? `<button type="button" class="btn btn-outline cr-can" title="Điền số cần" onclick="crDien(${i})">cần ${x.can}</button>` : '<span></span>'}<input type="number" min="0" step="1" inputmode="numeric" id="crRo_${i}" placeholder="0" autocomplete="off" aria-label="Số ${crG.dv} cho ${escHtml(x.hub)}" oninput="crVe()" onkeydown="if(event.key==='Enter'){event.preventDefault();const n=document.getElementById('crRo_${i + 1}');if(n)n.focus();}" /></div>`).join('');
+    crVe(); document.getElementById('crOv').classList.add('open');
+  }
+  function crDong() { if (cqBusy) return; crG = null; document.getElementById('crOv').classList.remove('open'); }
+  function crDien(i) {
+    const so = crSo(), con = crG.co.ro - so.reduce((a, n, j) => a + (j === i ? 0 : n), 0);
+    document.getElementById('crRo_' + i).value = Math.max(0, Math.min(crDs[i].can, con)) || ''; crVe();
+  }
+  function crVe() {
+    if (!crG) return;
+    const so = crSo(), t = crTinh(so, crG.co), con = crG.co.ro - t.tong;
+    crDs.forEach((x, i) => {
+      const sau = r1(x.da + t.ky[i]), st = poStatus(sau, x.mm.mn, x.mm.mx, x.tg, crG.co.ky / crG.co.ro);
+      document.getElementById('crT_' + i).innerHTML = `PO ${fmtNum(x.slpo)}${sau > 0 ? ` · có <b style="display:inline;font-size:inherit;color:${PO_STY[st].fg};">${fmtNum(sau)} kg ${PO_STY[st].label}</b>` : ''}`;
+    });
+    document.getElementById('crGoi').innerHTML = con < 0 ? `<span style="color:#b91c1c;font-weight:700;">Chia quá ${-con} ${crG.dv} — chỉ có ${crG.co.ro}</span>`
+      : `Đã chia <b>${t.tong} ${crG.dv} · ${fmtNum(t.tongKy)} kg</b> · còn lại <b>${con} ${crG.dv} · ${fmtNum(r1(crG.co.ky - t.tongKy))} kg</b>`;
+    document.getElementById('crLuuBtn').disabled = cqBusy || t.tong <= 0 || con < 0;
+  }
+  async function crLuu() {
+    if (cqBusy || !crG) return;
+    const g = crG, so = crSo(), t = crTinh(so, g.co); if (t.tong <= 0 || t.tong > g.co.ro) return crVe();
+    cqBusy = true; const nut = document.getElementById('crLuuBtn'); nut.disabled = true; nut.textContent = '⏳ Đang lưu…';
+    const ma = 'cr' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    try {
+      await loadAllData(); // lấy số mới nhất, tránh chia trùng với máy khác
+      const g2 = state.khach === g.kh && poGroups(true).find(x => x.maPo === g.maPo), c2 = g2 && crCo(g2);
+      if (!c2 || c2.ro !== g.co.ro || Math.abs(c2.ky - g.co.ky) > 0.05) throw new Error('số đã cân vừa thay đổi ở máy khác — mở lại khung này rồi chia');
+      if (crDs.some((x, i) => so[i] > 0 && !poGroups(true).some(y => y.maPo === x.maPo))) throw new Error('danh sách HUB vừa thay đổi — mở lại khung này rồi chia');
+      const ten = h => `${h} (${khTen(g.kh)} · ${dotMa(g.dot, g.kh)})`;
+      const moi = crDs.map((x, i) => so[i] > 0 ? { id: `${ma}-${i}`, ngay: todayStr(), m: g.melonApp || g.melon, tu: g.maPo, tu_kh: g.kh, tu_hub: ten(g.hub), den: x.maPo, den_kh: g.kh, den_hub: ten(x.hub), ky: t.ky[i], ro: so[i], u: state.user ? state.user.ten || state.user.tk : '' } : null).filter(Boolean);
+      await cqGhiMoves(ds => [...ds, ...moi]);
+    } catch (e) {
+      cqBusy = false; nut.textContent = 'Lưu'; crVe();
+      return showMsg('Chưa chia được: ' + (e.message || 'lỗi mạng'), true);
+    }
+    cqBusy = false; nut.textContent = 'Lưu'; crDong();
+    renderPoHub(); syncDraftRows(); renderPoSaved(); renderHaoHut();
+    showMsg(`Đã chia ${t.tong} ${g.dv} · ${fmtNum(t.tongKy)} kg từ ${g.hub} cho ${so.filter(n => n > 0).length} HUB`);
   }
   async function cqHuy(id) {
     if (cqBusy) return; const mv = state.poMoves.find(x => x.id === id); if (!mv) return;
@@ -9850,6 +9916,15 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     </div>
     <div id="htGoi" class="ln-goi"></div>
     <div style="display:flex;gap:8px;margin-top:12px;"><button type="button" class="btn btn-outline" style="flex:1;" onclick="htDong()">Thôi</button><button type="button" class="btn btn-green" id="htLuuBtn" style="flex:2;" onclick="htLuu()">💾 Lưu</button></div>
+  </div>
+</div>
+<div id="crOv" class="ov">
+  <div class="ov-box" style="width:min(520px,100%);">
+    <div style="display:flex;align-items:center;gap:8px;"><h3 id="crTit" style="margin:0;flex:1;color:var(--green-dark);text-align:left;">Chia rổ cho HUB</h3><button type="button" class="gk-close" onclick="crDong()" aria-label="Đóng">✕</button></div>
+    <div id="crSrc" class="ln-src"></div>
+    <div id="crDs" class="cr-ds"></div>
+    <div id="crGoi" class="ln-goi" aria-live="polite"></div>
+    <div style="display:flex;gap:8px;margin-top:12px;"><button type="button" class="btn btn-outline" style="flex:1;" onclick="crDong()">Thôi</button><button type="button" class="btn btn-green" id="crLuuBtn" style="flex:2;" onclick="crLuu()">Lưu</button></div>
   </div>
 </div>
 <div id="cqOv" class="ov" onclick="if(event.target===this)cqDong()">
