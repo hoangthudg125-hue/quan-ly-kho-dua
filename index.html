@@ -1326,7 +1326,10 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 
 .kg-h { display:flex; align-items:center; gap:10px; padding:8px 12px; background:#f9fafb; border-radius:12px 12px 0 0; } .kg-h .btn { min-height:30px; padding:2px 9px; font-size:0.8rem; white-space:nowrap; }
 .kg-t { display:inline-block; padding:0 6px; border-radius:6px; font-size:0.72rem; font-weight:700; line-height:1.6; white-space:nowrap; } .kg-kh { background:#e0f2fe; color:#075985; } .kg-cho { background:#fef9c3; color:#a16207; }
-.kg-cs { display:flex; flex-wrap:wrap; gap:6px 14px; } .kg-c { white-space:nowrap; font-size:0.8rem; } .kg-c b { font-size:0.95rem; } .kg-c small { color:var(--muted); }
+.kg-cs { display:grid; grid-template-columns:repeat(auto-fill,146px); gap:6px 18px; } .kg-c { display:grid; grid-template-columns:40px 1fr auto; gap:4px; align-items:baseline; white-space:nowrap; font-size:0.8rem; } .kg-c .hang-tag { margin:0; min-width:0; text-align:center; } .kg-c b { font-size:0.95rem; text-align:right; font-variant-numeric:tabular-nums; } .gls-h > div:first-child { flex:1 1 0; min-width:0; }
+@media (max-width:760px) { .kg-cl { gap:6px 8px; } .kg-cs { grid-template-columns:repeat(2,minmax(0,104px)); gap:6px 10px; } .gls-h .kg-c { grid-template-columns:32px minmax(0,1fr); gap:3px; font-size:0; } .kg-c .hang-tag { font-size:0.78rem; padding-left:2px; padding-right:2px; } .gls-h .kg-c b { font-size:0.9rem; } }
+@media (max-width:385px) { .kg-cl { gap:6px; } .kg-cs { gap:6px 5px; } .gls-h .kg-c { grid-template-columns:27px minmax(0,1fr); gap:2px; } .kg-c .hang-tag { font-size:0.7rem; } .gls-h .kg-c b { font-size:0.8rem; } }
+ .kg-c small { color:var(--muted); }
 .gk-locsum .gls-h { align-items:center; border-bottom:0; margin:0; padding:0; flex-wrap:nowrap; }
 .kg + .kg { margin-top:12px; }
 .kg-lh { display:flex; align-items:center; gap:8px; padding:9px 14px; border-top:3px solid; border-bottom:1px solid #e5e7eb; border-radius:12px 12px 0 0; font-size:0.95rem; } .kg-lh b { font-size:1.02rem; } .kg-lh span { margin-left:auto; white-space:nowrap; } .kg-lh small { color:var(--muted); }
@@ -1372,7 +1375,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-249</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-250</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" id="nutTaiLai" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
