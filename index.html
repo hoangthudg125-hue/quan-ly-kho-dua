@@ -1333,7 +1333,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-243</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-244</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" id="nutTaiLai" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -4570,14 +4570,14 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     const cur = (document.getElementById('choDen') || {}).value || '';
     document.getElementById('lpDen').innerHTML = hubs.map(g => { const { mn, mx } = poMinMax(g.slpo), th = r1(poTargetKg(g.slpo, mn, mx, g.dot, g.melon) - crCo(g).ky); return `<option value="${escHtml(g.maPo)}" ${cur === g.maPo ? 'selected' : ''}>${escHtml(g.hub)} — ${th > 0.05 ? 'thiếu ' + fmtNum(th) + ' kg' : 'đã đủ'}</option>`; }).join('');
     document.getElementById('lpRoLb').textContent = `Số ${lpP.dv} lấy`;
-    ['lpRo', 'lpTong', 'lpXac'].forEach(k => { document.getElementById(k).value = ''; });
+    ['lpRo', 'lpTong'].forEach(k => { document.getElementById(k).value = ''; });
     document.getElementById('lpCanWrap').style.display = lpP.tinh > 0 ? 'none' : '';
     lpVe(); document.getElementById('lpOv').classList.add('open'); tuDatO('lpRo');
   }
   function lpDong() { if (lpBusy) return; lpP = null; document.getElementById('lpOv').classList.remove('open'); }
   function lpDoc() {
-    const o = lpP, ro = Math.max(0, parseInt(document.getElementById('lpRo').value) || 0), tong = lpSo('lpTong'), xac = lpSo('lpXac');
-    const k = o.tinh > 0 ? r1(ro * o.tinh) : r1(tong - xac - ro * o.vo), con = r1(o.ky - k), roCon = o.ro - ro;
+    const o = lpP, ro = Math.max(0, parseInt(document.getElementById('lpRo').value) || 0), tong = lpSo('lpTong');
+    const k = o.tinh > 0 ? r1(ro * o.tinh) : r1(tong - ro * o.vo), con = r1(o.ky - k), roCon = o.ro - ro;
     let loi = '';
     if (ro <= 0) loi = `Gõ số ${o.dv} lấy ra`;
     else if (ro >= o.ro) loi = ro > o.ro ? `Pallet chỉ có ${o.ro} ${o.dv}` : 'Lấy hết pallet thì dùng nút Chuyển, không cần cân lại';
@@ -4585,7 +4585,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     else if (k <= 0) loi = 'Số cân chưa hợp lý: ký thành phẩm ≤ 0';
     else if (con <= 0) loi = `Lấy ${fmtNum(k)} kg — nhiều hơn cả pallet`;
     const lech = !loi && o.tinh <= 0 && Math.abs((k / ro) / (con / roCon) - 1) > 0.35; // 1 rổ phần lấy lệch xa 1 rổ phần còn → dễ gõ nhầm
-    return { ro, tong, xac, k, con, roCon, loi, lech };
+    return { ro, tong, k, con, roCon, loi, lech };
   }
   function lpVe() {
     if (!lpP) return;
@@ -4607,7 +4607,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
       if (!p) throw new Error('pallet này đã được chuyển ở máy khác');
       if ((parseInt(p.so_ro) || 0) !== o.ro || Math.abs(tpNet(p, lpKyRo()) - o.ky) > 0.06) throw new Error('pallet này vừa thay đổi ở máy khác — mở lại rồi làm lại');
       const now = new Date(), chung = o.tinh > 0 ? { ky_tinh: o.tinh, ...(p.dv ? { dv: p.dv } : {}) } : { dv: p.dv || 'ro', ky_vo: o.vo };
-      const moi = { id: String(Date.now()) + Math.random().toString(36).slice(2, 6), can_tong: o.tinh > 0 ? 0 : d.tong, can_pallet: o.tinh > 0 ? 0 : d.xac, so_ro: d.ro, ...chung, gio: now.toTimeString().slice(0, 5), tu_cho: o.cho, tach_tu: p.id };
+      const moi = { id: String(Date.now()) + Math.random().toString(36).slice(2, 6), can_tong: o.tinh > 0 ? 0 : d.tong, can_pallet: 0, so_ro: d.ro, ...chung, gio: now.toTimeString().slice(0, 5), tu_cho: o.cho, tach_tu: p.id };
       // phần còn lại: trừ đúng ký lấy + vỏ số rổ lấy khỏi cân tổng → ký tịnh còn = ký cũ − ký lấy
       const con = { ...p, so_ro: o.ro - d.ro, ...(o.tinh > 0 ? {} : { ky_vo: o.vo, can_tong: lpR2((parseFloat(p.can_tong) || 0) - d.k - d.ro * o.vo) }) };
       latest[o.key] = pool.map((x, j) => j === i ? con : x);
@@ -10031,9 +10031,8 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     <div id="lpSrc" class="ln-src"></div>
     <label for="lpDen">Chuyển cho HUB</label><select id="lpDen" onchange="lpVe()"></select>
     <div style="margin-top:10px;"><label for="lpRo" id="lpRoLb">Số rổ lấy</label><input type="number" min="0" step="1" inputmode="numeric" id="lpRo" autocomplete="off" placeholder="0" oninput="lpVe()" /></div>
-    <div id="lpCanWrap" class="ln-g" style="margin-top:10px;">
-      <div><label for="lpTong">Cân tổng phần lấy</label><input type="text" inputmode="decimal" data-kp="1" id="lpTong" autocomplete="off" placeholder="0" oninput="lpVe()" /></div>
-      <div><label for="lpXac">Xác pallet (nếu có)</label><input type="text" inputmode="decimal" data-kp="1" id="lpXac" autocomplete="off" placeholder="0" oninput="lpVe()" /></div>
+    <div id="lpCanWrap" style="margin-top:10px;">
+      <div><label for="lpTong">Cân tổng phần lấy (không kê pallet)</label><input type="text" inputmode="decimal" data-kp="1" id="lpTong" autocomplete="off" placeholder="0" oninput="lpVe()" /></div>
     </div>
     <div id="lpGoi" class="ln-goi" aria-live="polite"></div>
     <div style="display:flex;gap:8px;margin-top:12px;"><button type="button" class="btn btn-outline" style="flex:1;" onclick="lpDong()">Thôi</button><button type="button" class="btn btn-green" id="lpLuuBtn" style="flex:2;" onclick="lpLuu()">Chuyển phần này</button></div>
