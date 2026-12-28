@@ -1338,6 +1338,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 .phk-luoi { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr)); gap:10px; padding:8px 10px 10px; align-items:start; } .phk-luoi + .phk-ngay { border-top:1px solid #e5e7eb; }
 .phk { border:1px solid #d1d5db; border-radius:10px; min-width:0; }
 .phk-h { padding:7px 10px; background:#f3f4f6; border-radius:9px 9px 0 0; line-height:1.35; overflow-wrap:anywhere; } .phk-h > b { font-size:0.98rem; } .phk-h > div { display:flex; flex-wrap:wrap; align-items:center; gap:2px 6px; color:var(--muted); font-size:0.8rem; }
+.phk-loai { float:right; margin-left:8px; padding:0 9px; border-radius:6px; font-size:0.82rem; font-weight:700; line-height:1.65; white-space:nowrap; background:#dcfce7; color:#166534; } .phk-loai.v { background:#fde047; color:#713f12; } .phk-loai.x { background:#dbeafe; color:#1e40af; } /* v14.12-252: tên loại dưa trên từng phiếu */
 .phk .kg-r + .kg-r { border-top:1px solid #eef0f2; } .phk > .kg-r:last-child { border-radius:0 0 9px 9px; }
 .phk .kg-k { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:baseline; gap:0 8px; } .phk .kg-k small { order:-1; font-size:0.8rem; } .phk .kg-k b { font-variant-numeric:tabular-nums; }
 .phk-t { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; padding:7px 10px; border-top:1px solid #d1d5db; font-size:0.85rem; } .phk-t > span { flex:1; white-space:nowrap; } .phk-t b { font-size:1rem; } .phk-t .btn { min-height:30px; padding:2px 9px; font-size:0.8rem; white-space:nowrap; }
@@ -1365,7 +1366,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-251</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-252</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" id="nutTaiLai" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -3397,7 +3398,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
               ${ra <= 0 ? `<button type="button" style="color:#c0392b;" onclick="gkXoaDong('${l.id}')">✕ Xoá dòng này</button>` : ''}
             </div></details></div></div>`;
       }).join('');
-      return `<div class="phk"><div class="phk-h"><b>${escHtml(ten)}</b>${phu ? `<div>${phu}</div>` : ''}</div>${rows}${nhieu ? `<div class="phk-t"><span>Tổng <b>${fmtNum(g.con)}</b> kg</span><button type="button" class="btn gk-boc" title="Bốc hết ${escHtml(tenDua(g.m))} còn của chuyến này lên xe (xem lại trước khi lưu)" onclick='gxBocNhieu(${JSON.stringify(g.ln.map(x => x.l.id))})'>🚚 Bốc hết</button></div>` : ''}</div>`;
+      return `<div class="phk"><div class="phk-h"><span class="phk-loai${laVang(g.m) ? ' v' : melonIndex(g.m) === 2 ? ' x' : ''}">${escHtml(tenDua(g.m))}</span><b>${escHtml(ten)}</b>${phu ? `<div>${phu}</div>` : ''}</div>${rows}${nhieu ? `<div class="phk-t"><span>Tổng <b>${fmtNum(g.con)}</b> kg</span><button type="button" class="btn gk-boc" title="Bốc hết ${escHtml(tenDua(g.m))} còn của chuyến này lên xe (xem lại trước khi lưu)" onclick='gxBocNhieu(${JSON.stringify(g.ln.map(x => x.l.id))})'>🚚 Bốc hết</button></div>` : ''}</div>`;
     };
     // v14.12-251: gom phiếu theo ngày (mới trước), mỗi ngày có tổng
     const xepLuoi = ds => [...new Set(ds.map(g => g.ph.ngay || ''))].sort((a, b) => b.localeCompare(a)).map(n => {
