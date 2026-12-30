@@ -1366,7 +1366,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-252</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-253</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" id="nutTaiLai" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -9189,11 +9189,25 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
       document.getElementById('ptHub').focus();
     }
   }
+  // v14.12-253: mọi HUB từng có PO của khách đang chọn (đợt đang mở trước, rồi các đợt đã xong mới → cũ) — chỉ để gợi ý tên, không đụng số liệu
+  function hubKey(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/\s+/g, ' ').trim().replace(/^kho /, ''); }
+  function hubDaCo() {
+    const ten = state.poHub.filter(p => khOf(p) === state.khach).map(p => p.hub);
+    (state.poLs || []).filter(x => x.khach === state.khach).sort((a, b) => String(b.dot || '').localeCompare(String(a.dot || ''))).forEach(x => (x.nhom || []).forEach(g => ten.push(g.hub)));
+    return [...new Set(ten.map(h => String(h || '').trim()).filter(Boolean))];
+  }
+  // Gõ tay khác hoa/thường, dấu, hoặc thiếu chữ "Kho" → lấy đúng tên HUB cũ; khớp nhiều tên thì giữ nguyên chữ đã gõ
+  function hubDungTen(t) {
+    const ds = hubDaCo();
+    if (ds.includes(t)) return t;
+    const k = ds.filter(h => hubKey(h) === hubKey(t));
+    return k.length === 1 ? k[0] : t;
+  }
   function renderPoTay() {
     const sel = document.getElementById('ptMelon');
     if (sel) { const cur = sel.value; sel.innerHTML = state.loaiDua.map(d => `<option value="${escHtml(d.ten_loai)}" ${d.ten_loai === cur ? 'selected' : ''}>${escHtml(String(d.ten_loai).replace(/^dưa (lưới )?/i, '').replace(/^./, c => c.toUpperCase()))}</option>`).join(''); }
     const dl = document.getElementById('ptHubList');
-    if (dl) dl.innerHTML = [...new Set(state.poHub.filter(p => khOf(p) === state.khach).map(p => p.hub))].map(h => `<option value="${escHtml(h)}">`).join('');
+    if (dl) dl.innerHTML = hubDaCo().map(h => `<option value="${escHtml(h)}">`).join('');
     const box = document.getElementById('ptList');
     if (!box) return;
     const tay = state.poHub.filter(p => p.tay && khOf(p) === state.khach);
@@ -9207,7 +9221,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     return true;
   }
   async function addPoTay() {
-    const hub = document.getElementById('ptHub').value.trim();
+    const hub = hubDungTen(document.getElementById('ptHub').value.trim());
     const melon = document.getElementById('ptMelon').value;
     const kg = r1(parseFloat(document.getElementById('ptKg').value) || 0);
     let ma = '';
