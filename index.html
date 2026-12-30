@@ -1366,7 +1366,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-253</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-254</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" id="nutTaiLai" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -9190,11 +9190,13 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     }
   }
   // v14.12-253: mọi HUB từng có PO của khách đang chọn (đợt đang mở trước, rồi các đợt đã xong mới → cũ) — chỉ để gợi ý tên, không đụng số liệu
-  function hubKey(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/\s+/g, ' ').trim().replace(/^kho /, ''); }
+  function hubKey(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/\s+/g, ' ').replace(/\(\s*hub\s*\)/g, '').trim().replace(/^(kho|hub) /, ''); }
   function hubDaCo() {
     const ten = state.poHub.filter(p => khOf(p) === state.khach).map(p => p.hub);
     (state.poLs || []).filter(x => x.khach === state.khach).sort((a, b) => String(b.dot || '').localeCompare(String(a.dot || ''))).forEach(x => (x.nhom || []).forEach(g => ten.push(g.hub)));
-    return [...new Set(ten.map(h => String(h || '').trim()).filter(Boolean))];
+    const m = new Map(); // cùng 1 HUB viết nhiều kiểu (Kho / Hub / ( HUB )) → chỉ giữ tên mới nhất
+    ten.map(h => String(h || '').trim()).filter(Boolean).forEach(h => { if (!m.has(hubKey(h))) m.set(hubKey(h), h); });
+    return [...m.values()];
   }
   // Gõ tay khác hoa/thường, dấu, hoặc thiếu chữ "Kho" → lấy đúng tên HUB cũ; khớp nhiều tên thì giữ nguyên chữ đã gõ
   function hubDungTen(t) {
