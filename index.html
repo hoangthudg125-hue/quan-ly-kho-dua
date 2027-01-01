@@ -1364,7 +1364,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-255</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-256</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" id="nutTaiLai" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -8773,73 +8773,55 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
   function ncPoVeAnh() {
     const d = ncPoCur, col = d ? d.col.filter(c => c.po > 0 || (d.xong && c.da > 0)) : [];
     if (!col.length) return null;
-    const W = 1080, P = 40, SH = 66, CH = 46, RH = 78, MH = 96, IH = 50, KH = 104, GAP = 26;
-    const dsDot = c => Object.keys(c.dot).sort((a, b) => (a || '9999').localeCompare(b || '9999'));
-    const cao = c => { const n = dsDot(c).length; return SH + CH + n * RH + (n > 1 ? RH : 0) + MH + IH + KH + 16; };
-    const cv = rpCanvas(150 + GAP + col.reduce((a, c) => a + cao(c) + GAP, 0) + 14), c0 = cv.getContext('2d'), T = rpTools(c0);
+    // v14.12-256: mẫu bảng gọn — mỗi chỉ tiêu 1 dòng, mỗi loại dưa 1 cột, có đủ Cần nhập theo Min / PO / Max
+    const W = 1080, P = 32, HH = 140, n = col.length, CW = n === 1 ? 300 : n === 2 ? 250 : Math.floor(620 / n), LW = W - P * 2 - CW * n;
+    const mot = d.d && d.d !== '*' ? d.d : '', nn = mot ? dotNgayNhan(mot) : '';
+    const canTxt = v => v > 0.05 ? fmtNum(v) : v < -0.05 ? 'dư ' + fmtNum(-v) : 'đủ ✓';
+    const canMau = v => v > 0.05 ? '#b91c1c' : v < -0.05 ? '#92400e' : '#166534', canNen = v => v > 0.05 ? '#fee2e2' : v < -0.05 ? '#fef3c7' : '#dcfce7';
+    const tong = (c, k) => r1(Object.values(c.dot).reduce((a, x) => a + Number(x[k] || 0), 0));
+    const tgCua = c => [...new Set(Object.keys(c.dot).map(k => tgTen(khTarget(state.khach, k, c.m))))].join(' / ');
+    const tgs = [...new Set(col.map(tgCua))], tgChung = tgs.length === 1 ? tgs[0] : '';
+    const canRow = (ten, k) => ({ ten, o: c => ({ t: canTxt(c[k]), mau: canMau(c[k]) }), dam: tgChung === ten.split(' ').pop() });
+    const dsDot = mot ? [] : [...new Set(col.flatMap(c => Object.keys(c.dot)))].sort((a, b) => (a || '9999').localeCompare(b || '9999'));
+    const rows = [
+      { ten: `Mục tiêu${tgChung ? ` (${tgChung})` : ''}`, o: c => ({ t: fmtNum(tong(c, 'tg')), phu: tgChung ? '' : 'làm theo ' + tgCua(c) }), dam: 1 },
+      { ten: 'Đã nhập (gán mã)', o: c => { const tra = tong(c, 'tra'); return { t: fmtNum(tong(c, 'da')), phu: tra > 0.05 ? 'đã trừ trả ' + fmtNum(tra) : '' }; }, dam: 1 },
+      { ten: '% dự phòng Dạt+Trả+Hủy', o: c => ({ t: String(poHaoOf(c.m)).replace('.', ',') + '%' }) },
+      { ten: 'Cần nhập thêm', o: c => ({ t: canTxt(c.nTg), mau: canMau(c.nTg), nen: canNen(c.nTg) }), dam: 2 },
+      ...(dsDot.length > 1 ? dsDot.map(k => ({ ten: `   ${k ? dotMa(k) + ' · giao ' + dotNhan(k) : 'Không rõ ngày'}`, o: c => c.dot[k] ? { t: canTxt(c.dot[k].can), mau: canMau(c.dot[k].can) } : { t: '—', mau: '#9ca3af' } })) : []),
+      canRow('Cần nhập theo Min', 'nMin'), canRow('Cần nhập theo PO', 'nPO'), canRow('Cần nhập theo Max', 'nMax'),
+      ...(col.some(c => c.ton !== null) ? [{ ten: 'Kho BN đang có sẵn (Lưu kho)', o: c => ({ t: c.ton === null ? '—' : fmtNum(c.ton), mau: '#14532d' }), dam: 1 }] : []),
+      ...(col.some(c => c.tonDat > 0.05) ? [{ ten: 'Hàng dạt trong kho (để riêng)', o: c => ({ t: fmtNum(c.tonDat || 0), mau: '#9a3412' }) }] : [])
+    ];
+    const cao = r => r.dam === 2 ? 66 : col.some(c => r.o(c).phu) ? 72 : 56, TH = 62, H = HH + 30 + TH + rows.reduce((a, r) => a + cao(r), 0) + 32;
+    const cv = rpCanvas(H), c0 = cv.getContext('2d'), T = rpTools(c0);
     // chữ dài thì thu nhỏ cho vừa khung, không cắt chữ
     const vua = (t, x, y, w, sz, max, mau, al) => { t = tenDua(String(t)); let z = sz; while (z > 14) { c0.font = T.F(w, z); if (c0.measureText(t).width <= max) break; z--; } T.txt(t, x, y, T.F(w, z), mau, al); };
-    const canTxt = v => v > 0.05 ? fmtNum(v) : v < -0.05 ? 'dư ' + fmtNum(-v) : 'đủ ✓';
-    const canMau = v => v > 0.05 ? '#b91c1c' : v < -0.05 ? '#92400e' : '#166534';
-    c0.fillStyle = '#f3f4f6'; c0.fillRect(0, 0, W, cv.height);
-    const mot = d.d && d.d !== '*' ? d.d : '', nn = mot ? dotNgayNhan(mot) : '';
-    rpHeader(c0, T, W, 'HÀNG CẦN NHẬP CHO PO', '', 'Ngày ' + T.nd(todayStr()), '#14532d', '#16a34a');
-    vua(`${khTen(state.khach)} · ${mot ? `mã ${dotMa(mot)}${nn ? ' · nhận ' + dotNhan(nn) : ''} · giao ${dotNhan(mot)}${d.xong ? ' · đã xong' : ''}` : 'tất cả mã đang làm'}`, P, 104, 700, 28, W - P * 2, '#fff');
-    const X = [P + 24, 610, 810, W - P - 24];
-    let y = 150 + GAP;
-    col.forEach(c => {
-      const H = cao(c), ds = dsDot(c), st = melonHeaderStyle(c.m), nen = (st.match(/background:(#\w+)/) || [])[1] || '#ffedd5', chu = (st.match(/;color:(#\w+)/) || [])[1] || '#9a3412';
-      T.fill('#fff', P, y, W - P * 2, H, 18);
-      T.fill(nen, P, y, W - P * 2, SH, 18); T.fill(nen, P, y + SH / 2, W - P * 2, SH / 2);
-      vua(T.ten(c.m), X[0], y + SH / 2, 800, 34, 640, chu); T.txt('Đơn vị: kg', X[3], y + SH / 2, T.F(700, 22), chu, 'right');
-      y += SH;
-      ['MÃ DO', 'PO', 'ĐÃ NHẬP', 'CẦN NHẬP'].forEach((h, i) => T.txt(h, X[i], y + CH / 2, T.F(800, 19), '#6b7280', i ? 'right' : 'left'));
-      y += CH;
-      let tTg = 0, tDa = 0;
-      ds.forEach(k => {
-        const x = c.dot[k], tg = khTarget(state.khach, k, c.m), n1 = k ? dotNgayNhan(k) : '', m = y + RH / 2;
-        tTg = r1(tTg + x.tg); tDa = r1(tDa + x.da);
-        c0.fillStyle = '#e5e7eb'; c0.fillRect(P + 16, y, W - P * 2 - 32, 1);
-        vua(k ? dotMa(k) : 'Không rõ ngày', X[0], m - 14, 800, 28, 360, '#111827');
-        vua(`${n1 ? 'nhận ' + dotNhan(n1) + ' · ' : ''}giao ${dotNhan(k)}`, X[0], m + 18, 500, 20, 360, '#6b7280');
-        if (tg === 'PO') T.txt(fmtNum(x.tg), X[1], m, T.F(700, 28), '#111827', 'right');
-        else { T.txt(fmtNum(x.tg), X[1], m - 12, T.F(700, 28), '#111827', 'right'); T.txt('làm theo ' + tgTen(tg), X[1], m + 18, T.F(600, 18), '#6b7280', 'right'); }
-        if (x.tra > 0.05) { T.txt(fmtNum(x.da), X[2], m - 12, T.F(700, 28), '#1d4ed8', 'right'); T.txt('đã trừ trả ' + fmtNum(x.tra), X[2], m + 18, T.F(700, 18), '#b45309', 'right'); }
-        else T.txt(fmtNum(x.da), X[2], m, T.F(700, 28), '#1d4ed8', 'right');
-        T.txt(canTxt(x.can), X[3], m, T.F(800, 32), canMau(x.can), 'right');
-        y += RH;
-      });
-      if (ds.length > 1) {
-        T.fill('#f0fdf4', P, y, W - P * 2, RH); const m = y + RH / 2;
-        T.txt(`TỔNG · ${ds.length} mã`, X[0], m, T.F(800, 26), '#14532d');
-        T.txt(fmtNum(tTg), X[1], m, T.F(800, 28), '#14532d', 'right'); T.txt(fmtNum(tDa), X[2], m, T.F(800, 28), '#14532d', 'right');
-        T.txt(canTxt(c.nTg), X[3], m, T.F(800, 32), canMau(c.nTg), 'right'); y += RH;
-      }
-      const oW = (W - P * 2 - 32 - 24) / 3;
-      [['Cần nhập theo Min', c.nMin], ['Cần nhập theo PO', c.nPO], ['Cần nhập theo Max', c.nMax]].forEach(([t, v], i) => {
-        const x = P + 16 + i * (oW + 12);
-        T.fill('#f9fafb', x, y + 8, oW, MH - 12, 12);
-        T.txt(t, x + oW / 2, y + 30, T.F(600, 19), '#6b7280', 'center'); T.txt(canTxt(v), x + oW / 2, y + 64, T.F(800, 27), canMau(v), 'center');
-      });
-      y += MH;
-      vua(`Đã tính ${String(poHaoOf(c.m)).replace('.', ',')}% dạt + trả + hủy`, X[0], y + IH / 2, 600, 22, c.tonDat > 0.05 ? 460 : W - P * 2 - 48, '#4b5563');
-      if (c.tonDat > 0.05) vua(`Hàng dạt trong kho (để riêng): ${fmtNum(c.tonDat)} kg`, X[3], y + IH / 2, 700, 22, 480, '#9a3412', 'right');
-      y += IH;
-      let a, b, bg, fg;
-      if (c.nTg > 0.05) {
-        const thieu = c.ton !== null && c.nTg > c.ton + 1e-9;
-        a = `CẦN NHẬP THÊM ${fmtNum(c.nTg)} kg`;
-        b = c.ton === null ? 'Mã này đã xong' : thieu ? ncThieuTxt(c) : `Kho có sẵn ${fmtNum(c.ton)} kg, đủ để làm`;
-        [bg, fg] = thieu || c.ton === null ? ['#fee2e2', '#991b1b'] : ['#dcfce7', '#166534'];
-      } else {
-        a = c.nTg < -0.05 ? `ĐÃ NHẬP DƯ ${fmtNum(-c.nTg)} kg` : 'ĐÃ NHẬP ĐỦ';
-        b = c.ton === null ? 'Mã này đã xong' : `Kho còn ${fmtNum(c.ton)} kg có thể bán`;
-        [bg, fg] = c.nTg < -0.05 ? ['#fef3c7', '#92400e'] : ['#dcfce7', '#166534'];
-      }
-      T.fill(bg, P + 16, y, W - P * 2 - 32, KH, 14);
-      vua(a, W / 2, y + 36, 800, 36, W - P * 2 - 70, fg, 'center'); vua(b, W / 2, y + 76, 700, 23, W - P * 2 - 70, fg, 'center');
-      y += KH + 16 + GAP;
+    c0.fillStyle = '#fff'; c0.fillRect(0, 0, W, H);
+    const gr = c0.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, '#14532d'); gr.addColorStop(1, '#15803d'); c0.fillStyle = gr; c0.fillRect(0, 0, W, HH);
+    T.txt('HÀNG CẦN NHẬP CHO PO', P + 4, 52, T.F(800, 36), '#fff');
+    vua(mot ? `Giao ${T.nd(mot)}` : 'Ngày ' + T.nd(todayStr()), W - P - 4, 52, 700, 26, 300, '#bbf7d0', 'right');
+    vua(`Khách ${khTen(state.khach)} · ${mot ? `${dotMa(mot)}${nn ? ' · nhận ' + dotNhan(nn) : ''}${d.xong ? ' · đã xong' : ''}` : 'tất cả mã đang làm'}${tgChung ? ' · Làm theo ' + tgChung : ''}`, P + 4, 100, 500, 25, W - P * 2 - 8, '#bbf7d0');
+    const y0 = HH + 30, xC = i => P + LW + CW * i; let y = y0;
+    const ke = yy => { c0.fillStyle = '#dbe3ec'; c0.fillRect(P, yy, W - P * 2, 2); };
+    T.fill('#f8fafc', P, y, LW, TH); T.txt('Chỉ tiêu (kg)', P + 22, y + TH / 2, T.F(700, 25), '#111827');
+    col.forEach((c, i) => {
+      const st = melonHeaderStyle(c.m), nen = (st.match(/background:(#\w+)/) || [])[1] || '#ffedd5', chu = (st.match(/;color:(#\w+)/) || [])[1] || '#9a3412';
+      T.fill(nen, xC(i), y, CW, TH); vua(T.ten(c.m), xC(i) + CW - 22, y + TH / 2, 800, 26, CW - 40, chu, 'right');
     });
+    ke(y); y += TH; ke(y);
+    rows.forEach(r => {
+      const h = cao(r), m = y + h / 2;
+      vua(r.ten.trim(), P + 22 + (r.ten.startsWith(' ') ? 24 : 0), m, r.dam ? 700 : 500, 25, LW - 60, '#111827');
+      col.forEach((c, i) => {
+        const o = r.o(c), x = xC(i) + CW - 22;
+        if (o.nen) T.fill(o.nen, xC(i), y, CW, h);
+        vua(o.t, x, o.phu ? m - 12 : m, r.dam ? 800 : 600, r.dam === 2 ? 30 : 26, CW - 36, o.mau || '#111827', 'right');
+        if (o.phu) vua(o.phu, x, m + 18, 600, 18, CW - 36, '#b45309', 'right');
+      });
+      y += h; ke(y);
+    });
+    c0.fillStyle = '#dbe3ec'; [P, ...col.map((_, i) => xC(i)), W - P - 2].forEach(x => c0.fillRect(x, y0, 2, y - y0 + 2));
     plTen = `Can nhap PO ${mot ? dotMa(mot) : 'tat ca ma'} ${todayStr()}.png`; return cv;
   }
   function ncPoAnh() {
