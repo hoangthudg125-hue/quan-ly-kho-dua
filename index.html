@@ -981,6 +981,37 @@ input.kp-dang { outline:3px solid #15803d !important; outline-offset:-2px; backg
 .xoa-log-r small { color:#6b7280; }
 .xoa-log-l { color:#7f1d1d; font-style:italic; }
 </style>
+<style>
+/* ===== v14.12-258: tab 6 — Vật tư ===== */
+.vt-ton { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:6px; margin-bottom:10px; }
+.vt-ton div { border:1px solid #e5e7eb; border-radius:10px; background:#fff; padding:7px 4px; text-align:center; min-width:0; }
+.vt-ton span { display:block; font-size:0.75rem; font-weight:600; color:var(--muted); white-space:nowrap; } .vt-ton b { display:block; font-size:1.05rem; color:var(--green-dark); white-space:nowrap; }
+.vt-ton .am b { color:var(--red); }
+.vt-nut { display:flex; gap:6px; flex-wrap:wrap; } .vt-nut .btn { flex:0 1 auto; padding-left:12px; padding-right:12px; white-space:nowrap; }
+.vt-p { border:1px solid #e5e7eb; border-radius:10px; padding:8px 10px; margin-top:8px; background:#fff; }
+.vt-p.huy { opacity:.55; } .vt-p.huy .vt-t b { text-decoration:line-through; }
+.vt-t { display:flex; align-items:center; gap:8px; } .vt-t > span:first-child { flex:1; min-width:0; overflow-wrap:anywhere; font-size:0.92rem; } .vt-t .btn { flex:none; min-height:30px; padding:2px 12px; }
+.vt-m { display:flex; gap:4px 12px; flex-wrap:wrap; font-size:0.85rem; margin-top:3px; color:#374151; } .vt-m span { white-space:nowrap; } .vt-m small { color:var(--muted); font-size:0.8rem; }
+.vt-n { font-size:0.75rem; font-weight:700; padding:2px 8px; border-radius:99px; background:#f3f4f6; color:#4b5563; white-space:nowrap; flex:none; }
+.vt-n.do { background:#fee2e2; color:#991b1b; } .vt-n.ok { background:#dcfce7; color:#166534; } .vt-n.cam { background:#fef3c7; color:#92400e; }
+.vt-do { color:var(--red); font-weight:800; } .vt-cam { color:var(--amber); font-weight:800; } .vt-ok { color:var(--green-main); font-weight:800; }
+.vt-trong { text-align:center; color:var(--muted); padding:18px 8px; font-size:0.92rem; }
+.vt-box { width:min(560px, 100%) !important; text-align:left !important; padding:16px !important; }
+.vt-h { display:flex; align-items:center; gap:8px; } .vt-h h3 { margin:0; flex:1; color:var(--green-dark); font-size:1.05rem; }
+.vt-g { display:grid; grid-template-columns:1fr 1fr; gap:0 8px; } .vt-g .r2 { grid-column:1 / -1; }
+.vt-box label { margin:8px 0 3px; font-size:0.8rem; } .vt-g input, .vt-g select { height:40px; padding:0 9px; font-size:0.92rem; min-width:0; }
+.vt-b { width:100%; border-collapse:collapse; table-layout:fixed; font-size:0.85rem; margin-top:10px; }
+.vt-b th { background:none; font-size:0.75rem; color:var(--muted); font-weight:700; padding:2px; text-align:center; } .vt-b th:first-child, .vt-b td:first-child { text-align:left; width:23%; }
+.vt-b td { padding:3px 2px; text-align:center; border-top:1px solid #f1f5f9; font-weight:600; } .vt-b input { height:38px; padding:0 4px; text-align:center; font-weight:800; font-size:0.95rem; }
+.vt-ghi { font-size:0.8rem; color:var(--muted); margin-top:6px; }
+.vt-canh { border:1px solid #fcd34d; background:#fffbeb; color:#92400e; border-radius:8px; padding:7px 10px; font-size:0.85rem; font-weight:600; margin-top:8px; } .vt-canh.do { border-color:#fecaca; background:#fef2f2; color:#991b1b; } .vt-canh:empty { display:none; }
+.vt-anh { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-top:10px; } .vt-foot { display:flex; gap:8px; margin-top:12px; } .vt-foot .btn { flex:1; }
+.vt-bang { width:100%; border-collapse:collapse; font-size:0.85rem; } .vt-bang th, .vt-bang td { padding:7px 4px; border-top:1px solid #f1f5f9; text-align:right; } .vt-bang th { background:#fafafa; color:#6b7280; font-size:0.75rem; white-space:nowrap; } .vt-bang th:first-child, .vt-bang td:first-child { text-align:left; } .vt-bang tr.bam { cursor:pointer; }
+.vt-loc { display:flex; gap:8px; margin:10px 0 2px; } .vt-loc .xg-lich { margin-left:0; max-width:none; flex:1 1 200px; } .vt-loc select, .vt-loc > input { flex:1 1 0; min-width:0; height:var(--nut); padding:0 8px; font-size:0.85rem; border:1px solid var(--vien); }
+#vtSeg button { white-space:nowrap; padding:8px 2px; }
+@media (max-width:760px) { #vtSeg button { font-size:0.85rem; } .vt-ton span { font-size:0.7rem; } .vt-ton b { font-size:0.95rem; } .role-kho #mNav { grid-template-columns:repeat(4, minmax(0,1fr)); } .vt-nut .btn { flex:1 1 40%; } #mNav .m-tab { white-space:nowrap; overflow:hidden; } }
+@media (min-width:761px) { #vtBody .vt-ds { display:grid; grid-template-columns:repeat(auto-fill, minmax(340px, 1fr)); gap:0 10px; } }
+</style>
 </head>
 <body>
 
@@ -1364,7 +1395,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 </style>
 <header>
   <div class="header-top">
-    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-257</small></div>
+    <div class="header-title"><img src="/logo-64.png?v=2" alt="" class="hdr-logo" /> <span class="hdr-ten">KHO DƯA ANFARM</span> <small id="appVer" style="font-size:0.6rem;font-weight:600;opacity:.75;">v14.12-258</small></div>
     <div class="hdr-right">
       <button type="button" class="hdr-ic hdr-ls" title="Lịch sử hàng hoá" aria-label="Lịch sử" onclick="moLichSu()">🕘</button>
       <button type="button" id="nutTaiLai" class="hdr-ic" title="Tải lại trang" aria-label="Tải lại trang" onclick="taiLai()">↻</button>
@@ -1382,6 +1413,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     <button class="tab-btn" onclick="switchTab('tab-soche')">3. Sơ Chế PO</button>
     <button class="tab-btn" onclick="switchTab('tab-po')">4. Lịch Sử & Lãi Lỗ</button>
     <button class="tab-btn" onclick="switchTab('tab-quanly')">5. Cài Đặt</button>
+    <button class="tab-btn" onclick="switchTab('tab-vattu')">6. Vật Tư</button>
   </div>
 </nav>
 
@@ -1393,6 +1425,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
   <button type="button" class="m-tab" data-tab="tab-soche" onclick="switchTab('tab-soche')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>Sơ chế</button>
   <button type="button" class="m-tab" data-tab="tab-po" onclick="switchTab('tab-po')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>Lịch sử & Lãi</button>
   <button type="button" class="m-tab" data-tab="tab-quanly" onclick="switchTab('tab-quanly')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18l6-6 4 4 6-8"/></svg>Cài đặt</button>
+  <button type="button" class="m-tab" data-tab="tab-vattu" onclick="switchTab('tab-vattu')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>Vật tư</button>
 </div>
 
 <div class="container">
@@ -1787,6 +1820,20 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     <div id="plBody"></div>
       </div>
   </div>
+  <!-- v14.12-258: TAB VẬT TƯ — nhập / xuất theo chuyến / chốt chuyến / tồn & thiếu -->
+  <div id="tab-vattu" class="tab-panel">
+    <div class="card">
+      <div id="vtTon" class="vt-ton"></div>
+      <div class="vt-nut">
+        <button type="button" class="btn btn-green" onclick="vtMo('xuat')">＋ Xuất chuyến</button>
+        <button type="button" class="btn btn-outline" onclick="vtMo('nhap')">＋ Nhập kho</button>
+        <button type="button" class="btn btn-outline" onclick="vtMo('chuyen')">Chuyển / xuất khác</button>
+        <button type="button" class="btn btn-outline" onclick="vtMo('kiem')">Kiểm kho</button>
+      </div>
+      <div class="pl-seg" id="vtSeg"><button type="button" data-v="cho" onclick="vtXem('cho')">Chờ chốt</button><button type="button" data-v="vuon" onclick="vtXem('vuon')">Ở vườn</button><button type="button" data-v="thieu" class="ql-only" onclick="vtXem('thieu')">Thiếu</button><button type="button" data-v="so" onclick="vtXem('so')">Sổ phiếu</button></div>
+      <div id="vtBody"></div>
+    </div>
+  </div>
   <div id="tab-quanly" class="tab-panel">
     <!-- v14.12-165: 1 ô chọn mục — chọn mục nào mới xổ mục đó -->
     <div class="card ql-chon">
@@ -2049,7 +2096,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     document.getElementById(id).classList.add('active');
     { const c = document.getElementById('ncCard'), g = document.getElementById('ncSlotTab');
       if (c && g && window.__ncHome) { if (id === 'tab-nhap') window.__ncHome.appendChild(c); else if (c.parentNode !== g) g.appendChild(c); } }
-    const idx = ['tab-guikho','tab-nhap','tab-cannhap','tab-soche','tab-po','tab-quanly'].indexOf(id);
+    const idx = ['tab-guikho','tab-nhap','tab-cannhap','tab-soche','tab-po','tab-quanly','tab-vattu'].indexOf(id);
     if (idx >= 0) document.querySelectorAll('.tab-btn')[idx].classList.add('active');
     document.querySelectorAll('.m-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
     const kb = document.getElementById('khBar'); if (kb) kb.style.display = (id === 'tab-nhap' || id === 'tab-soche' || id === 'tab-cannhap') ? 'flex' : 'none';
@@ -2061,6 +2108,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     if (id === 'tab-guikho') { renderNhuCauPO(); renderGuiKhoForm(); renderGuiKhoList(); renderGkXuatForm(); }
     if (id === 'tab-soche' || id === 'tab-chot') { renderScMelonPills(); renderScSourceLots(); recalcSoChe(); renderHaoHut(); }
     if (id === 'tab-po') plMoTab();
+    if (id === 'tab-vattu') { vtVe(); vtTai(); }
     if (giuCho) window.scrollTo(0, tabY[id] || 0);
   }
 
@@ -2110,7 +2158,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
     const badge = document.getElementById('connStatus');
     try {
       const [rCfg, rDua, rVuon, rLo, rSc, rDv, rPp, rXuat] = await Promise.all([
-        db.from('kho_cai_dat').select('*').not('ma_cai_dat', 'like', 'LICH_SU_%'), // v14.12-237: nhật ký thao tác chỉ tải khi bấm xem Lịch sử
+        db.from('kho_cai_dat').select('*').not('ma_cai_dat', 'like', 'LICH_SU_%').not('ma_cai_dat', 'like', 'VATTU\\_%'), // v14.12-237: nhật ký thao tác chỉ tải khi bấm xem Lịch sử
         db.from('kho_loai_dua').select('*').eq('dang_hoat_dong', true).order('ngay_tao'),
         db.from('kho_nha_vuon').select('*').order('ten_vuon'),
         db.from('kho_lo_nhap').select('*').order('ngay_tao', { ascending: false }),
@@ -2240,6 +2288,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
       renderGuiKhoForm();
       renderGkXuatForm();
       renderHaoHut();
+      if (document.getElementById('tab-vattu').classList.contains('active')) vtTai();
     } catch (err) {
       badge.textContent = '🔴 Lỗi kết nối dữ liệu';
       showMsg('Không tải được dữ liệu Supabase: ' + (err.message || ''), true);
@@ -7241,7 +7290,7 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
 
   // ===================== LỊCH SỬ HÀNG HOÁ =====================
   // Mỗi ngày 1 dòng LICH_SU_YYYY-MM-DD trong kho_cai_dat; tự ghi khi app báo "Đã ..." (lưu, bán, huỷ, chuyển...)
-  const LS_TAB = { 'tab-guikho': 'Phiếu nhập', 'tab-nhap': 'Cân nhập', 'tab-soche': 'Sơ chế PO', 'tab-quanly': 'Cài đặt' };
+  const LS_TAB = { 'tab-guikho': 'Phiếu nhập', 'tab-nhap': 'Cân nhập', 'tab-soche': 'Sơ chế PO', 'tab-quanly': 'Cài đặt', 'tab-vattu': 'Vật tư' };
   let lsQueue = Promise.resolve();
   function ghiLichSu(text) {
     const tab = (document.querySelector('.tab-panel.active') || {}).id || '';
@@ -9945,6 +9994,279 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
   // ================= XUẤT EXCEL =================
 
 
+  // ===================== v14.12-258: VẬT TƯ =====================
+  // Mỗi phiếu 1 dòng riêng trong kho_cai_dat: VATTU_<mã> → hai máy lưu cùng lúc không đè nhau. Chỉ tải khi mở tab Vật tư.
+  // k: 'nhap' | 'xuat' (chuyến ra vườn, có phần chot khi xe về) | 'chuyen' (kho khác / xuất khác) | 'kiem' (đếm kho = mốc tồn mới)
+  // Công thức mỗi chuyến: Xuất + vườn còn sẵn = Dùng + Để lại vườn + Trả kho + Hư + THIẾU
+  const VT_LOAI = [['giay', 'Thùng giấy', 'Giấy'], ['xop', 'Thùng xốp', 'Xốp'], ['bao', 'Bao xốp', 'Bao'], ['keo', 'Băng keo', 'Keo'], ['nap', 'Nắp xốp', 'Nắp']];
+  const VT_COT = [['dung', 'Dùng'], ['lai', 'Để vườn'], ['tra', 'Trả'], ['hu', 'Hư']];
+  const VT_TEN = { nhap: 'Nhập kho', xuat: 'Xuất chuyến', chuyen: 'Chuyển / xuất khác', kiem: 'Kiểm kho' };
+  let vtDs = null, vtDangTai = null, vtLoi = '', vtView = 'cho', vtNgay = '', vtThang = '', vtKieu = '', vtF = null, vtAnh = [], vtBan = false, vtMoTx = '';
+  const vtR = n => Math.round((Number(n) || 0) * 100) / 100;
+  const vtS = n => vtR(n).toLocaleString('vi-VN', { maximumFractionDigits: 2 });
+  const vtD = d => d ? d.slice(8, 10) + '/' + d.slice(5, 7) : '—';
+  const vtToi = () => state.user ? state.user.ten || state.user.tk : '';
+  const vtSong = () => (vtDs || []).filter(p => !p.huy);
+  function vtKhoa(t) { return ccNorm(t).replace(/[^a-z0-9]+/g, ' ').trim(); }
+
+  async function vtTai() {
+    if (vtDangTai) return vtDangTai;
+    vtDangTai = (async () => {
+      try {
+        const out = [];
+        for (let i = 0; ; i += 1000) {
+          const { data, error } = await db.from('kho_cai_dat').select('ma_cai_dat,gia_tri').like('ma_cai_dat', 'VATTU\\_%').order('ma_cai_dat').range(i, i + 999);
+          if (error) throw error;
+          (data || []).forEach(r => { const p = JSON.parse(r.gia_tri); if (p && p.id) out.push(p); });
+          if (!data || data.length < 1000) break;
+        }
+        vtDs = out; vtLoi = '';
+      } catch (e) { vtLoi = e.message || 'lỗi mạng'; }
+      vtDangTai = null; vtVe();
+    })();
+    return vtDangTai;
+  }
+  async function vtDoc(id) { const p = await fetchKey('VATTU_' + id, null); if (!p) throw new Error('không tìm thấy phiếu'); return p; }
+  async function vtGhi(p) {
+    await writeKey('VATTU_' + p.id, p, 'Vật tư: ' + VT_TEN[p.k] + ' ' + p.ngay);
+    vtDs = [...(vtDs || []).filter(x => x.id !== p.id), p];
+  }
+
+  // ----- TÍNH TOÁN -----
+  // Các lần ra / vào kho của 1 loại vật tư; lần đếm kho gần nhất là mốc, chỉ cộng những gì xảy ra sau mốc
+  function vtSuKien(m) {
+    const a = [];
+    vtSong().forEach(p => {
+      const v = Number((p.sl || {})[m]) || 0;
+      if (p.k === 'nhap' && v) a.push({ ngay: p.ngay, luc: p.luc, v });
+      if ((p.k === 'xuat' || p.k === 'chuyen') && v) a.push({ ngay: p.ngay, luc: p.luc, v: -v });
+      if (p.k === 'xuat' && p.chot) { const t = Number((p.chot.tra || {})[m]) || 0; if (t) a.push({ ngay: p.chot.ngay, luc: p.chot.luc, v: t }); }
+    });
+    return a;
+  }
+  const vtSau = (a, b) => a.ngay > b.ngay || (a.ngay === b.ngay && a.luc > b.luc);
+  function vtTon(m, truoc) { // truoc: phiếu đếm → tồn theo sổ ngay trước lúc đếm đó
+    const moc = vtSong().filter(p => p.k === 'kiem' && p.sl[m] != null && (!truoc || (p.id !== truoc.id && vtSau(truoc, p)))).sort((a, b) => vtSau(a, b) ? -1 : 1)[0];
+    return vtR(vtSuKien(m).filter(e => (!moc || vtSau(e, moc)) && (!truoc || !vtSau(e, truoc))).reduce((s, e) => s + e.v, moc ? Number(moc.sl[m]) : 0));
+  }
+  function vtCoMoc(m, truoc) { return vtSong().some(p => p.k === 'kiem' && p.sl[m] != null && (!truoc || (p.id !== truoc.id && vtSau(truoc, p)))) || vtSuKien(m).some(e => !truoc || !vtSau(e, truoc)); }
+  // Vườn còn sẵn trước một chuyến = số "để vườn" của chuyến chốt liền trước ở cùng vườn
+  function vtSan(p) {
+    const k = vtKhoa(p.vuon), luc = p.chot ? p.chot.luc : '9999';
+    const t = vtSong().filter(x => x.k === 'xuat' && x.chot && x.id !== p.id && vtKhoa(x.vuon) === k && x.chot.luc < luc).sort((a, b) => a.chot.luc < b.chot.luc ? 1 : -1)[0];
+    return t ? t.chot.lai || {} : {};
+  }
+  function vtThieu(p, chot, san) { // > 0: thiếu, < 0: dư
+    const c = chot || p.chot || {}, s = san || vtSan(p), o = {};
+    VT_LOAI.forEach(([m]) => { o[m] = vtR((Number(p.sl[m]) || 0) + (Number(s[m]) || 0) - VT_COT.reduce((t, [x]) => t + (Number((c[x] || {})[m]) || 0), 0)); });
+    return o;
+  }
+  function vtCacVuon() {
+    const map = new Map();
+    vtSong().filter(p => p.k === 'xuat' && p.chot).sort((a, b) => a.chot.luc < b.chot.luc ? -1 : 1).forEach(p => map.set(vtKhoa(p.vuon), { ten: p.vuon, lai: p.chot.lai || {}, ngay: p.chot.ngay, tx: p.tx }));
+    return [...map.values()].filter(v => VT_LOAI.some(([m]) => Number(v.lai[m]) > 0)).sort((a, b) => a.ten.localeCompare(b.ten, 'vi'));
+  }
+  const vtSl = o => VT_LOAI.filter(([m]) => Number((o || {})[m])).map(([m, , n]) => `<span>${n} <b>${vtS(o[m])}</b></span>`).join('') || '<small>không có vật tư</small>';
+  const vtLechChu = o => { const t = VT_LOAI.filter(([m]) => o[m] > 0), d = VT_LOAI.filter(([m]) => o[m] < 0); return (t.length ? `<span class="vt-do">Thiếu ${t.map(([m, , n]) => n.toLowerCase() + ' ' + vtS(o[m])).join(', ')}</span>` : '') + (d.length ? `<span class="vt-cam">Dư ${d.map(([m, , n]) => n.toLowerCase() + ' ' + vtS(-o[m])).join(', ')}</span>` : ''); };
+  const vtKhop = o => VT_LOAI.every(([m]) => !o[m]);
+  const vtSoNgay = d => Math.round((new Date(todayStr() + 'T00:00:00') - new Date(d + 'T00:00:00')) / 864e5);
+
+  // ----- HIỂN THỊ -----
+  function vtXem(v) { vtView = v; vtVe(); }
+  function vtVe() {
+    const b = document.getElementById('vtBody'), t = document.getElementById('vtTon'); if (!b) return;
+    if (laNhanVienKho() && vtView === 'thieu') vtView = 'cho';
+    if (!vtDs) { t.innerHTML = ''; b.innerHTML = vtLoi ? `<div class="vt-trong">Không tải được vật tư: ${escHtml(vtLoi)}<br><button type="button" class="btn btn-outline" style="margin-top:8px;" onclick="vtTai()">Tải lại</button></div>` : '<div class="vt-trong">Đang tải…</div>'; return; }
+    t.innerHTML = VT_LOAI.map(([m, ten]) => { const n = vtTon(m); return `<div class="${n < 0 ? 'am' : ''}"><span>${ten}</span><b>${vtS(n)}</b></div>`; }).join('');
+    const cho = vtSong().filter(p => p.k === 'xuat' && !p.chot).sort((a, b) => vtSau(a, b) ? 1 : -1);
+    document.querySelectorAll('#vtSeg button').forEach(x => { x.classList.toggle('on', x.dataset.v === vtView); if (x.dataset.v === 'cho') x.textContent = 'Chờ chốt' + (cho.length ? ` (${cho.length})` : ''); });
+    const canh = vtLoi ? '<div class="vt-canh do">Mất mạng, đang hiện số cũ</div>' : '';
+    if (vtView === 'cho') b.innerHTML = canh + (!vtDs.length ? '<div class="vt-canh">Bắt đầu: đếm kho một lần rồi bấm <b>Kiểm kho</b> để có số tồn đầu.</div>' : '') + (cho.length ? `<div class="vt-ds">${cho.map(vtThe).join('')}</div>` : '<div class="vt-trong">Không có chuyến nào chờ chốt</div>');
+    else if (vtView === 'vuon') { const v = vtCacVuon(); b.innerHTML = canh + (v.length ? `<table class="vt-bang"><thead><tr><th>Vườn</th>${VT_LOAI.map(l => `<th>${l[2]}</th>`).join('')}</tr></thead><tbody>${v.map(x => `<tr><td><b>${escHtml(x.ten)}</b><br><small style="color:var(--muted);">${vtD(x.ngay)} · ${escHtml(x.tx)}</small></td>${VT_LOAI.map(([m]) => `<td>${Number(x.lai[m]) ? `<b>${vtS(x.lai[m])}</b>` : ''}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '<div class="vt-trong">Không có vật tư để ở vườn</div>'); }
+    else if (vtView === 'thieu') b.innerHTML = canh + vtVeThieu();
+    else b.innerHTML = canh + vtVeSo();
+  }
+  function vtThe(p) {
+    const l = { nhap: p.ncc, xuat: `${p.tx} → ${p.vuon}`, chuyen: p.noi, kiem: 'Kiểm kho' }[p.k] || '';
+    let nhan = '', nut = '', them = '';
+    if (p.huy) nhan = '<span class="vt-n">Đã huỷ</span>';
+    else if (p.k === 'xuat' && !p.chot) { const n = vtSoNgay(p.ngay); if (n >= 2) nhan = `<span class="vt-n do">${n} ngày</span>`; nut = `<button type="button" class="btn btn-green" onclick="event.stopPropagation();vtMoChot('${p.id}')">Chốt</button>`; }
+    else if (p.k === 'xuat') { const o = vtThieu(p); nhan = vtKhop(o) ? '<span class="vt-n ok">Khớp</span>' : `<span class="vt-n ${VT_LOAI.some(([m]) => o[m] > 0) ? 'do' : 'cam'}">Lệch</span>`; if (!vtKhop(o)) them = `<div class="vt-m">${vtLechChu(o)}</div>`; }
+    else if (p.k === 'kiem') { const o = vtLechKiem(p); if (!vtKhop(o)) { nhan = '<span class="vt-n do">Lệch sổ</span>'; them = `<div class="vt-m">${vtLechChu(o)}</div>`; } }
+    else nhan = `<span class="vt-n">${p.k === 'nhap' ? 'Nhập' : 'Chuyển'}</span>`;
+    return `<div class="vt-p${p.huy ? ' huy' : ''}" role="button" tabindex="0" style="cursor:pointer;" onclick="vtChiTiet('${p.id}')" onkeydown="if(event.key==='Enter'&&event.target===this)vtChiTiet('${p.id}')"><div class="vt-t"><span>${vtD(p.ngay)} · <b>${escHtml(l)}</b></span>${nhan}${nut}</div><div class="vt-m">${vtSl(p.sl)}</div>${them}</div>`;
+  }
+  function vtLechKiem(p) { const o = {}; VT_LOAI.forEach(([m]) => { o[m] = p.sl[m] != null && vtCoMoc(m, p) ? vtR(vtTon(m, p) - Number(p.sl[m])) : 0; }); return o; }
+  function vtVeSo() {
+    const co = [...new Set((vtDs || []).map(p => p.ngay))].sort(), ng = vtNgay || co[co.length - 1] || todayStr();
+    const tr = co.filter(d => d < ng).pop() || '', sa = co.find(d => d > ng) || '';
+    const ds = (vtDs || []).filter(p => p.ngay === ng && (!vtKieu || p.k === vtKieu)).sort((a, b) => a.luc < b.luc ? 1 : -1);
+    return `<div class="vt-loc"><span class="xg-lich"><button type="button" class="btn btn-outline" aria-label="Ngày trước" ${tr ? '' : 'disabled'} onclick="vtChonNgay('${tr}')">‹</button><input type="date" aria-label="Ngày" value="${ng}" onchange="vtChonNgay(this.value)" /><button type="button" class="btn btn-outline" aria-label="Ngày sau" ${sa ? '' : 'disabled'} onclick="vtChonNgay('${sa}')">›</button></span><select aria-label="Loại phiếu" onchange="vtKieu=this.value;vtVe()"><option value="">Tất cả</option>${Object.entries(VT_TEN).map(([k, t]) => `<option value="${k}"${vtKieu === k ? ' selected' : ''}>${t}</option>`).join('')}</select></div>` + (ds.length ? `<div class="vt-ds">${ds.map(vtThe).join('')}</div>` : '<div class="vt-trong">Ngày này không có phiếu</div>');
+  }
+  function vtChonNgay(v) { if (v && v < '2020') return; vtNgay = v; vtVe(); }
+  function vtVeThieu() {
+    const th = vtThang || todayStr().slice(0, 7), map = new Map();
+    vtSong().filter(p => p.k === 'xuat' && p.ngay.startsWith(th)).forEach(p => {
+      const k = vtKhoa(p.tx), g = map.get(k) || map.set(k, { k, ten: p.tx, n: 0, cho: 0, o: {}, ds: [] }).get(k); g.n++; g.ds.push(p);
+      if (!p.chot) { g.cho++; return; }
+      const o = vtThieu(p); VT_LOAI.forEach(([m]) => { g.o[m] = vtR((g.o[m] || 0) + o[m]); });
+    });
+    const gs = [...map.values()].sort((a, b) => (b.o.xop || 0) + (b.o.giay || 0) - (a.o.xop || 0) - (a.o.giay || 0));
+    const so = n => !n ? '' : n > 0 ? `<span class="vt-do">${vtS(n)}</span>` : `<span class="vt-cam">dư ${vtS(-n)}</span>`;
+    return `<div class="vt-loc"><input type="month" aria-label="Tháng" value="${th}" onchange="if(this.value){vtThang=this.value;vtMoTx='';vtVe()}" /></div>` + (gs.length ? `<table class="vt-bang"><thead><tr><th>Tài xế</th>${VT_LOAI.map(l => `<th>${l[2]}</th>`).join('')}</tr></thead><tbody>${gs.map(g => `<tr class="bam" role="button" tabindex="0" aria-expanded="${vtMoTx === g.k}" onclick="vtBamTx('${g.k}')" onkeydown="if(event.key==='Enter')vtBamTx('${g.k}')"><td><b>${escHtml(g.ten)}</b><br><small style="color:var(--muted);">${g.n} chuyến${g.cho ? ` · <span class="vt-cam">${g.cho} chưa chốt</span>` : ''}</small></td>${VT_LOAI.map(([m]) => `<td>${so(g.o[m])}</td>`).join('')}</tr>${vtMoTx === g.k ? `<tr><td colspan="6" style="text-align:left;">${g.ds.sort((a, b) => vtSau(a, b) ? -1 : 1).map(vtThe).join('')}</td></tr>` : ''}`).join('')}</tbody></table><div class="vt-ghi">Chỉ tính chuyến đã chốt. Chạm tên để xem từng chuyến.</div>` : '<div class="vt-trong">Tháng này chưa có chuyến nào</div>');
+  }
+  function vtBamTx(k) { vtMoTx = vtMoTx === k ? '' : k; vtVe(); }
+
+  // ----- PHIẾU -----
+  function vtDanhSach() {
+    const nap = (id, a) => { const s = new Map(); a.filter(Boolean).forEach(t => { const k = vtKhoa(t); if (k && !s.has(k)) s.set(k, t); }); document.getElementById(id).innerHTML = [...s.values()].sort((x, y) => x.localeCompare(y, 'vi')).map(t => `<option value="${escHtml(t)}"></option>`).join(''); };
+    const ds = vtSong();
+    nap('vtDsVuon', vtTenVuon()); nap('vtDsNcc', ds.map(p => p.ncc)); nap('vtDsNoi', ['Kho Anh Lộc', ...ds.map(p => p.noi)]); nap('vtDsNguoi', ds.flatMap(p => [p.soan, p.chot && p.chot.dem]));
+  }
+  function vtTenVuon() { return [...vtSong().map(p => p.vuon), ...state.nhaVuon.map(v => v.ten_vuon)].filter(Boolean); }
+  // Cùng vườn mà gõ khác dấu / khác 1 chữ → dùng lại tên đã có, để tồn ở vườn không bị tách đôi
+  function vtChuanVuon(t) {
+    const ten = dbNorm(t), k = vtKhoa(ten), ds = vtTenVuon(), y = ds.find(x => dbNorm(x) === ten) || ds.find(x => vtKhoa(x) === k); if (y) return dbNorm(y);
+    const gan = (a, b) => { if (Math.abs(a.length - b.length) > 1 || Math.min(a.length, b.length) < 5) return false; let i = 0; while (i < a.length && a[i] === b[i]) i++; return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i); };
+    const g = ds.find(x => { const z = vtKhoa(x); return !/\d/.test(z + k) && gan(z, k); });
+    return g && confirm(`Đã có vườn "${g}".\nBạn gõ "${ten}". Có phải cùng một vườn không?\n\nOK = dùng tên "${g}"\nHuỷ = là vườn khác`) ? dbNorm(g) : ten;
+  }
+  const vtO = (id, nhan, v, x = '') => `<div><label for="${id}">${nhan}</label><input id="${id}" value="${escHtml(v || '')}" autocomplete="off" ${x} /></div>`;
+  const vtSo = (c, m, ten, v) => `<input type="number" min="0" step="0.1" inputmode="decimal" data-c="${c}" data-m="${m}" aria-label="${ten}" value="${v == null ? '' : v}" oninput="vtTinh()" />`;
+  const vtAnhO = () => `<div class="vt-anh"><label class="hh-anh-btn">📷 Chụp hình<input type="file" accept="image/*" capture="environment" hidden onchange="vtChonAnh(this)" /></label><label class="hh-anh-btn">🖼 Ảnh có sẵn<input type="file" accept="image/*" multiple hidden onchange="vtChonAnh(this)" /></label><div id="vtAnhDs" class="hh-anh-list"></div></div>`;
+  async function vtChonAnh(inp) { const a = await sdDocAnh(inp); if (!vtF) return; a.forEach(b => vtAnh.push({ blob: b, url: URL.createObjectURL(b) })); vtVeAnh(); }
+  function vtBoAnh(i) { const x = vtAnh.splice(i, 1)[0]; if (x) URL.revokeObjectURL(x.url); vtVeAnh(); }
+  function vtVeAnh() { const b = document.getElementById('vtAnhDs'); if (b) b.innerHTML = vtAnh.map((x, i) => `<span><img src="${x.url}" alt="" /><button type="button" title="Bỏ hình" onclick="vtBoAnh(${i})">×</button></span>`).join(''); }
+  const vtXemAnh = a => (a || []).length ? `<div class="hh-anh-list" style="margin-top:8px;">${a.map(p => `<span><a href="${escHtml(anhUrl(p))}" target="_blank" rel="noopener"><img src="${escHtml(anhUrl(p))}" alt="Hình phiếu" /></a></span>`).join('')}</div>` : '';
+  function vtHop(tit, html) { document.getElementById('vtBox').innerHTML = `<div class="vt-h"><h3>${tit}</h3><button type="button" class="gk-close" onclick="vtDong()" aria-label="Đóng">✕</button></div>${html}`; document.getElementById('vtOv').classList.add('open'); document.getElementById('vtBox').scrollTop = 0; }
+  function vtDong(luon) {
+    if (!luon && vtF && vtF.doi && !confirm('Bỏ số đang nhập dở?')) return;
+    if (typeof kpDong === 'function') kpDong();
+    vtAnh.forEach(x => URL.revokeObjectURL(x.url)); vtAnh = []; vtF = null; document.getElementById('vtOv').classList.remove('open');
+  }
+  function vtMo(k, p) {
+    if (!vtDs) return showMsg('Đang tải vật tư, chờ chút rồi bấm lại', true);
+    vtDanhSach(); vtF = { kieu: 'phieu', k, id: p ? p.id : '', goc: p || null, doi: false };
+    let soan = ''; try { soan = localStorage.getItem('kho_vt_soan') || ''; } catch (_) {}
+    const q = p || { ngay: todayStr(), soan, sl: {} }, td = 'oninput="vtF.doi=true"';
+    const dau = vtO('vtNgayF', 'Ngày', q.ngay, 'type="date" ' + td) + ({
+      nhap: vtO('vtNcc', 'Nhà cung cấp', q.ncc, 'list="vtDsNcc" ' + td),
+      xuat: vtO('vtTx', 'Tài xế', q.tx, 'list="dbTaiXeList" ' + td) + vtO('vtVuon', 'Vườn', q.vuon, 'list="vtDsVuon" oninput="vtF.doi=true;vtTinh()"') + vtO('vtSoan', 'Người soạn', q.soan, 'list="vtDsNguoi" ' + td),
+      chuyen: vtO('vtNoi', 'Chuyển đi đâu / lý do', q.noi, 'list="vtDsNoi" ' + td),
+      kiem: vtO('vtDem', 'Người đếm', q.dem, 'list="vtDsNguoi" ' + td)
+    })[k];
+    vtHop((p ? 'Sửa: ' : '') + VT_TEN[k], `<div class="vt-g">${dau}</div>
+      <table class="vt-b"><thead><tr><th></th><th>${k === 'kiem' ? 'Đếm được' : 'Số lượng'}</th>${k === 'kiem' ? '' : '<th>Tồn kho</th>'}${k === 'xuat' ? '<th>Vườn có sẵn</th>' : ''}</tr></thead><tbody>${VT_LOAI.map(([m, ten]) => `<tr><td>${ten}</td><td>${vtSo('sl', m, ten, q.sl[m])}</td>${k === 'kiem' ? '' : `<td data-ton="${m}"></td>`}${k === 'xuat' ? `<td data-san="${m}"></td>` : ''}</tr>`).join('')}</tbody></table>
+      ${k === 'kiem' ? '<div class="vt-ghi">Loại nào không đếm thì để trống. Hết hàng thì gõ 0.</div>' : ''}
+      <div>${vtO('vtGhiChu', 'Ghi chú', q.ghi, td)}</div><div id="vtCanh" class="vt-canh do"></div>${vtAnhO()}
+      <div class="vt-foot"><button type="button" class="btn btn-green" id="vtLuuNut" onclick="vtLuu()">Lưu</button></div>`);
+    vtTinh(); vtF.doi = false;
+  }
+  function vtDocSo(c) { const o = {}; document.querySelectorAll(`#vtBox input[data-c="${c}"]`).forEach(e => { const v = e.value.trim(); if (v !== '') o[e.dataset.m] = vtR(Math.max(0, parseFloat(v.replace(',', '.')) || 0)); }); return o; }
+  function vtTinh() {
+    if (!vtF) return; vtF.doi = true;
+    const canh = document.getElementById('vtCanh');
+    if (vtF.kieu === 'phieu') {
+      if (vtF.k === 'kiem') return;
+      const sl = vtDocSo('sl'), cu = vtF.goc ? vtF.goc.sl : {}, dau = vtF.k === 'nhap' ? 1 : -1, vuot = [];
+      const san = vtF.k === 'xuat' ? vtSan({ id: vtF.id, vuon: document.getElementById('vtVuon').value, chot: null }) : {};
+      VT_LOAI.forEach(([m, ten]) => {
+        const con = vtR(vtTon(m) - dau * (Number(cu[m]) || 0)), e = document.querySelector(`#vtBox [data-ton="${m}"]`), s = document.querySelector(`#vtBox [data-san="${m}"]`);
+        if (e) e.textContent = vtS(con); if (s) s.textContent = Number(san[m]) ? vtS(san[m]) : '';
+        if (dau < 0 && (sl[m] || 0) > con) vuot.push(ten.toLowerCase());
+      });
+      canh.textContent = vuot.length ? 'Xuất nhiều hơn tồn kho: ' + vuot.join(', ') : ''; vtF.vuot = vuot; return;
+    }
+    const c = {}; VT_COT.forEach(([x]) => { c[x] = vtDocSo(x); });
+    const o = vtThieu(vtF.goc, c, vtF.san), ve = vtDocSo('ve');
+    VT_LOAI.forEach(([m]) => { const e = document.querySelector(`#vtBox [data-thieu="${m}"]`); if (e) e.innerHTML = !o[m] ? '<span class="vt-ok">✓</span>' : o[m] > 0 ? `<span class="vt-do">${vtS(o[m])}</span>` : `<span class="vt-cam">dư ${vtS(-o[m])}</span>`; });
+    vtF.lech = o;
+    const s = vtSoVe({ dung: c.dung, ve }), dem = vtKhoa(document.getElementById('vtDem').value), cung = dem && dem === vtKhoa(vtF.goc.soan);
+    canh.innerHTML = [s, cung ? 'Người soạn và người đếm là một người' : ''].filter(Boolean).join('<br>');
+  }
+  // Số "dùng" tài xế báo so với số thùng dưa xe chở về
+  function vtSoVe(c) { return [['giay', 'giấy'], ['xop', 'xốp']].filter(([m]) => c.ve && c.ve[m] != null && vtR((c.dung || {})[m]) !== vtR(c.ve[m])).map(([m, n]) => `Báo dùng ${vtS((c.dung || {})[m])} thùng ${n} nhưng chở về ${vtS(c.ve[m])}`).join('<br>'); }
+  function vtMoChot(id, sua) { // sua: quản lý sửa số đã chốt
+    const p = (vtDs || []).find(x => x.id === id); if (!p || p.huy) return;
+    if (sua ? !p.chot || !chiQuanLy() : p.chot) return showMsg(sua ? 'Không sửa được số chốt' : 'Chuyến này đã chốt rồi', true);
+    vtDanhSach(); const san = vtSan(p), c = p.chot || {};
+    vtF = { kieu: 'chot', id, goc: p, san, sua: !!sua, doi: false };
+    vtHop('Chốt chuyến', `<div class="vt-ghi" style="font-size:0.92rem;color:var(--text);">${vtD(p.ngay)} · <b>${escHtml(p.tx)} → ${escHtml(p.vuon)}</b></div>
+      <div class="vt-g">${vtO('vtNgayF', 'Ngày xe về', c.ngay || todayStr(), 'type="date"')}${vtO('vtDem', 'Người đếm đồ trả', c.dem, 'list="vtDsNguoi" oninput="vtTinh()"')}</div>
+      <table class="vt-b"><thead><tr><th></th><th>Có</th>${VT_COT.map(x => `<th>${x[1]}</th>`).join('')}<th>Thiếu</th></tr></thead><tbody>${VT_LOAI.filter(([m]) => Number(p.sl[m]) || Number(san[m]) || VT_COT.some(([x]) => Number((c[x] || {})[m]))).map(([m, ten]) => `<tr><td>${ten}</td><td>${vtS((Number(p.sl[m]) || 0) + (Number(san[m]) || 0))}</td>${VT_COT.map(([x, n]) => `<td>${vtSo(x, m, ten + ' - ' + n, (c[x] || {})[m])}</td>`).join('')}<td data-thieu="${m}"></td></tr>`).join('')}</tbody></table>
+      <div class="vt-ghi">Có = xuất + vườn còn sẵn.</div>
+      <div class="vt-g"><div><label>Dưa chở về: thùng giấy</label>${vtSo('ve', 'giay', 'Dưa chở về: thùng giấy', (c.ve || {}).giay)}</div><div><label>Dưa chở về: thùng xốp</label>${vtSo('ve', 'xop', 'Dưa chở về: thùng xốp', (c.ve || {}).xop)}</div></div>
+      <div>${vtO('vtGhiChu', 'Ghi chú', c.ghi, 'oninput="vtF.doi=true"')}</div><div id="vtCanh" class="vt-canh"></div>${vtAnhO()}
+      <div class="vt-foot"><button type="button" class="btn btn-green" id="vtLuuNut" onclick="vtLuuChot()">${sua ? 'Lưu số chốt' : 'Chốt chuyến'}</button></div>`);
+    vtTinh(); vtF.doi = false;
+  }
+  async function vtKhoaNut(f) { // chặn bấm 2 lần
+    if (vtBan) return; vtBan = true; const n = document.getElementById('vtLuuNut'); if (n) n.disabled = true;
+    try { await f(); } catch (e) { showMsg('Chưa lưu được vật tư: ' + escHtml(e.message || 'lỗi mạng'), true); }
+    finally { vtBan = false; if (n && n.isConnected) n.disabled = false; }
+  }
+  const vtV = id => dbNorm((document.getElementById(id) || {}).value);
+  function vtLuu() { return vtKhoaNut(async () => {
+    const f = vtF, k = f.k, sl = vtDocSo('sl'), ngay = vtV('vtNgayF'), loi = m => showMsg(m, true);
+    if (!ngay || ngay < '2020') return loi('Chưa chọn ngày'); if (ngay > todayStr()) return loi('Ngày phiếu không được sau hôm nay');
+    const o = { nhap: { ncc: vtV('vtNcc') }, xuat: { tx: vtV('vtTx'), vuon: vtV('vtVuon'), soan: vtV('vtSoan') }, chuyen: { noi: vtV('vtNoi') }, kiem: { dem: vtV('vtDem') } }[k];
+    const ten = { ncc: 'nhà cung cấp', tx: 'tài xế', vuon: 'vườn', soan: 'người soạn', noi: 'nơi chuyển đến / lý do', dem: 'người đếm' };
+    const th = Object.keys(o).find(x => !o[x]); if (th) return loi('Chưa ghi ' + ten[th]);
+    if (k === 'xuat') o.vuon = vtChuanVuon(o.vuon);
+    const co = k === 'kiem' ? Object.keys(sl).length : VT_LOAI.some(([m]) => sl[m] > 0);
+    if (!co && !(k === 'xuat' && VT_LOAI.some(([m]) => Number(vtSan({ id: f.id, vuon: o.vuon, chot: null })[m])))) return loi('Chưa nhập số lượng');
+    if (k !== 'kiem') VT_LOAI.forEach(([m]) => { if (!sl[m]) delete sl[m]; });
+    if ((f.vuot || []).length && !confirm('Xuất nhiều hơn tồn kho: ' + f.vuot.join(', ') + '.\nVẫn lưu?')) return;
+    let p;
+    if (f.id) {
+      p = await vtDoc(f.id);
+      if (p.huy || p.chot) { await vtTai(); return loi('Phiếu này vừa được chốt hoặc huỷ ở máy khác'); }
+      if ((p.sua || []).length !== (f.goc.sua || []).length) { await vtTai(); return loi('Phiếu vừa được sửa ở máy khác, mở lại để xem số mới'); }
+      p.sua = [...(p.sua || []), { luc: new Date().toISOString(), u: vtToi(), sl: p.sl, ngay: p.ngay, ten: p.ncc || p.noi || (p.tx ? `${p.tx} → ${p.vuon}` : '') }];
+    } else p = { id: ngay.replace(/-/g, '') + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), k, luc: new Date().toISOString(), u: vtToi() };
+    Object.assign(p, o, { ngay, sl, ghi: vtV('vtGhiChu') });
+    const anh = await sdGuiAnh(vtAnh.map(x => x.blob), 'vt_' + p.id); if (!anh) return;
+    if (anh.length) p.anh = [...(p.anh || []), ...anh];
+    await vtGhi(p); if (k === 'xuat') try { localStorage.setItem('kho_vt_soan', p.soan); } catch (_) {}
+    vtDong(true); vtView = k === 'xuat' ? 'cho' : 'so'; if (k !== 'xuat') { vtNgay = ngay; vtKieu = ''; } vtVe();
+    showMsg(`Đã ${f.id ? 'sửa' : 'lưu'} vật tư: ${VT_TEN[k].toLowerCase()} ${escHtml(p.ncc || p.noi || (p.tx ? p.tx + ' → ' + p.vuon : ''))}`);
+  }); }
+  function vtLuuChot() { return vtKhoaNut(async () => {
+    const f = vtF, loi = m => showMsg(m, true), ngay = vtV('vtNgayF'), dem = vtV('vtDem'), c = {};
+    if (!ngay || ngay < f.goc.ngay || ngay > todayStr()) return loi('Ngày xe về không đúng'); if (!dem) return loi('Chưa ghi người đếm đồ trả');
+    VT_COT.forEach(([x]) => { c[x] = vtDocSo(x); }); const ve = vtDocSo('ve');
+    if (!VT_COT.some(([x]) => Object.keys(c[x]).length)) return loi('Chưa nhập số dùng, để vườn, trả hoặc hư');
+    const o = f.lech, ghi = vtV('vtGhiChu');
+    if (!vtKhop(o) && !ghi) { document.getElementById('vtGhiChu').focus(); return loi('Số đang lệch, ghi lý do vào ô Ghi chú rồi chốt'); }
+    const p = await vtDoc(f.id);
+    if (p.huy || (f.sua ? JSON.stringify(p.chot) !== JSON.stringify(f.goc.chot) : p.chot)) { await vtTai(); return loi('Chuyến này vừa thay đổi ở máy khác, mở lại để xem'); }
+    if (JSON.stringify(p.sl) !== JSON.stringify(f.goc.sl) || p.vuon !== f.goc.vuon) { await vtTai(); return loi('Phiếu xuất vừa được sửa ở máy khác, mở lại để chốt theo số mới'); }
+    const anh = await sdGuiAnh(vtAnh.map(x => x.blob), 'vtc_' + p.id); if (!anh) return;
+    const { cu: cacCu, ...cu } = p.chot || {};
+    p.chot = { ...c, ve, ngay, dem, ghi, luc: cu.luc || new Date().toISOString(), u: vtToi(), anh: [...(cu.anh || []), ...anh], ...(f.sua ? { cu: [...(cacCu || []), { ...cu, sua_luc: new Date().toISOString(), sua_u: vtToi() }] } : {}) };
+    await vtGhi(p); vtDong(true); vtVe();
+    showMsg(`Đã ${f.sua ? 'sửa số chốt' : 'chốt'} vật tư chuyến ${escHtml(p.tx)} → ${escHtml(p.vuon)}${vtKhop(o) ? ', khớp' : ', có lệch'}`);
+  }); }
+  function vtChiTiet(id) {
+    const p = (vtDs || []).find(x => x.id === id); if (!p) return; const ql = !laNhanVienKho(), c = p.chot, gio = t => t ? new Date(t).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+    vtF = null; const san = p.k === 'xuat' ? vtSan(p) : {}, o = c ? vtThieu(p) : p.k === 'kiem' ? vtLechKiem(p) : {};
+    const ten = { nhap: p.ncc, xuat: `${p.tx} → ${p.vuon}`, chuyen: p.noi, kiem: 'Người đếm: ' + p.dem }[p.k];
+    const bang = c ? `<table class="vt-b"><thead><tr><th></th><th>Có</th>${VT_COT.map(x => `<th>${x[1]}</th>`).join('')}<th>Thiếu</th></tr></thead><tbody>${VT_LOAI.filter(([m]) => Number(p.sl[m]) || Number(san[m]) || o[m]).map(([m, t]) => `<tr><td>${t}</td><td>${vtS((Number(p.sl[m]) || 0) + (Number(san[m]) || 0))}</td>${VT_COT.map(([x]) => `<td>${Number((c[x] || {})[m]) ? vtS(c[x][m]) : ''}</td>`).join('')}<td>${!o[m] ? '<span class="vt-ok">✓</span>' : o[m] > 0 ? `<span class="vt-do">${vtS(o[m])}</span>` : `<span class="vt-cam">dư ${vtS(-o[m])}</span>`}</td></tr>`).join('')}</tbody></table>`
+      : `<div class="vt-m" style="font-size:1rem;margin-top:10px;">${vtSl(p.sl)}</div>${p.k === 'kiem' && !vtKhop(o) ? `<div class="vt-m">So với sổ: ${vtLechChu(o)}</div>` : ''}`;
+    const canh = c ? [vtSoVe(c), vtKhoa(c.dem) === vtKhoa(p.soan) ? 'Người soạn và người đếm là một người' : ''].filter(Boolean).join('<br>') : '';
+    vtHop(VT_TEN[p.k], `<div style="margin-top:6px;">${vtD(p.ngay)} · <b>${escHtml(ten)}</b></div>${bang}${canh ? `<div class="vt-canh">${canh}</div>` : ''}
+      <div class="vt-ghi">${p.soan ? 'Soạn: ' + escHtml(p.soan) + ' · ' : ''}Ghi lúc ${gio(p.luc)}${p.u ? ' bởi ' + escHtml(p.u) : ''}${p.ghi ? '<br>Ghi chú: ' + escHtml(p.ghi) : ''}${c ? `<br>Xe về ${vtD(c.ngay)} · Đếm: ${escHtml(c.dem)}${c.u ? ' · Chốt bởi ' + escHtml(c.u) : ''}${c.ghi ? '<br>Lý do / ghi chú: ' + escHtml(c.ghi) : ''}${(c.cu || []).map(s => `<br>Sửa số chốt ${gio(s.sua_luc)} bởi ${escHtml(s.sua_u || '?')}, trước đó ${VT_COT.map(([x, n]) => { const t = VT_LOAI.filter(([m]) => Number((s[x] || {})[m])).map(([m, , l]) => l.toLowerCase() + ' ' + vtS(s[x][m])).join(', '); return t ? n.toLowerCase() + ': ' + t : ''; }).filter(Boolean).join('; ')}`).join('')}` : ''}${(p.sua || []).map(s => `<br>Sửa ${gio(s.luc)} bởi ${escHtml(s.u || '?')}, trước đó ${vtD(s.ngay)} ${escHtml(s.ten || '')}: ${VT_LOAI.filter(([m]) => s.sl[m] != null).map(([m, , n]) => n.toLowerCase() + ' ' + vtS(s.sl[m])).join(', ') || 'không có vật tư'}`).join('')}${p.huy ? `<br><b>Huỷ ${gio(p.huy.luc)} bởi ${escHtml(p.huy.u || '?')}: ${escHtml(p.huy.ly_do)}</b>` : ''}</div>
+      ${vtXemAnh([...(p.anh || []), ...((c && c.anh) || [])])}
+      ${p.huy ? '' : `<div class="vt-foot">${p.k === 'xuat' && !c ? `<button type="button" class="btn btn-green" onclick="vtMoChot('${id}')">Chốt</button>` : ''}${!c && (ql || p.k === 'xuat') ? `<button type="button" class="btn btn-outline" onclick="vtMo('${p.k}', vtDs.find(x => x.id === '${id}'))">Sửa</button>` : ''}${c && ql ? `<button type="button" class="btn btn-outline" onclick="vtMoChot('${id}', true)">Sửa số chốt</button>` : ''}${ql ? `<button type="button" class="btn btn-red" style="flex:0 1 auto;" onclick="vtHuy('${id}')">Huỷ phiếu</button>` : ''}</div>`}`);
+  }
+  async function vtHuy(id) {
+    if (!chiQuanLy()) return; const ly = dbNorm(prompt('Lý do huỷ phiếu này?') || ''); if (!ly) return;
+    await vtKhoaNut(async () => {
+      const p = await vtDoc(id); if (p.huy) { await vtTai(); return showMsg('Phiếu này đã huỷ rồi', true); }
+      p.huy = { luc: new Date().toISOString(), u: vtToi(), ly_do: ly }; await vtGhi(p); vtDong(true); vtVe(); showMsg(`Đã huỷ phiếu vật tư ${vtD(p.ngay)} (${escHtml(ly)})`);
+    });
+  }
+
   // ===================== v14.12-188: SAO LƯU MỖI NGÀY TRÊN MÁY QUẢN LÝ =====================
   // Mỗi ngày 1 lần, 20 giây sau khi mở app, lúc máy rảnh: đọc toàn bộ số liệu, nén lại (~70 KB), cất trong trình duyệt của máy này, giữ 14 ngày.
   // Không ghi gì lên Supabase. Không chứa tài khoản / mã PIN. Hình dạt / test / hủy không nằm trong bản sao.
@@ -10018,6 +10340,8 @@ table .pill-btn { min-height:24px; padding:1px 8px; border-radius:6px; }
   window.addEventListener('scroll', e => { if (!(e.target.closest && e.target.closest('details.gk-more'))) gkMenuDong(null); }, true);
   window.addEventListener('resize', () => gkMenuDong(null));
 </script>
+<div id="vtOv" class="ov"><div class="ov-box vt-box" id="vtBox"></div></div>
+<datalist id="vtDsVuon"></datalist><datalist id="vtDsNcc"></datalist><datalist id="vtDsNguoi"></datalist><datalist id="vtDsNoi"></datalist>
 <div id="loginOv" class="ov">
   <div class="ov-box">
     <img src="/icon-192.png?v=2" alt="Kho Bình Nhâm" style="width:84px;height:84px;border-radius:20px;" />
